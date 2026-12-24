@@ -1,0 +1,96 @@
+name: One-time D-R v188 source import
+on:
+  push:
+    branches: ['dot/import-v188']
+    paths: ['imports/DR_Premium_v188_Full_Source.zip']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'dmitryr-stack/D-R' && github.ref == 'refs/heads/dot/import-v188'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the owner-approved archive and stage exact source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import hashlib, json, os, re, stat, zipfile
+          archive = Path('imports/DR_Premium_v188_Full_Source.zip')
+          assert archive.stat().st_size == 11705752
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == 'a236a22c3adba341bc384c3c9bd16bdd6a110767c6a96e2b0a47464aecf567df'
+          z = zipfile.ZipFile(archive)
+          files = [i for i in z.infolist() if not i.is_dir()]
+          names = sorted(i.filename for i in files)
+          assert len(files) == len(set(names)) == 398
+          assert hashlib.sha256(('\n'.join(names)+'\n').encode()).hexdigest() == 'e3fb516d318b42c181a7d734f46f0e02045783983e17f22655b7df8319141f80'
+          root = Path.cwd().resolve()
+          manifest = {}
+          patterns = [r'-----BEGIN (?:EC |RSA |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----', r'gh[opsur]_[A-Za-z0-9_]{25,}', r'github_pat_[A-Za-z0-9_]{40,}', r'sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{32,}', r'AKIA[A-Z0-9]{16}']
+          for i in files:
+              p = PurePosixPath(i.filename)
+              parts = p.parts
+              assert not p.is_absolute() and '\\' not in i.filename and str(p) == i.filename and all(x not in ('', '.', '..', '.git') for x in parts), 'unsafe path'
+              assert not stat.S_ISLNK(i.external_attr >> 16), 'symlink'
+              assert not any(x.startswith('.env') and x != '.env.example' for x in parts), 'runtime environment file'
+              assert not re.search(r'\.(?:pem|p12|key|sqlite3?|db)$', p.name, re.I), 'secret/database file'
+              assert parts[0] != 'imports' and i.filename != '.github/workflows/import-v188.yml', 'bootstrap collision'
+              b = z.read(i)
+              try:
+                  content = b.decode('utf-8')
+              except UnicodeDecodeError:
+                  content = None
+              if content is not None:
+                  assert not any(re.search(pat, content) for pat in patterns), 'secret-like value'
+              out = root.joinpath(*parts)
+              assert out.resolve().is_relative_to(root) and not out.is_symlink()
+              out.parent.mkdir(parents=True, exist_ok=True)
+              out.write_bytes(b)
+              executable = bool((i.external_attr >> 16) & 0o111)
+              out.chmod(0o755 if executable else 0o644)
+              sha = hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+              manifest[i.filename] = ['100755' if executable else '100644', sha]
+          temp = Path(os.environ['RUNNER_TEMP'])
+          (temp/'dr_import_paths').write_bytes(b'\0'.join(n.encode() for n in names)+b'\0')
+          (temp/'dr_import_manifest.json').write_text(json.dumps(manifest))
+          print('Validated 398 source paths and original byte hashes.')
+          PY
+          git rm -- imports/DR_Premium_v188_Full_Source.zip .github/workflows/import-v188.yml
+          git add -f --pathspec-from-file="$RUNNER_TEMP/dr_import_paths" --pathspec-file-nul
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          expected = json.loads((Path(os.environ['RUNNER_TEMP'])/'dr_import_manifest.json').read_text())
+          staged = {}
+          for row in subprocess.check_output(['git', 'ls-files', '-s', '-z']).split(b'\0'):
+              if not row:
+                  continue
+              info, path = row.split(b'\t', 1)
+              mode, sha, stage = info.decode().split()
+              assert stage == '0'
+              staged[path.decode()] = [mode, sha]
+          assert staged == expected, 'Staged tree does not exactly match approved source'
+          print('All 398 Git index modes and blob SHA-1 hashes verified.')
+          PY
+      - name: Build and verify
+        run: |
+          node scripts/build-admin.mjs
+          node --test tests/*.test.cjs
+          python3 tests/check-project-paths.py
+          node scripts/check-budgets.mjs
+          node scripts/build-preview.mjs
+          node scripts/prepare-mobile.mjs
+      - name: Commit only validated source to the import branch
+        run: |
+          git diff --exit-code
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import verified D-R v188 source"
+          git push origin HEAD:refs/heads/dot/import-v188
