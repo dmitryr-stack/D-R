@@ -33,8 +33,9 @@ test('Admin prototype has a dedicated workspace and no public admin rail',()=>{
  const html=read('pilot.html'), admin=html.split('<main id="pilot-editor"')[1].split('</main>')[0];
  assert.match(html,/<main id="pilot-editor" class="wrap" hidden>/);
  assert.doesNotMatch(html.split('<main id="pilot-editor"')[0],/href="\/admin\//);
- assert.match(admin,/<label>Benutzername<input name="demoUser" required/);
- assert.match(admin,/<label>PIN<input name="demoCode" type="password"/);
+ assert.match(admin,/id="local-open"[^>]*>Demo starten/);
+ assert.doesNotMatch(admin,/demoUser|demoCode|type="password"/);
+ assert.doesNotMatch(read('assets/pilot-demo-login.js'),/fetch\(|\/api\/test-admin/);
  assert.doesNotMatch(admin,/<input[^>]*(?:placeholder|value)=/);
  assert.doesNotMatch(admin,/Vor dem Start|Beim Termin zeigen|Abnahme/);
  assert.match(read('assets/pilot.css'),/\.pilot-admin-mode :is\(\.mast,#inhalt,footer,\.skip\)/);

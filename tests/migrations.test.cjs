@@ -1,0 +1,25 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {DatabaseSync}=require('node:sqlite');
+test('D1 migration order, tracked repeat and upgrade preserve config and history',()=>{
+ const dir=path.join(__dirname,'../drizzle'),names=fs.readdirSync(dir).filter(n=>n.endsWith('.sql')).sort();
+ assert.deepEqual(names.slice(0,4).map(n=>n.slice(0,4)),['0000','0001','0002','0003']);
+ assert.equal(new Set(names.map(n=>n.split('_')[0])).size,names.length);
+ const db=new DatabaseSync(':memory:');
+ // Simulate the documented D1 migration ledger, which applies only unapplied files.
+ db.exec('CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT UNIQUE,applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)');
+ const apply=list=>{for(const n of list){
+  if(db.prepare('SELECT 1 FROM d1_migrations WHERE name=?').get(n))continue;
+  db.exec('BEGIN');try{db.exec(fs.readFileSync(path.join(dir,n),'utf8'));db.prepare('INSERT INTO d1_migrations(name) VALUES(?)').run(n);db.exec('COMMIT');}catch(e){db.exec('ROLLBACK');throw e;}
+ }};
+ apply(names.slice(0,3));
+ db.prepare('INSERT INTO pilot_project_config(project,revision,data,updated_at) VALUES(?,?,?,?)').run('salon',1,'{"price":10}','sample');
+ apply(names);apply(names);
+ assert.deepEqual(db.prepare('SELECT name FROM d1_migrations ORDER BY id').all().map(r=>r.name),names);
+ assert.equal(db.prepare('SELECT revision FROM pilot_project_config WHERE project=?').get('salon').revision,1);
+ assert.equal(db.prepare('SELECT count(*) AS n FROM pilot_project_history WHERE project=?').get('salon').n,2);
+ assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='pilot_admin_login_attempt'").get());
+ db.close();
+});

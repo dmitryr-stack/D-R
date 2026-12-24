@@ -13,7 +13,7 @@ const db=new DatabaseSync(':memory:');
 for(const f of (await readdir(resolve(root,'drizzle'))).filter(x=>x.endsWith('.sql')).sort())db.exec(await readFile(resolve(root,'drizzle',f),'utf8'));
 const base=resolve(root,'dist/client');
 const type={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.ico':'image/x-icon'};
-const env={DR_PILOT_OWNER_EMAIL:'preview@example.test',DR_ADMIN_LIVE_PIN:'0000',DB:{prepare:q=>({bind:(...args)=>({first:async()=>db.prepare(q).get(...args)??null,run:async()=>db.prepare(q).run(...args),all:async()=>({results:db.prepare(q).all(...args)})})})},ASSETS:{async fetch(req){
+const env={DR_ADMIN_AUTH_MODE:'sites-ingress',DR_PILOT_OWNER_EMAIL:'preview@example.test',DR_ADMIN_LIVE_PIN:'0000',DB:{prepare:q=>({bind:(...args)=>({first:async()=>db.prepare(q).get(...args)??null,run:async()=>db.prepare(q).run(...args),all:async()=>({results:db.prepare(q).all(...args)})})})},ASSETS:{async fetch(req){
  const url=new URL(req.url);
  let file=resolve(base,'.'+decodeURIComponent(url.pathname));
  if(file!==base&&!file.startsWith(base+sep))return new Response('Not found',{status:404});

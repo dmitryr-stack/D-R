@@ -6,7 +6,7 @@ const worker=import('../dist/server/index.js').then(m=>m.default);
 const origin='https://dr-design-preview.courageousbowl3.chatgpt.site';
 function setup(){
  const sqlite=new DatabaseSync(':memory:');for(const f of ['0000_pilot_project_config.sql','0001_pilot_admin_session.sql','0002_pilot_project_history.sql','0003_pilot_admin_attempts.sql'])sqlite.exec(fs.readFileSync(require('node:path').join(__dirname,'../drizzle/'+f),'utf8'));
- return {DR_PILOT_DEMO_PIN:'0000',DR_PILOT_OWNER_EMAIL:'owner@example.test',DR_ADMIN_SALON_EMAIL:'salon@example.test',DB:{prepare:q=>({bind:(...args)=>({first:async()=>sqlite.prepare(q).get(...args)??null,run:async()=>sqlite.prepare(q).run(...args),all:async()=>({results:sqlite.prepare(q).all(...args)})})})},ASSETS:{fetch:async()=>new Response('public baseline')}};
+ return {DR_ADMIN_AUTH_MODE:'sites-ingress',DR_SITE_ORIGIN:origin,DR_ADMIN_LIVE_PIN:'0000',DR_PILOT_OWNER_EMAIL:'owner@example.test',DR_ADMIN_SALON_EMAIL:'salon@example.test',DB:{prepare:q=>({bind:(...args)=>({first:async()=>sqlite.prepare(q).get(...args)??null,run:async()=>sqlite.prepare(q).run(...args),all:async()=>({results:sqlite.prepare(q).all(...args)})})})},ASSETS:{fetch:async()=>new Response('public baseline')}};
 }
 const real={who:'owner@example.test',id:'actor-owner'}, unrelated={who:'other@example.test',id:'actor-other'}, salon={who:'salon@example.test',id:'actor-salon'};
 function req(path,{actor,method='GET',body,site=origin,cookie}={}){
@@ -33,7 +33,7 @@ test('Authoritative updates persist; writes have scope, origin and revision chec
  assert.equal((await w.fetch(req(path,{method:'POST',body:pin}),e)).status,403);
  assert.equal((await w.fetch(req(path,{method:'POST',body:pin,actor:unrelated}),e)).status,403);
  const demo=await w.fetch(req('/api/test-admin',{method:'POST',body:pin}),e);
- assert.deepEqual(await demo.json(),{localOnly:true});assert.equal(demo.headers.get('set-cookie'),null);
+ assert.equal(demo.status,404);assert.equal(demo.headers.get('set-cookie'),null);
  async function login(actor){const r=await w.fetch(req(path,{actor,method:'POST',body:pin}),e);assert.equal(r.status,303);assert.match(r.headers.get('Set-Cookie'),/HttpOnly; SameSite=Strict/);return r.headers.get('Set-Cookie').split(';')[0];}
  const cookie=await login(salon),ownerCookie=await login(real);
  assert.equal((await w.fetch(req(path,{actor:salon,method:'POST',body:form}),e)).status,401);
