@@ -1,0 +1,43 @@
+from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urljoin,urlparse
+import json,re
+root=Path('dist')
+class Parse(HTMLParser):
+ def __init__(self):super().__init__();self.urls=[]
+ def handle_starttag(self,t,attrs):
+  for k,v in attrs:
+   if v and k in ('href','src','poster'):self.urls.append(v)
+   if v and k=='srcset':self.urls.extend(x.strip().split()[0] for x in v.split(','))
+def check(path,v):
+ if v.startswith(('#','data:','mailto:','tel:')):return
+ u=urlparse(urljoin('https://local.test/'+path.relative_to(root).as_posix(),v))
+ if u.netloc!='local.test':return
+ t=root/u.path.lstrip('/')
+ if t.is_dir():t=t/'index.html'
+ assert t.exists(),(str(path),v,str(t))
+for key in ('baederguide','the-salon','freshbites','belegungsplan','dance4you'):
+ assert (root/key/'index.html').exists()
+ for p in (root/key).rglob('*.html'):
+  h=Parse();h.feed(p.read_text())
+  for link in h.urls:check(p,link)
+  assert 'dr-return-mark' in p.read_text() or key=='baederguide',p
+ for p in (root/key).rglob('*.webmanifest'):
+  d=json.loads(p.read_text())
+  for v in [d.get('start_url','./'),*[x['src'] for x in d.get('icons',[])]]:check(p,v)
+# The public gallery itself must also resolve new device previews and deep links.
+main=root/'index.html'
+page=Parse();page.feed(main.read_text())
+for link in page.urls:
+ check(main,link)
+ u=urlparse(urljoin('https://local.test/index.html',link))
+ if u.netloc=='local.test' and u.path!='/index.html' and u.fragment:
+  target=root/u.path.lstrip('/')
+  if target.is_dir():target=target/'index.html'
+  if u.path=='/baederguide/' and u.fragment in ('home','therme','rhein'):
+   # BGK is a hash-routed app; verify the declared routes rather than static IDs.
+   app=(root/'baederguide/app.js').read_text()
+   assert 'function pageFunctions(){return {home,' in app and '^(therme|rhein)' in app
+   continue
+  if target.suffix=='.html':assert re.search(r'\bid=[\"\']'+re.escape(u.fragment)+r'[\"\']',target.read_text()),(link,target)
+print('All gallery links, device assets, internal projects, app pages and manifests resolve')

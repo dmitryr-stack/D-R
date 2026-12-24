@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="470" viewBox="0 0 1600 470">
+<defs><linearGradient id="t" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#7cd5ec" stop-opacity=".04"/><stop offset=".47" stop-color="#a8e7f2" stop-opacity=".26"/><stop offset="1" stop-color="#67e0ce" stop-opacity=".07"/></linearGradient><path id="wave" d="M-70 236C131 110 267 117 468 203S751 356 975 276s340-275 691-94"/></defs>
+<g fill="none" stroke="url(#t)" stroke-width="1.25">
+<use href="#wave" y="-75" opacity=".22"/><use href="#wave" y="-57" opacity=".29"/><use href="#wave" y="-38" opacity=".36"/><use href="#wave" y="-18" opacity=".46"/><use href="#wave"/><use href="#wave" y="21"/><use href="#wave" y="43"/><use href="#wave" y="66"/><use href="#wave" y="90"/><use href="#wave" y="115"/><use href="#wave" y="141"/><use href="#wave" y="168"/>
+</g></svg>

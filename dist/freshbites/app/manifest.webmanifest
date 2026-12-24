@@ -1,0 +1,15 @@
+{
+  "id":"/freshbites/app/",
+  "name":"Freshbites & Coffee · Unabhängige Demo",
+  "short_name":"Freshbites Demo",
+  "lang":"de",
+  "scope":"/freshbites/app/",
+  "start_url":"/freshbites/app/#start",
+  "display":"standalone",
+  "theme_color":"#fcf8ed",
+  "background_color":"#fcf8ed",
+  "icons":[
+    {"src":"/freshbites/assets/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/freshbites/assets/icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

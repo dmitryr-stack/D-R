@@ -1,0 +1,13 @@
+/dist/client/
+/dist/server/
+/dist/.openai/
+/mobile/www/
+/mobile/node_modules/
+
+/preview/
+
+/.env
+/.env.*
+!/.env.example
+*.sqlite
+*.sqlite3

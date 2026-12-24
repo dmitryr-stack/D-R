@@ -1,0 +1,15 @@
+'use strict';
+const version='dr-dance4you-188-premium',base='/dance4you/';
+const files=['/assets/app-scale.css?v=3','/assets/app-scale.js?v=3','/assets/project-admin.css?v=13','/assets/project-admin.js?v=20','/assets/return-swipe.js?v=3',base,base+'app/',base+'dance.css?v=5',base+'dance-data.js?v=2',base+'dance-i18n.js?v=1',base+'dance.js?v=8',base+'mark.svg',base+'studio.webp',base+'manifest.webmanifest',base+'icon-192.png',base+'icon-512.png','/project-scroll.js?v=3'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dr-dance4you-')&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+ const u=new URL(e.request.url);
+ if(e.request.method!=='GET'||u.origin!==location.origin)return;
+ const path=u.pathname.replace(/\/index\.html$/,'/');
+ if(e.request.mode==='navigate'&&[base,base+'app/'].includes(path)){
+  const fallback=async()=>await (await caches.open(version)).match(path)||Response.error();
+  e.respondWith(fetch(e.request).then(r=>r.status>=500?fallback():r).catch(fallback));return;
+ }
+ if(files.includes(u.pathname+u.search))e.respondWith(caches.open(version).then(c=>c.match(e.request).then(hit=>hit||fetch(e.request))));
+});

@@ -1,0 +1,11 @@
+'use strict';
+const cacheName='dr-freshbites-draft-v188-premium';
+const items=['/assets/app-scale.css?v=3','/assets/app-scale.js?v=3','/assets/project-admin.css?v=13','/assets/project-admin.js?v=20','/assets/return-swipe.js?v=3','/freshbites/assets/icon-512.png','/project-scroll.js?v=3','/freshbites/dr-return.css?v=6','/freshbites/app/','/freshbites/fresh.css?v=12','/freshbites/fresh.js?v=11','/freshbites/assets/hero.webp','/freshbites/assets/mark.svg','/freshbites/assets/icon-192.png','/freshbites/app/manifest.webmanifest'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(items)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dr-freshbites-draft-')&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+ const u=new URL(e.request.url),key=u.pathname+u.search;
+ if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
+ if(e.request.mode==='navigate'&&u.pathname.replace(/\/index\.html$/,'/')==='/freshbites/app/'){const fallback=async()=>await (await caches.open(cacheName)).match('/freshbites/app/')||Response.error();e.respondWith(fetch(e.request).then(r=>r.status>=500?fallback():r).catch(fallback));return;}
+ if(items.includes(key))e.respondWith(caches.open(cacheName).then(c=>c.match(key)).then(r=>r||fetch(e.request)));
+});

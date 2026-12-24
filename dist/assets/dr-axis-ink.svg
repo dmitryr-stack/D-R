@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 266 112" role="img" aria-labelledby="dr-title">
+ <title id="dr-title">D | R</title>
+ <defs>
+  <linearGradient id="silver" x1="13" y1="18" x2="221" y2="122" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#162235"/><stop offset=".46" stop-color="#253850"/><stop offset="1" stop-color="#344e6a"/>
+  </linearGradient>
+  <linearGradient id="axis" x1="0" y1="5" x2="0" y2="107" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#435b74"/><stop offset=".43" stop-color="#283a50"/><stop offset="1" stop-color="#64778a"/>
+  </linearGradient>
+ </defs>
+ <g fill="url(#silver)" fill-rule="evenodd">
+  <path d="M22 18h25c26 0 43 15 43 38S73 94 47 94H22V18Zm12 11v54h13c19 0 31-10 31-27S66 29 47 29H34Z"/>
+  <path d="M177 18h34c17 0 27 9 27 23 0 11-7 19-17 22l23 31h-15l-22-29h-18v29h-12V18Zm12 11v25h21c10 0 16-5 16-13s-6-12-16-12h-21Z"/>
+ </g>
+ <path d="M133 8v96" stroke="url(#axis)" stroke-width="2.6"/>
+</svg>

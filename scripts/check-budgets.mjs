@@ -1,0 +1,30 @@
+// Reproducible *estimated* initial HTML, directly referenced JS/CSS and preloaded font budget.
+// This is an asset-size regression gate, not network speed, Lighthouse, or runtime metrics.
+import {readFile} from 'node:fs/promises';
+import {resolve,dirname,extname} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {gzipSync} from 'node:zlib';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
+export const budgets=Object.freeze({'/':140,'/baederguide/':180,'/belegungsplan/':50,'/the-salon/':45,'/the-salon/app/':45,'/freshbites/':45,'/freshbites/app/':45,'/dance4you/':45,'/dance4you/app/':45});
+export function routeAssets(html,route){
+ const files=new Set([resolve(root,'.'+route,'index.html')]);
+ for(const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)){
+  const url=new URL(match[1],'https://dr.local'+route);
+  if(url.origin!=='https://dr.local'||!['.css','.js','.mjs','.woff','.woff2'].includes(extname(url.pathname)))continue;
+  files.add(resolve(root,'.'+url.pathname));
+ }
+ return [...files];
+}
+export async function inspectBudget(route){
+ const html=await readFile(resolve(root,'.'+route,'index.html'),'utf8');
+ let bytes=0,raw=0;const files=routeAssets(html,route);
+ for(const path of files){
+  const data=await readFile(path);raw+=data.length;
+  bytes+=['.js','.mjs','.css','.html'].includes(extname(path))?gzipSync(data,{level:9}).length:data.length;
+ }
+ return {route,files:files.length,kib:Math.round(bytes/1024*10)/10,rawKib:Math.round(raw/1024*10)/10,budget:budgets[route],pass:bytes<=budgets[route]*1024};
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+ let ok=true;for(const route of Object.keys(budgets)){const r=await inspectBudget(route);console.log(`${r.pass?'PASS':'FAIL'} ${r.route.padEnd(21)} ${r.kib.toFixed(1)} / ${r.budget} KiB (${r.files} files)`);ok&&=r.pass;}
+ if(!ok)process.exitCode=1;
+}

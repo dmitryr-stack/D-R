@@ -1,0 +1,270 @@
+@font-face{font-display:swap;font-family:'M';font-weight:200 800;src:url(manrope-latin.8c2def024c.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2199}
+@font-face{font-display:swap;font-family:'M';font-weight:200 800;src:url(manrope-extended.2f73351190.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-display:swap;font-family:'M';font-weight:200 800;src:url(manrope-cyrillic.447c49583b.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-display:swap;font-family:'S';font-weight:200 800;src:url(space-latin.0640890476.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC}
+*{box-sizing:border-box}
+body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font:500 1rem/1.48 M,system-ui,sans-serif;background:var(--paper);color:var(--ink);--round:12px}
+.happyfit{--paper:#111410;--ink:#f4f6ed;--soft:#22261e;--muted:#c0c6b8;--edge:#3b4035;--accent:#d4fc57;--on:#13160f;--slice:0%;--round:7px;--head:S,M,sans-serif}
+.sukanya{--paper:#f9f3ea;--ink:#472b21;--soft:#efe2d0;--muted:#765747;--edge:#d9c6af;--accent:#784328;--on:#fff9ed;--slice:-103%;--head:Georgia,serif;--round:18px}
+.hofliebe{--paper:#fbfbf1;--ink:#153f29;--soft:#eaf1de;--muted:#48644e;--edge:#ccdac8;--accent:#195838;--on:white;--slice:-205%;--head:S,M,sans-serif}
+#app{max-width:1220px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+a{color:inherit;text-underline-offset:4px}
+button,input,textarea,select{font:inherit;font-weight:680;min-width:0;color:inherit;background:var(--paper);border:1px solid var(--edge);border-radius:var(--round);min-height:44px;padding:9px 14px}
+button,select,summary{cursor:pointer}
+button{font-size:.92rem;transition:background .15s,transform .15s}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:active{transform:scale(.97)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #4693e6;outline-offset:2px}
+button[aria-pressed=true],.accent{background:var(--accent);border-color:transparent;color:var(--on)}
+button:disabled{opacity:.42;cursor:default}
+strong,b{font-weight:770}
+select,label,input,textarea{width:100%;display:block}
+label,input,textarea{margin-top:12px}
+header,.brand,.lang,nav,.options,.row,footer,.service{display:flex;align-items:center;gap:10px}
+header,.row,.service,footer{justify-content:space-between}
+header{height:66px}
+.brand{font:700 1rem S,M,sans-serif;letter-spacing:.06em}
+.brand span{color:var(--muted);font:640 .875rem M,sans-serif;text-transform:uppercase;letter-spacing:.1em}
+.brand img{width:35px;border-radius:10px}
+.lang{gap:2px}
+.lang button{border:0;min-width:44px;padding:6px;background:none;color:var(--muted)}
+.lang [aria-pressed=true]{background:var(--soft);color:var(--ink)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.metric{font-family:var(--head);letter-spacing:-.04em;line-height:1.08}
+h1{font-size:clamp(3.2rem,7.3vw,6.6rem);margin:7px 0 15px}
+.happyfit h1{font-style:italic;text-transform:uppercase;color:var(--accent);font-weight:800}
+.sukanya :is(h1,h2,h3,.metric){font-weight:400}
+.hofliebe h1{color:#fff5ce}
+nav{margin:18px 0 0;gap:6px;position:sticky;top:0;background:var(--paper);padding:6px 0;z-index:2}
+nav button{flex:1;min-height:50px;font-size:1rem}
+.warning{font-size:.875rem;margin:5px 0 19px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start}
+section,aside{min-width:0;overflow-wrap:anywhere}
+aside{background:var(--soft);border-radius:var(--round);padding:clamp(18px,3vw,32px);position:sticky;top:78px}
+h2{font-size:clamp(1.7rem,3vw,2.2rem);margin-bottom:20px}
+h3{font-size:1.4rem;margin-bottom:16px}
+strong.metric{font-size:2.55rem;display:block;margin:10px 0}
+p{margin:10px 0 14px}
+p,small,footer{color:var(--muted)}
+small{display:block;font-size:.875rem;margin-top:3px}
+.row{border-bottom:1px solid var(--edge);padding:14px 0}
+.compact{padding:7px 0;font-size:.9rem}
+.row .options{flex-wrap:nowrap;gap:6px;margin:0}
+.row button{flex:none}
+.row strong{white-space:nowrap}
+.row .options button{min-width:42px;padding:8px}
+.options{margin:16px 0;flex-wrap:wrap;gap:6px}
+.options button{flex:1 0 auto;padding-inline:10px}
+.dates{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.dates button{display:grid;justify-items:center;gap:3px;padding:9px 2px;font-size:.875rem}
+.dates span{text-transform:capitalize}
+.service{width:100%;padding:16px;text-align:left;margin:8px 0;font-size:1rem;gap:6px}
+.service[aria-pressed=true] small{color:inherit}
+.sukanya .service small,.service strong{white-space:nowrap}
+.full{width:100%;margin-top:16px}
+hr{margin:24px 0;border:none;border-top:1px solid var(--edge)}
+progress{width:100%;accent-color:var(--accent)}
+.voucher{padding:24px 18px;background:#fff8eb;border:1px solid #c0a682;outline:1px solid #c0a682;outline-offset:-7px;text-align:center}
+.voucher h2{margin:24px 0;font-style:italic}
+#greeting{white-space:pre-wrap}
+.low small{color:#9e3b18;font-weight:750}
+.route{font-size:.94rem;display:inline-block;font-weight:720;padding:10px 0}
+footer{padding:18px 0 30px;border-top:1px solid var(--edge);flex-wrap:wrap;margin-top:32px;font-size:.875rem}
+footer details[open]{width:100%}
+#notice:not(:empty){position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:13px 22px;background:var(--ink);color:var(--paper);border-radius:var(--round);text-align:center;z-index:5;min-width:min(86%,330px);box-shadow:0 6px 28px #0003}
+@media(max-width:760px){
+ #app{padding:0 14px}
+ header{height:55px}
+ h1{font-size:clamp(2.35rem,11vw,4.5rem);margin:7px 0}
+ nav{margin-top:7px;gap:4px}
+ nav button{font-size:clamp(.82rem,3.7vw,1rem);padding:6px 2px;min-height:45px}
+ .layout{display:flex;flex-direction:column;gap:18px}
+ section,aside{width:100%;position:static}
+ h2{margin-bottom:12px}
+ .warning{font-size:.82rem;margin-bottom:13px}
+ .row{padding-block:10px}
+ .row .options button{min-width:40px}
+ .service{padding:11px 10px}
+ .hofliebe .layout:has(.service) aside{order:-1}
+ .hofliebe .layout:has(.service) .compact{display:none}
+ .hofliebe .layout:has(.service) aside .full{display:none}
+ .hofliebe .layout:has(.service) aside h3{margin:0 0 4px}
+ .hofliebe .layout:has(.service) aside .route{display:block;padding-bottom:0}
+ .sukanya .service{font-size:.95rem}
+ .dates{gap:4px}
+ .options button{padding-inline:8px}
+}
+@media(max-width:365px){
+ #app{padding:0 10px}
+ .brand{gap:5px;font-size:.875rem}
+ .brand img{width:28px}
+ .lang button{min-width:39px}
+ .row .options{gap:3px}
+ .dates button{font-size:.8rem}
+ .sukanya .service{font-size:.875rem}
+ .service small{font-size:.8rem}
+}
+@media print{
+ body.sukanya:has(.voucher) .layout{display:block}
+ aside{position:static}
+}
+.layout{scroll-margin-top:106px}
+aside .route{display:block;width:fit-content;margin-bottom:8px}
+.hofliebe section .row+button{margin-top:16px}
+
+/* Each destination has a separate visual identity and a shared compact planner. */
+[hidden]{display:none!important}
+:root{scroll-padding-top:82px}
+#home,#desk{scroll-margin-top:-82px}
+#app{max-width:1450px;padding-inline:clamp(24px,6vw,88px)}
+svg{width:24px;height:24px;flex:none}
+header{height:88px;border-bottom:1px solid var(--edge)}
+.brand{font:800 1.55rem/1 var(--head);letter-spacing:-.05em;text-decoration:none}
+.brand img{width:40px;height:auto}
+.happyfit .brand{font-style:italic;text-transform:uppercase}
+.sukanya .brand{font-weight:500;letter-spacing:.02em}
+.hofliebe .brand{font-family:Georgia,serif;letter-spacing:-.06em}
+.head-links{display:flex;align-items:center;gap:32px;margin-left:auto;margin-right:4vw}
+.head-links a{text-decoration:none;font-size:.95rem;font-weight:700}
+.head-links a:hover{text-decoration:underline}
+.lang button{font-size:.875rem;min-height:42px}
+.lang button[aria-pressed=true]{color:var(--on);background:var(--accent)}
+.cover{position:relative;display:grid;grid-template-columns:1.04fr 1fr;align-items:center;isolation:isolate}
+.cover-copy{position:relative;z-index:1;min-width:0;padding:40px 0}
+.cover h1{font-size:clamp(3.2rem,6.45vw,6.2rem);line-height:1;letter-spacing:-.065em;margin:24px 0}
+.cover h1 em{display:block;color:var(--accent)}
+.cover p{font-size:clamp(1rem,1.3vw,1.2rem);max-width:38ch;line-height:1.6;text-wrap:pretty;padding-right:25px}
+.overline,.hours{display:flex;gap:12px;align-items:center;font-size:.83rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.overline:before{content:'';width:30px;height:2px;background:var(--accent)}
+.hours{margin-top:30px;font-size:.875rem;letter-spacing:.04em;text-transform:none;color:var(--muted)}
+.hours svg{width:20px;height:20px}
+.cover-actions{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:30px}
+.cover-actions button{min-height:52px;font-size:1rem}
+.cover-actions .accent{padding-inline:26px}
+.cover-actions .quiet{border:0;background:transparent;padding-inline:0;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--muted)}
+.scene{position:relative;align-self:stretch}
+.scene img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.happyfit{--paper:#0e100f;--soft:#1a1e1b;--round:5px}
+.happyfit .cover{min-height:clamp(535px,44vw,680px);grid-template-columns:58% 42%}
+.happyfit .cover h1{color:var(--ink);font-weight:800;line-height:.98;font-size:clamp(3.4rem,6.35vw,6.1rem)}
+.happyfit .scene{position:absolute;inset:0 0 0 39%;z-index:-1}
+.happyfit .scene img{object-position:center 16%}
+.happyfit .scene:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--paper),transparent 42%),linear-gradient(0deg,#0e100f80,transparent 35%)}
+.happyfit .overline{color:var(--accent)}
+.happyfit .accent{font-weight:800}
+.sukanya{--paper:#faf6ee;--ink:#463421;--accent:#764528;--soft:#f1e7d8;--round:15px}
+.sukanya .cover{padding:42px 3.4% 34px;grid-template-columns:54% 46%;min-height:clamp(580px,47vw,710px)}
+.sukanya .scene img{border-radius:49% 49% 3px 3px / 41% 41% 3px 3px;object-position:center 52%}
+.sukanya .scene:before{content:'';position:absolute;inset:-10px;border:1px solid #b39874;border-radius:49% 49% 4px 4px / 41% 41% 4px 4px}
+.sukanya .cover h1{letter-spacing:-.055em;font-size:clamp(3.6rem,6.2vw,6.5rem);line-height:.98}
+.sukanya .cover h1 em{color:#946338}
+.sukanya .cover-actions .accent,.hofliebe .cover-actions .accent{border-radius:60px}
+.bloom,.farm-mark{position:absolute;display:grid;place-items:center;left:-42px;bottom:10%;width:92px;height:92px;border-radius:50%;background:#dfc89f;color:#5a3c29}
+.bloom svg{width:54%;height:54%;stroke-width:.8}
+.hofliebe{--paper:#fbf9ed;--soft:#e9efdc;--head:Georgia,serif;--accent:#165635;--round:13px}
+.hofliebe .cover{grid-template-columns:53% 47%;min-height:clamp(550px,43vw,680px);margin:28px 0 12px}
+.hofliebe .scene img{border-radius:14px 100px 14px 14px}
+.hofliebe .cover h1{color:#17472e;font-size:clamp(3.25rem,5.6vw,5.6rem);line-height:1.05;font-weight:700}
+.hofliebe .cover h1 em{color:#af431d;font-weight:500}
+.farm-mark{bottom:auto;top:8%;color:#214325;background:#ffda69;font-size:.73rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;line-height:1.2;transform:rotate(-11deg);width:116px;height:116px;padding:17px 0;outline:1px dashed #6e6f34;outline-offset:-7px}
+.farm-mark strong{font:800 2rem/1 S,M,sans-serif;letter-spacing:-.05em}
+nav{z-index:4;padding:12px 0;gap:10px;border-top:1px solid var(--edge);margin-top:12px}
+nav button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px}
+nav svg{width:21px;height:21px}
+.warning{display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.warning b{color:var(--ink);text-transform:uppercase;font-size:.72rem;letter-spacing:.06em;border-right:1px solid var(--edge);padding-right:10px}
+.layout{min-height:285px}
+.layout section h2{margin-top:4px}
+.layout aside{top:85px}
+.happyfit .layout aside{border-top:3px solid var(--accent)}
+.sukanya .layout aside{border-radius:0 38px 0 38px}
+.hofliebe .layout aside{border-radius:24px}
+select{appearance:none;padding-right:38px;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 21px) 51%,calc(100% - 15px) 51%;background-size:6px 6px;background-repeat:no-repeat;text-overflow:ellipsis}
+#find{margin:12px 0}
+input[type=search]{font-weight:500}
+#clock{font:700 2.5rem/1.2 S,M,sans-serif;font-variant-numeric:tabular-nums;color:var(--accent)}
+.visit-block{margin-top:60px;padding:55px 0 32px;border-top:1px solid var(--edge);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(25px,6vw,90px)}
+.visit-block .overline{margin:0 0 20px}
+.visit-block h2{margin-bottom:16px}
+.destinations,.channels{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
+.channels{margin-top:16px}
+.channels a,.contact-link,.visit-block .route{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:.94rem;font-weight:700}
+.channels svg{width:18px}
+.visit-block a:hover,footer a:hover{text-decoration-thickness:2px}
+#faq details{border-bottom:1px solid var(--edge)}
+#faq summary{list-style:none;padding:17px 0;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary:after{content:'+';font-size:1.3rem}
+#faq details[open] summary:after{content:'−'}
+#faq p{margin:0 0 22px}
+aside .contact-link{margin-top:10px}
+footer small{width:100%;font-size:.8rem}
+footer{padding-bottom:32px}
+#notice:not(:empty){bottom:calc(25px + env(safe-area-inset-bottom))}
+@media(min-width:761px) and (max-width:1040px){
+ .cover .cover-copy{padding:35px 0}
+ .cover-actions{flex-direction:column;align-items:start;gap:0}
+ .cover p{max-width:90%}
+ .hofliebe .scene{margin-left:20px}
+ .farm-mark{left:-36px;top:4%;width:90px;height:90px;font-size:.6rem}
+ .sukanya .cover{grid-template-columns:56% 44%;padding-inline:1%}
+ .sukanya .cover-copy{padding-right:32px}
+ .bloom{width:64px;height:64px;left:-26px}
+ .layout{grid-template-columns:1.25fr 1fr;gap:24px}
+}
+@media(max-width:760px){
+ :root{scroll-padding-top:70px}
+ #home,#desk{scroll-margin-top:-70px}
+ #app{padding-inline:clamp(14px,4.4vw,27px)}
+ header{height:65px;gap:5px}
+ .brand{font-size:1.18rem;gap:7px}
+ .brand img{width:32px}
+ .head-links{display:none}
+ .lang button{min-width:37px;min-height:39px;font-size:.82rem}
+ .cover p{font-size:1rem;line-height:1.43;padding:0;max-width:42ch}
+ .cover .overline{font-size:.72rem;gap:8px}
+ .overline:before{width:20px}
+ .cover-actions{margin-top:18px;gap:8px 14px}
+ .cover-actions button{font-size:.9rem;min-height:46px}
+ .cover-actions .accent{padding-inline:17px}
+ .hours{margin-top:15px;font-size:.82rem;gap:8px}
+ .cover .cover-copy{padding:0}
+ .happyfit .cover{min-height:0;display:block;padding:clamp(158px,47vw,280px) 0 17px}
+ .happyfit .scene{inset:0 calc(-1 * clamp(14px,4.4vw,27px)) auto;height:clamp(300px,89vw,530px)}
+ .happyfit .scene img{object-position:50% 24%}
+ .happyfit .scene:after{background:linear-gradient(0deg,var(--paper) 0%,#0e100fee 12%,#0e100f65 44%,transparent 74%),linear-gradient(90deg,#0e100f60,transparent)}
+ .happyfit .cover h1{font-size:clamp(2.5rem,11.3vw,4.7rem);margin:13px 0}
+ .sukanya .cover,.hofliebe .cover{display:flex;flex-direction:column-reverse;align-items:stretch;min-height:0;margin:0;padding:0}
+ .sukanya .scene,.hofliebe .scene{height:clamp(190px,55vw,330px);margin:20px 0}
+ .sukanya .scene{margin:22px 10px 20px}
+ .sukanya .scene img,.sukanya .scene:before{border-radius:50% 50% 2px 2px / 66% 66% 2px 2px}
+ .sukanya .scene:before{inset:-6px}
+ .bloom{width:58px;height:58px;left:auto;right:-11px;bottom:-13px}
+ .sukanya .cover h1,.hofliebe .cover h1{font-size:clamp(2.35rem,9.45vw,4rem);margin:11px 0}
+ .sukanya .cover h1 em,.hofliebe .cover h1 em{display:inline}
+ .sukanya .cover-copy,.hofliebe .cover-copy{padding-bottom:10px}
+ .hofliebe .scene img{border-radius:12px 50px 12px 12px}
+ .farm-mark{width:86px;height:86px;left:auto;right:9px;top:auto;bottom:-18px;font-size:.58rem;padding:13px 0;transform:rotate(9deg)}
+ .farm-mark strong{font-size:1.6rem}
+ nav{gap:4px;padding-block:6px}
+ nav button{gap:3px;flex-direction:column;min-height:58px;border-radius:9px;font-size:clamp(.77rem,3.55vw,.97rem);line-height:1.12}
+ nav svg{width:20px;height:20px}
+ nav span{overflow-wrap:anywhere}
+ .layout aside{position:static}
+ .warning{font-size:.8rem;margin:6px 0 19px}
+ .visit-block{display:block;margin-top:32px;padding:28px 0 0}
+ .visit-block section+section{margin-top:32px}
+ .channels{gap:0 12px}
+ .channels a,.contact-link{font-size:.9rem}
+ footer{margin-top:25px}
+ .row>*{min-width:0}
+ .row .options{flex-shrink:0}
+ .row .options button{min-width:36px}
+ .row .options .set{min-width:36px}
+ .hofliebe nav button:nth-child(2){flex:1.33}
+}
+@media(max-width:355px){.brand img{width:26px}.lang button{min-width:33px}.cover-actions button{font-size:.84rem}.cover-actions .accent{padding-inline:12px}.cover-actions{gap:4px 11px}.row button{padding-inline:8px}}
+@media print{
+ body.sukanya:has(.voucher) :is(header,.cover,nav,footer,.warning,section,button,h3,.visit-block){display:none}
+ body.sukanya:has(.voucher) aside{position:static}
+}

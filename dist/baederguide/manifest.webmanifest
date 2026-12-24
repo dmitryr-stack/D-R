@@ -1,0 +1,1 @@
+{"name":"BGK · BäderGuide Konstanz","short_name":"BGK","id":"./","start_url":"./?view=app","display":"standalone","theme_color":"#07344d","background_color":"#07344d","icons":[{"src":"bgk-icon-192.png","sizes":"192x192","type":"image/png"},{"src":"bgk-icon.png","sizes":"512x512","type":"image/png"}],"scope":"./"}

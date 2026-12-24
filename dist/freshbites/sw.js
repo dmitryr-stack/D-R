@@ -1,0 +1,34 @@
+'use strict';
+// Only public static files. No API responses, accounts or submitted forms.
+const prefix='dr-freshbites-public-', version=prefix+'188';
+const pages=["/freshbites/"];
+const files=[
+  "/assets/app-scale.css?v=3",
+  "/assets/app-scale.js?v=3",
+  "/assets/project-admin.css?v=13",
+  "/assets/project-admin.js?v=20",
+  "/assets/return-swipe.js?v=3",
+  "/freshbites/assets/hero.webp",
+  "/freshbites/assets/icon-192.png",
+  "/freshbites/assets/mark.svg",
+  "/freshbites/dr-return.css?v=6",
+  "/freshbites/fresh.css?v=12",
+  "/freshbites/fresh.js?v=11"
+];
+self.addEventListener('install',event=>event.waitUntil(
+ caches.open(version).then(cache=>cache.addAll([...pages,...files])).then(()=>self.skipWaiting())
+));
+self.addEventListener('activate',event=>event.waitUntil(
+ caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())
+));
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url);
+ if(req.method!=='GET'||u.origin!==self.location.origin)return;
+ const path=u.pathname.replace(/\/index\.html$/,'/');
+ if(req.mode==='navigate'&&pages.includes(path)){
+  const fallback=async()=>await (await caches.open(version)).match(path)||Response.error();
+  event.respondWith(fetch(req).then(r=>r.status>=500?fallback():r).catch(fallback));
+ }else if(files.includes(u.pathname+u.search)){
+  event.respondWith(caches.open(version).then(async cache=>await cache.match(req)||fetch(req)));
+ }
+});

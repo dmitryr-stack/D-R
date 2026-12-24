@@ -1,0 +1,135 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const root=path.join(__dirname,'../dist/freshbites');
+const drafts=require(path.join(root,'fresh.js'));
+const {specialKey,extraKey}=drafts;
+const live={bowl:'Saison-Bowl',extra:'Avocado',base:12,extraPrice:2,available:'Verfügbar'};
+const selection={base:'Quinoa',protein:specialKey,extras:['Gurke',extraKey],dressing:'Balsamico'};
+test('Fresh draft validates stable ingredients and stores the live offer snapshot',()=>{
+ const saved=drafts.makeDraft(selection,live);
+ assert.deepEqual(drafts.parse(JSON.stringify(saved)),saved);
+ assert.deepEqual(saved.offer,{bowl:live.bowl,extra:live.extra,base:12,extraPrice:2});
+ assert.equal(drafts.parse('{'),null);
+ assert.equal(drafts.parse(JSON.stringify({...selection,base:'Unknown'})),null);
+ const regular={...selection,protein:'Veggy',extras:['Gurke','Gurke','unknown','Karotte','Avocado','Kichererbsen',extraKey]};
+ assert.deepEqual(drafts.parse(JSON.stringify(regular)).extras,['Gurke','Karotte','Avocado']);
+});
+test('Fresh legacy live draft has no trusted offer identity, a renamed bowl or extra is not reused',()=>{
+ const old=drafts.parse(JSON.stringify(selection));
+ assert.equal(old.offer,null);
+ assert.equal(drafts.sameOffer(old.offer,drafts.snapshot(live)),false);
+ assert.equal(drafts.sameOffer(drafts.snapshot(live),drafts.snapshot({...live,base:15})),true);
+ assert.equal(drafts.sameOffer(drafts.snapshot(live),drafts.snapshot({...live,bowl:'Andere Bowl'})),false);
+ assert.equal(drafts.sameExtra(drafts.snapshot(live),drafts.snapshot({...live,extra:'Feta'})),false);
+});
+// Exercise the actual browser script using a DOM/event model; no external calls,
+// account credentials or customer orders are needed for these regressions.
+function run(saved,initialLanguage='de'){
+ const inputs=[],cards=[],filters=[],nodes=new Map(),storage=new Map();
+ const hooks={},formHooks={},callbacks={},session=new Map(),history=[],events=[],copies=[],window={drWatchProject(fn){callbacks.live=fn}};
+ const node=(name='',tag='div')=>({name,tag,children:[],dataset:{},hidden:false,disabled:false,checked:false,textContent:'',events:{},attrs:{},classList:{toggle(){}},
+  append(...x){for(const c of x){c.parent=this;this.children.push(c);}},prepend(c){c.parent=this;this.children.unshift(c);cards.unshift(c)},
+  replaceChildren(...x){this.children=[];this.append(...x)},addEventListener(k,v){this.events[k]=v},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},closest(q){return q==='label'?this.parent:q==='.choices'?this.parent.parent:this.parent},
+  remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);if(this.tag==='label')for(const c of this.children){const i=inputs.indexOf(c);if(i!==-1)inputs.splice(i,1)}if(this.dataset.drPilotBowl!==undefined)cards.splice(cards.indexOf(this),1)},focus(){},select(){},scrollIntoView(){},dispatchEvent(e){formHooks[e.type]?.({target:this,preventDefault(){}})},
+  querySelector(q){if(q==='button[type=submit]')return nodes.get('#submit');const m=q.match(/input\[value="(.*)"\]/);return m?inputs.find(x=>x.value===m[1]):null},
+ });
+ const radio=(name,value,checked,host)=>{const label=node('','label'),i=node(name,'input');i.type='radio';i.value=value;i.checked=checked;label.append(i);host.append(label);inputs.push(i);return i};
+ const defaultBase=node(),defaultProtein=node(),extrasHost=node();
+ for(const a of ['Basmatireis','Quinoa','Süßkartoffel'])radio('base',a,a==='Süßkartoffel',defaultBase);
+ for(const a of ['Veggy','Chicken','Pulled Beef'])radio('protein',a,a==='Veggy',defaultProtein);
+ for(const a of ['Gurke','Kichererbsen','Karotte','Avocado']){const i=radio('extras',a,a==='Gurke',extrasHost);i.type='checkbox'}
+ for(const k of ['#bowl-summary','#bowl-status','#submit','#copy-bowl','#copy-bowl-text','#copy-bowl-status','#extra-count','#mix','#mix-title','#bowl-price-note','#extra-duplicate-note','#fresh-language','.menu-grid'])nodes.set(k,node());
+ nodes.set('#extras',extrasHost);
+ const form=node();form.addEventListener=(k,v)=>formHooks[k]=v;
+ const group=name=>({get value(){return inputs.find(x=>x.name===name&&x.checked)?.value||''}});
+ form.elements={base:group('base'),protein:group('protein'),dressing:{value:'Zitronen-Tahini'}};
+ nodes.set('#bowl-form',form);
+ if(saved)storage.set('freshbites-demo-bowl-v1',JSON.stringify(saved));
+ const select=q=>{
+  if(q==='[data-dr-pilot-bowl]')return cards.find(c=>c.dataset.drPilotBowl!==undefined)||null;
+  if(q==='[name=protein]')return inputs.find(x=>x.name==='protein');
+  return nodes.get(q)||null;
+ };
+ // Dynamic radio behaviour matches native grouped inputs, including removal.
+ const createElement=tag=>{const el=node('',tag);if(tag==='input'){
+  let check=false;Object.defineProperty(el,'checked',{get:()=>check,set(v){if(v&&el.type==='radio')for(const i of inputs)if(i!==el&&i.name===el.name)i.checked=false;check=v}});
+  inputs.push(el);
+ }return el};
+ const context={window,document:{querySelector:select,querySelectorAll(q){const m=q.match(/(?:input)?\[name="?([^"\]]+)"?\]/);if(m)return inputs.filter(x=>x.name===m[1]);if(q==='[data-filter]')return filters;if(q==='[data-category]')return cards;return []},createElement,addEventListener(k,v){hooks[k]=v},documentElement:{dataset:{layout:'web'}},dispatchEvent(e){events.push(e)}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},navigator:{clipboard:{writeText:async text=>{copies.push(text)}}},location:{hash:'',href:'https://example.test/freshbites/?view=web&lang='+initialLanguage+'#mix',search:'?view=web&lang='+initialLanguage},sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v)},history:{replaceState:(state,title,url)=>history.push(url)},URL,URLSearchParams,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail}},Event:class{constructor(type){this.type=type}},queueMicrotask,Intl};
+ vm.runInNewContext(fs.readFileSync(path.join(root,'fresh.js'),'utf8'),context);
+ hooks.DOMContentLoaded();
+ return {update:callbacks.live,form,inputs,nodes,storage,session,history,events,copies,lang:()=>context.document.documentElement.lang,language(value){const select=nodes.get('#fresh-language');select.value=value;select.events.change()},find:(name,value)=>inputs.find(x=>x.name===name&&x.value===value),choose(name,value){const i=inputs.find(x=>x.name===name&&x.value===value);if(i.type==='radio')inputs.filter(x=>x.name===name).forEach(x=>x.checked=false);i.checked=true;i.dispatchEvent({type:'input'});return i},save:()=>formHooks.submit({preventDefault(){}})};
+}
+test('A saved special is not replaced with the default bowl while offline',()=>{
+ const app=run(drafts.makeDraft(selection,live));
+ assert.equal(app.form.elements.protein.value,'');
+ assert.equal(app.nodes.get('#submit').disabled,true);
+ assert.equal(app.nodes.get('#copy-bowl').disabled,true);
+ app.save();assert.equal(JSON.parse(app.storage.get('freshbites-demo-bowl-v1')).protein,specialKey);
+ app.update(live);assert.equal(app.form.elements.protein.value,specialKey);
+ assert.equal(app.find('extras',extraKey).checked,true);
+ assert.equal(app.nodes.get('#submit').disabled,false);
+});
+test('Late special restoration cannot exceed the three extras limit',()=>{
+ const app=run(drafts.makeDraft(selection,live));
+ app.choose('extras','Kichererbsen');app.choose('extras','Karotte');app.update(live);
+ assert.equal(app.inputs.filter(x=>x.name==='extras'&&x.checked).length,3);
+ assert.equal(app.find('extras',extraKey).checked,false);
+});
+test('Sold-out and renamed specials force an explicit new choice, price changes are visible',()=>{
+ const app=run(drafts.makeDraft(selection,live));
+ app.update({...live,base:15});
+ assert.equal(app.form.elements.protein.value,specialKey);
+ assert.match(app.nodes.get('#bowl-status').textContent,/Preise/);
+ assert.equal(app.nodes.get('#bowl-price-note').hidden,false);
+ app.update({...live,base:15,available:'Ausverkauft'});
+ assert.equal(app.form.elements.protein.value,'');assert.equal(app.nodes.get('#submit').disabled,true);
+ assert.match(app.nodes.get('#bowl-status').textContent,/ausverkauft/);
+ const other=run(drafts.makeDraft(selection,live));
+ other.update({...live,bowl:'Andere Bowl'});assert.equal(other.form.elements.protein.value,'');
+ assert.match(other.nodes.get('#bowl-status').textContent,/geändert/);
+ other.choose('protein','Chicken');other.save();assert.equal(JSON.parse(other.storage.get('freshbites-demo-bowl-v1')).protein,'Chicken');
+});
+test('Special extra does not duplicate a generic extra; a live rename requires a new extra choice',()=>{
+ const app=run(null);app.choose('extras','Avocado');app.update(live);
+ app.choose('protein',specialKey);assert.equal(app.find('extras','Avocado').checked,false);assert.equal(app.find('extras','Avocado').disabled,true);
+ app.choose('extras',extraKey);app.update({...live,extra:'Feta'});assert.equal(app.form.elements.protein.value,specialKey);
+ assert.equal(app.find('extras',extraKey).checked,false);assert.equal(app.find('extras','Avocado').disabled,false);
+});
+test('Web and app consistently disclose demo-only pricing and pin assets to the cache revision',()=>{
+ for(const page of ['index.html','app/index.html']){
+  const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
+  for(const a of ['fresh.css?v=12','fresh.js?v=11']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
+  assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
+  assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/Stand 2023/);
+ }
+});
+
+test('Language switching retains the draft values and updates navigation, receipt and copy feedback',async()=>{
+ const app=run({...selection,protein:'Chicken',extras:['Gurke']},'ru');
+ assert.equal(app.lang(),'ru');
+ assert.equal(app.nodes.get('#bowl-status').textContent,'Сохранённый черновик загружен.');
+ assert.equal(app.form.elements.protein.value,'Chicken');
+ const data=()=>app.nodes.get('#bowl-summary').children.flatMap(x=>x.children.map(t=>t.textContent));
+ assert.ok(data().includes('Курица'));assert.ok(data().includes('Огурец'));
+ app.language('en');
+ assert.equal(app.lang(),'en');assert.equal(app.session.get('dr.gallery.language'),'en');
+ assert.match(app.history.at(-1),/view=web&lang=en#mix$/);assert.equal(app.events.at(-1).type,'dr:language');
+ assert.ok(data().includes('Chicken'));assert.ok(data().includes('Cucumber'));
+ await app.nodes.get('#copy-bowl').events.click();
+ assert.match(app.copies.at(-1),/Style: Chicken/);assert.match(app.nodes.get('#copy-bowl-status').textContent,/No order/);
+ app.save();assert.equal(JSON.parse(app.storage.get('freshbites-demo-bowl-v1')).protein,'Chicken');
+ app.language('ru');assert.match(app.nodes.get('#bowl-status').textContent,/Заказ не оформлен/);
+});
+test('Every static language key used by both pages has three non-empty labels and stable form values',()=>{
+ for(const page of ['index.html','app/index.html']){
+  const html=fs.readFileSync(path.join(root,page),'utf8');
+  for(const [,key] of html.matchAll(/data-i18n(?:-aria|-title)?="([^"]+)"/g))assert.ok(drafts.messages[key]?.length===3&&drafts.messages[key].every(Boolean),key);
+  assert.match(html,/id="fresh-language"/);
+  for(const value of ['Zitronen-Tahini','Balsamico','Ohne Dressing'])assert.match(html,new RegExp('<option value="'+value+'"'));
+ }
+ assert.equal(drafts.option('ru','Gurke'),'Огурец');assert.equal(drafts.text('en','count',{n:2}),'2 of 3');
+});

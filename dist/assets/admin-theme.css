@@ -1,0 +1,34 @@
+/* D | R · v188. A compact, project-aware editor; real controls, no decorative widgets. */
+:root{--accent:#a93626;--accent-deep:#79271c;--wash:#fff2eb;--ink:#172b35;--line:#c7c9c5;--paper:#fffdfa;--shadow:0 12px 36px #19374612}
+body[data-editor-project="guide"]{--accent:#176c80;--accent-deep:#135465;--wash:#e5f3f5}
+body[data-editor-project="plan"]{--accent:#315785;--accent-deep:#284775;--wash:#eaf1fa}
+body[data-editor-project="salon"]{--accent:#78513e;--accent-deep:#5e3b2b;--wash:#f6ece5}
+body[data-editor-project="fresh"]{--accent:#416843;--accent-deep:#315334;--wash:#eaf3e7}
+body[data-editor-project="dance"]{--accent:#634d92;--accent-deep:#4d397b;--wash:#eee9f8}
+body.admin-app{background:radial-gradient(ellipse at 10% 0%,var(--wash),transparent 65%),#f7f8f8;color:var(--ink);font:500 1rem/1.45 system-ui,-apple-system,sans-serif}
+body.admin-app .editor-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;grid-template-columns:44px minmax(0,1fr) 44px;background:color-mix(in srgb,var(--wash) 85%,white);border-bottom:1px solid #fff9;border-radius:0 0 18px 18px;padding:8px 12px;box-shadow:0 5px 25px #26383c0a;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.editor-brand{min-width:0;text-align:center}.editor-brand h1{color:var(--accent-deep);margin:0;line-height:1.15;letter-spacing:-.02em}
+.editor-brand small{display:block;font-size:.73rem;font-weight:650;color:#41525c;line-height:1.25;margin-top:3px}
+body.admin-app .editor-back,body.admin-app .editor-menu>summary{background:#ffffffb8;border-color:#00000014;color:var(--accent-deep)}
+body.admin-app .editor-menu-panel{background:var(--paper);border-color:#00000014}
+body.admin-app .editor-main{background:transparent;padding:12px 0 24px}
+body.admin-app .guide-section{background:#ffffffde;border:1px solid #ffffff;border-radius:17px;padding:clamp(12px,3vw,20px);box-shadow:var(--shadow);margin:10px 0}
+body.admin-app .guide-section h2{color:var(--accent-deep);letter-spacing:-.025em;font-size:1.13rem}
+body.admin-app input:not([type=hidden]):not([type=checkbox]),body.admin-app select,body.admin-app textarea{background:#f8fafb;border:1px solid var(--line);border-radius:11px;min-height:44px;color:var(--ink);font-size:16px;box-shadow:0 1px 3px #162c3510 inset}
+body.admin-app button{border:1px solid transparent;border-radius:11px;background:linear-gradient(145deg,var(--accent),var(--accent-deep));color:white;font-weight:680;min-height:44px}
+body.admin-app button.secondary{background:#fff;border-color:var(--line);color:var(--accent-deep)}
+body.admin-app .primary-save{bottom:env(safe-area-inset-bottom,0px);z-index:3;background:color-mix(in srgb,var(--paper) 89%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:12px;padding:7px;box-shadow:0 -4px 16px #132f3810}
+body.admin-app .primary-save button{width:100%;min-height:48px}
+body.admin-app .venue-tabs,body.admin-app .guide-tabs{background:var(--wash);border-radius:13px;padding:5px}
+body.admin-app .venue-tabs a,body.admin-app .guide-tabs a{color:var(--accent-deep);background:transparent}
+body.admin-app .venue-tabs a[aria-current],body.admin-app .guide-tabs a[aria-current]{background:var(--accent-deep);color:#fff}
+body.admin-app .compact-panel>summary,body.admin-app .day-settings>summary{color:var(--accent-deep);font-weight:720;min-height:44px;align-content:center}
+body.admin-app .version-list li{background:white;border:1px solid #00000012;color:var(--ink)}
+body.admin-app .version-list small{color:#4b5a60}
+body.admin-app .note{border-left:4px solid #36745d;background:#e6f4eb;color:#174731}
+body.admin-app .note.error{border-color:#b63434;background:#ffede9;color:#7a2219}
+body.admin-app :is(input,select,textarea,button,a,summary):focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px}
+@media(max-width:650px){body.admin-app .editor-main{padding:9px 10px max(16px,env(safe-area-inset-bottom,0px))}body.admin-app .editor-header{padding-inline:10px}body.admin-app .guide-section{padding:12px;margin:9px 0}body.admin-app .editor-main label{font-size:.875rem;line-height:1.3}body.admin-app .editor-main .field{gap:9px}}
+@media(max-width:360px){body.admin-app .editor-main .field:not(.hours-fields){grid-template-columns:minmax(0,1fr)}body.admin-app .opening-day .field{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){body.admin-app *,body.admin-app *::before,body.admin-app *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){body.admin-app .guide-section,body.admin-app .editor-header,body.admin-app button{border:1px solid ButtonText;box-shadow:none}}
