@@ -165,3 +165,80 @@ test('Quick status is a native touch-friendly choice, authorized and revision-ch
  assert.equal((await post(env,data,{cookie})).status,409);
  const script=await (await send(env,crm+'/ui.js',{cookie})).text();assert.match(script,/data-quick-status.*requestSubmit/);db.close();
 });
+
+test('Context actions expose only authenticated owner orders and client aggregates require a single-order choice',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env),salon=await getCookie(env,'salon');
+ await post(env,{...valid,title:'First client order'},{cookie});
+ await post(env,{...valid,title:'Second client order'},{cookie});
+ const orders=db.prepare('SELECT * FROM flowdesk_order ORDER BY title').all();
+ db.prepare('INSERT INTO flowdesk_order VALUES(?,?,?,?,?,?,?,?)').run('v2:'+'f'.repeat(64),crypto.randomUUID(),'OTHER ORDER',valid.client,1,'new',1,'2026-01-01');
+ const orderPage=await (await send(env,crm,{cookie})).text();
+ assert.match(orderPage,/data-order data-context-card/);
+ assert.match(orderPage,/data-context-trigger aria-haspopup="dialog"/);
+ assert.match(orderPage,/id="contextActions"[^>]+aria-labelledby="contextTitle"/);
+ assert.match(orderPage,/Bearbeiten \/ Speichern/);
+ assert.match(orderPage,/Als erledigt markieren/);
+ assert.match(orderPage,/Als neu markieren/);
+ assert.match(orderPage,/Auftrag dauerhaft entfernen/);
+ assert.doesNotMatch(orderPage,/OTHER ORDER|autofocus/);
+ const clientPage=await (await send(env,crm+'?view=clients',{cookie})).text();
+ assert.equal((clientPage.match(/data-context-card data-context-client/g)||[]).length,1);
+ for(const o of orders)assert.match(clientPage,new RegExp('value="'+o.id+'" data-revision="1"'));
+ assert.doesNotMatch(clientPage,/OTHER ORDER/);
+ assert.equal((await send(env,crm+'?view=clients',{actor:'salon',cookie:salon})).status,404);
+ const [first,second]=orders;
+ assert.equal((await post(env,{mode:'delete',id:first.id,revision:'1'},{cookie})).status,422);
+ assert.equal((await post(env,{mode:'delete',id:first.id,revision:'1',confirm:'yes'},{cookie,source:'https://attacker.example.test'})).status,403);
+ assert.equal((await post(env,{mode:'status',id:first.id,revision:'1',status:'done'},{cookie})).status,303);
+ assert.equal(db.prepare('SELECT status FROM flowdesk_order WHERE id=?').get(second.id).status,'new');
+ assert.equal((await post(env,{mode:'delete',id:first.id,revision:'1',confirm:'yes'},{cookie})).status,409);
+ assert.equal((await post(env,{mode:'delete',id:first.id,revision:'2',confirm:'yes'},{cookie})).status,303);
+ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM flowdesk_order WHERE id=?').get(second.id).n,1);
+ db.close();
+});
+
+test('550 ms contextual gesture cancels on movement, scroll, multi-pointer or release; keyboard opens same dialog and client actions require order selection',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ const script=await (await send(env,crm+'/ui.js',{cookie})).text();
+ const helper=script.slice(1,script.indexOf(')(document,'));
+ const install=vm.runInNewContext('('+helper+')');
+ const nodes=new Map(),events={},timers=new Map(),calls=[];let serial=0,focused=null;
+ function node(id){
+  if(nodes.has(id))return nodes.get(id);
+  const el={value:'',dataset:{},children:[],handlers:{},isConnected:true,addEventListener(k,f){this.handlers[k]=f;},replaceChildren(){this.children=[];},append(x){this.children.push(x);},focus(){focused=id;},click(){this.handlers.click?.();}};
+  nodes.set(id,el);return el;
+ }
+ const dialog=node('#contextActions');
+ dialog.querySelector=node;dialog.showModal=()=>{dialog.open=true;};dialog.close=()=>{dialog.open=false;dialog.handlers.close?.();};
+ const doc={querySelector:s=>s==='dialog[open]'?(dialog.open?dialog:null):node(s),createElement:()=>({dataset:{}}),addEventListener:(k,f)=>events[k]=f};
+ let selectedCard;
+ const card=(client=false)=>{
+  const trigger=node(client?'client-trigger':'order-trigger');
+  const data=[{value:'a',textContent:'A',dataset:{revision:'5',status:'new'}},{value:'b',textContent:'B',dataset:{revision:'7',status:'done'}}];
+  const c={isConnected:true,hasAttribute:()=>client,querySelector:()=>trigger,querySelectorAll:()=>client?data:[data[0]]};
+  trigger.closest=s=>s==='[data-context-trigger]'?trigger:s==='[data-context-card]'?c:trigger;
+  return c;
+ };
+ const schedule=(f,delay)=>{assert.equal(delay,550);timers.set(++serial,f);return serial;};
+ const tick=()=>{for(const [id,f] of [...timers]){timers.delete(id);f();}};
+ const press=(c,interactive=false)=>{selectedCard=c;return {button:0,isPrimary:true,pointerId:1,clientX:5,clientY:5,target:{closest:s=>s==='[data-context-card]'?c:interactive?{}:null}};};
+ const triggerClick=c=>events.click({target:c.querySelector(),detail:0,preventDefault(){},stopImmediatePropagation(){}});
+ install(doc,(action,item)=>calls.push({action,id:item.id,revision:item.revision}),schedule,id=>timers.delete(id));
+ const o=card();
+ for(const cancel of [
+  ()=>events.pointermove({pointerId:1,clientX:30,clientY:5}),
+  ()=>events.scroll(),()=>events.pointerup(),()=>events.pointercancel(),()=>events.visibilitychange(),
+  ()=>events.pointerdown({...press(o),isPrimary:false,pointerId:2})
+ ]){
+  events.pointerdown(press(o));cancel();tick();assert.notEqual(dialog.open,true);
+ }
+ events.pointerdown(press(o,true));tick();assert.notEqual(dialog.open,true);
+ events.pointerdown(press(o));tick();assert.equal(dialog.open,true);assert.equal(focused,'#contextClose');assert.equal(node('#contextChoiceLabel').hidden,true);
+ let prevented=0;events.click({target:{closest:()=>null},detail:1,preventDefault(){prevented++},stopImmediatePropagation(){}});assert.equal(prevented,1);
+ node('#contextDone').click();assert.equal(dialog.open,false);assert.equal(focused,'order-trigger');assert.deepEqual(calls,[{action:'done',id:'a',revision:'5'}]);
+ const c=card(true);triggerClick(c);assert.equal(dialog.open,true);assert.equal(node('#contextChoiceLabel').hidden,false);assert.equal(node('#contextButtons').hidden,true);node('#contextRemove').click();assert.equal(calls.length,1);
+ node('#contextChoice').value='b';node('#contextChoice').handlers.change();assert.equal(node('#contextButtons').hidden,false);assert.equal(node('#contextDone').disabled,true);
+ node('#contextRemove').click();assert.equal(node('#contextConfirmation').hidden,false);assert.equal(focused,'#contextBack');node('#contextBack').click();assert.equal(node('#contextConfirmation').hidden,true);assert.equal(calls.length,1);
+ node('#contextRemove').click();node('#contextConfirmRemove').click();assert.deepEqual(calls[1],{action:'delete',id:'b',revision:'7'});assert.equal(calls.length,2);
+ db.close();
+});
