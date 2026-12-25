@@ -13,7 +13,7 @@ node scripts/check-budgets.mjs
 node scripts/build-preview.mjs
 node scripts/prepare-mobile.mjs
 ```
-For a fresh local D1 only, use Wrangler `d1 migrations apply DB --local --config dist/server/wrangler.json --persist-to <empty-local-directory>` twice. The generated build contains byte-identical tracked migrations in dist/drizzle (Sites D1 artifact root, not public dist/client); Wrangler config points to ../drizzle. Expect all five on first run, no pending on repeat. Do not apply against remote infrastructure without the owner's documented release decision.
+For a fresh local D1 only, use Wrangler `d1 migrations apply DB --local --config dist/server/wrangler.json --persist-to <empty-local-directory>` twice. The generated build contains byte-identical tracked migrations in dist/drizzle (Sites D1 artifact root, not public dist/client); Wrangler config points to ../drizzle. Expect all six on first run, no pending on repeat. Do not apply against remote infrastructure without the owner's documented release decision.
 
 ## Mobile acceptance (must be checked in real browser/device)
 Widths 320 / 375 / 390 / 430 CSS px and portrait/landscape: no unintended horizontal scrolling, safe-area header and dock; 44 px action controls, 16 px editable inputs where feasible; manual keyboard only, not on page/dialog opening; scroll/swipe and navigation back to the same card. Check pinch zoom, VoiceOver/tab focus, reduce motion.
@@ -27,7 +27,7 @@ Widths 320 / 375 / 390 / 430 CSS px and portrait/landscape: no unintended horizo
 - Offline: open/prime each scope first; no public cache of admin/API, access-denied not masked; real-time sources require connectivity.
 
 ## Release gates and rollback
-Pilot candidate is not commercial release. Confirm production ingress strips externally supplied identity headers and blocks direct Worker bypass; verify actual D1 migration ledger, backup and restoration plan; set verified owner identity, exact origin, high-entropy secret and Flowdesk flag only after authorized review. Client factual data and legal notices need owner verification. Browser/real iOS/Android native signed builds are separate QA gates.
+Pilot candidate is not commercial release. Confirm production ingress strips externally supplied identity headers and blocks direct Worker bypass; verify actual D1 migration ledger, backup and restoration plan; set verified owner identity, exact origin, new high-entropy DR_ADMIN_LIVE_SECRET and Flowdesk flag only after authorized review. Client factual data and legal notices need owner verification. Browser/real iOS/Android native signed builds are separate QA gates.
 Do not reset database or remove rows during rollback. Preserve earlier private Site versions and source commit; roll back preview by choosing previously saved isolated artifact. For a live incident, disable the Flowdesk flag and live-admin auth mode first. Roll back only to a compatible, independently reviewed source with safe ingress; keep applied D1 migrations and backup, never rerun them blindly. Restore database only under explicit owner approval.
 Claude: review exact PR diff read-only, state concrete file/line findings and test evidence. Check scope, auth/session isolation, revisions, migration config, no private paths in public/native bundles, data provenance, error states, accessibility and cache versions. No merge, no deployment, no production DB.
 

@@ -5,8 +5,8 @@ const {DatabaseSync}=require('node:sqlite');
 const worker=import('../dist/server/index.js').then(m=>m.default);
 const origin='https://dr-design-preview.courageousbowl3.chatgpt.site';
 function setup(){
- const sqlite=new DatabaseSync(':memory:');for(const f of ['0000_pilot_project_config.sql','0001_pilot_admin_session.sql','0002_pilot_project_history.sql','0003_pilot_admin_attempts.sql'])sqlite.exec(fs.readFileSync(require('node:path').join(__dirname,'../drizzle/'+f),'utf8'));
- return {DR_ADMIN_AUTH_MODE:'sites-ingress',DR_SITE_ORIGIN:origin,DR_ADMIN_LIVE_PIN:'0000',DR_PILOT_OWNER_EMAIL:'owner@example.test',DR_ADMIN_SALON_EMAIL:'salon@example.test',DB:{prepare:q=>({bind:(...args)=>({first:async()=>sqlite.prepare(q).get(...args)??null,run:async()=>sqlite.prepare(q).run(...args),all:async()=>({results:sqlite.prepare(q).all(...args)})})})},ASSETS:{fetch:async()=>new Response('public baseline')}};
+ const sqlite=new DatabaseSync(':memory:');for(const f of ['0000_pilot_project_config.sql','0001_pilot_admin_session.sql','0002_pilot_project_history.sql','0003_pilot_admin_attempts.sql','0005_pilot_admin_credential_epoch.sql'])sqlite.exec(fs.readFileSync(require('node:path').join(__dirname,'../drizzle/'+f),'utf8'));
+ return {DR_ADMIN_AUTH_MODE:'sites-ingress',DR_SITE_ORIGIN:origin,DR_ADMIN_LIVE_SECRET:'TEST_ONLY_credential-A_73B9cX8k42mQ',DR_PILOT_OWNER_EMAIL:'owner@example.test',DR_ADMIN_SALON_EMAIL:'salon@example.test',DB:{prepare:q=>({bind:(...args)=>({first:async()=>sqlite.prepare(q).get(...args)??null,run:async()=>sqlite.prepare(q).run(...args),all:async()=>({results:sqlite.prepare(q).all(...args)})})})},ASSETS:{fetch:async()=>new Response('public baseline')}};
 }
 const real={who:'owner@example.test',id:'actor-owner'}, unrelated={who:'other@example.test',id:'actor-other'}, salon={who:'salon@example.test',id:'actor-salon'};
 function req(path,{actor,method='GET',body,site=origin,cookie}={}){
@@ -29,7 +29,7 @@ test('Public views are readable; all five administrator views require granted id
 test('Authoritative updates persist; writes have scope, origin and revision checks, and can be reverted',async()=>{
  const w=await worker,e=setup(),path='/admin/salon',pub='/api/project-config/salon';
  const form={mode:'publish',revision:'0',service:'Demo Styling',price:'62.50',minutes:'45',visible:'Sichtbar'};
- const pin={mode:'login',login:'Admin',pin:'0000'};
+ const pin={mode:'login',login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'};
  assert.equal((await w.fetch(req(path,{method:'POST',body:pin}),e)).status,403);
  assert.equal((await w.fetch(req(path,{method:'POST',body:pin,actor:unrelated}),e)).status,403);
  const demo=await w.fetch(req('/api/test-admin',{method:'POST',body:pin}),e);
@@ -51,7 +51,7 @@ test('Authoritative updates persist; writes have scope, origin and revision chec
 });
 test('Guide saves three independent pools, separate dates and prices, then removes only a single date',async()=>{
  const w=await worker,e=setup(),path='/admin/guide';
- const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',pin:'0000'}}),e);
+ const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e);
  const cookie=auth.headers.get('set-cookie').split(';')[0];
  const post=(body,actor=real)=>w.fetch(req(path,{actor,cookie,method:'POST',body}),e);
  const pub=async()=>await (await w.fetch(req('/api/project-config/guide'),e)).json();
@@ -88,7 +88,7 @@ test('Saved venue hours do not publish a sample service or bowl, and later edits
  const w=await worker,e=setup();
  for(const key of ['salon','fresh']){
   const path='/admin/'+key;
-  const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',pin:'0000'}}),e);
+  const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e);
   const cookie=auth.headers.get('set-cookie').split(';')[0];
   const post=body=>w.fetch(req(path,{actor:real,cookie,method:'POST',body}),e);
   const opening={mode:'save-opening',revision:'0'};
@@ -106,7 +106,7 @@ test('Saved venue hours do not publish a sample service or bowl, and later edits
 });
 test('Guide day editor commits hours, selected-date price and safely displayed information in one save',async()=>{
  const w=await worker,e=setup(),path='/admin/guide';
- const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',pin:'0000'}}),e);
+ const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e);
  const cookie=auth.headers.get('set-cookie').split(';')[0];
  const post=body=>w.fetch(req(path,{actor:real,cookie,method:'POST',body}),e);
  const day={mode:'guide-day',venue:'therme',date:'2027-01-02',revision:'0',note:'Bahn 2 belegt <Hinweis>',adultPrice:'12.75',childPrice:'',status:'open',open:'10:00',close:'19:30'};
@@ -172,7 +172,7 @@ test('All non-guide admin menus keep independent dated notes and settings; editi
   dance:{course:'Hip Hop',time:'16:00',slots:'5',running:'Findet statt'}
  })){
   const path='/admin/'+key;
-  const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',pin:'0000'}}),e);
+  const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e);
   const cookie=auth.headers.get('set-cookie').split(';')[0];
   const post=body=>w.fetch(req(path,{actor:real,cookie,method:'POST',body}),e);
   const pub=async()=>await (await w.fetch(req('/api/project-config/'+key),e)).json();
@@ -209,7 +209,7 @@ test('Homepage surfaces upcoming dated notices without applying tomorrows prices
 });
 test('History is private and a restore publishes a new revision without deleting snapshots',async()=>{
  const w=await worker,e=setup(),path='/admin/salon';
- const auth=await w.fetch(req(path,{actor:salon,method:'POST',body:{mode:'login',login:'Admin',pin:'0000'}}),e);
+ const auth=await w.fetch(req(path,{actor:salon,method:'POST',body:{mode:'login',login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e);
  const cookie=auth.headers.get('set-cookie').split(';')[0];
  const post=body=>w.fetch(req(path,{actor:salon,cookie,method:'POST',body}),e);
  const pub=()=>w.fetch(req('/api/project-config/salon'),e);
@@ -232,13 +232,13 @@ test('History is private and a restore publishes a new revision without deleting
 });
 test('The lock signs a verified account straight into its own live editor with no test-mode detour',async()=>{
  const w=await worker,e=setup(),api='/api/admin/salon';
- const pin={login:'Admin',pin:'0000'};
+ const pin={login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'};
  const post=(actor,body=pin,site=origin,path=api)=>w.fetch(req(path,{actor,method:'POST',body,site}),e);
  const anon=await post(undefined);assert.equal(anon.status,401);assert.equal(anon.headers.get('set-cookie'),null);
  assert.equal((await post(unrelated)).status,403);
  assert.equal((await post(salon,pin,origin,'/api/admin/guide')).status,403);
  assert.equal((await post(salon,pin,'https://example.test')).status,403);
- assert.equal((await post(salon,{...pin,pin:'9999'})).status,422);
+ assert.equal((await post(salon,{...pin,secret:'9999'})).status,422);
  const logged=await post(salon);assert.deepEqual(await logged.json(),{ok:true});
  const cookie=logged.headers.get('set-cookie').split(';')[0];
  const edit=await w.fetch(req('/admin/salon',{actor:salon,cookie}),e);
@@ -249,7 +249,7 @@ test('Authenticated mobile editors expose only project navigation and keep secon
  const w=await worker,e=setup();
  for(const key of ['guide','plan','salon','fresh','dance']){
   const path='/admin/'+key;
-  const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',pin:'0000'}}),e);
+  const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e);
   const cookie=auth.headers.get('set-cookie').split(';')[0];
   const response=await w.fetch(req(path+(key==='guide'?'?venue=therme&date=2027-01-02':''),{actor:real,cookie}),e);
   const html=await response.text();
@@ -273,7 +273,7 @@ test('Authenticated mobile editors expose only project navigation and keep secon
 
 test('PIN attempts are shared across projects and both login routes, limited per identity',async()=>{
  const w=await worker,e=setup();
- const wrong={login:'admin',pin:'1234'},right={login:'admin',pin:'0000'};
+ const wrong={login:'admin',secret:'1234'},right={login:'admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'};
  // A valid authorized editor has an independent budget.
  for(const project of ['guide','plan','salon','fresh','dance']){
   const r=await w.fetch(req('/api/admin/'+project,{actor:real,method:'POST',body:wrong}),e);
@@ -286,7 +286,7 @@ test('PIN attempts are shared across projects and both login routes, limited per
 });
 test('A successful PIN login clears the failed-attempt budget',async()=>{
  const w=await worker,e=setup(),path='/api/admin/guide';
- for(let i=0;i<4;i++)assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',pin:'1000'}}),e)).status,422);
- assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',pin:'0000'}}),e)).status,200);
- assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',pin:'1000'}}),e)).status,422);
+ for(let i=0;i<4;i++)assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',secret:'1000'}}),e)).status,422);
+ assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e)).status,200);
+ assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',secret:'1000'}}),e)).status,422);
 });
