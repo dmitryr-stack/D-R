@@ -32,3 +32,17 @@ body.admin-app :is(input,select,textarea,button,a,summary):focus-visible{outline
 @media(max-width:360px){body.admin-app .editor-main .field:not(.hours-fields){grid-template-columns:minmax(0,1fr)}body.admin-app .opening-day .field{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){body.admin-app *,body.admin-app *::before,body.admin-app *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){body.admin-app .guide-section,body.admin-app .editor-header,body.admin-app button{border:1px solid ButtonText;box-shadow:none}}
+
+/* Owner-only CRM entry, emitted by the authenticated server before project fields. */
+body.admin-app .flowdesk-entry{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 12px;padding:14px 16px;
+ border:1px solid #fff9;border-radius:17px;background:linear-gradient(145deg,#fff1e9,#efe5f2 54%,#e0eaf0);
+ color:#462c47;text-decoration:none;box-shadow:var(--shadow)
+}
+body.admin-app .flowdesk-entry>span{display:grid;gap:3px;min-width:0}
+body.admin-app .flowdesk-entry small{font-size:.76rem;font-weight:700;letter-spacing:.04em}
+body.admin-app .flowdesk-entry strong{font-size:clamp(1.35rem,5vw,1.8rem);line-height:1.13}
+body.admin-app .flowdesk-entry span span{font-size:.88rem;color:#51465c}
+body.admin-app .flowdesk-entry b{flex:none;padding:9px 10px;border-radius:10px;background:linear-gradient(145deg,#8b4e56,#593954);color:#fff;font-size:.86rem}
+@media(max-width:650px){body.admin-app .flowdesk-entry{padding:12px;gap:8px}}
+@media(forced-colors:active){body.admin-app .flowdesk-entry{border:1px solid CanvasText}}

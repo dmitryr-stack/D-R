@@ -21,7 +21,9 @@ for key in ('baederguide','the-salon','freshbites','belegungsplan','dance4you'):
  for p in (root/key).rglob('*.html'):
   h=Parse();h.feed(p.read_text())
   for link in h.urls:check(p,link)
-  assert 'dr-return-mark' in p.read_text() or key=='baederguide',p
+  markup=p.read_text()
+  assert 'data-case-row' in markup and 'return-swipe.js' in markup,p
+  assert 'dr-return-mark' not in markup and '<footer class="dr-return"' not in markup,p
  for p in (root/key).rglob('*.webmanifest'):
   d=json.loads(p.read_text())
   for v in [d.get('start_url','./'),*[x['src'] for x in d.get('icons',[])]]:check(p,v)

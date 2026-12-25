@@ -121,11 +121,11 @@ test('Featured projects offer direct web and app actions instead of QR/copy popu
  }
 });
 
-test('Unified footer has one brand return link and no print button',()=>{
+test('Unified footer retains installation only: no brand return or print button',()=>{
  const footer=html.slice(html.indexOf('<footer class="wrap site-footer dr-footer-shell">'),html.indexOf('</footer>'));
- assert.match(footer, /class="dr-return"><a href="#profil"[^>]+><span class="dr-return-mark" aria-hidden="true">D<i><\/i>R/);
- assert.ok(footer.includes('data-label="top"'));
- assert.equal((footer.match(/href="#profil"/g)||[]).length,1);
+ assert.doesNotMatch(footer,/dr-return|footmark|href="#profil"|data-label="top"/);
+ assert.match(footer, /id="install"/);
+ assert.match(html,/<a class="brand" href="#profil"/);
  assert.ok(!footer.includes('id="print"'));
  assert.ok(!js.includes("$('#print')"));
 });
@@ -265,10 +265,13 @@ test('Language chooser and mobile navigation share the glass palette; card edges
 });
 
 test('The localized product description remains available in site metadata',()=>{
- assert.match(js,/t.heroPurpose\+t.heroBenefit/);
- assert.equal(locales.de.heroPurpose + locales.de.heroBenefit,'Websites und Apps, die den Arbeitsalltag erleichtern.');
- assert.equal(locales.en.heroPurpose + locales.en.heroBenefit,'Websites and apps that make work simpler.');
- assert.equal(locales.ru.heroPurpose + locales.ru.heroBenefit,'Сайты и приложения, которые упрощают работу.');
+ assert.match(js,/t.heroPurpose\+' · '\+t.heroBenefit/);
+ assert.equal(locales.de.heroPurpose,'Websites & Apps');
+ assert.equal(locales.de.heroBenefit,'Digitale Lösungen, die den Arbeitsalltag erleichtern.');
+ assert.equal(locales.en.heroPurpose,'Websites & Apps');
+ assert.equal(locales.en.heroBenefit,'Digital products that make work simpler.');
+ assert.equal(locales.ru.heroPurpose,'Сайты и приложения');
+ assert.equal(locales.ru.heroBenefit,'Цифровые решения, которые упрощают работу.');
 });
 
 test('All five cases offer translated facts without hiding their demos or QR codes',()=>{
@@ -502,7 +505,7 @@ test('The D | R title is unchanged by language, and every demo has its own acces
 });
 
 test('Client-facing gallery explains the product and preserves the five live cases',()=>{
- assert.match(html,/class="gallery-intro"[\s\S]*?data-t="heroPurpose"[\s\S]*?data-t="galleryPrompt"/);
+ assert.match(html,/class="gallery-intro"[\s\S]*?data-t="galleryPrompt"[\s\S]*?data-t="heroPurpose"[\s\S]*?data-t="heroBenefit"/);
  for(const l of ['de','en','ru']){
   assert.ok(locales[l].galleryPrompt);
   for(const key of ['pp','bpLead','salonLead','freshLead','danceLead'])assert.ok(locales[l][key]);
@@ -584,4 +587,22 @@ test('Device stages have a stable height and wallpapers observe the stage separa
  assert.match(css,/project-media\.wallpaper-visible \.live-wallpaper::before/);
  assert.match(html,/planner-desktop-preview\.webp/);
  assert.ok(fs.statSync(path.join(__dirname,'../dist/assets/planner-desktop-preview.webp')).size<fs.statSync(path.join(__dirname,'../dist/assets/planner-desktop-preview.jpg')).size);
+});
+
+test('The gallery hierarchy is concise and mobile service cards retain the unified expandable detail',()=>{
+ const top=html.split('<header class="gallery-intro">')[1].split('</header>')[0];
+ assert.match(top,/<p class="gallery-eyebrow" data-t="galleryPrompt">Fünf interaktive Demos selbst ausprobieren<\/p>/);
+ assert.match(top,/<div class="gallery-copy"><h2 data-t="heroPurpose">Websites &amp; Apps<\/h2><p data-t="heroBenefit">Digitale Lösungen, die den Arbeitsalltag erleichtern\.<\/p>/);
+ assert.equal((top.match(/data-t="heroPurpose"/g)||[]).length,1);
+ assert.match(css,/\.gallery-copy::before\{[^}]*linear-gradient/);
+ assert.match(css,/dr-tech-copy>div\{[^}]*border-radius/);
+ assert.match(css,/footer\.site-footer\.dr-footer-shell:has\(#install\[hidden\]\)\{display:none\}/);
+});
+test('Every case retains its header return without any duplicate footer badge',()=>{
+ for(const page of ['baederguide','belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app']){
+  const markup=read(page+'/index.html');assert.match(markup,/data-case-row/);assert.match(markup,/return-swipe\.js\?v=3/);
+  assert.doesNotMatch(markup,/class="dr-return-mark"|class="dr dr-return-mark"|<footer class="dr-return"/,page);
+ }
+ const guide=read('baederguide/app.js');assert.doesNotMatch(guide,/function drReturn\(|\+drReturn\(\)|<footer class="dr-return"/);
+ assert.match(guide, /href="#venues"/);
 });

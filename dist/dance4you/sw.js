@@ -1,5 +1,5 @@
 'use strict';
-const version='dr-dance4you-188-premium',base='/dance4you/';
+const version='dr-dance4you-188-hero-1',base='/dance4you/';
 const files=['/assets/app-scale.css?v=3','/assets/app-scale.js?v=3','/assets/project-admin.css?v=13','/assets/project-admin.js?v=20','/assets/return-swipe.js?v=3',base,base+'app/',base+'dance.css?v=5',base+'dance-data.js?v=2',base+'dance-i18n.js?v=1',base+'dance.js?v=8',base+'mark.svg',base+'studio.webp',base+'manifest.webmanifest',base+'icon-192.png',base+'icon-512.png','/project-scroll.js?v=3'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dr-dance4you-')&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

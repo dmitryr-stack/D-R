@@ -91,8 +91,8 @@ const T={
     "knowledgeTitle": "KI-Assistenten für Firmenwissen",
     "knowledgeBody": "Ein Assistent beantwortet Fragen zu Handbüchern, Preislisten und Abläufen. Er zeigt die passende Quelle an und sagt, wenn in den Unterlagen keine Antwort steht.",
     "role": "D | R · Webstudio",
-    "heroPurpose": "Websites und Apps",
-    "heroBenefit": ", die den Arbeitsalltag erleichtern.",
+    "heroPurpose": "Websites & Apps",
+    "heroBenefit": "Digitale Lösungen, die den Arbeitsalltag erleichtern.",
     "own": "Eigenes Projekt",
     "pp": "Familienbesuch planen, ohne drei Preislisten zu durchsuchen.",
     "open": "BäderGuide öffnen",
@@ -209,7 +209,7 @@ const T={
     "bpDemo": "Belegungsplan · Demo",
     "bpFull": "Vollansicht",
     "bpMeta": "Fünf interaktive Projekt-Demos zum Ausprobieren.",
-    "galleryPrompt": "5 interaktive Demos · selbst ausprobieren",
+    "galleryPrompt": "Fünf interaktive Demos selbst ausprobieren",
     "wallpaperPause": "Live-Hintergründe pausieren",
     "wallpaperPlay": "Live-Hintergründe abspielen",
     "planLaptop": "Belegungsplan am Laptop öffnen (Beispielansicht)",
@@ -243,7 +243,7 @@ const T={
     "compareSalon": "Services, Preise und Terminanfrage",
     "compareFresh": "Menü, Bowl-Konfigurator und Auswahl",
     "compareDance": "Kurse, Stundenplan und Probetraining",
-    "serviceIntro": "Sechs klare Leistungen für digitale Produkte.",
+    "serviceIntro": "Digitale Produkte aus einer Hand.",
     "serviceTitle0": "Webentwicklung",
     "serviceTitle1": "Mobile Apps & PWA",
     "serviceTitle2": "UX/UI-Design",
@@ -349,8 +349,8 @@ const T={
     "knowledgeTitle": "AI Assistants for Company Knowledge",
     "knowledgeBody": "Ask questions about manuals, price lists and procedures. The assistant shows the relevant source and says when the documents don’t contain an answer.",
     "role": "D | R · Web studio",
-    "heroPurpose": "Websites and apps",
-    "heroBenefit": " that make work simpler.",
+    "heroPurpose": "Websites & Apps",
+    "heroBenefit": "Digital products that make work simpler.",
     "own": "Personal project",
     "pp": "Plan a family swim without searching three price lists.",
     "open": "Open BäderGuide",
@@ -467,7 +467,7 @@ const T={
     "bpDemo": "Belegungsplan · Demo",
     "bpFull": "Full view",
     "bpMeta": "Five interactive project demos to explore.",
-    "galleryPrompt": "5 interactive demos · try them yourself",
+    "galleryPrompt": "Try five interactive demos",
     "wallpaperPause": "Pause live wallpapers",
     "wallpaperPlay": "Play live wallpapers",
     "planLaptop": "Open planner on laptop (sample view)",
@@ -501,7 +501,7 @@ const T={
     "compareSalon": "Services, prices and appointment enquiries",
     "compareFresh": "Menu, bowl builder and selection",
     "compareDance": "Classes, timetable and trial sessions",
-    "serviceIntro": "Six focused services for digital products.",
+    "serviceIntro": "Digital products, from one team.",
     "serviceTitle0": "Web development",
     "serviceTitle1": "Mobile apps & PWA",
     "serviceTitle2": "UX/UI design",
@@ -608,7 +608,7 @@ const T={
     "knowledgeBody": "Помощник отвечает на вопросы по инструкциям, прайсам и рабочим процессам, показывает источник и говорит, если в документах ответа нет.",
     "role": "D | R · Веб-студия",
     "heroPurpose": "Сайты и приложения",
-    "heroBenefit": ", которые упрощают работу.",
+    "heroBenefit": "Цифровые решения, которые упрощают работу.",
     "own": "Свой проект",
     "pp": "Спланировать семейный поход, не изучая три прайс-листа.",
     "open": "Открыть BäderGuide",
@@ -725,7 +725,7 @@ const T={
     "bpDemo": "Belegungsplan · Демо",
     "bpFull": "На весь экран",
     "bpMeta": "Пять интерактивных демо, которые можно попробовать.",
-    "galleryPrompt": "5 интерактивных демо · попробуйте сами",
+    "galleryPrompt": "Попробуйте пять интерактивных демо",
     "wallpaperPause": "Остановить живые обои",
     "wallpaperPlay": "Запустить живые обои",
     "planLaptop": "Открыть план на ноутбуке (пример)",
@@ -759,7 +759,7 @@ const T={
     "compareSalon": "Услуги, цены и запрос записи",
     "compareFresh": "Меню, конструктор боулов и выбор",
     "compareDance": "Курсы, расписание и пробные занятия",
-    "serviceIntro": "Шесть направлений разработки цифровых продуктов.",
+    "serviceIntro": "Цифровые продукты в одном месте.",
     "serviceTitle0": "Веб-разработка",
     "serviceTitle1": "Мобильные приложения и PWA",
     "serviceTitle2": "UX/UI-дизайн",
@@ -807,8 +807,8 @@ function setLanguage(l){
  });
  document.title='D | R';
  $('meta[property="og:title"]').content=document.title;
- $('meta[property="og:description"]').content=t.heroPurpose+t.heroBenefit+' '+t.bpMeta;
- $('meta[name=description]').content=t.heroPurpose+t.heroBenefit+' '+t.bpMeta;
+ $('meta[property="og:description"]').content=t.heroPurpose+' · '+t.heroBenefit+' '+t.bpMeta;
+ $('meta[name=description]').content=t.heroPurpose+' · '+t.heroBenefit+' '+t.bpMeta;
  all('[data-t]').forEach(n=>n.textContent=t[n.dataset.t]);
 
  all('[data-label]').forEach(n=>n.setAttribute('aria-label',t[n.dataset.label]));

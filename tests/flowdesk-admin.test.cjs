@@ -36,7 +36,8 @@ test('Flowdesk fails closed for anonymous, project editors, wrong identity, disa
  }
  env.DR_SITE_ORIGIN='https://wrong.example.test';assert.equal((await send(env,crm,{cookie:owner})).status,404);
  env.DR_SITE_ORIGIN=origin;
- let r=await send(env,'/admin/guide',{cookie:owner});assert.match(await r.text(),/href="\/admin\/flowdesk"/);
+ let r=await send(env,'/admin/guide',{cookie:owner});const ownerHTML=await r.text();assert.match(ownerHTML,/<main class="editor-main"><a class="flowdesk-entry" href="\/admin\/flowdesk"/);assert.equal((ownerHTML.match(/href="\/admin\/flowdesk"/g)||[]).length,1);
+ r=await send(env,'/admin/salon',{cookie:owner});assert.match(await r.text(),/<main class="editor-main"><a class="flowdesk-entry" href="\/admin\/flowdesk"/);
  r=await send(env,'/admin/salon',{actor:'salon',cookie:salon});assert.doesNotMatch(await r.text(),/Flowdesk/);
  delete env.DR_FLOWDESK_ENABLED;r=await send(env,'/admin/guide',{cookie:owner});assert.doesNotMatch(await r.text(),/Flowdesk/);
  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM flowdesk_order').get().n,0);

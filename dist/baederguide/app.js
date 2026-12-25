@@ -742,10 +742,6 @@ function updateFlowSection(id){
  else app.scrollTop=oldTop
  queueFlowSelection()
 }
-function drReturn(){
- const name=t('Zurück zum Projekt in D | R','К проекту в D | R','Back to project in D | R')
- return `<footer class="dr-return"><a href="/#guideProject" aria-label="${name}" title="${name}"><span class="dr-return-mark" aria-hidden="true">D<i></i>R</span></a></footer>`
-}
 function mountFlow(key,p){
  const old=flow?.key===key?flow:null
  const appTop=app.getBoundingClientRect().top
@@ -761,7 +757,7 @@ function mountFlow(key,p){
  const story=$('#history-spot')
  story.hidden=false
  story.innerHTML=venues.historyCard(key,t,go)
- app.innerHTML=ids.map((id,i)=>'<section class="flow-section" data-flow-section="'+id+'" data-flow-kind="'+flowTabs[i]+'">'+flowMarkup(key,id)+'</section>').join('')+drReturn()
+ app.innerHTML=ids.map((id,i)=>'<section class="flow-section" data-flow-section="'+id+'" data-flow-kind="'+flowTabs[i]+'">'+flowMarkup(key,id)+'</section>').join('')
  app.querySelectorAll('[data-flow-section]').forEach(el=>flow.sections.set(el.dataset.flowSection,el))
  const band=$('#screen-title'),name=venues.locations[key].name
  band.innerHTML='<div class="flow-bar"><strong id="screen-heading">'+name+'</strong>'+renderQuickTools()+'</div>'
@@ -830,14 +826,14 @@ function render(changed=null){
  }
  if(area||p==='venues'){
   $('nav').innerHTML=area?venues.navigation(area,t,dockItem,p):''
-  app.innerHTML=(area?venues.render(p,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate}):venues.hub(t,berlin().day))+drReturn()
+  app.innerHTML=(area?venues.render(p,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate}):venues.hub(t,berlin().day))
   mountScreenTitle()
   paintClock()
   if(area&&p.endsWith('-route'))mountDirections(area)
   return
  }
  $('nav').innerHTML=mainNav().map(([k,v])=>go(k,dockItem('schwak',k,v),(((['family','plan','pool','food','classes','history'].includes(p)?'home':['pass','wallet'].includes(p)?'price':navTarget(p)))===k)?'active':'')).join('')
- app.innerHTML=schwakMarkup(p,pages)+drReturn()
+ app.innerHTML=schwakMarkup(p,pages)
  mountScreenTitle()
  if(p==='home')paintClock()
  $('nav .active')?.setAttribute('aria-current','page')

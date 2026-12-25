@@ -48,9 +48,12 @@ export function normalizeProject(key,input){
  }
  return filter(key,v);
 }
-function editorHeader(key,state,back=paths[key],flowdesk=false){
+function ownerFlowdeskCard(enabled){
+ return enabled?'<a class="flowdesk-entry" href="/admin/flowdesk"><span><small>PRIVATER ARBEITSBEREICH</small><strong>Flowdesk</strong><span>Aufträge, Kunden und Ergebnisse verwalten.</span></span><b>Öffnen ›</b></a>':'';
+}
+function editorHeader(key,state,back=paths[key]){
  const action='/admin/'+key;
- return `<header class="editor-header"><a class="editor-back" href="${esc(back)}" aria-label="Zurück zum Projekt">‹</a><div class="editor-brand"><h1>${esc(names[key])}</h1><small>${state.revision?`Stand ${state.revision} · gespeichert`:'Originaldaten'}</small></div><details class="editor-menu"><summary aria-label="Weitere Aktionen">⋯</summary><div class="editor-menu-panel">${flowdesk?'<a href="/admin/flowdesk">Flowdesk · Privat</a>':''}<a href="?verlauf=1">Verlauf</a><form method="post" action="${action}"><button type="submit" class="secondary" name="mode" value="logout">Abmelden</button></form>${key!=='guide'&&state.data?`<details class="editor-reset"><summary>Originaldaten</summary><form method="post" action="${action}"><input type="hidden" name="revision" value="${state.revision}"><button type="submit" class="secondary" name="mode" value="reset">Alle Originaldaten laden</button></form></details>`:''}</div></details></header>`;
+ return `<header class="editor-header"><a class="editor-back" href="${esc(back)}" aria-label="Zurück zum Projekt">‹</a><div class="editor-brand"><h1>${esc(names[key])}</h1><small>${state.revision?`Stand ${state.revision} · gespeichert`:'Originaldaten'}</small></div><details class="editor-menu"><summary aria-label="Weitere Aktionen">⋯</summary><div class="editor-menu-panel"><a href="?verlauf=1">Verlauf</a><form method="post" action="${action}"><button type="submit" class="secondary" name="mode" value="logout">Abmelden</button></form>${key!=='guide'&&state.data?`<details class="editor-reset"><summary>Originaldaten</summary><form method="post" action="${action}"><input type="hidden" name="revision" value="${state.revision}"><button type="submit" class="secondary" name="mode" value="reset">Alle Originaldaten laden</button></form></details>`:''}</div></details></header>`;
 }
 function ui(title,content,status=200,savedKey,editor=''){
  const editorKey=Object.keys(names).find(key=>title.endsWith(names[key]));
@@ -93,7 +96,7 @@ async function write(env,key,data,revision){
 }
 function showGuide(state,venue,date,message='',error=false,status=200,input=null,flowdesk=false){
  const key=poolOK(venue)?venue:'schwak';
- return ui('Admin · BäderGuide',guideEditor(state,key,dateOK(date)?date:day(),esc,message,error,input),status,message==='Gespeichert.'?'guide':undefined,editorHeader('guide',state,'/baederguide/#'+(key==='schwak'?'home':key),flowdesk));
+ return ui('Admin · BäderGuide',ownerFlowdeskCard(flowdesk)+guideEditor(state,key,dateOK(date)?date:day(),esc,message,error,input),status,message==='Gespeichert.'?'guide':undefined,editorHeader('guide',state,'/baederguide/#'+(key==='schwak'?'home':key)));
 }
 const openingLabels={mon:'Montag',tue:'Dienstag',wed:'Mittwoch',thu:'Donnerstag',fri:'Freitag',sat:'Samstag',sun:'Sonntag'};
 function editOpening(key,state,attempt=null){
@@ -146,9 +149,9 @@ function datedEditor(key,state,date,p,input){
 function editView(key,state,message='',error=false,input=null,status=200,selectedDate=null,flowdesk=false){
  const p='/admin/'+key;const v={...baseline(key),...state.data,...(input?.mode==='publish'?input:null)};
  const label=sectionNames[key],date=dateOK(selectedDate)?selectedDate:day();
- return ui('Admin · '+names[key],`${message?`<p role="status" class="note ${error?'error':''}">${esc(message)}</p>`:''}
+ return ui('Admin · '+names[key],`${ownerFlowdeskCard(flowdesk)}${message?`<p role="status" class="note ${error?'error':''}">${esc(message)}</p>`:''}
  ${datedEditor(key,state,date,p,input)}
- <details class="guide-section compact-panel" id="stamm"${input?.mode==='publish'?' open':''}><summary>${label} · Standard</summary><form method="post" action="${p}"><input type="hidden" name="revision" value="${state.revision}"><div class="field">${editFields(fields(key),v)}</div><div class="actions"><button type="submit" name="mode" value="publish">Speichern</button></div></form></details>${editOpening(key,state,input?.mode==='save-opening'?input:null)}`,status,message==='Gespeichert.'?key:undefined,editorHeader(key,state,paths[key],flowdesk));
+ <details class="guide-section compact-panel" id="stamm"${input?.mode==='publish'?' open':''}><summary>${label} · Standard</summary><form method="post" action="${p}"><input type="hidden" name="revision" value="${state.revision}"><div class="field">${editFields(fields(key),v)}</div><div class="actions"><button type="submit" name="mode" value="publish">Speichern</button></div></form></details>${editOpening(key,state,input?.mode==='save-opening'?input:null)}`,status,message==='Gespeichert.'?key:undefined,editorHeader(key,state));
 }
 function datedChange(key,base,body){
  if(!dateOK(body.date))return {error:true};
