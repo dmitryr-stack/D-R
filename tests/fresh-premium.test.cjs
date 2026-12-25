@@ -102,7 +102,7 @@ test('Special extra does not duplicate a generic extra; a live rename requires a
 test('Web and app consistently disclose demo-only pricing and pin assets to the cache revision',()=>{
  for(const page of ['index.html','app/index.html']){
   const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
-  for(const a of ['fresh.css?v=12','fresh.js?v=11']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
+  for(const a of ['fresh.css?v=13','fresh.js?v=12']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
   assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
   assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/Stand 2023/);
  }
@@ -132,4 +132,9 @@ test('Every static language key used by both pages has three non-empty labels an
   for(const value of ['Zitronen-Tahini','Balsamico','Ohne Dressing'])assert.match(html,new RegExp('<option value="'+value+'"'));
  }
  assert.equal(drafts.option('ru','Gurke'),'Огурец');assert.equal(drafts.text('en','count',{n:2}),'2 of 3');
+});
+
+test('Fresh menu provides no-JS disclosure, inactive filters and form submit, and complementary tablet navigation',()=>{
+ for(const page of ['index.html','app/index.html']){const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/freshbites',page),'utf8');assert.match(html,/<noscript>[^<]*<p>Die Menüfilter/);assert.match(html,/data-filter="all"[^>]*disabled data-js-disabled/);assert.match(html,/type="submit"[^>]*disabled data-js-disabled/);}
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../dist/freshbites/fresh.css'),'utf8');assert.match(css,/@media\(max-width:900px\)\{\.actions.narrow-links\{display:flex\}\}/);
 });

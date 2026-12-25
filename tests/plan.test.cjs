@@ -44,3 +44,10 @@ test('pending changes from one tab do not replace unrelated changes in another',
  assert.deepEqual(merged.demo.changes,{[second.id]:second,[first.id]:first});
  assert.deepEqual(merged.club.changes,{'already-there':{id:'already-there'}});
 });
+
+test('Potential same-pool overlap is advisory and ignores self, cancelled, removed and adjacent entries',()=>{
+ const a={id:'a',start:540,end:600,status:'planned'};
+ assert.equal(plan.potentialOverlap(a,[{id:'b',start:570,end:630,status:'planned'}]),true);
+ assert.equal(plan.potentialOverlap(a,[a,{id:'b',start:600,end:660,status:'planned'},{id:'c',start:570,end:630,status:'cancelled'},{id:'d',start:570,end:630,status:'planned',removed:true}]),false);
+ assert.equal(plan.potentialOverlap({...a,status:'cancelled'},[{id:'b',start:570,end:630,status:'planned'}]),false);
+});

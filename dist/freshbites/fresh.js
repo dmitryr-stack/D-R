@@ -383,6 +383,7 @@ if(typeof document!=='undefined')(()=>{
   if(typeof CustomEvent!=='undefined')document.dispatchEvent(new CustomEvent('dr:language',{detail:{language:lang}}));
  }
  languageSelect?.addEventListener('change',()=>updateLanguage(languageSelect.value));
+ all('[data-js-disabled]').forEach(n=>n.disabled=false);
  render();
  document.addEventListener('DOMContentLoaded',()=>window.drWatchProject?.(loadSpecial),{once:true});
 })();

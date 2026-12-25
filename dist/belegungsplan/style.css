@@ -318,3 +318,9 @@ header::before{background:linear-gradient(118deg,#113a59f5,#125b79eb 54%,#146d7f
 .managed-status{font-weight:700;max-width:95px;overflow-wrap:anywhere}
 .privacy-hint{margin:0;text-align:left}
 @media(max-width:370px){.managed-dayrow{grid-template-columns:60px minmax(0,1fr) minmax(52px,auto)}.managed-status{max-width:66px}}
+
+/* Keep controls comfortably tappable without zooming editable fields on iOS. */
+@media(max-width:650px){
+ #calendar .day.compact-day .dayhead,.hour-action,.reason-option,.week-nav button{min-height:44px}
+ #editDialog input,#editDialog select,#batchDialog input,#cancelDialog textarea{font-size:16px;min-height:44px;min-width:0}
+}

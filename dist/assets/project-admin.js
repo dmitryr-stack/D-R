@@ -5,7 +5,7 @@
  if(!['guide','plan','salon','fresh','dance'].includes(key))return;
  const localDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date());
  const publicLang=()=>['de','en','ru'].includes(document.documentElement?.lang)?document.documentElement.lang:'de';
- const publicCopy={de:{notice:'Hinweis',closed:'Geschlossen',unavailable:'Nicht verfügbar',available:'Verfügbar',soldout:'Ausverkauft',cancel:'Fällt aus',slots:'freie Plätze',days:['Mo','Di','Mi','Do','Fr','Sa','So']},en:{notice:'Notice',closed:'Closed',unavailable:'Unavailable',available:'Available',soldout:'Sold out',cancel:'Cancelled',slots:'places available',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},ru:{notice:'Объявление',closed:'Закрыто',unavailable:'Недоступно',available:'В наличии',soldout:'Распродано',cancel:'Отменено',slots:'свободных мест',days:['Пн','Вт','Ср','Чт','Пт','Сб','Вс']}};
+ const publicCopy={de:{notice:'Hinweis',closed:'Geschlossen',demoHours:'Öffnungszeiten · Demo-Einstellungen',unavailable:'Nicht verfügbar',available:'Verfügbar',soldout:'Ausverkauft',cancel:'Fällt aus',slots:'freie Plätze',days:['Mo','Di','Mi','Do','Fr','Sa','So']},en:{notice:'Notice',closed:'Closed',demoHours:'Opening hours · demo settings',unavailable:'Unavailable',available:'Available',soldout:'Sold out',cancel:'Cancelled',slots:'places available',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},ru:{notice:'Объявление',closed:'Закрыто',demoHours:'Часы работы · демонастройки',unavailable:'Недоступно',available:'В наличии',soldout:'Распродано',cancel:'Отменено',slots:'свободных мест',days:['Пн','Вт','Ср','Чт','Пт','Сб','Вс']}};
  function currentForDate(data,today){
   const dated=data?.dated??{}, active=dated[today]?.settings;
   if((key==='salon'||key==='fresh')&&active)return {...data,...active};
@@ -78,7 +78,7 @@
  }
  let displayedOpening=null,originalOpening=null;
  window.drDisplayOpening=opening=>{
-  const panel=document.querySelector('[data-managed-hours]'),source=document.querySelector('[data-opening-source]');
+  const panel=document.querySelector('[data-managed-hours]'),source=document.querySelector('[data-opening-source]'),demo=document.querySelector('[data-salon-demo-opening]');
   if(!panel)return;
   if(!opening){
    if(originalOpening?.panel===panel){
@@ -86,10 +86,10 @@
     if(source)source.hidden=originalOpening.sourceHidden;
     originalOpening=null;
    }
-   displayedOpening=null;return;
+   if(demo)demo.hidden=true;displayedOpening=null;return;
   }
   if(originalOpening?.panel!==panel)originalOpening={panel,nodes:Array.from(panel.childNodes),hidden:panel.hidden,sourceHidden:source?.hidden??false};
-  displayedOpening=opening;if(source)source.hidden=true;
+  displayedOpening=opening;if(source&&key!=='salon')source.hidden=true;if(demo){demo.textContent=publicCopy[publicLang()].demoHours;demo.hidden=false;}
   const copy=publicCopy[publicLang()],keys=['mon','tue','wed','thu','fri','sat','sun'];
   const rows=keys.map((key,i)=>{
    const v=opening[key],row=document.createElement('div'),day=document.createElement('dt'),time=document.createElement('dd');

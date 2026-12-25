@@ -5,7 +5,14 @@
  const days=[...weekdays,'Samstag','Sonntag'];let managed=null;const timeOf=c=>c.id==='pilot-managed'?c.time:clock(c);
  const format=c=>c.name+' · '+days[c.day]+' '+timeOf(c);
  const language=$('dance-language'),i18n=DanceI18n,applyLocale=i18n.bind(document);
- let lang=i18n.normalize(new URLSearchParams(location.search).get('lang'));
+ const languageKey='dr.dance.lang',galleryLanguage='dr.gallery.language';
+ function initialLanguage(){
+  const candidates=[new URLSearchParams(location.search).get('lang')];
+  try{candidates.push(sessionStorage.getItem(galleryLanguage))}catch{}
+  try{candidates.push(localStorage.getItem(languageKey))}catch{}
+  return candidates.find(v=>['de','en','ru'].includes(v))||'de';
+ }
+ let lang=initialLanguage();
  const tr=key=>i18n.tr(lang,key),localDay=d=>tr(days[d]),localName=c=>c.id==='pilot-managed'?c.name:tr(c.name);
  const localFormat=c=>(c.id==='pilot-managed'?tr('Demo ·')+' ':'')+localName(c)+' · '+localDay(c.day)+' '+timeOf(c);
  const slotsText=n=>n?(lang==='en'?n+' available places':lang==='ru'?'Свободных мест: '+n:n+' freie Plätze'):tr('Ausgebucht');
@@ -108,6 +115,7 @@
   try{await navigator.clipboard.writeText(out.value);status.textContent=tr('Entwurf kopiert.')}catch{out.focus();out.select();status.textContent=tr('Text markiert. Du kannst ihn jetzt kopieren.')}
  });
  function updateLanguage(){
+  try{sessionStorage.setItem(galleryLanguage,lang)}catch{}try{localStorage.setItem(languageKey,lang)}catch{}
   applyLocale(lang);language.value=lang;language.hidden=false;language.disabled=false;$('language-label').hidden=false;
   for(const link of document.querySelectorAll('.footer a.web-only,.footer a.app-only')){
    const url=new URL(link.href,location.href);url.searchParams.set('lang',lang);link.href=url.pathname+url.search+url.hash;
@@ -116,7 +124,7 @@
  }
  language.addEventListener('change',()=>{
   lang=i18n.normalize(language.value);const url=new URL(location.href);url.searchParams.set('lang',lang);
-  history.replaceState(history.state,'',url);updateLanguage();
+  try{history.replaceState(history.state,'',url)}catch{}updateLanguage();
  });
  updateLanguage();addEventListener('pageshow',()=>{timed();render();showNext()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){timed();showNext();}});

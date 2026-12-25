@@ -67,3 +67,14 @@ test('PWA manifest exposes both icon sizes with an explicit same-pool standalone
   assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size);assert.ok(sw.includes('./'+icon.src));
  }
 });
+
+test('Berlin schedule instant handles UTC probe rollover and DST season boundaries',()=>{
+ const box=ctx(between('const localTime=','const plus='),{Intl,Date});
+ for(const [d,m,expected] of [
+  ['2027-07-01',1320,'2027-07-01T20:00:00.000Z'],
+  ['2026-12-26',1320,'2026-12-26T21:00:00.000Z'],
+  ['2027-03-28',1320,'2027-03-28T20:00:00.000Z'],
+  ['2027-10-31',1380,'2027-10-31T22:00:00.000Z'],
+  ['2027-07-01',1440,'2027-07-01T22:00:00.000Z']
+ ])assert.equal(new Date(box.localInstant(d,m)).toISOString(),expected);
+});

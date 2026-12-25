@@ -25,7 +25,7 @@ test('Both entry points load the locale before the app and support offline asset
  for(const page of ['index.html','app/index.html']){
   const html=read(page);
   assert.match(html,/id="dance-language"[^>]*>\s*<option value="de">DE<\/option><option value="en">EN<\/option><option value="ru">RU<\/option>/);
-  assert.ok(html.indexOf('dance-i18n.js?v=1')<html.indexOf('dance.js?v=8'));
+  assert.ok(html.indexOf('dance-i18n.js?v=1')<html.indexOf('dance.js?v=9'));
   assert.match(html,/id="trial-next"[^>]*aria-live="polite"/);
  }
  assert.match(read('sw.js'),/dance-i18n\.js\?v=1/);
@@ -94,4 +94,12 @@ test('Actual dance script keeps language, filters, trial draft and demo availabi
  watch({course:'Sample',day:'Samstag',time:'13:00',slots:0,running:'Findet statt'});
  assert.ok(!course.options.some(o=>o.value==='pilot-managed'));
  assert.equal(el['draft'].hidden,true);
+});
+
+test('Dance language gives explicit query precedence and restores gallery or persisted language on PWA launch',()=>{
+ const src=fs.readFileSync(require('node:path').join(__dirname,'../dist/dance4you/dance.js'),'utf8');
+ const code=src.slice(src.indexOf('const languageKey='),src.indexOf(' const tr=key'));
+ const vm=require('node:vm');for(const [query,session,local,expected] of [['?lang=de','ru','en','de'],['','ru','en','ru'],['',null,'en','en'],['?lang=invalid',null,null,'de']]){
+  const box=vm.createContext({URLSearchParams,location:{search:query},sessionStorage:{getItem:()=>session},localStorage:{getItem:()=>local}});vm.runInContext(code,box);assert.equal(vm.runInContext('lang',box),expected);
+ }
 });

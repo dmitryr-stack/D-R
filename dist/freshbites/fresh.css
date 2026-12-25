@@ -77,7 +77,7 @@ html[data-layout=app] .tabs a{font-size:.75rem;color:#203e2a}
 html[data-layout=app] .tabs a[aria-current=location]{background:#e5ef93;color:#193922}
 
 .actions.narrow-links{display:none}
-@media(max-width:700px){.actions.narrow-links{display:flex}}
+@media(max-width:900px){.actions.narrow-links{display:flex}}
 /* Bottom navigation: familiar icon + label, tuned to the café's palette. */
 html[data-layout=app] .tabs{bottom:0;padding:4px 10px max(5px,env(safe-area-inset-bottom));width:min(498px,100%);gap:4px;border-radius:16px 16px 0 0;background:#f8f6e8fa;box-shadow:0 -5px 20px #21372218}
 html[data-layout=app] .tabs a{min-height:44px;font-size:.73rem;border-radius:10px}

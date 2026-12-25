@@ -227,3 +227,14 @@ test('Both forms use the selected managed offer caption instead of its internal 
   assert.doesNotMatch(t.preview.value,/salon-live-service|Окрашивание и балаяж/);
  }
 });
+test('Salon managed opening hours retain official verification and clearly label demo settings',()=>{
+ const source=fs.readFileSync(require('node:path').join(__dirname,'../dist/assets/project-admin.js'),'utf8');
+ const block=source.slice(source.indexOf(' let displayedOpening='),source.indexOf(' function refreshLocale'));
+ const mk=()=>({hidden:false,childNodes:[],replaceChildren(...nodes){this.childNodes=nodes},append(...nodes){this.childNodes.push(...nodes)}});
+ const panel=mk(),original=mk(),demo=mk();panel.hidden=true;demo.hidden=true;const sourceNode=mk();panel.childNodes=[original];
+ const window={},document={querySelector:s=>({'[data-managed-hours]':panel,'[data-opening-source]':sourceNode,'[data-salon-demo-opening]':demo})[s],createElement:mk};
+ const copy={de:{demoHours:'Öffnungszeiten · Demo-Einstellungen',closed:'Geschlossen',days:['Mo','Di','Mi','Do','Fr','Sa','So']}};
+ require('node:vm').runInNewContext(block,{window,document,key:'salon',publicCopy:copy,publicLang:()=> 'de'});
+ window.drDisplayOpening({mon:{open:'09:00',close:'18:00'}});assert.equal(sourceNode.hidden,false);assert.equal(demo.hidden,false);assert.match(demo.textContent,/Demo-Einstellungen/);assert.equal(panel.hidden,false);
+ window.drDisplayOpening(null);assert.equal(sourceNode.hidden,false);assert.equal(demo.hidden,true);assert.equal(panel.hidden,true);assert.deepEqual(panel.childNodes,[original]);
+});

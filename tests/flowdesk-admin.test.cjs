@@ -104,7 +104,7 @@ test('Mobile UI focuses only on explicit fields and supports local search plus s
  const response=await send(env,crm+'/ui.js',{cookie});assert.equal(response.status,200);
  const script=await response.text();
  const hooks={},search={value:'',addEventListener:(event,fn)=>hooks[event]=fn},filter={value:'',addEventListener:(event,fn)=>hooks[event]=fn};
- const list=[{dataset:{status:'new'},textContent:'Design Meyer',hidden:false},{dataset:{status:'done'},textContent:'Plan Nord',hidden:false}],count={},empty={};
+ const list=[{dataset:{status:'new',id:'1'},querySelector:s=>({textContent:s==='h3'?'Design':'Meyer'}),hidden:false},{dataset:{status:'done',id:'2'},querySelector:s=>({textContent:s==='h3'?'Plan':'Nord'}),hidden:false}],count={},empty={};
  let blurred=0;
  const document={querySelector:s=>({'#search':search,'#filter':filter,'#count':count,'#empty':empty})[s],querySelectorAll:()=>list,addEventListener:(event,fn)=>hooks[event]=fn,activeElement:{matches:()=>true,blur(){blurred++}}};
  vm.runInNewContext(script,{document});
@@ -129,5 +129,24 @@ test('Per-owner cap is atomic and failed migration never falls back to public or
  assert.equal((await send(env,crm,{cookie})).status,503);
  assert.equal((await send(env,crm+'/export',{cookie})).status,503);
  assert.equal((await send(env,crm,{actor:null})).status,404);
+ db.close();
+});
+
+test('Filtered CSV preserves owner isolation, exact UI fields, German decimal format and bounded same-origin forms',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env),salon=await getCookie(env,'salon');
+ await post(env,{...valid,title:'Katalog',client:'Meyer',status:'done',amount:'123.45'},{cookie});
+ await post(env,{...valid,title:'Plan',client:'Nord',status:'new'},{cookie});
+ db.prepare('INSERT INTO flowdesk_order VALUES(?,?,?,?,?,?,?,?)').run('v2:'+'f'.repeat(64),crypto.randomUUID(),'Katalog SECRET','Meyer',1,'done',1,'2026-01-01');
+ const exportFilter=(body,opts={})=>send(env,crm+'/export',{cookie,method:'POST',body,...opts});
+ let response=await exportFilter({q:'  MEYER ',status:'done'});assert.equal(response.status,200);assert.match(response.headers.get('cache-control'),/no-store/);
+ const csv=await response.text();assert.match(csv,/"Katalog";"Meyer";"123,45"/);assert.doesNotMatch(csv,/SECRET|Plan/);
+ response=await exportFilter({q:'Neu',status:''});assert.doesNotMatch(await response.text(),/"Plan"/);
+ const id=db.prepare('SELECT id FROM flowdesk_order WHERE title=?').get('Plan').id;assert.match(await (await exportFilter({q:id,status:''})).text(),/"Plan"/);
+ assert.equal((await exportFilter({q:'',status:'invalid'})).status,422);assert.equal((await exportFilter({q:'x'.repeat(101),status:''})).status,422);
+ assert.equal((await exportFilter({q:'',status:'',unknown:'x'})).status,422);
+ assert.equal((await exportFilter([['q','a'],['q','b']])).status,400);
+ assert.equal((await exportFilter({q:'',status:''},{source:'https://attacker.example.test'})).status,403);
+ assert.equal((await exportFilter({q:'',status:''},{actor:'salon',cookie:salon})).status,404);
+ const html=await (await send(env,crm,{cookie})).text();assert.match(html,/action="\/admin\/flowdesk\/export" method="post" id="exportFilters"/);assert.match(html,/form="exportFilters"/);
  db.close();
 });

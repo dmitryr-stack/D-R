@@ -7,6 +7,8 @@ if(!['ru','de','en'].includes(locale)){
  if(!['ru','en'].includes(locale))locale='de';
 }
 const translations={
+ "Keine freie Zeit im Plan. Bitte Zeit für eine mögliche Parallelbelegung prüfen.":["No free time in the schedule. Please check the time for possible parallel use.","Нет свободного времени в расписании. Проверьте время для возможного параллельного использования."],
+ "Mögliche Zeitüberschneidung im selben Becken oder Vereinsplan. Parallelbelegung kann möglich sein. Trotzdem speichern?":["Possible time overlap in the same pool or club schedule. Parallel use may be possible. Save anyway?","Возможное пересечение времени в одном бассейне или расписании клуба. Параллельное использование может быть допустимо. Всё равно сохранить?"],
  "Demo":["Demo","Демо"],
  "DEMO · LOKAL":["LOCAL DEMO","Локальное демо"],
  " · Lokal":[" · Local"," · Локально"],

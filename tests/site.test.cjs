@@ -431,7 +431,7 @@ test('iPhone and installable D | R use the minimal graphite D | R icon',()=>{
 
 test('Portfolio does not show Admin; demo headers load the gated sign-in',()=>{
  assert.doesNotMatch(html,/class="case-admin"|id="local-login"/);
- for(const root of ['baederguide','belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'])assert.match(read(root+'/index.html'),/project-admin\.js\?v=20/);
+ for(const root of ['baederguide','belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'])assert.match(read(root+'/index.html'),/project-admin\.js\?v=21/);
  const login=read('assets/project-admin.js');
  assert.match(login,/button.href='\/admin\/'\+key/);
  assert.doesNotMatch(login,/showModal|dr-login-form|Live-Einstellungen|Testzugang/);

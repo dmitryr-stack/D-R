@@ -10,4 +10,4 @@ await cp(r('admin-worker/history.mjs'),r('dist/server/history.mjs'));
 await cp(r('admin-worker/flowdesk.mjs'),r('dist/server/flowdesk.mjs'));
 await cp(r('dist/assets/pilot-workbench.mjs'),r('dist/server/pilot-model.mjs'));
 await cp(r('.openai/hosting.json'),r('dist/.openai/hosting.json'));
-await writeFile(r('dist/server/wrangler.json'),JSON.stringify({name:'dr-design-preview',main:'index.js',compatibility_date:'2026-05-15',assets:{directory:'../client',binding:'ASSETS',run_worker_first:['/admin/*','/api/*']},d1_databases:[{binding:'DB',database_name:'dr-pilot-local',database_id:'00000000-0000-0000-0000-000000000000'}]}));
+await writeFile(r('dist/server/wrangler.json'),JSON.stringify({name:'dr-design-preview',main:'index.js',compatibility_date:'2026-05-15',assets:{directory:'../client',binding:'ASSETS',run_worker_first:['/admin/*','/api/*']},d1_databases:[{binding:'DB',database_name:'dr-pilot-local',database_id:'00000000-0000-0000-0000-000000000000',migrations_dir:'../../drizzle'}]}));

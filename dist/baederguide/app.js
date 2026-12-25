@@ -53,7 +53,8 @@ function berlin(moment=new Date()){
 // Opening and closing hours in Konstanz always fall after the 02:00/03:00 DST switch.
 function localInstant(day,minutes){
  const utc=Date.parse(day+'T00:00:00Z')+minutes*60000
- const offset=berlin(new Date(utc)).m-minutes
+ const local=berlin(new Date(utc))
+ const offset=(Date.parse(local.day+'T00:00:00Z')-Date.parse(day+'T00:00:00Z'))/60000+local.m-minutes
  return utc-offset*60000
 }
 const plus=(day,n)=>new Date(Date.parse(day+'T12:00Z')+86400000*n).toISOString().slice(0,10)
@@ -135,8 +136,8 @@ function liveState(moment,key){
  if(!next)return null
  const target=open?end:next.start
  const left=Math.max(0,Math.ceil((localInstant(next.day,target)-moment.getTime())/1000))
- const when=open?t('Offen bis','Открыто до','Open until'):!next.days?t('Heute ab','Сегодня с','Today from'):next.days===1?t('Morgen','Завтра','Tomorrow'):fmt(next.day)
- return {open,label:when+' '+clock(target),hours:clock(next.start)+'–'+clock(next.end),late:open&&now.m>=end-60,left:clock(Math.floor(left/60))+':'+String(left%60).padStart(2,'0')}
+ const when=open?t('Laut Plan bis','По расписанию до','Scheduled until'):!next.days?t('Heute ab','Сегодня с','Today from'):next.days===1?t('Morgen','Завтра','Tomorrow'):fmt(next.day)
+ return {open,label:when+' '+clock(target),hours:clock(next.start)+'–'+clock(next.end),late:open&&key!=='rhein'&&now.m>=end-60,left:clock(Math.floor(left/60))+':'+String(left%60).padStart(2,'0')}
 }
 let lastHubMinute
 function paintClock(moment=new Date()){
@@ -151,7 +152,7 @@ function paintClock(moment=new Date()){
    const state=liveState(moment,key),badge=$('[data-hub-opening="'+key+'"]')
    if(!badge)continue
    badge.dataset.active=state?.open&&!state.late?'yes':'no'
-   badge.textContent=state?(state.late?t('Einlass beendet','Вход закрыт','Entry closed'):state.label):key==='rhein'?t('Sommer 2027','Лето 2027','Summer 2027'):openingLabel(null)
+   badge.textContent=state?(state.late?t('Einlass laut Plan beendet','Вход по расписанию закрыт','Scheduled entry closed'):state.label):key==='rhein'?t('Sommer 2027','Лето 2027','Summer 2027'):openingLabel(null)
   }
   return
  }
@@ -164,11 +165,11 @@ function paintClock(moment=new Date()){
   const note=$('#next-open-hours');if(note)note.hidden=true
   return
  }
- put('#next-caption',state.open?t('Bis zur Schließung','До закрытия','Closes in'):t('Bis zur Öffnung','До открытия','Opens in'))
+ put('#next-caption',state.open?t('Schließung laut Plan','Закрытие по расписанию','Scheduled closing'):t('Öffnung laut Plan','Открытие по расписанию','Scheduled opening'))
  put('#next-open-target',state.label)
  const entryNotice=$('#next-open-hours')
  if(entryNotice)entryNotice.hidden=!state.late
- if(state.late)put('#next-open-hours',t('Einlass beendet','Вход закрыт','Entry closed'))
+ if(state.late)put('#next-open-hours',t('Einlass laut Plan beendet','Вход по расписанию закрыт','Scheduled entry closed'))
  put('#next-open-remain',state.left)
  for(const copy of document.querySelectorAll('#sideMenu [data-clock]')){
   const node=document.getElementById(copy.dataset.clock)
@@ -212,7 +213,7 @@ function priceForDate(key){
  if(!venues.changes(key,d)?.prices&&!venues.notes(key,d))return '<section class="panel venue-panel">'+picker+'</section>';
  const [adult,child]=venues.rates(key,hours(d).weekend,false,d),[onlineAdult,onlineChild]=venues.rates(key,false,true,d);
  const wording=key==='rhein'?t('Tageskarte · Kasse','Дневной билет · касса','Day pass · gate'):t('3 Std.','3 часа','3 h');
- return '<section class="panel venue-panel">'+picker+'<h2>'+fmt(d,true)+' · '+wording+'</h2><p>'+t('Erwachsene','Взрослые','Adults')+' '+euro(adult)+' · '+t('Ermäßigt','Льготный','Reduced')+' '+euro(child)+'</p>'+(key==='rhein'?'<p>Online · '+euro(onlineAdult)+' / '+euro(onlineChild)+'</p>':'')+venues.noteMarkup(key,d)+'</section>';
+ return '<section class="panel venue-panel">'+picker+'<h2>'+fmt(d,true)+' · '+wording+'</h2><p>'+t('Erwachsene','Взрослые','Adults')+' '+euro(adult)+' · '+t('Ermäßigt','Льготный','Reduced')+' '+euro(child)+'</p>'+(key==='rhein'?'<p>Online · '+euro(onlineAdult)+' / '+euro(onlineChild)+'</p>':'')+venues.noteMarkup(key,d)+'<p class="visitor-note">'+t('Datumsbezogene Demo-Angaben; reguläre Tarife unten können abweichen.','Данные демо на выбранную дату; обычные тарифы ниже могут отличаться.','Date-specific demo details; regular tariffs below may differ.')+'</p></section>';
 }
 function thermalSchedule(){
  const today=berlin().day
