@@ -40,3 +40,32 @@ test('Admin prototype has a dedicated workspace and no public admin rail',()=>{
  assert.doesNotMatch(admin,/Vor dem Start|Beim Termin zeigen|Abnahme/);
  assert.match(read('assets/pilot.css'),/\.pilot-admin-mode :is\(\.mast,#inhalt,footer,\.skip\)/);
 });
+
+test('Starting a demo focuses non-editable context, not a keyboard input',()=>{
+ const vm=require('node:vm');
+ const js=read('assets/pilot-demo-login.js'), html=read('pilot.html');
+ function launch(search, hash, saved=false){
+  const events={},focused=[];
+  const node=name=>({name,hidden:false,textContent:'',addEventListener(type,fn){events[name+':'+type]=fn},querySelector(){return null},append(){},focus(options){focused.push({name,options})}});
+  const title=node('title'),back=node('back'),start=node('start'),open=node('open'),out=node('status'),shell=node('shell'),tools=node('tools'),nav=node('nav'),editor=node('editor'),logout=node('logout'),input=node('input'),link=node('link');
+  const panel=node('panel'),card=node('card'),workbench=node('workbench'),heading={textContent:'Guide'},action={href:'/baederguide/'};
+  workbench.dataset={workbench:'guide'};workbench.closest=()=>card;
+  card.dataset={case:'guide'};card.querySelector=s=>s==='h2'?heading:action;
+  panel.querySelector=s=>({'#local-start':start,'#local-open':open,'[role=status]':out})[s];
+  editor.querySelector=s=>s==='input,select'&&search?input:null;nav.querySelector=s=>s==='a'&&!search?link:null;
+  const nodes={'#local-login':panel,'#pilot-editor':shell,'#editor-tools':tools,'#editor-cases':nav,'#editor-fields':editor,'#local-logout':logout,'#editor-title':title,'#editor-back':back};
+  const document={querySelector:s=>nodes[s],querySelectorAll:s=>s==='[data-workbench]'?[workbench]:[card],createElement:()=>link,body:{classList:{add(){}}}};
+  const sessionStorage={getItem:()=>saved?'yes':null,setItem(){},removeItem(){}};
+  vm.runInNewContext(js,{document,sessionStorage,URLSearchParams,location:{search,hash}});
+  assert.equal(focused.length,0,'page load must never proactively focus a text field');
+  events['open:click']();
+  assert.equal(focused.length,1);
+  assert.equal(focused[0].name,search?'title':'link');
+  assert.equal(focused[0].options.preventScroll,true);
+  assert.equal(editor.hidden,false);
+  events['logout:click']();
+  assert.equal(focused.at(-1).name,'open');
+ }
+ launch('?admin=guide','');launch('','#local-login');launch('?admin=guide','',true);
+ assert.match(html,/<h1 id="editor-title" tabindex="-1">/);
+});

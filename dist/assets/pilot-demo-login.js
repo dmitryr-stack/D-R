@@ -29,7 +29,7 @@
  toggle(active);
  open.addEventListener('click',()=>{
   try{sessionStorage.setItem(key,'yes');}catch{}
-  toggle(true);(editor.querySelector('input,select')||nav.querySelector('a')||logout).focus();
+  toggle(true);(desired?document.querySelector('#editor-title'):(nav.querySelector('a')||logout)).focus({preventScroll:true});
  });
  logout.addEventListener('click',()=>{try{sessionStorage.removeItem(key);}catch{}toggle(false);open.focus();});
 })();
