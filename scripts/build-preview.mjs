@@ -1,12 +1,8 @@
-import {cp,mkdir,readFile,readdir,rm,writeFile} from 'node:fs/promises';
+import {cp,mkdir,readdir,rm} from 'node:fs/promises';
 import {markLocalMode} from './mark-local-mode.mjs';
 const root=new URL('../',import.meta.url), src=new URL('dist/',root), out=new URL('preview/',root);
 const excluded=new Set(['client','server','.openai','pilot.html','drizzle']);
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 for(const name of await readdir(src))if(!excluded.has(name))await cp(new URL(name,src),new URL(name,out),{recursive:true});
 await markLocalMode(out,'static');
-const index=new URL('index.html',out);let html=await readFile(index,'utf8');
-const marker='<header class="gallery-intro">';if(!html.includes(marker))throw new Error('Gallery entry missing');
-html=html.replace(marker,marker+'\n <p class="dr-preview-note" role="note">Private Testversion · lokale Beispieldaten / Private test preview · sample data / Закрытое превью · демоданные</p>');
-await writeFile(index,html);
 console.log('Static preview built: five cases and app routes, no live admin or polling.');

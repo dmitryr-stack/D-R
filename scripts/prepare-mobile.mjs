@@ -8,7 +8,7 @@ for(const name of await readdir(src))if(!forbidden.has(name))await cp(new URL(na
 // Native sample data never contact a live administrative backend.
 await markLocalMode(out,'native');
 const indexFile=new URL('index.html',out);let index=await readFile(indexFile,'utf8');
-const marker='<header class="gallery-intro">';if(!index.includes(marker))throw new Error('Gallery entry missing');
-index=index.replace(marker,marker+'\n <p role="note">Offline pilot · lokale Beispieldaten / local sample data / локальные примеры</p>');
+const marker='<section id="projekt" class="section" data-label="project">';if(!index.includes(marker))throw new Error('Gallery entry missing');
+index=index.replace(marker,marker+'\n <p class="native-sample-note" role="note">Offline pilot · lokale Beispieldaten / local sample data / локальные примеры</p>');
 await writeFile(indexFile,index);
 console.log('Native presentation assets built in mobile/www (read-only sample data).');

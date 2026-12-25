@@ -209,9 +209,6 @@ const T={
     "bpDemo": "Belegungsplan · Demo",
     "bpFull": "Vollansicht",
     "bpMeta": "Fünf interaktive Projekt-Demos zum Ausprobieren.",
-    "galleryPrompt": "Fünf interaktive Demos selbst ausprobieren",
-    "wallpaperPause": "Live-Hintergründe pausieren",
-    "wallpaperPlay": "Live-Hintergründe abspielen",
     "planLaptop": "Belegungsplan am Laptop öffnen (Beispielansicht)",
     "freshTablet": "Freshbites-Website am Tablet öffnen",
     "danceTablet": "DANCE4YOU-Website am Tablet öffnen",
@@ -467,9 +464,6 @@ const T={
     "bpDemo": "Belegungsplan · Demo",
     "bpFull": "Full view",
     "bpMeta": "Five interactive project demos to explore.",
-    "galleryPrompt": "Try five interactive demos",
-    "wallpaperPause": "Pause live wallpapers",
-    "wallpaperPlay": "Play live wallpapers",
     "planLaptop": "Open planner on laptop (sample view)",
     "freshTablet": "Open Freshbites website on tablet",
     "danceTablet": "Open DANCE4YOU website on tablet",
@@ -725,9 +719,6 @@ const T={
     "bpDemo": "Belegungsplan · Демо",
     "bpFull": "На весь экран",
     "bpMeta": "Пять интерактивных демо, которые можно попробовать.",
-    "galleryPrompt": "Попробуйте пять интерактивных демо",
-    "wallpaperPause": "Остановить живые обои",
-    "wallpaperPlay": "Запустить живые обои",
     "planLaptop": "Открыть план на ноутбуке (пример)",
     "freshTablet": "Открыть сайт Freshbites на планшете",
     "danceTablet": "Открыть сайт DANCE4YOU на планшете",
@@ -819,7 +810,6 @@ function setLanguage(l){
  $('meta[property="og:locale"]').content=locale;
  const alternates=['de_DE','en_GB','ru_RU'].filter(value=>value!==locale);
  all('meta[property="og:locale:alternate"]').forEach((el,i)=>el.content=alternates[i]);
- syncWallpaperControl();
  $('#lang').setAttribute('aria-label',t.lang+' · '+lang.toUpperCase());
  all('[data-plan-link]').forEach(a=>a.href=planUrl(a.classList.contains('plan-phone')));
  all('#projekt article[data-project] a[href]').forEach(a=>a.href=localizeProjectHref(a.href,lang,document.baseURI));
@@ -966,9 +956,6 @@ function renderPlanPhone(){
  }));
 }
 
-const wallpaperToggle=$('#wallpaperToggle');
-const wallpaperMotion=matchMedia('(prefers-reduced-motion:no-preference)');
-let wallpapersPaused=store('wallpaperPaused')==='1';
 // Local BäderGuide preview. Day tickets in cents from BGK v80.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const cards=all('.spot');
@@ -1028,46 +1015,6 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  });
 }
 
-// Position the floating word slightly above the center of the ink-to-card gap.
-{
- const word=$('.dr-statement__you');
- const ink=$('.dr-statement__underline path');
- const card=$('.gallery-intro')||$('#guideProject .show');
- const front=$('.dr-statement__front');
- if(word&&ink&&card&&front){
-  const screen=matchMedia('screen and (forced-colors:none)');
-  let pending=0;
-  function place(){
-   pending=0;
-   word.style.removeProperty('--dr-you-offset');
-   if(!screen.matches)return;
-   const lower=card.getBoundingClientRect().top;
-   const upper=ink.getBoundingClientRect().bottom;
-   if(lower<=upper)return;
-   const target=(lower+upper)/2-Math.min(16,Math.max(8,(lower-upper)*.085));
-   const center=()=>{const r=word.getBoundingClientRect();return (r.top+r.bottom)/2};
-   const initial=center();
-   if(Math.abs(target-initial)<1)return;
-   const zero=initial;
-   word.style.setProperty('--dr-you-offset','calc(-.12em + 10px)');
-   const ratio=(center()-zero)/10;
-   if(ratio<=0){word.style.removeProperty('--dr-you-offset');return}
-   const base=-.12*parseFloat(getComputedStyle(word).fontSize);
-   const offset=clamp(base+(target-zero)/ratio,-32,32);
-   word.style.setProperty('--dr-you-offset',offset+'px');
-  }
-  const schedule=()=>{if(!pending)pending=requestAnimationFrame(place)};
-  if('ResizeObserver' in window){
-   const observe=new ResizeObserver(schedule);
-   [front,card,$('#profil')].filter(Boolean).forEach(el=>observe.observe(el));
-  }
-  screen.addEventListener('change',schedule);
-  addEventListener('resize',schedule,{passive:true});
-  document.fonts?.ready.then(schedule);
-  schedule();
- }
-}
-
 // Five living glass cards: one finite entrance per visit, pointer depth only on fine pointers.
 // Layout and hit targets remain stable on touch; reduced-motion users get the still design.
 {
@@ -1078,50 +1025,26 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  if(window.IntersectionObserver){
   const inView=new IntersectionObserver(entries=>{
    for(const {target,isIntersecting} of entries){
-    if(!isIntersecting||!motion.matches||wallpapersPaused)continue;
+    if(!isIntersecting||!motion.matches)continue;
     target.classList.add('case-arrived');
     inView.unobserve(target); // one entrance per page, never replay on scroll
    }
   },{threshold:.12});
-  const screensInView=new IntersectionObserver(entries=>{
-   for(const {target,isIntersecting} of entries)target.classList.toggle('wallpaper-visible',isIntersecting);
-  },{threshold:.08});
-  items.forEach(item=>{
-   if(item.id!==initialCard)inView.observe(item);
-   const stage=item.querySelector('.project-media');
-   if(stage)screensInView.observe(stage);
-  });
+  items.forEach(item=>{if(item.id!==initialCard)inView.observe(item)});
 
  }
  for(const item of items){
   const tile=item.querySelector('.show');let frame=0,point=null;
   const reset=()=>{point=null;if(frame)cancelAnimationFrame(frame);frame=0;tile.classList.remove('case-reacting');tile.style.removeProperty('--case-rx');tile.style.removeProperty('--case-ry')};
   item.addEventListener('pointermove',e=>{
-   if(wallpapersPaused||!motion.matches||!fine.matches||e.pointerType!=='mouse'||e.target.closest('button,a,input,summary')||item.matches(':focus-within')){reset();return}
+   if(!motion.matches||!fine.matches||e.pointerType!=='mouse'||e.target.closest('button,a,input,summary')||item.matches(':focus-within')){reset();return}
    point={x:e.clientX,y:e.clientY};if(frame)return;
    frame=requestAnimationFrame(()=>{frame=0;if(!point)return;const r=item.getBoundingClientRect();const x=clamp((point.x-r.left)/r.width*2-1,-1,1),y=clamp((point.y-r.top)/r.height*2-1,-1,1);tile.style.setProperty('--case-rx',(-y*3.2).toFixed(2)+'deg');tile.style.setProperty('--case-ry',(x*4.2).toFixed(2)+'deg');tile.classList.add('case-reacting')});
   },{passive:true});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
-  wallpaperToggle.addEventListener('click',()=>{reset();item.classList.remove('case-arrived')});
   item.addEventListener('pointerleave',reset);item.addEventListener('pointercancel',reset);
   item.addEventListener('focusin',()=>{reset();item.classList.remove('case-arrived')});
   item.addEventListener('animationend',e=>{if(e.animationName==='dr-device-float')item.classList.remove('case-arrived')});
   motion.addEventListener('change',()=>{reset();if(!motion.matches)item.classList.remove('case-arrived')});fine.addEventListener('change',reset);
  }
 }
-
-// Live wallpaper layers are decorative; only visible devices animate, never the buttons.
-function syncWallpaperControl(){
- const control=$('#wallpaperToggle');
- if(!control||!t)return;
- const paused=wallpapersPaused;
- control.hidden=!wallpaperMotion.matches;
- control.setAttribute('aria-pressed',String(paused));
- const label=paused?t.wallpaperPlay:t.wallpaperPause;
- control.setAttribute('aria-label',label);control.title=label;
- document.documentElement.classList.toggle('wallpapers-paused',paused||document.hidden);
-}
-wallpaperToggle.onclick=()=>{wallpapersPaused=!wallpapersPaused;store('wallpaperPaused',wallpapersPaused?'1':'0');syncWallpaperControl()};
-wallpaperMotion.addEventListener('change',syncWallpaperControl);
-document.addEventListener('visibilitychange',syncWallpaperControl);
-syncWallpaperControl();

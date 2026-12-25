@@ -153,9 +153,9 @@ test('Backdrop requires pointer-down and click outside; touch navigation restore
 
 test('The hero keeps the D | R wordmark separate from the Built around you aside',()=>{
  const hero=html.match(/<section id="profil"[^>]*>([\s\S]*?)<\/section>/)[1];
- assert.match(hero,/<div class="hero-lockup">\s*<h1 id="name" aria-label="D \| R">.*<\/h1>\s*<\/div>\s*<\/div>\s*<p class="dr-statement" lang="en">/);
+ assert.match(hero,/<div class="hero-lockup">\s*<h1 id="name" aria-label="D \| R">.*<\/h1>\s*<\/div>\s*<\/div>\s*<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Apps<\/p>\s*<p class="dr-statement" lang="en">/);
  assert.match(hero,/<span class="dr-statement__intro">Built around<\/span>\s*<span class="dr-statement__front"><svg class="dr-statement__underline"[^>]*aria-hidden="true"[\s\S]*?<\/svg>\s*<span class="dr-statement__you">you<\/span>/);
- assert.doesNotMatch(hero,/Reframe|hero-purpose|dr-statement__step/);
+ assert.doesNotMatch(hero,/Reframe|dr-statement__step/);
 });
 
 test('Indigo page, scrolled header and installed app share the same 18/52/30 diagonal',()=>{
@@ -333,7 +333,7 @@ test('Guide handset keeps a native clickable screen in a realistic frame',()=>{
 });
 
 test('The reference slogan uses an ivory italic caption and a copper foreground',()=>{
- assert.match(css,/#profil \.composition\.hero-composition\{[\s\S]*?grid-template-columns:minmax\(0,1.15fr\) minmax\(0,1fr\)/);
+ assert.match(css,/#profil \.composition\.hero-composition\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
  assert.match(css,/\.dr-statement__intro\{[^}]*font:italic 650[^}]*Georgia/);
  assert.match(css,/\.dr-statement__you\{[^}]*font:italic 700[^}]*Georgia[^}]*color:#b27652/);
  assert.match(css,/forced-colors:none[\s\S]*?linear-gradient\(150deg,#b3694c 6%,#cb8961 23%,#edb68f 31%,#ca885d 43%,#aa6044 68%,#974b37 100%\)[\s\S]*?background-clip:text;color:transparent/);
@@ -505,9 +505,9 @@ test('The D | R title is unchanged by language, and every demo has its own acces
 });
 
 test('Client-facing gallery explains the product and preserves the five live cases',()=>{
- assert.match(html,/class="gallery-intro"[\s\S]*?data-t="galleryPrompt"[\s\S]*?data-t="heroPurpose"[\s\S]*?data-t="heroBenefit"/);
+ assert.match(html,/id="name"[\s\S]*?class="hero-purpose" data-t="heroPurpose"[\s\S]*?class="dr-statement"/);
  for(const l of ['de','en','ru']){
-  assert.ok(locales[l].galleryPrompt);
+  assert.ok(locales[l].heroPurpose);
   for(const key of ['pp','bpLead','salonLead','freshLead','danceLead'])assert.ok(locales[l][key]);
  }
  assert.match(html,/og:image[^>]*share-v175\.jpg/);
@@ -546,15 +546,13 @@ test('Living card motion only affects the five gallery cards and respects motion
  assert.match(css,/case-arrived:focus-within/);
 });
 
-test('Each of the five preview phones has a decorative live wallpaper with a local pause control',()=>{
+test('Each of the five preview phones has a static decorative wallpaper and no pause control',()=>{
  assert.equal((html.match(/class="live-wallpaper" aria-hidden="true"/g)||[]).length,7);
  for(const name of ['guide','plan','salon','fresh','dance'])assert.match(css,new RegExp('#'+name+'Project \\.live-wallpaper'));
  assert.match(css,/\.live-wallpaper\{[^}]*pointer-events:none;z-index:-1/);
- assert.match(css,/\.project-media \.live-wallpaper::before\{animation:dr-wall-drift[^}]+paused/);
- assert.match(css,/wallpapers-paused #projekt[^}]+animation-play-state:paused!important/);
- assert.match(js,/wallpaperMotion\.addEventListener\('change',syncWallpaperControl\)/);
- assert.match(js,/document\.addEventListener\('visibilitychange',syncWallpaperControl\)/);
- assert.match(html,/id="wallpaperToggle"/);
+ assert.doesNotMatch(css,/animation[^}]*infinite|dr-wall-drift|dr-wall-light|dr-wall-stage/);
+ assert.doesNotMatch(js,/wallpaperToggle|syncWallpaperControl|wallpapersPaused/);
+ assert.doesNotMatch(html,/id="wallpaperToggle"/);
 });
 
 test('Gallery has one laptop, two tablets and a salon phone trio',()=>{
@@ -579,22 +577,20 @@ test('Salon has three distinct phone perspectives and direct section links',()=>
  assert.match(css,/salon-app-link\{grid-area:2\/2;z-index:4/);
 });
 
-test('Device stages have a stable height and wallpapers observe the stage separately from card entrance',()=>{
+test('Device stages retain stable height and static wallpapers',()=>{
  assert.match(css,/height:var\(--project-visual-height\);min-height:0;max-height:var\(--project-visual-height\)/);
  assert.match(css,/\.show>\.project-copy>\.actions\{margin-top:auto/);
- assert.match(js,/target.classList.toggle\('wallpaper-visible',isIntersecting\)/);
- assert.match(js,/screensInView.observe\(stage\)/);
- assert.match(css,/project-media\.wallpaper-visible \.live-wallpaper::before/);
+ assert.doesNotMatch(js,/wallpaper-visible|screensInView/);
  assert.match(html,/planner-desktop-preview\.webp/);
  assert.ok(fs.statSync(path.join(__dirname,'../dist/assets/planner-desktop-preview.webp')).size<fs.statSync(path.join(__dirname,'../dist/assets/planner-desktop-preview.jpg')).size);
 });
 
 test('The gallery hierarchy is concise and mobile service cards retain the unified expandable detail',()=>{
- const top=html.split('<header class="gallery-intro">')[1].split('</header>')[0];
- assert.match(top,/<p class="gallery-eyebrow" data-t="galleryPrompt">Fünf interaktive Demos selbst ausprobieren<\/p>/);
- assert.match(top,/<div class="gallery-copy"><h2 data-t="heroPurpose">Websites &amp; Apps<\/h2><p data-t="heroBenefit">Digitale Lösungen, die den Arbeitsalltag erleichtern\.<\/p>/);
- assert.equal((top.match(/data-t="heroPurpose"/g)||[]).length,1);
- assert.match(css,/\.gallery-copy::before\{[^}]*linear-gradient/);
+ const top=html.split('<section id="profil"')[1].split('</section>')[0];
+ assert.match(top,/id="name"[\s\S]*?<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Apps<\/p>[\s\S]*?class="dr-statement"/);
+ assert.doesNotMatch(top,/galleryPrompt|heroBenefit|Privat(?:e)?[- ]Testversion/);
+ assert.equal((html.match(/data-t="heroPurpose"/g)||[]).length,1);
+ assert.match(css,/\.hero-purpose::before\{[^}]*linear-gradient/);
  assert.match(css,/dr-tech-copy>div\{[^}]*border-radius/);
  assert.match(css,/footer\.site-footer\.dr-footer-shell:has\(#install\[hidden\]\)\{display:none\}/);
 });
