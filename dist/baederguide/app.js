@@ -288,7 +288,7 @@ function calculator(plan){
  if(date===berlin().day)first=Math.max(first,Math.ceil(berlin().m/5)*5)
  let can=first<h.last, familyOK=adults>0&&adults<=2&&discount&&duration
  if(arrival===null||arrival<first||arrival>=h.last)arrival=first
- let out='<div class="panel calculator">'+dayPick(undefined,plan?'day':'priceDay')+'<p class="hint">'+fmt(date,true)+' · '+range(h)+'</p>'+venues.noteMarkup('schwak',date)
+ let out='<div class="panel calculator">'+dayPick(undefined,plan?'day':'priceDay')+'<p class="hint">'+fmt(date,true)+' · '+range(h)+'</p>'+venues.noteMarkup('schwak',date)+'<p class="hint">'+t('Unverbindliche Demo-Berechnung. Aktuelle Preise und Zeiten beim Bad prüfen.','Демонстрационный расчёт. Актуальные цены и время уточняйте в бассейне.','Illustrative demo estimate. Check current prices and hours with the pool.')+'</p>'
  if(!h.end)return featured+out+'<button class="btn nextDate" data-date="'+nextDay(date)+'">'+t('Weiter · ','Выбрать · ',"Next · ")+fmt(nextDay(date))+'</button></div>'+pay
  if(plan&&!can)return out+'<p class="notice">'+t('Der Einlass ist für heute beendet.','Сегодня вход уже закрыт.',"Entry has closed for today.")+'</p><button class="btn" data-date="'+nextDay(date)+'">'+t('Weiter · ','Выбрать · ',"Next · ")+fmt(nextDay(date))+'</button></div>'
  if(plan)out+='<label class="line row"><b>'+t('Ankunft','Приход',"Arrival")+'</b><select id="arrival">'+Array.from({length:Math.ceil((h.last-first)/5)},(_,n)=>first+n*5).map(v=>'<option value="'+v+'" '+(v===arrival?'selected':'')+'>'+clock(v)+'</option>').join('')+'</select></label>'
@@ -312,13 +312,14 @@ function calculator(plan){
  if(discount>0)out+='<p class="visitor-note">'+ t('Ermäßigt für Kinder von 6 bis 17 Jahren, Schüler, Vollzeitstudierende, Azubis, FSJ, BFD und Personen mit GdB ab 80.','Льготный тариф для детей 6–17 лет, школьников, студентов очной формы, учащихся Ausbildung, участников FSJ и BFD и людей с GdB от 80.',"Ages 6–17, school pupils, full-time students, apprentices, FSJ and BFD volunteers and people with a disability rating of 80 or above.")+'</p>'
  return featured+out+'</div>'+pay
 }
+function isPastVisit(v,now=berlin()){return v.date<now.day||v.date===now.day&&v.end<=now.m}
 function visit(){
- let v=stored
- return (notice?'<p role="status" class="notice">'+notice+'</p>':'')+(v?'<div class="panel"><h3>'+t('Gespeicherter Besuch','Сохранённый визит',"Saved visit")+'</h3><div class="line"><strong>'+fmt(v.date,true)+' '+v.date.slice(0,4)+'</strong><b>'+clock(v.arrival)+' – '+clock(v.end)+'</b></div><p>'+labels()[v.duration]+' · '+v.adults+' '+t('Erw.','взр.',"adult(s)")+' + '+v.discount+' '+t('erm.','льгот.',"reduced")+' · '+euro(v.price)+'</p><p class="hint">'+t('Nur auf diesem Gerät gespeichert. Keine Reservierung.','Сохранено только на этом устройстве. Это не бронь.',"Saved on this device only. No reservation.")+'</p><div class="actions"><button id="ics" class="btn light">'+t('Zum Kalender','В календарь',"Add to calendar")+'</button>'+go('route',icon('pin')+t('Anfahrt','Маршрут',"Directions"))+'<button id="delete" class="btn danger">'+t('Löschen','Удалить',"Delete")+'</button></div></div>':'')+(v?'<details class="panel"><summary>'+t('Neu planen','Новый план',"New plan")+'</summary>'+calculator(true)+'</details>':calculator(true))
+ let v=stored,past=v&&isPastVisit(v)
+ return (notice?'<p role="status" class="notice">'+notice+'</p>':'')+(v?'<div class="panel"><h3>'+(past?t('Vergangener Besuch','Прошедший визит','Past visit'):t('Gespeicherter Besuch','Сохранённый визит',"Saved visit"))+'</h3><div class="line"><strong>'+fmt(v.date,true)+' '+v.date.slice(0,4)+'</strong><b>'+clock(v.arrival)+' – '+clock(v.end)+'</b></div><p>'+labels()[v.duration]+' · '+v.adults+' '+t('Erw.','взр.',"adult(s)")+' + '+v.discount+' '+t('erm.','льгот.',"reduced")+' · '+euro(v.price)+'</p><p class="hint">'+t('Nur auf diesem Gerät gespeichert. Keine Reservierung.','Сохранено только на этом устройстве. Это не бронь.',"Saved on this device only. No reservation.")+'</p><div class="actions">'+(past?'':'<button id="ics" class="btn light">'+t('Zum Kalender','В календарь',"Add to calendar")+'</button>'+go('route',icon('pin')+t('Anfahrt','Маршрут',"Directions")))+'<button id="delete" class="btn danger">'+t('Löschen','Удалить',"Delete")+'</button></div></div>':'')+(v?'<details class="panel"><summary>'+t('Neu planen','Новый план',"New plan")+'</summary>'+calculator(true)+'</details>':calculator(true))
 }
 function exportPlan(){
  const v=stored
- if(!v)return
+ if(!v||isPastVisit(v))return
  function stamp(m){return new Date(localInstant(v.date,m)).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'}
  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Bad Guide//Konstanz//DE','BEGIN:VEVENT','UID:'+v.date+'-'+v.arrival+'@badguide.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+stamp(v.arrival),'DTEND:'+stamp(v.end),'SUMMARY:Schwaketenbad Konstanz','LOCATION:Schwaketenstraße 35\\, 78467 Konstanz','DESCRIPTION:'+guide.calendarEscape(t('Persönlicher Plan. Keine Reservierung.','Личный план. Это не бронь.',"Personal plan only. No booking.")),'BEGIN:VALARM','TRIGGER:-PT60M','ACTION:DISPLAY','DESCRIPTION:'+guide.calendarEscape(t('Dein Besuch im Schwaketenbad','Твой визит в Schwaketenbad',"Your visit to Schwaketenbad")),'END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar;charset=utf-8'}));a.download='Schwaketenbad.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
@@ -860,7 +861,7 @@ document.addEventListener('click',ev=>{
  else if(b.id==='fam'){adults=2;discount=1;family=true;duration=1;location.hash='price';return}
  else if(b.id==='kids'){group=1;location.hash='classes';return}
  else if(b.id==='ics'){exportPlan();return}
- else if(b.id==='delete'){stored=null;save('plan',null);notice=''}
+ else if(b.id==='delete'){if(save('plan',null)){stored=null;notice=t('Besuch gelöscht.','Визит удалён.','Visit deleted.')}else notice=t('Speicherung nicht verfügbar. Der Besuch wurde nicht gelöscht.','Хранилище недоступно. Визит не удалён.','Storage is unavailable. The visit was not deleted.');}
  else if(b.id==='save'){
  let h=hours(date),now=berlin()
  if(!h.end||!Number.isInteger(arrival)||arrival<h.open||arrival>=h.last||date<now.day||date===now.day&&arrival<now.m){date=now.day;arrival=null;notice=t('Bitte eine neue Ankunftszeit auswählen.','Выбери новое время прихода.',"Please choose a new arrival time.")}
@@ -1168,7 +1169,7 @@ function openQuote(){
  const simple=location.hash==='#compare'
  history.replaceState(null,'','#venues')
  if(simple){showCompare();return}
- if(!parsed)return
+ if(!parsed){compareDate='';at=null;showCompare();const notice=document.createElement('p');notice.className='notice';notice.setAttribute('role','status');notice.textContent=t('Der geteilte Vergleich ist nicht mehr aktuell oder ungültig. Bitte wähle ein neues Datum.','Общий расчёт устарел или недействителен. Выбери новую дату.','The shared comparison is expired or invalid. Please choose a new date.');compare.prepend(notice);return}
  compareDate=parsed.day;party=parsed.count;fullDay=parsed.full
  older=parsed.kids||0;younger=parsed.small||0;ownKids=!!parsed.parents;at=parsed.minutes??null
  showCompare()

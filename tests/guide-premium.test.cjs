@@ -78,3 +78,20 @@ test('Berlin schedule instant handles UTC probe rollover and DST season boundari
   ['2027-07-01',1440,'2027-07-01T22:00:00.000Z']
  ])assert.equal(new Date(box.localInstant(d,m)).toISOString(),expected);
 });
+
+test('Invalid and expired shared comparison opens a fresh picker with an accessible explanation',()=>{
+ const notices=[];let shown=0;const box=ctx(between('function openQuote()', "window.addEventListener('hashchange',openQuote)"),{compare:{open:false,prepend:n=>notices.push(n)},location:{hash:'#compare/bad'},history:{replaceState(){}},parseQuote:()=>null,berlin:()=>({day:'2027-01-02'}),showCompare(){shown++},compareDate:'2026-01-01',at:600,document:{createElement:()=>({setAttribute(k,v){this[k]=v}})},t:(de)=>de});
+ box.openQuote();assert.equal(shown,1);assert.equal(box.compareDate,'');assert.equal(box.at,null);assert.equal(notices[0].role,'status');assert.match(notices[0].textContent,/ungültig/);
+});
+test('Saved visit deletion preserves the visible record when local persistence fails',()=>{
+ const code=source.slice(source.indexOf("else if(b.id==='delete')"),source.indexOf("else if(b.id==='save')")).replace(/^else /,'');
+ for(const ok of [false,true]){const stored={date:'2027-01-02'};const box=ctx(code,{b:{id:'delete'},stored,notice:'',save:()=>ok,t:de=>de});assert.equal(box.stored,ok?null:stored);assert.match(box.notice,ok?/gelöscht\./:/nicht gelöscht/);}
+});
+
+test('Past saved visits are marked archived and cannot export a new calendar reminder',()=>{
+ const box=ctx(between('function isPastVisit','function visit'),{berlin:()=>({day:'2027-01-03',m:600})});
+ assert.equal(box.isPastVisit({date:'2027-01-02',end:800}),true);
+ assert.equal(box.isPastVisit({date:'2027-01-03',end:600}),true);
+ assert.equal(box.isPastVisit({date:'2027-01-03',end:601}),false);
+ assert.match(source,/if\(!v\|\|isPastVisit\(v\)\)return/);
+});

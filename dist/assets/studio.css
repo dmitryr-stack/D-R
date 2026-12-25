@@ -1588,22 +1588,12 @@ html[data-tone="indigo"]{
 
 
 /* Client-facing promise: a separate quiet line, not part of the D | R signature. */
-.hero-purpose{display:none}
 @media screen{
- html[data-style="reference"][data-tone="indigo"] #profil .hero-purpose{
-  display:block;margin-block-start:clamp(10px,1.1vw,17px);
-  max-width:min(38ch,40vw);
-  font:570 clamp(.95rem,1.3vw,1.18rem)/1.44 M,system-ui,sans-serif;
-  color:#182739;text-wrap:pretty;
- }
  html[data-style="reference"][data-tone="indigo"] #profil .composition{
   padding-block-end:clamp(25px,3vw,40px);
  }
 }
 @media screen and (max-width:760px){
- html[data-style="reference"][data-tone="indigo"] #profil .hero-purpose{
-  max-width:min(24ch,52vw);margin-block-start:10px;font-size:.94rem;line-height:1.42;
- }
  html[data-style="reference"][data-tone="indigo"] #profil .composition{padding-block-end:22px}
 }
 @media screen and (max-width:340px){
@@ -1611,11 +1601,7 @@ html[data-tone="indigo"]{
   letter-spacing:-.025em;font-size:.65rem;
  }
 }
-@media print{
- html[data-style="reference"][data-tone="indigo"] #profil .hero-purpose{
-  display:block;margin:6pt 0 0;font:500 10pt/1.3 M,system-ui,sans-serif;color:#182739;
- }
-}
+
 
 /* Product cases: labels and proof are kept outside the mock screens. */
 @media screen{
@@ -1772,22 +1758,8 @@ html[data-tone="indigo"]{
  html[data-style="reference"][data-tone="indigo"] #profil .hero-lockup .lead{
   font-size:clamp(1.7rem,3.35vw,2.88rem);font-weight:550;
  }
- html[data-style="reference"][data-tone="indigo"] #profil .hero-purpose{
-  position:relative;width:fit-content;max-width:min(36ch,calc(100vw - 72px));
-  margin-block-start:clamp(12px,1.35vw,20px);padding:3px 0 3px 12px;
-  color:#182f42;font-weight:570;line-height:1.45;
- }
- html[data-style="reference"][data-tone="indigo"] #profil .hero-purpose::before{
-  content:"";position:absolute;inset:2px auto 2px 0;width:2px;border-radius:4px;
-  background:linear-gradient(180deg,#38657b,#178085);
- }
- html[data-style="reference"][data-tone="indigo"] #profil .hero-purpose strong{
-  color:#102f3c;font-size:1.09em;font-weight:780;
- }
 }
-@media screen and (max-width:760px){
- html[data-style="reference"][data-tone="indigo"] #profil .hero-purpose{max-width:min(26ch,55vw)}
-}
+
 @media screen and (max-width:420px){
  html[data-style="reference"][data-tone="indigo"] #profil .hero-lockup .lead{font-size:clamp(1.39rem,6.65vw,1.66rem)}
 }
@@ -2605,8 +2577,10 @@ html.returning{scroll-behavior:auto}
 
 
 /* A quiet three-level lockup: brand, offer, original caption. */
-#profil .hero-purpose{grid-area:2 / 1;position:relative;max-inline-size:100%;margin:0;padding:.3em .68em;color:#20394b;background:linear-gradient(130deg,#f8eedee8,#e0eceee3);border-radius:10px;font:650 clamp(1.35rem,5vw,2.65rem)/1.16 M,system-ui,sans-serif;letter-spacing:-.045em;text-align:center;overflow-wrap:anywhere;box-shadow:inset 0 1px 0 #fff9,0 4px 15px #1c344b1a}
+#profil .hero-purpose{display:block;grid-area:2 / 1;position:relative;inline-size:fit-content;max-inline-size:100%;margin:0;padding:.36em .8em;color:#20394b;background:linear-gradient(130deg,#f8eedee8,#e0eceee3);border-radius:10px;font:580 clamp(1.08rem,4.2vw,1.8rem)/1.3 M,system-ui,sans-serif;letter-spacing:-.045em;text-align:center;overflow-wrap:anywhere;box-shadow:inset 0 1px 0 #fff9,0 4px 15px #1c344b1a}
 #profil .hero-purpose::before{content:"";position:absolute;inset:5px auto 5px 0;width:3px;border-radius:4px;background:linear-gradient(170deg,#d9a06a,#9b7da5 39%,#4e738f 68%,#197f83)}
 @media (forced-colors:active){#profil .hero-purpose{color:CanvasText;background:Canvas;border:1px solid CanvasText;box-shadow:none}#profil .hero-purpose::before{background:CanvasText}#prozess .dr-tech,#prozess .dr-services .v187-services article{border:1px solid CanvasText;box-shadow:none}}
 
 .native-sample-note{grid-column:1/-1;min-width:0;margin:0;padding:.3rem .6rem;border-radius:8px;font-size:.78rem;color:#253b56;background:#fff5e3de}
+
+@media print{#profil .hero-purpose{font-size:11pt;background:none;box-shadow:none;padding:.2em .5em}}

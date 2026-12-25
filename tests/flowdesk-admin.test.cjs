@@ -150,3 +150,18 @@ test('Filtered CSV preserves owner isolation, exact UI fields, German decimal fo
  const html=await (await send(env,crm,{cookie})).text();assert.match(html,/action="\/admin\/flowdesk\/export" method="post" id="exportFilters"/);assert.match(html,/form="exportFilters"/);
  db.close();
 });
+
+test('Quick status is a native touch-friendly choice, authorized and revision-checked without editing other fields',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env),salon=await getCookie(env,'salon');
+ await post(env,valid,{cookie});const original=db.prepare('SELECT * FROM flowdesk_order').get();
+ const data={mode:'status',id:original.id,revision:'1',status:'done'};
+ const html=await (await send(env,crm,{cookie})).text();assert.match(html,/<select class="tag" data-quick-status[^>]*aria-label="Status ändern:/);assert.match(html,/data-quick-status[^>]*name="status"/);assert.match(html,/option value="new" selected/);
+ assert.equal((await post(env,data,{actor:'salon',cookie:salon})).status,404);
+ assert.equal((await post(env,data,{cookie,source:'https://attacker.example.test'})).status,403);
+ assert.equal((await post(env,{...data,status:'invalid'},{cookie})).status,422);
+ assert.equal((await post(env,{...data,title:'tamper'},{cookie})).status,422);
+ assert.equal((await post(env,data,{cookie})).status,303);
+ const edited=db.prepare('SELECT * FROM flowdesk_order').get();assert.equal(edited.status,'done');assert.equal(edited.revision,2);for(const field of ['title','client','amount_cents','id','owner_actor'])assert.equal(edited[field],original[field]);
+ assert.equal((await post(env,data,{cookie})).status,409);
+ const script=await (await send(env,crm+'/ui.js',{cookie})).text();assert.match(script,/data-quick-status.*requestSubmit/);db.close();
+});

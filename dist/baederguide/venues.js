@@ -74,7 +74,7 @@ function hub(t,today){
   const hours=span?(span[1]?span.map(hh).join('–'):t('Geschlossen','Закрыто','Closed')):'';
   const n=row.prices?.adultPrice??row.adultPrice;
   const price=Number.isFinite(n)?t('Erwachsene','Взрослые','Adults')+' · '+n.toFixed(2).replace('.',',')+' €':'';
-  return '<div class="hub-published-note"><strong>'+v.name+' · '+d.split('-').reverse().join('.')+'</strong>'
+  return '<div class="hub-published-note"><strong>'+v.name+' · '+t('Demo-Angaben','Демоданные','Demo details')+' · '+d.split('-').reverse().join('.')+'</strong>'
    +([hours,price].some(Boolean)?'<small>'+[hours,price].filter(Boolean).join(' · ')+'</small>':'')+noteMarkup(k,d)+'</div>';
  }).join('');
  return '<section class="venue-hub" aria-labelledby="hub-heading"><h1 id="hub-heading" class="hub-heading">BäderGuide Konstanz</h1><div class="venue-grid">'+Object.entries(locations).map(([k,v])=>{

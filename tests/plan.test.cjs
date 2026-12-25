@@ -51,3 +51,12 @@ test('Potential same-pool overlap is advisory and ignores self, cancelled, remov
  assert.equal(plan.potentialOverlap(a,[a,{id:'b',start:600,end:660,status:'planned'},{id:'c',start:570,end:630,status:'cancelled'},{id:'d',start:570,end:630,status:'planned',removed:true}]),false);
  assert.equal(plan.potentialOverlap({...a,status:'cancelled'},[{id:'b',start:570,end:630,status:'planned'}]),false);
 });
+
+test('Reactivating cancelled appointments uses the same overlap advisory before changing state',()=>{
+ const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../dist/belegungsplan/app.js'),'utf8');
+ const code=source.slice(source.indexOf('function changeStatus('),source.indexOf('const reasons='));
+ const x={id:'a',date:monday,status:'cancelled',start:480,end:540};let writes=0,confirm=false;
+ const box=require('node:vm').createContext({Plan:{statuses:{arrived:'Arrived'},potentialOverlap:()=>true},canonical:v=>v,advisoryRows:()=>[],selectedKey:()=> 'demo',confirmOverlap:()=>confirm,record(){writes++}});
+ require('node:vm').runInContext(code,box);box.changeStatus(x,'arrived');assert.equal(writes,0);confirm=true;box.changeStatus(x,'arrived');assert.equal(writes,1);
+ assert.match(source,/const after=\{\.\.\.x,status:'planned'\};if\(x.status==='cancelled'&&Plan.potentialOverlap/);
+});

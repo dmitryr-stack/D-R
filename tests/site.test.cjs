@@ -153,7 +153,7 @@ test('Backdrop requires pointer-down and click outside; touch navigation restore
 
 test('The hero keeps the D | R wordmark separate from the Built around you aside',()=>{
  const hero=html.match(/<section id="profil"[^>]*>([\s\S]*?)<\/section>/)[1];
- assert.match(hero,/<div class="hero-lockup">\s*<h1 id="name" aria-label="D \| R">.*<\/h1>\s*<\/div>\s*<\/div>\s*<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Apps<\/p>\s*<p class="dr-statement" lang="en">/);
+ assert.match(hero,/<div class="hero-lockup">\s*<h1 id="name" aria-label="D \| R">.*<\/h1>\s*<\/div>\s*<\/div>\s*<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Mobile Apps<\/p>\s*<p class="dr-statement" lang="en">/);
  assert.match(hero,/<span class="dr-statement__intro">Built around<\/span>\s*<span class="dr-statement__front"><svg class="dr-statement__underline"[^>]*aria-hidden="true"[\s\S]*?<\/svg>\s*<span class="dr-statement__you">you<\/span>/);
  assert.doesNotMatch(hero,/Reframe|dr-statement__step/);
 });
@@ -266,11 +266,11 @@ test('Language chooser and mobile navigation share the glass palette; card edges
 
 test('The localized product description remains available in site metadata',()=>{
  assert.match(js,/t.heroPurpose\+' · '\+t.heroBenefit/);
- assert.equal(locales.de.heroPurpose,'Websites & Apps');
+ assert.equal(locales.de.heroPurpose,'Websites & Mobile Apps');
  assert.equal(locales.de.heroBenefit,'Digitale Lösungen, die den Arbeitsalltag erleichtern.');
- assert.equal(locales.en.heroPurpose,'Websites & Apps');
+ assert.equal(locales.en.heroPurpose,'Websites & Mobile Apps');
  assert.equal(locales.en.heroBenefit,'Digital products that make work simpler.');
- assert.equal(locales.ru.heroPurpose,'Сайты и приложения');
+ assert.equal(locales.ru.heroPurpose,'Сайты и мобильные приложения');
  assert.equal(locales.ru.heroBenefit,'Цифровые решения, которые упрощают работу.');
 });
 
@@ -402,7 +402,7 @@ test('Freshbites has an unambiguous direct mobile web app address',()=>{
 
 test('Only five projects ship; the old public gallery URL forwards to them',()=>{
  const target=path.join(__dirname,'../dist');
- const names=fs.readdirSync(target,{withFileTypes:true}).filter(x=>x.isDirectory()&&!['.openai','client','server'].includes(x.name)).map(x=>x.name).sort();
+ const names=fs.readdirSync(target,{withFileTypes:true}).filter(x=>x.isDirectory()&&!['.openai','client','server','drizzle'].includes(x.name)).map(x=>x.name).sort();
  assert.deepEqual(names,['assets','baederguide','belegungsplan','dance4you','freshbites','projekte','the-salon']);
  assert.deepEqual(fs.readdirSync(path.join(target,'projekte')),['index.html']);
  assert.deepEqual([...html.matchAll(/<article[^>]*data-project="([^"]+)"/g)].map(m=>m[1]),['guide','plan','salon','fresh','dance']);
@@ -587,7 +587,7 @@ test('Device stages retain stable height and static wallpapers',()=>{
 
 test('The gallery hierarchy is concise and mobile service cards retain the unified expandable detail',()=>{
  const top=html.split('<section id="profil"')[1].split('</section>')[0];
- assert.match(top,/id="name"[\s\S]*?<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Apps<\/p>[\s\S]*?class="dr-statement"/);
+ assert.match(top,/id="name"[\s\S]*?<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Mobile Apps<\/p>[\s\S]*?class="dr-statement"/);
  assert.doesNotMatch(top,/galleryPrompt|heroBenefit|Privat(?:e)?[- ]Testversion/);
  assert.equal((html.match(/data-t="heroPurpose"/g)||[]).length,1);
  assert.match(css,/\.hero-purpose::before\{[^}]*linear-gradient/);
@@ -601,4 +601,9 @@ test('Every case retains its header return without any duplicate footer badge',(
  }
  const guide=read('baederguide/app.js');assert.doesNotMatch(guide,/function drReturn\(|\+drReturn\(\)|<footer class="dr-return"/);
  assert.match(guide, /href="#venues"/);
+});
+
+test('Hero offer stays visible and responsive under every theme without deprecated width cap',()=>{
+ assert.doesNotMatch(css,/\.hero-purpose\{display:none|\.hero-purpose\{max-width:min\(26ch,55vw\)/);
+ assert.match(css,/#profil \.hero-purpose\{display:block;grid-area:2 \/ 1;[^}]*max-inline-size:100%/);
 });

@@ -28,6 +28,8 @@ test('Generated Wrangler configuration points to all five source migrations',()=
  const configPath=path.join(__dirname,'../dist/server/wrangler.json');
  const config=JSON.parse(fs.readFileSync(configPath,'utf8'));
  const dir=path.resolve(path.dirname(configPath),config.d1_databases[0].migrations_dir);
- assert.equal(dir,path.join(__dirname,'../drizzle').replace('/tests/..',''));
- assert.equal(fs.readdirSync(dir).filter(n=>n.endsWith('.sql')).length,5);
+ assert.equal(dir,path.join(__dirname,'../dist/drizzle'));
+ const files=fs.readdirSync(dir).filter(n=>n.endsWith('.sql')).sort();assert.equal(files.length,5);
+ for(const name of files)assert.deepEqual(fs.readFileSync(path.join(dir,name)),fs.readFileSync(path.join(__dirname,'../drizzle',name)));
+ assert.equal(fs.existsSync(path.join(__dirname,'../dist/client/drizzle')),false);
 });
