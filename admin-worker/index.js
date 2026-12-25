@@ -81,7 +81,7 @@ function ui(title,content,status=200,savedKey,editor=''){
  .editor-main .actions{margin-top:6px}.editor-main .primary-save{bottom:0;padding:5px 0 calc(5px + env(safe-area-inset-bottom,0px))}
  .opening-grid{grid-template-columns:minmax(0,1fr)}.editor-main .note{margin:0 0 8px}
  }
- </style><link rel="stylesheet" href="/assets/admin-theme.css?v=188"></head>
+ </style><link rel="stylesheet" href="/assets/admin-theme.css?v=188-hero-1"></head>
  <body${editor?` class="admin-app" data-editor-project="${esc(editorKey??'')}"`:''}>${savedKey?`<script defer src="/assets/admin-saved.js?v=1" data-project="${esc(savedKey)}"></script>`:""}${editor||'<header><a href="/pilot">D | R</a><a href="/">Projekte</a></header>'}<main${editor?' class="editor-main"':''}>${editor?'':`<h1>${esc(title)}</h1>`}${content}</main></body></html>`,{status,headers:{...secure,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}});
 }
 const signin=path=>'/signin-with-chatgpt?return_to='+encodeURIComponent(path);
