@@ -1,6 +1,7 @@
 import {savedVersions,savedVersion,historyView,decode} from './history.mjs';
 import {poolOK,dateOK,changeGuide,guideEditor} from './guide-editor.mjs';
 import {cases,defaults,normalize} from './pilot-model.mjs';
+import {flowdeskRoute} from './flowdesk.mjs';
 
 const names={guide:'BäderGuide',plan:'Belegungsplan',salon:'THE SALON',fresh:'Fresh Bites & Coffee',dance:'DANCE4YOU'};
 const paths={guide:'/baederguide/',plan:'/belegungsplan/',salon:'/the-salon/',fresh:'/freshbites/',dance:'/dance4you/'};
@@ -47,9 +48,9 @@ export function normalizeProject(key,input){
  }
  return filter(key,v);
 }
-function editorHeader(key,state,back=paths[key]){
+function editorHeader(key,state,back=paths[key],flowdesk=false){
  const action='/admin/'+key;
- return `<header class="editor-header"><a class="editor-back" href="${esc(back)}" aria-label="Zurück zum Projekt">‹</a><div class="editor-brand"><h1>${esc(names[key])}</h1><small>${state.revision?`Stand ${state.revision} · gespeichert`:'Originaldaten'}</small></div><details class="editor-menu"><summary aria-label="Weitere Aktionen">⋯</summary><div class="editor-menu-panel"><a href="?verlauf=1">Verlauf</a><form method="post" action="${action}"><button type="submit" class="secondary" name="mode" value="logout">Abmelden</button></form>${key!=='guide'&&state.data?`<details class="editor-reset"><summary>Originaldaten</summary><form method="post" action="${action}"><input type="hidden" name="revision" value="${state.revision}"><button type="submit" class="secondary" name="mode" value="reset">Alle Originaldaten laden</button></form></details>`:''}</div></details></header>`;
+ return `<header class="editor-header"><a class="editor-back" href="${esc(back)}" aria-label="Zurück zum Projekt">‹</a><div class="editor-brand"><h1>${esc(names[key])}</h1><small>${state.revision?`Stand ${state.revision} · gespeichert`:'Originaldaten'}</small></div><details class="editor-menu"><summary aria-label="Weitere Aktionen">⋯</summary><div class="editor-menu-panel">${flowdesk?'<a href="/admin/flowdesk">Flowdesk · Privat</a>':''}<a href="?verlauf=1">Verlauf</a><form method="post" action="${action}"><button type="submit" class="secondary" name="mode" value="logout">Abmelden</button></form>${key!=='guide'&&state.data?`<details class="editor-reset"><summary>Originaldaten</summary><form method="post" action="${action}"><input type="hidden" name="revision" value="${state.revision}"><button type="submit" class="secondary" name="mode" value="reset">Alle Originaldaten laden</button></form></details>`:''}</div></details></header>`;
 }
 function ui(title,content,status=200,savedKey,editor=''){
  const editorKey=Object.keys(names).find(key=>title.endsWith(names[key]));
@@ -90,9 +91,9 @@ async function write(env,key,data,revision){
  const sql=revision===0?'INSERT INTO pilot_project_config(project,revision,data,updated_at) VALUES(?,1,?,?) ON CONFLICT(project) DO NOTHING RETURNING revision':'UPDATE pilot_project_config SET data=?, updated_at=?, revision=revision+1 WHERE project=? AND revision=? RETURNING revision';
  return await env.DB.prepare(sql).bind(...(revision===0?[key,value,now]:[value,now,key,revision])).first();
 }
-function showGuide(state,venue,date,message='',error=false,status=200,input=null){
+function showGuide(state,venue,date,message='',error=false,status=200,input=null,flowdesk=false){
  const key=poolOK(venue)?venue:'schwak';
- return ui('Admin · BäderGuide',guideEditor(state,key,dateOK(date)?date:day(),esc,message,error,input),status,message==='Gespeichert.'?'guide':undefined,editorHeader('guide',state,'/baederguide/#'+(key==='schwak'?'home':key)));
+ return ui('Admin · BäderGuide',guideEditor(state,key,dateOK(date)?date:day(),esc,message,error,input),status,message==='Gespeichert.'?'guide':undefined,editorHeader('guide',state,'/baederguide/#'+(key==='schwak'?'home':key),flowdesk));
 }
 const openingLabels={mon:'Montag',tue:'Dienstag',wed:'Mittwoch',thu:'Donnerstag',fri:'Freitag',sat:'Samstag',sun:'Sonntag'};
 function editOpening(key,state,attempt=null){
@@ -142,12 +143,12 @@ function datedEditor(key,state,date,p,input){
   ${slot?`<form method="post" action="${p}" class="actions"><input type="hidden" name="revision" value="${state.revision}"><input type="hidden" name="date" value="${date}"><button type="submit" class="secondary" name="mode" value="dated-reset">Datum zurücksetzen</button></form>`:''}
  </section>`;
 }
-function editView(key,state,message='',error=false,input=null,status=200,selectedDate=null){
+function editView(key,state,message='',error=false,input=null,status=200,selectedDate=null,flowdesk=false){
  const p='/admin/'+key;const v={...baseline(key),...state.data,...(input?.mode==='publish'?input:null)};
  const label=sectionNames[key],date=dateOK(selectedDate)?selectedDate:day();
  return ui('Admin · '+names[key],`${message?`<p role="status" class="note ${error?'error':''}">${esc(message)}</p>`:''}
  ${datedEditor(key,state,date,p,input)}
- <details class="guide-section compact-panel" id="stamm"${input?.mode==='publish'?' open':''}><summary>${label} · Standard</summary><form method="post" action="${p}"><input type="hidden" name="revision" value="${state.revision}"><div class="field">${editFields(fields(key),v)}</div><div class="actions"><button type="submit" name="mode" value="publish">Speichern</button></div></form></details>${editOpening(key,state,input?.mode==='save-opening'?input:null)}`,status,message==='Gespeichert.'?key:undefined,editorHeader(key,state));
+ <details class="guide-section compact-panel" id="stamm"${input?.mode==='publish'?' open':''}><summary>${label} · Standard</summary><form method="post" action="${p}"><input type="hidden" name="revision" value="${state.revision}"><div class="field">${editFields(fields(key),v)}</div><div class="actions"><button type="submit" name="mode" value="publish">Speichern</button></div></form></details>${editOpening(key,state,input?.mode==='save-opening'?input:null)}`,status,message==='Gespeichert.'?key:undefined,editorHeader(key,state,paths[key],flowdesk));
 }
 function datedChange(key,base,body){
  if(!dateOK(body.date))return {error:true};
@@ -238,9 +239,17 @@ async function openSession(env,who){
  return token;
 }
 
+const flowdeskAllowed=(who,env)=>env.DR_FLOWDESK_ENABLED==='true'&&!!who&&!!email(env.DR_PILOT_OWNER_EMAIL)&&who.who===email(env.DR_PILOT_OWNER_EMAIL);
 export default {async fetch(req,env){
  const url=new URL(req.url),p=url.pathname.replace(/\/$/,'')||'/';
  if(p==='/api/test-admin')return notFound();
+ if(p==='/admin/flowdesk'||p.startsWith('/admin/flowdesk/')){
+  try{
+   const who=identity(req,env);
+   if(!flowdeskAllowed(who,env)||!livePinConfigured(env)||!await hasSession(req,env,who))return notFound();
+   return await flowdeskRoute(req,env,await sessionActor(who),formBody);
+  }catch{return new Response('Der interne Arbeitsbereich ist vorübergehend nicht verfügbar.',{status:503,headers:secure});}
+ }
  const visit=p.match(/^\/api\/project-config\/(guide|plan|salon|fresh|dance)$/);
  const access=p.match(/^\/api\/admin\/(guide|plan|salon|fresh|dance)$/);
  const admin=p.match(/^\/admin\/(guide|plan|salon|fresh|dance)$/);
@@ -306,8 +315,8 @@ export default {async fetch(req,env){
   if(req.method==='GET'){
    if(url.searchParams.has('verlauf'))return showHistory(env,key,state,url.searchParams.get('version'),url.searchParams.has('saved'));
    const message=url.searchParams.has('saved')?'Gespeichert.':'';
-   if(key==='guide')return showGuide(state,url.searchParams.get('venue'),url.searchParams.get('date'),message);
-   return editView(key,state,message,false,null,200,url.searchParams.get('date'));
+   if(key==='guide')return showGuide(state,url.searchParams.get('venue'),url.searchParams.get('date'),message,false,200,null,flowdeskAllowed(who,env));
+   return editView(key,state,message,false,null,200,url.searchParams.get('date'),flowdeskAllowed(who,env));
   }
   return json({error:'method'},405);
  }catch{return json({error:'temporarily_unavailable'},503);}
