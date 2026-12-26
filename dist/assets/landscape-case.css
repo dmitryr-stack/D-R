@@ -83,3 +83,14 @@ html[data-visitor-app] .dr-picker-source{display:none!important}
 
 .dr-picker{display:flex;align-items:center;justify-content:space-between;gap:4px}.dr-picker::after{content:"⌄"}.case-language .dr-picker{justify-content:center}.case-language .dr-picker::after{content:none}
 .dr-picker:focus-visible,.dr-picker-dialog button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Edge-to-edge phone dock: soft upper fade, one safe-area inset, no white rim. */
+@media(max-width:860px) and (orientation:portrait){
+ html[data-visitor-app] body :is(.tabs[data-project-tabs],.app-tabs[data-project-tabs]){position:fixed;inset:auto 0 0;width:100%;max-width:none;margin:0;transform:none;height:auto;min-height:0;padding:2px max(5px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(5px,env(safe-area-inset-left,0px));border:0;border-radius:0;background:transparent;box-shadow:none;isolation:isolate;overflow:visible}
+ html[data-visitor-app] body :is(.tabs[data-project-tabs],.app-tabs[data-project-tabs])::before{content:"";position:absolute;inset:-14px 0 0;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--task-dock,#282127) 14px)}
+ html[data-visitor-app] body :is(.tabs[data-project-tabs],.app-tabs[data-project-tabs])>a{min-height:50px;grid-template-rows:30px auto;padding:2px 0}
+ html[data-visitor-app] body :is(.tabs[data-project-tabs],.app-tabs[data-project-tabs]) svg{width:28px;height:28px}
+ html[data-visitor-app][data-compact-case]{scroll-padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+ html[data-visitor-app][data-compact-case="freshbites"] body main,html[data-visitor-app][data-compact-case="the-salon"] body>.shell,html[data-visitor-app][data-compact-case="dance4you"] body main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+ html[data-visitor-app][data-compact-case="freshbites"] body .foot{padding-bottom:8px}
+}

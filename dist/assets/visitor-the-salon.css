@@ -1,61 +1,57 @@
-/* DR visitor task surfaces: compact headings, one interaction per row,
-   quiet opaque panels and a stable signed-in-independent dock. */
 html.salon-task{--task-ink:#352820;--task-muted:#625247;--task-paper:#fffaf4;--task-line:#e4d7cb;--task-accent:#684838;--task-accent-soft:#e9d8c6;--task-dock:#fbf4eb;--task-gradient:linear-gradient(150deg,#fffaf5,#eae0d6)}
 html :is(.task-optional) summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:720;gap:12px;list-style:none}html .task-optional summary::-webkit-details-marker{display:none}html .task-optional summary::after{content:'+';font-size:1.3rem}html .task-optional[open] summary::after{content:'−'}html .task-optional>label{display:grid;gap:6px;margin-block:8px 4px}html .task-optional{border-top:1px solid var(--task-line)}
 @media(max-width:900px){
- html:is(.fresh-task,.salon-task) body{color:var(--task-ink);background:var(--task-gradient);min-height:100dvh}
- html.fresh-task main>section:not(#start),html.salon-task:not(.salon-app) .section{padding-block:24px}
- html.fresh-task .section-head h2,html.salon-task .heading h1,html.salon-task #leistungen #services-title,html.salon-task:not(.salon-app) .section-heading h2{font:750 clamp(1.65rem,6.8vw,2.4rem)/1.12 system-ui;letter-spacing:-.04em;color:var(--task-ink);margin:0}
- html.fresh-task .section-head,html.salon-task .heading{background:transparent;box-shadow:none;padding:0 2px;margin-block:0 14px;display:grid;gap:6px}
- html.fresh-task .section-head .kicker,html.salon-task .heading .eyebrow{display:none}
- html.fresh-task .section-head>p:not(.kicker),html.salon-task .heading>p:not(.eyebrow){color:var(--task-muted);font-size:.875rem;line-height:1.38}
- html.salon-task.salon-app body .hero{min-height:0;padding:4px 0 0;background:none;color:var(--task-ink);border:0;border-radius:0;box-shadow:none;gap:5px}
- html.salon-task.salon-app body .hero :is(.eyebrow,h1,#start-title span,.hero-intro){color:var(--task-ink);text-shadow:none}
- html.salon-task.salon-app body .hero h1{font:750 clamp(2.0rem,8vw,2.8rem)/1.1 system-ui;letter-spacing:-.045em;margin:3px 0}
- html.salon-task.salon-app body .hero #start-title span{display:inline;margin:0 0 0 .24em;font:inherit;color:#86634d}
- html.salon-task.salon-app body .hero .hero-intro{font-size:.9rem;line-height:1.4;color:var(--task-muted)}
- html.salon-task.salon-app body .hero .task-home-action{margin-top:7px;background:var(--task-accent);color:#fff;border-radius:12px;justify-content:space-between;padding-inline:14px}
- html.salon-task .task-editorial{margin:0;overflow:hidden;border-radius:15px;position:relative;height:112px;background:var(--task-paper)}
- html.salon-task .task-editorial img{width:100%;height:100%;object-fit:cover;object-position:center 45%}
- html.salon-task .task-editorial figcaption{position:absolute;inset:auto 10px 8px;padding:5px 8px;border-radius:6px;background:var(--task-paper);color:var(--task-ink);font-size:.74rem;font-weight:680;justify-self:start}
- html.salon-task.salon-app body .salon-team{background:var(--task-paper);border:1px solid var(--task-line);border-radius:16px;padding:10px;display:grid;grid-template-columns:1fr;gap:8px}
- html.salon-task.salon-app .salon-team .salon-team-intro{padding:0 2px}
- html.salon-task.salon-app .salon-team h2{font:730 1.12rem/1.2 system-ui;color:var(--task-ink);margin:.2em 0}
- html.salon-task.salon-app .salon-team p{font-size:.8rem;color:var(--task-muted)}
- html.salon-task.salon-app .salon-team-photo{border-radius:10px}
- html.salon-task.salon-app .salon-team-photo img{height:clamp(110px,22vh,150px);width:100%;object-fit:contain;background:var(--task-paper)}
- html.salon-task.salon-app #leistungen{gap:0}
- html.salon-task.salon-app #leistungen .service.pane{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;border:1px solid var(--task-line);border-bottom:0;border-radius:0;background:var(--task-paper);padding:12px;color:var(--task-ink);box-shadow:none}
- html.salon-task.salon-app #leistungen .service.pane:nth-child(2){border-radius:16px 16px 0 0}
- html.salon-task.salon-app #leistungen .service.pane:last-child{border-bottom:1px solid var(--task-line);border-radius:0 0 16px 16px}
- html.salon-task.salon-app #leistungen .service .tile{grid-column:1;grid-row:1/3;align-self:start;border-radius:12px;background:var(--task-accent-soft);color:var(--task-accent);width:40px;height:40px}
- html.salon-task.salon-app #leistungen .service h2{grid-column:2;grid-row:1;font-size:1rem}
- html.salon-task.salon-app #leistungen .service p{grid-column:2;font-size:.82rem;line-height:1.35;color:var(--task-muted)}
- html.salon-task.salon-app #leistungen .service .button{grid-column:2;min-height:44px;border-radius:10px;background:var(--task-accent-soft);color:var(--task-ink);font-size:.8rem;margin:4px 0 0}
- html.salon-task.salon-app :is(.form,.quick,.tip){background:var(--task-paper);border:1px solid var(--task-line);color:var(--task-ink);border-radius:16px;padding:12px;box-shadow:none}
- html.salon-task.salon-app .form{gap:8px}
- html.salon-task.salon-app .form :is(input,textarea,select){border-radius:10px;background:#fffdf9;font-size:16px}
- html.salon-task.salon-app .form .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
- html.salon-task.salon-app .form .actions button{min-height:44px;padding:6px;font-size:.78rem;text-align:center;justify-content:center}
- html.salon-task.salon-app .form .primary{background:var(--task-accent);color:#fff;border-radius:11px}
- html.salon-task.salon-app .form .secondary{background:var(--task-accent-soft);color:var(--task-ink);border-radius:11px}
- html.salon-task.salon-app .quick .row{padding-block:7px;min-height:54px;border-color:var(--task-line)}
+html:is(.fresh-task,.salon-task) body{color:var(--task-ink);background:var(--task-gradient);min-height:100dvh}
+html.fresh-task main>section:not(#start),html.salon-task:not(.salon-app) .section{padding-block:24px}
+html.fresh-task .section-head h2,html.salon-task .heading h1,html.salon-task #leistungen #services-title,html.salon-task:not(.salon-app) .section-heading h2{font:750 clamp(1.65rem,6.8vw,2.4rem)/1.12 system-ui;letter-spacing:-.04em;color:var(--task-ink);margin:0}
+html.fresh-task .section-head,html.salon-task .heading{background:transparent;box-shadow:none;padding:0 2px;margin-block:0 14px;display:grid;gap:6px}
+html.fresh-task .section-head .kicker,html.salon-task .heading .eyebrow{display:none}
+html.fresh-task .section-head>p:not(.kicker),html.salon-task .heading>p:not(.eyebrow){color:var(--task-muted);font-size:.875rem;line-height:1.38}
+html.salon-task.salon-app body .hero{min-height:0;padding:4px 0 0;background:none;color:var(--task-ink);border:0;border-radius:0;box-shadow:none;gap:5px}
+html.salon-task.salon-app body .hero :is(.eyebrow,h1,#start-title span,.hero-intro){color:var(--task-ink);text-shadow:none}
+html.salon-task.salon-app body .hero h1{font:750 clamp(2.0rem,8vw,2.8rem)/1.1 system-ui;letter-spacing:-.045em;margin:3px 0}
+html.salon-task.salon-app body .hero #start-title span{display:inline;margin:0 0 0 .24em;font:inherit;color:#86634d}
+html.salon-task.salon-app body .hero .hero-intro{font-size:.9rem;line-height:1.4;color:var(--task-muted)}
+html.salon-task.salon-app body .hero .task-home-action{margin-top:7px;background:var(--task-accent);color:#fff;border-radius:12px;justify-content:space-between;padding-inline:14px}
+html.salon-task .task-editorial{margin:0;overflow:hidden;border-radius:15px;position:relative;height:112px;background:var(--task-paper)}
+html.salon-task .task-editorial img{width:100%;height:100%;object-fit:cover;object-position:center 45%}
+html.salon-task .task-editorial figcaption{position:absolute;inset:auto 10px 8px;padding:5px 8px;border-radius:6px;background:var(--task-paper);color:var(--task-ink);font-size:.74rem;font-weight:680;justify-self:start}
+html.salon-task.salon-app body .salon-team{background:var(--task-paper);border:1px solid var(--task-line);border-radius:16px;padding:10px;display:grid;grid-template-columns:1fr;gap:8px}
+html.salon-task.salon-app .salon-team .salon-team-intro{padding:0 2px}
+html.salon-task.salon-app .salon-team h2{font:730 1.12rem/1.2 system-ui;color:var(--task-ink);margin:.2em 0}
+html.salon-task.salon-app .salon-team p{font-size:.8rem;color:var(--task-muted)}
+html.salon-task.salon-app .salon-team-photo{border-radius:10px}
+html.salon-task.salon-app .salon-team-photo img{height:clamp(110px,22vh,150px);width:100%;object-fit:contain;background:var(--task-paper)}
+html.salon-task.salon-app #leistungen{gap:0}
+html.salon-task.salon-app #leistungen .service.pane{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;border:1px solid var(--task-line);border-bottom:0;border-radius:0;background:var(--task-paper);padding:12px;color:var(--task-ink);box-shadow:none}
+html.salon-task.salon-app #leistungen .service.pane:nth-child(2){border-radius:16px 16px 0 0}
+html.salon-task.salon-app #leistungen .service.pane:last-child{border-bottom:1px solid var(--task-line);border-radius:0 0 16px 16px}
+html.salon-task.salon-app #leistungen .service .tile{grid-column:1;grid-row:1/3;align-self:start;border-radius:12px;background:var(--task-accent-soft);color:var(--task-accent);width:40px;height:40px}
+html.salon-task.salon-app #leistungen .service h2{grid-column:2;grid-row:1;font-size:1rem}
+html.salon-task.salon-app #leistungen .service p{grid-column:2;font-size:.82rem;line-height:1.35;color:var(--task-muted)}
+html.salon-task.salon-app #leistungen .service .button{grid-column:2;min-height:44px;border-radius:10px;background:var(--task-accent-soft);color:var(--task-ink);font-size:.8rem;margin:4px 0 0}
+html.salon-task.salon-app :is(.form,.quick,.tip){background:var(--task-paper);border:1px solid var(--task-line);color:var(--task-ink);border-radius:16px;padding:12px;box-shadow:none}
+html.salon-task.salon-app .form{gap:8px}
+html.salon-task.salon-app .form :is(input,textarea,select){border-radius:10px;background:#fffdf9;font-size:16px}
+html.salon-task.salon-app .form .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.salon-task.salon-app .form .actions button{min-height:44px;padding:6px;font-size:.78rem;text-align:center;justify-content:center}
+html.salon-task.salon-app .form .primary{background:var(--task-accent);color:#fff;border-radius:11px}
+html.salon-task.salon-app .form .secondary{background:var(--task-accent-soft);color:var(--task-ink);border-radius:11px}
+html.salon-task.salon-app .quick .row{padding-block:7px;min-height:54px;border-color:var(--task-line)}
 }
 @media(max-width:860px) and (orientation:portrait){
- html.fresh-task[data-layout=app] .tabs,html.salon-task.salon-app .tabs{position:fixed;inset:auto 0 0;margin-inline:auto;transform:none;width:min(100%,530px);grid-template-columns:repeat(4,minmax(0,1fr));min-height:66px;padding:5px 10px max(5px,env(safe-area-inset-bottom));gap:2px;background:var(--task-dock);color:var(--task-ink);border:0;border-top:1px solid var(--task-line);border-radius:19px 19px 0 0;box-shadow:0 -4px 16px #2c302015;backdrop-filter:none;-webkit-backdrop-filter:none;contain:none}
- html.fresh-task[data-layout=app] .tabs a,html.salon-task.salon-app .tabs a{min-height:55px;min-width:0;position:relative;display:grid;grid-template-rows:34px auto;align-content:center;justify-items:center;gap:1px;padding:2px 0;background:none;color:var(--task-muted);border-radius:11px;font-size:clamp(.65rem,3vw,.76rem);line-height:1.12;text-wrap:nowrap;transition:none}
- html.fresh-task[data-layout=app] .tabs a::before,html.salon-task.salon-app .tabs a::before{display:none}
- html.fresh-task[data-layout=app] .tabs a svg,html.salon-task.salon-app .tabs a svg{width:25px;height:25px;align-self:center;position:relative;z-index:1;box-sizing:content-box}
- html.fresh-task[data-layout=app] .tabs a[aria-current=location],html.salon-task.salon-app .tabs a[aria-current=location]{color:var(--task-accent);background:none}
- html.fresh-task[data-layout=app] .tabs a[aria-current=location]::after,html.salon-task.salon-app .tabs a[aria-current=location]::after{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:35px;height:35px;border-radius:50%;background:var(--task-accent-soft);pointer-events:none}
- html.fresh-task[data-layout=app] .tabs a:focus-visible,html.salon-task.salon-app .tabs a:focus-visible{outline:2px solid var(--task-accent);outline-offset:-3px}
- html.fresh-task[data-layout=app],html.salon-task.salon-app{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
- html.salon-task.salon-app body>.shell{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
- html.fresh-task[data-layout=app] [data-screen]+[data-screen],html.salon-task.salon-app [data-screen]+[data-screen]{margin-block-start:0}
+html.fresh-task[data-layout=app] .tabs,html.salon-task.salon-app .tabs{position:fixed;inset:auto 0 0;margin-inline:auto;transform:none;width:min(100%,530px);grid-template-columns:repeat(4,minmax(0,1fr));min-height:66px;padding:5px 10px max(5px,env(safe-area-inset-bottom));gap:2px;background:var(--task-dock);color:var(--task-ink);border:0;border-top:1px solid var(--task-line);border-radius:19px 19px 0 0;box-shadow:0 -4px 16px #2c302015;backdrop-filter:none;-webkit-backdrop-filter:none;contain:none}
+html.fresh-task[data-layout=app] .tabs a,html.salon-task.salon-app .tabs a{min-height:55px;min-width:0;position:relative;display:grid;grid-template-rows:34px auto;align-content:center;justify-items:center;gap:1px;padding:2px 0;background:none;color:var(--task-muted);border-radius:11px;font-size:clamp(.65rem,3vw,.76rem);line-height:1.12;text-wrap:nowrap;transition:none}
+html.fresh-task[data-layout=app] .tabs a::before,html.salon-task.salon-app .tabs a::before{display:none}
+html.fresh-task[data-layout=app] .tabs a svg,html.salon-task.salon-app .tabs a svg{width:25px;height:25px;align-self:center;position:relative;z-index:1;box-sizing:content-box}
+html.fresh-task[data-layout=app] .tabs a[aria-current=location],html.salon-task.salon-app .tabs a[aria-current=location]{color:var(--task-accent);background:none}
+html.fresh-task[data-layout=app] .tabs a[aria-current=location]::after,html.salon-task.salon-app .tabs a[aria-current=location]::after{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:35px;height:35px;border-radius:50%;background:var(--task-accent-soft);pointer-events:none}
+html.fresh-task[data-layout=app] .tabs a:focus-visible,html.salon-task.salon-app .tabs a:focus-visible{outline:2px solid var(--task-accent);outline-offset:-3px}
+html.fresh-task[data-layout=app],html.salon-task.salon-app{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+html.salon-task.salon-app body>.shell{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+html.fresh-task[data-layout=app] [data-screen]+[data-screen],html.salon-task.salon-app [data-screen]+[data-screen]{margin-block-start:0}
 }
-/* At the smallest phones, allow full readable ingredient captions. */
 @media(max-width:355px){html.fresh-task .builder .choices{grid-template-columns:repeat(2,minmax(0,1fr))}html.fresh-task .builder .choices:not(#extras)>label:last-child:nth-child(odd){grid-column:1/-1}html.fresh-task .choices span{overflow-wrap:normal;hyphens:auto}}
-
 .case-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:860px){
 html[data-compact-case]{--dr-case-header-size:44px;--dr-safe-header:calc(44px + env(safe-area-inset-top,0px));--case-dock:70px;--case-fill:calc(100dvh - var(--dr-safe-header) - var(--case-dock) - env(safe-area-inset-bottom,0px))}
@@ -177,3 +173,11 @@ html[data-visitor-app] .dr-picker-source{display:none!important}
 .dr-picker-dialog>div{display:grid;gap:6px}.dr-picker-dialog>div button{text-align:left;padding:8px}.dr-picker-dialog [aria-pressed=true]{background:var(--task-accent-soft,#694337);font-weight:750}.dr-picker-close{position:absolute;right:10px;top:10px;width:44px}
 .dr-picker{display:flex;align-items:center;justify-content:space-between;gap:4px}.dr-picker::after{content:"⌄"}.case-language .dr-picker{justify-content:center}.case-language .dr-picker::after{content:none}
 .dr-picker:focus-visible,.dr-picker-dialog button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:860px) and (orientation:portrait){
+html[data-visitor-app] body :is(.tabs[data-project-tabs],.app-tabs[data-project-tabs]){position:fixed;inset:auto 0 0;width:100%;max-width:none;margin:0;transform:none;height:auto;min-height:0;padding:2px max(5px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(5px,env(safe-area-inset-left,0px));border:0;border-radius:0;background:transparent;box-shadow:none;isolation:isolate;overflow:visible}
+html[data-visitor-app] body :is(.tabs[data-project-tabs],.app-tabs[data-project-tabs])::before{content:"";position:absolute;inset:-14px 0 0;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--task-dock,#282127) 14px)}
+html[data-visitor-app] body :is(.tabs[data-project-tabs],.app-tabs[data-project-tabs])>a{min-height:50px;grid-template-rows:30px auto;padding:2px 0}
+html[data-visitor-app] body :is(.tabs[data-project-tabs],.app-tabs[data-project-tabs]) svg{width:28px;height:28px}
+html[data-visitor-app][data-compact-case]{scroll-padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+html[data-visitor-app][data-compact-case="freshbites"] body main,html[data-visitor-app][data-compact-case="the-salon"] body>.shell,html[data-visitor-app][data-compact-case="dance4you"] body main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+}

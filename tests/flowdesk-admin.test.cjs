@@ -542,3 +542,6 @@ test('Workflow wide and landscape shell reuses one accessible navigation without
  assert.match(page,/<a href="\/admin\/flowdesk\?view=clients" aria-current="page">Kunden<\/a>/);
  assert.match(page,/id="clientSearch"/);assert.doesNotMatch(page,/data-quick-status/);db.close();
 });
+
+
+test('protected Workflow portrait tab dock has full-perimeter feather and one safe inset, with unchanged owner session routing',async()=>{const {env,db}=setup(),cookie=await getCookie(env),page=await (await send(env,crm+'?view=clients',{cookie})).text();assert.match(page,/\.tabs\{position:fixed;inset:auto 0 0;.*calc\(2px \+ env\(safe-area-inset-bottom,0px\)\)/);assert.match(page,/\.tabs::before\{content:"";position:absolute;inset:-14px 0 0;pointer-events:none/);assert.match(page,/\.tabs a\{flex-direction:column;justify-content:center;min-height:57px/);assert.match(page,/prefers-reduced-transparency:reduce/);assert.match(page,/id="clientSearch"/);db.close();});

@@ -379,3 +379,29 @@ html[data-pool-app=true] #prices:not([hidden])>.panel:first-of-type{margin:0;pad
  html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]::after{bottom:1px;height:2px}
  html[data-pool-app=true][data-facility=therme] .dock a[aria-current]::after{top:1px;height:2px}
 }
+
+/* v62 dock edge: a specular gradient fades into the case canvas, not a bright
+   contact line. Portrait only; the stable landscape rail retains its material. */
+html[data-pool-app=true][data-facility=schwak]{--dock-top:#effcff}
+html[data-pool-app=true][data-facility=therme]{--dock-top:#fff3d4}
+@media (max-width:860px) and (orientation:portrait){
+ html[data-pool-app=true] .dock{bottom:0;padding:0 max(5px,env(safe-area-inset-right,0px)) calc(2px + env(safe-area-inset-bottom,0px)) max(5px,env(safe-area-inset-left,0px));border:0;border-radius:0;box-shadow:none;overflow:visible}
+ html[data-pool-app=true] .dock::before{inset:auto 0 100%;height:12px;border-radius:0;background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--dock-top) 35%,transparent) 46%,var(--dock-top) 100%);pointer-events:none}
+ html[data-pool-app=true] .dock svg{width:24px;height:24px}
+ html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]{box-shadow:0 2px 6px #0e4b6538}
+ html[data-pool-app=true][data-facility=therme] .dock a[aria-current]{box-shadow:0 2px 6px #53643c32}
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active){html[data-pool-app=true] .dock::before{display:none}}
+
+/* v62 one prominent total, only 4px more height than v60; unavailable text
+   stays the original compact size. Price arithmetic and sticky placement unchanged. */
+#prices .price-quote{min-height:52px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);box-shadow:inset 0 2px var(--signature-line,#abd3e0),0 5px 13px var(--signature-shadow,#17372f18)}
+html #prices .price-quote>.estimate[data-quote-kind=amount]{font-size:clamp(1.35rem,6.6vw,2.1rem);line-height:1.04;font-weight:840;letter-spacing:-.025em}
+@media (min-width:861px),(min-width:568px) and (orientation:landscape){#prices .price-quote{min-height:48px}html #prices .price-quote>.estimate[data-quote-kind=amount]{font-size:clamp(1.45rem,3.8vw,2rem)}}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){#prices .price-quote{box-shadow:none}}
+
+/* Tall portrait: use the space confirmed by the owner for a richer total card,
+   while short or zoomed viewports keep the compact 52px base. */
+@media (min-height:760px) and (max-width:860px) and (orientation:portrait){html[data-pool-app=true] #prices .price-quote{min-height:clamp(68px,9dvh,76px);padding:10px 12px;border-radius:16px}html[data-pool-app=true] #prices>.panel:first-of-type{padding:10px}html[data-pool-app=true] #prices .price-facts-grid{gap:4px 10px}}
+
+html[data-facility=schwak] #times .facts{grid-template-columns:minmax(0,1fr)}

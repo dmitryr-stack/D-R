@@ -404,3 +404,10 @@ html[data-compact-case=plan][data-plan-app=true] body #dayDialog{max-width:100%;
 @media (orientation:landscape) and (max-height:360px){#fieldPicker:has(.time-wheels){padding-block:8px}}
 
 :root{--plan-safe-left:env(safe-area-inset-left,0px);--plan-safe-top:env(safe-area-inset-top,0px);--plan-safe-right:env(safe-area-inset-right,0px);--plan-safe-bottom:env(safe-area-inset-bottom,0px)}
+
+/* Full-bleed dock, gently feathered into the weekly canvas; rail stays unchanged. */
+@media(max-width:650px) and (orientation:portrait){
+ html[data-compact-case=plan][data-plan-app=true] body .plan-screen main>nav.calendar-views{isolation:isolate;border-radius:0;background:none;padding-top:3px;padding-bottom:calc(1px + env(safe-area-inset-bottom,0px))}
+ html[data-compact-case=plan][data-plan-app=true] body .plan-screen main>nav.calendar-views::before{content:"";position:absolute;inset:-14px 0 0;z-index:-1;pointer-events:none;background:linear-gradient(155deg,#eff9f7,#dfefed);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);mask-image:linear-gradient(transparent,#000 17px);-webkit-mask-image:linear-gradient(transparent,#000 17px)}
+ html[data-plan-app=true] .plan-screen .calendar-views button svg{width:27px;height:27px}
+}

@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8');
 test('Fresh and Salon task surfaces are available on web and app and fully versioned offline',()=>{
  for(const root of ['freshbites','the-salon'])for(const page of ['index.html','app/index.html']){
-  const html=read(root+'/'+page),app=page.startsWith('app/'),asset=app?'/assets/visitor-'+root+'.css?v=1':'/assets/task-ui.css?v=2';
+  const html=read(root+'/'+page),app=page.startsWith('app/'),asset=app?'/assets/visitor-'+root+'.css?v=2':'/assets/task-ui.css?v=2';
   assert.ok(html.includes(asset));const sw=read(root+(root==='freshbites'&&app?'/app/sw.js':'/sw.js'));assert.ok(sw.includes(asset));
   if(app){assert.match(html,/visitor-picker\.js\?v=1/);assert.match(sw,/visitor-picker\.js\?v=1/);assert.match(read('assets/visitor-'+root+'.css'),/--task-paper:/);}
 

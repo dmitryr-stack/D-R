@@ -15,7 +15,7 @@ for(const name of ['freshbites','the-salon','dance4you']){
   const selector=isolated;
   if(name==='the-salon')return !(/^html\.fresh-task/.test(isolated)&&!selector.includes('salon-task'))&&!(/^html\.salon-task:not\(\.salon-app\)/.test(isolated)&&!selector.includes('fresh-task'));
   return !(/^html\.salon-task/.test(isolated)&&!selector.includes('fresh-task'));
- }).join('\n')+'\n';
+ }).join('\n').replace(/\/\*[\s\S]*?\*\//g,'').split('\n').map(l=>l.trim()).filter(Boolean).join('\n')+'\n';
  const scoped=bundle.split('\n').filter(line=>{
   if(!line.startsWith('html[')||line.includes('@media')||!line.endsWith('}')||(line.match(/\{/g)||[]).length!==1)return true;
   const selectors=line.split('{')[0].split(',');
