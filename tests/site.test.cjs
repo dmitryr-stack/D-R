@@ -156,12 +156,12 @@ test('Backdrop requires pointer-down and click outside; touch navigation restore
 test('The hero keeps three concise distinct elements',()=>{
  const hero=html.match(/<section id="profil"[^>]*>([\s\S]*?)<\/section>/)[1];
  assert.match(hero,/<div class="hero-lockup">\s*<h1 id="name" aria-label="D \| R">.*<\/h1>\s*<\/div>\s*<\/div>\s*<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Mobile Apps<\/p>\s*<p class="dr-statement" lang="en">/);
- assert.match(hero,/<p class="dr-statement" lang="en">Built Around You<\/p>/);
+ assert.match(hero,/<span class="dr-statement__intro">Built around<\/span>[\s\S]*?<span class="dr-statement__you">you<\/span>/);
  assert.doesNotMatch(hero,/Reframe|dr-statement__step/);
 });
 
-test('Indigo page, scrolled header and installed app share the same cream 30 / smoky 50 / turquoise 20 diagonal',()=>{
- assert.match(css, /--indigo-axis:linear-gradient\(var\(--indigo-direction\),[\s\S]*? 30%,[\s\S]*? 80%,[\s\S]*? 100%\);/);
+test('Indigo page, scrolled header and installed app share the same cream 10 / smoky 50 / turquoise 40 diagonal',()=>{
+ assert.match(css, /--indigo-axis:linear-gradient\(var\(--indigo-direction\),[\s\S]*? 10%,[\s\S]*? 60%,[\s\S]*? 100%\);/);
  assert.match(css, /#bar::before\{[\s\S]*?background-image:var\(--indigo-canvas\);[^\n]*\n\s*background-size:100% var\(--indigo-canvas-height,200vh\);/);
  assert.match(css, /footer\.site-footer\{\s*background:none;border:0;border-radius:0;box-shadow:none;/);
  assert.match(js, /setProperty\('--indigo-canvas-height',height\)/);
@@ -329,7 +329,12 @@ test('The restrained hero lockup shares a horizontal row at every viewport',()=>
  assert.match(css,/#profil \.hero-purpose\{display:block;grid-area:1 \/ 2;[^}]*background:none[^}]*box-shadow:none/);
  assert.match(css,/#profil \.dr-statement\{grid-area:1 \/ 3;justify-self:end[^}]*text-align:right/);
  assert.match(css,/max-width:760px[\s\S]*?grid-template-columns:minmax\(0,\.92fr\) minmax\(0,1\.15fr\) minmax\(0,\.92fr\)/);
- assert.doesNotMatch(html,/dr-statement__underline|dr-statement__you/);
+ assert.match(html,/class="dr-statement__underline"[^>]*aria-hidden="true"[\s\S]*?id="dr-caption-ink"/);
+ assert.match(html,/<span class="dr-statement__you">you<\/span>/);
+ assert.match(css,/\.dr-statement__you\{[^}]*font:italic 700[^}]*Georgia[^}]*rotate\(-4\.5deg\)/);
+ assert.match(css,/\.dr-statement__intro\{font:italic 650[^}]*Georgia/);
+ assert.match(css,/\.dr-statement__you\{background:linear-gradient\(150deg,[^}]*background-clip:text;color:transparent/);
+ assert.match(css,/\.dr-statement__you\{font-size:clamp\(2rem,9\.1vw,3\.4rem\)/);
 });
 
 test('Six cards have no QR/share/copy dialogs and preserve a common visual control radius',()=>{
