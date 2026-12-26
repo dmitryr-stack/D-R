@@ -87,7 +87,7 @@
     const row=el('article','','course'),time=el('time',timeOf(c),'time'),body=el('div','','course-copy');
     time.dateTime=timeOf(c);
     const custom=c.id==='pilot-managed';
-    const sourceAge=c.age||'',age=lang==='en'?sourceAge.replace('ab ','ages ').replace('Jahren','+').replace('Jahre','years'):lang==='ru'?sourceAge.replace('ab ','от ').replace(/Jahre[n]?/,'лет'):sourceAge;
+    const sourceAge=c.age||'',age=lang==='en'?sourceAge.replace('ab ','ages ').replace(/\s*Jahren/,'+').replace('Jahre','years'):lang==='ru'?sourceAge.replace('ab ','от ').replace(/Jahre[n]?/,'лет'):sourceAge;
     body.append(el('h4',localName(c)),el('p',custom?tr('Pilotkurs')+(c.effectiveDate?' · '+i18n.date(lang,c.effectiveDate):'')+' · '+(c.running==='Fällt aus'?tr('Fällt aus'):slotsText(c.slots)):[c.teacher,age].filter(Boolean).join(' · ')));
     if(custom&&(c.running==='Fällt aus'||!c.slots)){row.append(time,body);box.append(row);continue;}
     const link=el(independentApp?'button':'a',tr(independentApp?'Vormerken':'Probetraining'),'small-action');

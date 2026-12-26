@@ -108,6 +108,7 @@ for(const spec of specs){
 }
 
 function localeHarness(lang){
+ const prices=[...read('app/index.html').matchAll(/<td[^>]*>(ab [^<]+ €)<\/td>/g)].map(m=>m[1]);
  const mkText=value=>({nodeValue:value,parentElement:{closest:()=>false}});
  const texts=['Leistungen',' Termin anfragen ','Schnitt & Styling','DEMO · Nicht versenden','THE SALON'].map(mkText);
  const picker=node(),link={href:'https://demo.test/the-salon/app/'};
@@ -117,7 +118,7 @@ function localeHarness(lang){
  const document={body:{},documentElement:parent,title:'THE SALON Konstanz | Friseur, Balayage & Barber',
   createTreeWalker(){let i=0;return{nextNode:()=>texts[i++]};},
   querySelector:()=>picker,
-  querySelectorAll(selector){return selector.startsWith('a[')?[link]:[];},
+  querySelectorAll(selector){return selector.startsWith('a[')?[link]:selector==='.salon-prices td'?prices.map(textContent=>({textContent})):[];},
   dispatchEvent:e=>events.push(e.type)
  };
  const ctx={window:{},document,location,URL,URLSearchParams,NodeFilter:{SHOW_TEXT:4},Event:class{constructor(type){this.type=type;}},
@@ -245,3 +246,5 @@ test('Official historical Salon catalog preserves all 31 services, dual levels a
   assert.ok(catalog);assert.equal((catalog.match(/<th scope="row">/g)||[]).length,31);assert.match(catalog,/Salon-Preisliste · abgeglichen 26\.12\.2026\. Endpreis vor Termin bestätigen/);assert.match(catalog,/<th scope="col">Stylist<\/th><th scope="col">Master<\/th>/);assert.match(catalog,/Balayage<\/th><td>ab 150 €<\/td><td>ab 165 €/);assert.match(catalog,/Flaunt Extensions \/ Verdichtung<\/th><td>auf Anfrage/);assert.match(catalog,/https:\/\/www\.thesalon-kn\.de\/#preise/);assert.match(html,/form-action 'none'/);
  }
 });
+
+test('Salon v66 localizes every source price qualifier and catalog heading without changing amounts or German',()=>{const en=localeHarness('en'),ru=localeHarness('ru'),de=localeHarness('de'),html=read('app/index.html');const amounts=[...new Set([...html.matchAll(/<td[^>]*>(ab [^<]+ €)<\/td>/g)].map(m=>m[1]))];assert.equal(amounts.length,20);for(const amount of amounts){assert.equal(de.tr(amount),amount);assert.equal(en.tr(amount),'from €'+amount.slice(3,-2).replace(',','.'));assert.equal(ru.tr(amount),'от '+amount.slice(3));}assert.equal(ru.tr('Specials & Extensions'),'Специальные услуги и наращивание');assert.equal(ru.tr('Balayage'),'Балаяж');assert.equal(en.tr('Preisliste'),'Price list');});

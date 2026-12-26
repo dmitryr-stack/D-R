@@ -1,6 +1,8 @@
 "use strict";
 const T={
   "de": {
+    "flowText": "Aufträge, Kunden und Ergebnisse. Demodaten · nur auf diesem Gerät.",
+    "flowOpen": "Workflow öffnen",
     "caseTitle": "Was umgesetzt wurde",
     "casePlanOne": "Öffnet immer die aktuelle Kalenderwoche in Konstanz.",
     "casePlanTwo": "Getrennte Becken mit Anwesenheitsstatus und dokumentierten Ausnahmen.",
@@ -201,7 +203,7 @@ const T={
     "bpPlanned": "Geplant",
     "bpDemo": "Belegungsplan · Demo",
     "bpFull": "Vollansicht",
-    "bpMeta": "Fünf interaktive Projekt-Demos zum Ausprobieren.",
+    "bpMeta": "Sechs interaktive Projekt-Demos zum Ausprobieren.",
     "planLaptop": "Belegungsplan am Laptop öffnen (Beispielansicht)",
     "freshTablet": "Freshbites-Website am Tablet öffnen",
     "danceTablet": "DANCE4YOU-Website am Tablet öffnen",
@@ -263,6 +265,8 @@ const T={
     "thermeProofTwo": "Richtpreise, offizielle Hinweise und Anfahrt; keine Reservierung."
   },
   "en": {
+    "flowText": "Orders, clients and results. Demo data · stored only on this device. The demo interface is in German.",
+    "flowOpen": "Open Workflow",
     "caseTitle": "What was built",
     "casePlanOne": "Opens on the current week in Konstanz.",
     "casePlanTwo": "Separate pools with attendance tracking and recorded exceptions.",
@@ -463,7 +467,7 @@ const T={
     "bpPlanned": "Scheduled",
     "bpDemo": "Belegungsplan · Demo",
     "bpFull": "Full view",
-    "bpMeta": "Five interactive project demos to explore.",
+    "bpMeta": "Six interactive project demos to explore.",
     "planLaptop": "Open planner on laptop (sample view)",
     "freshTablet": "Open Freshbites website on tablet",
     "danceTablet": "Open DANCE4YOU website on tablet",
@@ -525,6 +529,8 @@ const T={
     "thermeProofTwo": "Indicative rates, official information and directions; no reservation."
   },
   "ru": {
+    "flowText": "Заказы, клиенты и результаты. Демоданные · только на этом устройстве. Интерфейс демо на немецком.",
+    "flowOpen": "Открыть Workflow",
     "caseTitle": "Что сделано",
     "casePlanOne": "При открытии показывает текущую неделю по времени Констанца.",
     "casePlanTwo": "Отдельные дорожки для чаш, отметки посещаемости и причины отсутствий.",
@@ -725,7 +731,7 @@ const T={
     "bpPlanned": "По плану",
     "bpDemo": "Belegungsplan · Демо",
     "bpFull": "На весь экран",
-    "bpMeta": "Пять интерактивных демо, которые можно попробовать.",
+    "bpMeta": "Шесть интерактивных демо, которые можно попробовать.",
     "planLaptop": "Открыть план на ноутбуке (пример)",
     "freshTablet": "Открыть сайт Freshbites на планшете",
     "danceTablet": "Открыть сайт DANCE4YOU на планшете",

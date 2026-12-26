@@ -1,6 +1,6 @@
 'use strict';
 // Only public static files. No API responses, accounts or submitted forms.
-const prefix='dr-freshbites-public-', version=prefix+'188-dock-feather62';
+const prefix='dr-freshbites-public-', version=prefix+'189';
 const pages=["/freshbites/"];
 const files=[
   "/assets/app-scale.css?v=3",

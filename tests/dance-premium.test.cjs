@@ -25,7 +25,7 @@ test('Both entry points load the locale before the app and support offline asset
  for(const page of ['index.html','app/index.html']){
   const html=read(page);
   assert.match(html,/id="dance-language"[^>]*>\s*<option value="de">DE<\/option><option value="en">EN<\/option><option value="ru">RU<\/option>/);
-  assert.ok(html.indexOf('dance-i18n.js?v=5')<html.indexOf('dance.js?v=11'));
+  assert.ok(html.indexOf('dance-i18n.js?v=5')<html.indexOf('dance.js?v=12'));
   assert.match(html,/id="trial-next"[^>]*aria-live="polite"/);
  }
  assert.match(read('sw.js'),/dance-i18n\.js\?v=5/);
@@ -85,6 +85,7 @@ test('Actual dance script keeps language, filters, trial draft and demo availabi
  assert.match(updatedUrl,/lang=en/);
  assert.equal(course.value,'hiphop8');
  assert.equal(el['course-count'].textContent,'1 class');
+ assert.match(el['course-list'].children[0].children[1].children[1].children[1].textContent,/8–11 years/);
  documentEvents.DOMContentLoaded();
  el['clear-filters'].onclick();
  watch({course:'Sample',day:'Samstag',time:'13:00',slots:4,running:'Findet statt',effectiveDate:'2027-01-09'});
@@ -117,3 +118,5 @@ test('Compact mobile trial destination keeps original accessible description in 
  assert.equal(I.tr('de','Probe'),'Probe');assert.equal(I.tr('en','Probe'),'Trial');assert.equal(I.tr('ru','Probe'),'Пробное');
  assert.equal(I.tr('ru','Probetraining'),'Пробное занятие');
 });
+
+test('Dance app skip link has one focusable target and age terms retain plus/range meaning',()=>{assert.match(read('app/index.html'),/class="skip" href="#main"/);assert.equal((read('app/index.html').match(/id="main"/g)||[]).length,1);assert.match(read('app/index.html'),/id="main" tabindex="-1"/);const line=read('dance.js').split('\n').find(l=>l.includes('const sourceAge='));for(const c of courses){const age=c.age||'';const en=vm.runInNewContext(line+'\n;age',{c,lang:'en'}),ru=vm.runInNewContext(line+'\n;age',{c,lang:'ru'});assert.doesNotMatch(en,/Jahr/);assert.doesNotMatch(ru,/Jahr/);if(age.startsWith('ab ')){assert.match(en,/\+$/);assert.match(ru,/^от /);}}});

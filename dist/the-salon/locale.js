@@ -2,6 +2,46 @@
  "use strict";
  // Stable German service IDs are kept in form values; only their captions change.
  const entries=[
+ ["Preisliste","Price list","Прайс-лист"],
+ ["Salon-Preisliste · abgeglichen 26.12.2026. Endpreis vor Termin bestätigen. Soweit angegeben gelten Preise für kurzes Haar.","Salon price list · checked 26 Dec 2026. Confirm the final price before your appointment. Where stated, prices apply to short hair.","Прайс салона · сверен 26.12.2026. Итоговую цену подтвердите до визита. Там, где указано, цены даны для коротких волос."],
+ ["Damen","Women","Женщинам"],
+ ["Specials & Extensions","Specials & extensions","Специальные услуги и наращивание"],
+ ["Balayage","Balayage","Балаяж"],
+ ["Stylist","Stylist","Стилист"],
+ ["Master","Master","Мастер"],
+ ["Beratung · Waschen · Schneiden · Styling","Consultation · wash · cut · styling","Консультация · мытьё · стрижка · укладка"],
+ ["Beratung · Waschen · Styling","Consultation · wash · styling","Консультация · мытьё · укладка"],
+ ["Langhaarzuschlag","Long hair surcharge","Доплата за длинные волосы"],
+ ["Color","Colour","Окрашивание"],
+ ["Ansatzfarbe","Root colour","Окрашивание корней"],
+ ["Farbe komplett","Full colour","Окрашивание всей длины"],
+ ["Tönung Ansatz","Root toner","Тонирование корней"],
+ ["Tönung komplett","Full toner","Тонирование всей длины"],
+ ["Strähnen Oberkopf","Highlights, top of head","Мелирование верхней зоны"],
+ ["Strähnen komplett","Full highlights","Полное мелирование"],
+ ["Veredeln / Abmattierung","Gloss / toning finish","Глянцевание / нейтрализация оттенка"],
+ ["Herren & Barber","Men & barber","Мужчинам и барбер"],
+ ["Herrenschnitt klassisch","Classic men's cut","Классическая мужская стрижка"],
+ ["Herrenschnitt trocken","Dry men's cut","Мужская стрижка на сухие волосы"],
+ ["Maschinenschnitt","Clipper cut","Стрижка машинкой"],
+ ["Kopfrasur","Head shave","Бритьё головы"],
+ ["Bartrasur kürzen / formen","Beard trim / shaping","Укорачивание и оформление бороды"],
+ ["Nassrasur","Wet shave","Влажное бритьё"],
+ ["Herrenschnitt und Bart","Men's cut and beard","Мужская стрижка и борода"],
+ ["Salon Special · Wash · Cut · Styling · Rasur · Augenbrauen","Salon Special · wash · cut · styling · shave · eyebrows","Salon Special · мытьё · стрижка · укладка · бритьё · брови"],
+ ["Pflege & Kosmetik","Care & cosmetics","Уход и косметика"],
+ ["Schnellkur","Express treatment","Экспресс-уход"],
+ ["Intensive Haarkur","Intensive hair treatment","Интенсивный уход за волосами"],
+ ["Wimpern färben","Eyelash tinting","Окрашивание ресниц"],
+ ["Augenbrauen färben","Eyebrow tinting","Окрашивание бровей"],
+ ["Fadentechnik","Threading","Коррекция нитью"],
+ ["Augenbrauen zupfen","Eyebrow plucking","Коррекция бровей пинцетом"],
+ ["Flaunt Extensions / Verdichtung","Flaunt extensions / added volume","Наращивание Flaunt / увеличение густоты"],
+ ["auf Anfrage","on request","по запросу"],
+ ["Kinder bis zwölf","Children up to 12","Дети до 12 лет"],
+ ["Mädchen","Girls","Девочки"],
+ ["Jungs","Boys","Мальчики"],
+ ["Offizielle Preisinformation ↗","Official price information ↗","Официальная информация о ценах ↗"],
  ["THE SALON Konstanz | Friseur, Balayage & Barber","THE SALON Konstanz | Hair, Balayage & Barber","THE SALON Konstanz | Стрижки, балаяж и барбер"],
  ["Schnitt, Farbe, Balayage & Barber in Konstanz-Petershausen. Leistungen entdecken und einen Termin anfragen.","Cuts, colour, balayage and barber services in Konstanz-Petershausen. Explore services and request an appointment.","Стрижки, окрашивание, балаяж и барбер-услуги в Констанце. Услуги и запрос записи."],
  ["Leistungen, Kontakt und lokaler Termin-Entwurf für THE SALON Konstanz.","Services, contact and a local appointment draft for THE SALON Konstanz.","Услуги, контакты и локальный черновик записи в THE SALON Konstanz."],
@@ -120,6 +160,11 @@
  let saved='';
  try{saved=sessionStorage.getItem('dr.gallery.language')||localStorage.getItem('dr.salon.lang')}catch{}
  let lang=allowed.includes(selected)?selected:allowed.includes(saved)?saved:'de';
+ const fromPrice=/^ab (\d+(?:,\d+)?) €$/;
+ for(const node of document.querySelectorAll('.salon-prices td')){
+  const value=node.textContent.trim(),match=value.match(fromPrice);
+  if(match)dict.set(value,{de:value,en:'from €'+match[1].replace(',','.'),ru:'от '+match[1]+' €'});
+ }
  const tr=value=>dict.get(value)?.[lang]??value;
  window.salonTranslate=tr;
  // Managed service snapshots may have been captured in a different locale.

@@ -14,5 +14,5 @@ test('Salon optional details stay in the local draft form and no hidden photo wa
  assert.match(read('assets/task-ui.css'),/body \.hero\{min-height:0;[^}]*background:none/);
 });
 test('Dance has one persistent dated notice and an explicit Home plus four icon tasks',()=>{
- const html=read('dance4you/app/index.html'),dock=html.match(/<nav class="app-tabs"[^>]*>(.*?)<\/nav>/s)[1];assert.equal((dock.match(/<svg /g)||[]).length,5);assert.equal((html.match(/data-dated-notice/g)||[]).length,1);assert.match(html,/<main id="start"><div class="wrap task-notice"><aside data-dated-notice/);assert.match(html,/<footer class="wrap footer" data-mobile-home>/);
+ const html=read('dance4you/app/index.html'),dock=html.match(/<nav class="app-tabs"[^>]*>(.*?)<\/nav>/s)[1];assert.equal((dock.match(/<svg /g)||[]).length,5);assert.equal((html.match(/data-dated-notice/g)||[]).length,1);assert.match(html,/<main id="start"><span id="main" tabindex="-1"><\/span><div class="wrap task-notice"><aside data-dated-notice/);assert.match(html,/<footer class="wrap footer" data-mobile-home>/);
 });
