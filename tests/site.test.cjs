@@ -619,3 +619,5 @@ test('DR primary serif shadow is navy only; distinct copper signature and global
 });
 
 test('hero signature has equal contrasting letter cells around a centered axis',()=>{assert.match(css,/#profil #name \.dr-letters\{display:inline-grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:\.15em/);assert.match(css,/hero-letter:first-child\{justify-self:end\}/);assert.match(css,/hero-letter:last-child\{justify-self:start\}/)});
+
+test('scrolled root mast has its unchanged 44px controls and one eased non-intercepting feather',()=>{assert.match(css,/#bar\{--bar:44px\}/);assert.match(css,/#bar\.scrolled:not\(\.open\)\{--bar-feather:34px\}/);assert.match(css,/#bar\.scrolled:not\(\.open\)::before\{\s*--bar-fade:linear-gradient\(to bottom,#000 calc\(100% - var\(--bar-feather\)\),#000d calc\(100% - 25px\),#0008 calc\(100% - 17px\),#0003 calc\(100% - 8px\),transparent 100%\);\s*pointer-events:none;backdrop-filter:none/)});
