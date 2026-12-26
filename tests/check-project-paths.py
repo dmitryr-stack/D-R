@@ -16,13 +16,14 @@ def check(path,v):
  t=root/u.path.lstrip('/')
  if t.is_dir():t=t/'index.html'
  assert t.exists(),(str(path),v,str(t))
-for key in ('baederguide','the-salon','freshbites','belegungsplan','dance4you'):
+for key in ('schwaketenbad','bodensee-therme','the-salon','freshbites','belegungsplan','dance4you'):
  assert (root/key/'index.html').exists()
  for p in (root/key).rglob('*.html'):
   h=Parse();h.feed(p.read_text())
   for link in h.urls:check(p,link)
   markup=p.read_text()
-  assert 'data-case-row' in markup and 'return-swipe.js' in markup,p
+  if key in ('schwaketenbad','bodensee-therme'):assert 'class="return"' in markup,p
+  else:assert 'data-case-row' in markup and 'return-swipe.js' in markup,p
   assert 'dr-return-mark' not in markup and '<footer class="dr-return"' not in markup,p
  for p in (root/key).rglob('*.webmanifest'):
   d=json.loads(p.read_text())
@@ -36,10 +37,5 @@ for link in page.urls:
  if u.netloc=='local.test' and u.path!='/index.html' and u.fragment:
   target=root/u.path.lstrip('/')
   if target.is_dir():target=target/'index.html'
-  if u.path=='/baederguide/' and u.fragment in ('home','therme','rhein'):
-   # BGK is a hash-routed app; verify the declared routes rather than static IDs.
-   app=(root/'baederguide/app.js').read_text()
-   assert 'function pageFunctions(){return {home,' in app and '^(therme|rhein)' in app
-   continue
   if target.suffix=='.html':assert re.search(r'\bid=[\"\']'+re.escape(u.fragment)+r'[\"\']',target.read_text()),(link,target)
 print('All gallery links, device assets, internal projects, app pages and manifests resolve')

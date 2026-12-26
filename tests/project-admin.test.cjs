@@ -14,9 +14,9 @@ function req(path,{actor,method='GET',body,site=origin,cookie}={}){
  if(method==='POST')headers.Origin=site;if(cookie)headers.Cookie=cookie;
  return new Request(origin+path,{method,headers,body:body?new URLSearchParams(body):undefined});
 }
-test('Public views are readable; all five administrator views require granted identity',async()=>{
+test('Public views are readable; all four administrator views require granted identity',async()=>{
  const w=await worker,e=setup();
- for(const k of ['guide','plan','salon','fresh','dance']){
+ for(const k of ['plan','salon','fresh','dance']){
   assert.equal((await w.fetch(req('/admin/'+k),e)).status,401);
   assert.equal((await w.fetch(req('/admin/'+k,{actor:unrelated}),e)).status,403);
   assert.equal((await w.fetch(req('/api/admin/'+k,{actor:real}),e)).status,200);
@@ -49,41 +49,6 @@ test('Authoritative updates persist; writes have scope, origin and revision chec
  assert.equal((await w.fetch(req(path,{actor:salon,method:'POST',cookie,body:{mode:'logout'}}),e)).status,303);
  assert.equal((await w.fetch(req(path,{actor:salon,method:'POST',cookie,body:form}),e)).status,401);
 });
-test('Guide saves three independent pools, separate dates and prices, then removes only a single date',async()=>{
- const w=await worker,e=setup(),path='/admin/guide';
- const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e);
- const cookie=auth.headers.get('set-cookie').split(';')[0];
- const post=(body,actor=real)=>w.fetch(req(path,{actor,cookie,method:'POST',body}),e);
- const pub=async()=>await (await w.fetch(req('/api/project-config/guide'),e)).json();
- const initial=await (await w.fetch(req(path+'?venue=therme&date=2027-01-02',{actor:real,cookie}),e)).text();
- assert.match(initial,/Schwaketenbad.*Bodensee-Therme.*Rheinstrandbad/s);
- assert.match(initial,/name="date" type="date" value="2027-01-02"/);
- const s=(venue,date,revision,more={})=>({mode:'guide-hours',venue,date,revision:String(revision),status:'open',open:'10:00',close:'19:30',...more});
- assert.equal((await post(s('schwak','2027-01-02',0),unrelated)).status,403);
- assert.equal((await post(s('schwak','2027-02-30',0))).status,422);
- assert.equal((await post(s('schwak','2027-01-02',0))).status,303);
- assert.equal((await post(s('schwak','2027-01-03',1,{status:'closed'}))).status,303);
- assert.equal((await post(s('therme','2027-01-02',2))).status,303);
- assert.equal((await post(s('rhein','2027-05-22',3))).status,303);
- assert.equal((await post({mode:'guide-prices',venue:'therme',revision:'4',adultPrice:'18.25',childPrice:'14.25',weekendAdult:'20.50',weekendChild:'17'})).status,303);
- assert.equal((await post(s('schwak','2027-01-04',4))).status,409);
- const {data,revision}=await pub();
- assert.equal(revision,5);
- assert.equal(data.pools.therme.prices.adultPrice,18.25);
- assert.equal(data.pools.schwak?.hours?.['2027-01-03']?.closed,true);
- assert.equal(data.pools.rhein.hours['2027-05-22'].close,'19:30');
- const vm=require('node:vm');const ctx={cfg:data};vm.createContext(ctx);
- vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/venues.js'),'utf8')+'\nvenues.setManaged(cfg);',ctx);
- assert.equal(vm.runInContext("venues.thermeHours('2027-01-02').join('-')",ctx),'600-1170');
- assert.equal(vm.runInContext("venues.thermeHours('2027-01-02',true).join('-')",ctx),'600-1320');
- assert.equal(vm.runInContext("venues.rheinHours('2027-05-22').join('-')",ctx),'600-1170');
- assert.equal(vm.runInContext("venues.rates('therme').join('-')",ctx),'18.25-14.25');
- assert.equal((await post({mode:'guide-remove',venue:'schwak',date:'2027-01-02',revision:'5'})).status,303);
- const after=(await pub()).data.pools;
- assert.equal(after.schwak?.hours?.['2027-01-02'],undefined);
- assert.equal(after.schwak?.hours?.['2027-01-03']?.closed,true);
- assert.equal(after.therme.prices.weekendAdult,20.5);
-});
 test('Saved venue hours do not publish a sample service or bowl, and later edits preserve hours',async()=>{
  const w=await worker,e=setup();
  for(const key of ['salon','fresh']){
@@ -104,28 +69,6 @@ test('Saved venue hours do not publish a sample service or bowl, and later edits
   assert.equal((await pub()).data.opening,undefined);
  }
 });
-test('Guide day editor commits hours, selected-date price and safely displayed information in one save',async()=>{
- const w=await worker,e=setup(),path='/admin/guide';
- const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e);
- const cookie=auth.headers.get('set-cookie').split(';')[0];
- const post=body=>w.fetch(req(path,{actor:real,cookie,method:'POST',body}),e);
- const day={mode:'guide-day',venue:'therme',date:'2027-01-02',revision:'0',note:'Bahn 2 belegt <Hinweis>',adultPrice:'12.75',childPrice:'',status:'open',open:'10:00',close:'19:30'};
- const invalid=await post({...day,close:'09:45'});
- assert.equal(invalid.status,422);assert.match(await invalid.text(),/Bahn 2 belegt &lt;Hinweis&gt;/);
- const saved=await post(day);assert.equal(saved.status,303);
- const admin=await (await w.fetch(req(saved.headers.get('location'),{actor:real,cookie}),e)).text();
- assert.match(admin,/admin-saved\.js.*data-project="guide"/);assert.match(admin,/name="note".*Bahn 2 belegt &lt;Hinweis&gt;/);
- assert.equal((admin.match(/value="guide-day">Speichern/g)||[]).length,1);
- const result=await (await w.fetch(req('/api/project-config/guide'),e)).json();
- assert.equal(result.revision,1);
- const ctx={cfg:result.data};const vm=require('node:vm');vm.createContext(ctx);
- vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/venues.js'),'utf8')+'\nvenues.setManaged(cfg);',ctx);
- assert.equal(vm.runInContext("venues.thermeHours('2027-01-02').join('-')",ctx),'600-1170');
- assert.equal(vm.runInContext("venues.rates('therme',true,false,'2027-01-02').join('-')",ctx),'12.75-16.5');
- assert.equal(vm.runInContext("venues.rates('therme',true,false,'2027-01-03').join('-')",ctx),'19-16.5');
- assert.match(vm.runInContext("venues.noteMarkup('therme','2027-01-02')",ctx),/Bahn 2 belegt &lt;Hinweis&gt;/);
- assert.equal(vm.runInContext("venues.notes('therme','2027-01-03')",ctx),'');
-});
 test('Published revision reaches open project views and reset is applied without reloading the document',async()=>{
  const vm=require('node:vm'),path=require('node:path'),hooks={},received=[],requests=[];
  let config={revision:0,data:null};
@@ -136,7 +79,7 @@ test('Published revision reaches open project views and reset is applied without
  ctx.window.drWatchProject(data=>received.push(data));await flush();
  assert.deepEqual(received,[null]);
  config={revision:1,data:{opening:true}};
- hooks.storage({key:'dr-project-saved:guide'});await flush();assert.equal(requests.length,1);
+ hooks.storage({key:'dr-project-saved:salon'});await flush();assert.equal(requests.length,1);
  hooks.storage({key:'dr-project-saved:plan'});await flush();
  assert.deepEqual(received,[null,{opening:true}]);
  hooks.poll();await flush();assert.equal(received.length,2);
@@ -152,7 +95,7 @@ test('Standalone and mobile preview modes keep the data feed, but never render a
  const source=fs.readFileSync(path.join(__dirname,'../dist/assets/project-admin.js'),'utf8');
  for(const mode of [{projectView:'app'},{search:'?view=app&lang=ru'},{ios:true},{display:true}]){
   const node={querySelector:()=>null,classList:{add(){}}}, title={};
-  const ctx={window:{matchMedia:()=>({matches:!!mode.display})},navigator:{standalone:!!mode.ios},location:{search:mode.search??''},URLSearchParams,document:{title,hidden:false,currentScript:{dataset:{project:'guide',projectView:mode.projectView}},querySelector:s=>s==='[data-dated-notice]'?null:node,createElement:()=>{throw new Error('Admin UI must not mount in an app');},addEventListener(){}},addEventListener(){},setInterval(){},fetch:async()=>({ok:true,json:async()=>({revision:2,data:{note:'Published'}})})};
+  const ctx={window:{matchMedia:()=>({matches:!!mode.display})},navigator:{standalone:!!mode.ios},location:{search:mode.search??''},URLSearchParams,document:{title,hidden:false,currentScript:{dataset:{project:'plan',projectView:mode.projectView}},querySelector:s=>s==='[data-dated-notice]'?null:node,createElement:()=>{throw new Error('Admin UI must not mount in an app');},addEventListener(){}},addEventListener(){},setInterval(){},fetch:async()=>({ok:true,json:async()=>({revision:2,data:{note:'Published'}})})};
   vm.createContext(ctx);vm.runInContext(source,ctx);
   const seen=await new Promise(resolve=>ctx.window.drWatchProject(resolve));
   assert.deepEqual(seen,{note:'Published'});
@@ -163,7 +106,7 @@ test('Standalone and mobile preview modes keep the data feed, but never render a
   assert.doesNotMatch(page(project+'/index.html'),/data-project-view="app"/);
  }
 });
-test('All non-guide admin menus keep independent dated notes and settings; editing defaults does not erase them',async()=>{
+test('All four admin menus keep independent dated notes and settings; editing defaults does not erase them',async()=>{
  const w=await worker,e=setup();
  for(const [key,fields] of Object.entries({
   plan:{group:'Beispielgruppe',start:'10:00',end:'11:00',pool:'Kursbecken',state:'Geplant'},
@@ -236,7 +179,7 @@ test('The lock signs a verified account straight into its own live editor with n
  const post=(actor,body=pin,site=origin,path=api)=>w.fetch(req(path,{actor,method:'POST',body,site}),e);
  const anon=await post(undefined);assert.equal(anon.status,401);assert.equal(anon.headers.get('set-cookie'),null);
  assert.equal((await post(unrelated)).status,403);
- assert.equal((await post(salon,pin,origin,'/api/admin/guide')).status,403);
+ assert.equal((await post(salon,pin,origin,'/api/admin/plan')).status,403);
  assert.equal((await post(salon,pin,'https://example.test')).status,403);
  assert.equal((await post(salon,{...pin,secret:'9999'})).status,422);
  const logged=await post(salon);assert.deepEqual(await logged.json(),{ok:true});
@@ -247,26 +190,20 @@ test('The lock signs a verified account straight into its own live editor with n
 });
 test('Authenticated mobile editors expose only project navigation and keep secondary commands reachable',async()=>{
  const w=await worker,e=setup();
- for(const key of ['guide','plan','salon','fresh','dance']){
+ for(const key of ['plan','salon','fresh','dance']){
   const path='/admin/'+key;
   const auth=await w.fetch(req(path,{actor:real,method:'POST',body:{mode:'login',login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e);
   const cookie=auth.headers.get('set-cookie').split(';')[0];
-  const response=await w.fetch(req(path+(key==='guide'?'?venue=therme&date=2027-01-02':''),{actor:real,cookie}),e);
+  const response=await w.fetch(req(path,{actor:real,cookie}),e);
   const html=await response.text();
   assert.equal(response.status,200);
   assert.match(html,/<header class="editor-header">/);
   assert.match(html,/<details class="editor-menu">.*?Verlauf.*?Abmelden/s);
-  assert.match(html,/value="(guide-day|dated-save)">Speichern/);
+  assert.match(html,/value="dated-save">Speichern/);
   assert.doesNotMatch(html,/maximum-scale=1|user-scalable=no/);
   assert.match(html,new RegExp(`data-editor-project="${key}"`));
   assert.match(html,/admin-theme\.css\?v=188/);
   assert.doesNotMatch(html,/<nav[^>]+aria-label="Administration"/);
-  if(key==='guide'){
-   const nav=html.match(/<nav aria-label="Bad auswählen" class="venue-tabs">(.*?)<\/nav>/s)[1];
-   assert.deepEqual([...nav.matchAll(/>([^<>]+)<\/a>/g)].map(x=>x[1]),['Schwaketenbad','Thermalbad','Rheinstrandbad']);
-   assert.match(nav,/aria-current="page">Thermalbad/);
-   assert.match(html,/<summary>Standardpreise<\/summary>/);
-  }
   if(key==='salon'||key==='fresh')assert.match(html,/<details class="guide-section compact-panel" id="oeffnung"><summary>Öffnungszeiten/);
  }
 });
@@ -275,17 +212,17 @@ test('PIN attempts are shared across projects and both login routes, limited per
  const w=await worker,e=setup();
  const wrong={login:'admin',secret:'1234'},right={login:'admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'};
  // A valid authorized editor has an independent budget.
- for(const project of ['guide','plan','salon','fresh','dance']){
+ for(const project of ['plan','salon','fresh','dance','plan']){
   const r=await w.fetch(req('/api/admin/'+project,{actor:real,method:'POST',body:wrong}),e);
   assert.equal(r.status,422);
  }
  const blocked=await w.fetch(req('/admin/salon',{actor:real,method:'POST',body:{...right,mode:'login'}}),e);
  assert.equal(blocked.status,429);assert.equal(blocked.headers.get('Retry-After'),'600');assert.equal(blocked.headers.get('Set-Cookie'),null);
- const apiBlocked=await w.fetch(req('/api/admin/guide',{actor:real,method:'POST',body:right}),e);assert.equal(apiBlocked.status,429);
+ const apiBlocked=await w.fetch(req('/api/admin/plan',{actor:real,method:'POST',body:right}),e);assert.equal(apiBlocked.status,429);
  assert.equal((await w.fetch(req('/api/admin/salon',{actor:salon,method:'POST',body:right}),e)).status,200);
 });
 test('A successful PIN login clears the failed-attempt budget',async()=>{
- const w=await worker,e=setup(),path='/api/admin/guide';
+ const w=await worker,e=setup(),path='/api/admin/plan';
  for(let i=0;i<4;i++)assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',secret:'1000'}}),e)).status,422);
  assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e)).status,200);
  assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',secret:'1000'}}),e)).status,422);
@@ -300,4 +237,19 @@ test('Managed project starts hidden without network and renews queued requests o
  ctx.document.hidden=false;hooks.visibilitychange();await flush();assert.equal(requests.length,1);
  ctx.document.hidden=true;hooks.storage({key:'dr-project-saved:plan'});finish();await flush();assert.equal(requests.length,1);
  ctx.document.hidden=false;hooks.visibilitychange();await flush();assert.equal(requests.length,2);finish();await flush();assert.equal(requests.length,2);
+});
+
+test('Retired guide public and administration routes cannot be reached even with a valid owner session',async()=>{
+ const w=await worker,e=setup();
+ const login={login:'Admin',secret:e.DR_ADMIN_LIVE_SECRET};
+ const active=await w.fetch(req('/api/admin/plan',{actor:real,method:'POST',body:login}),e);assert.equal(active.status,200);
+ const cookie=active.headers.get('set-cookie').split(';')[0];
+ for(const path of ['/baederguide/','/admin/guide','/api/admin/guide','/api/project-config/guide']){
+  for(const opts of [{},{actor:real,cookie}]){
+   const result=await w.fetch(req(path,opts),e);assert.equal(result.status,404,path);assert.equal(result.headers.get('set-cookie'),null);
+  }
+  const rejected=await w.fetch(req(path,{actor:real,cookie,method:'POST',body:login}),e);
+  assert.equal(rejected.status,404,path);assert.equal(rejected.headers.get('set-cookie'),null);
+ }
+ const unaffected=await w.fetch(req('/admin/plan',{actor:real,cookie}),e);assert.equal(unaffected.status,200);
 });

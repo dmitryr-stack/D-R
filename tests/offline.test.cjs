@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.join(__dirname,'../dist');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 for(const [dir,pages] of Object.entries({
- '/':['/','/belegungsplan/'],'/baederguide/':['/baederguide/'],
+ '/':['/','/belegungsplan/'],'/schwaketenbad/':['/schwaketenbad/'],'/bodensee-therme/':['/bodensee-therme/'],
  '/dance4you/':['/dance4you/','/dance4you/app/'],
  '/the-salon/':['/the-salon/','/the-salon/app/'],
  '/freshbites/':['/freshbites/'],'/freshbites/app/':['/freshbites/app/']
@@ -53,13 +53,13 @@ test('Public config pauses offline, retries after errors and refreshes on reconn
 test('Native and static build modes never poll the configuration API or mount admin UI',async()=>{
  for(const drMode of ['static','native']){
   const window={},fail=()=>{throw Error('Local mode must not contact the backend or mount login');};
-  const document={documentElement:{dataset:{drMode}},currentScript:{dataset:{project:'guide'}},querySelector:()=>null,addEventListener(){}};
+  const document={documentElement:{dataset:{drMode}},currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener(){}};
   vm.runInNewContext(read('assets/project-admin.js'),{window,document,navigator:{},location:{search:'?view=web'},URLSearchParams,addEventListener(){},setInterval:fail,fetch:fail});
   window.drWatchProject(()=>{});
  }
 });
 test('All offline workers keep access-denied responses intact rather than masking them with cached pages',async()=>{
- for(const dir of ['/', '/baederguide/', '/dance4you/', '/the-salon/', '/freshbites/', '/freshbites/app/']){
+ for(const dir of ['/', '/schwaketenbad/', '/bodensee-therme/', '/dance4you/', '/the-salon/', '/freshbites/', '/freshbites/app/']){
   const scope='https://example.test'+dir,location=new URL(scope),handlers={};
   const self={location,registration:{scope},clients:{claim(){}},skipWaiting(){},addEventListener:(k,v)=>handlers[k]=v};
   const fallback=new Response('cached page');let status=403;

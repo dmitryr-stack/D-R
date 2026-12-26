@@ -9,11 +9,6 @@ const clock=s=>{const [h,m]=s.split(':').map(Number);return h*60+m;};
 function model(fields, render, valid=()=>null){return {fields,render,valid};}
 const days=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
 export const cases={
- guide:model([
-  field('open','Öffnet um','09:00','time'),field('close','Schließt um','20:00','time'),
-  num('adultPrice','Preis pro Erwachsenem (€)',6,0,100,.01),num('childPrice','Preis pro Kind (€)',3,0,100,.01),
-  num('adults','Erwachsene',1,0,12),num('children','Kinder',2,0,12)
- ],v=>({head:money(total([v.adults,v.adultPrice],[v.children,v.childPrice])),detail:'Für '+(v.adults===1?'1 erwachsene Person':v.adults+' Erwachsene')+' und '+(v.children===1?'1 Kind':v.children+' Kinder')+' · '+v.open+'–'+v.close+' Uhr'}),v=>clock(v.close)>clock(v.open)?null:'Die Schließzeit muss nach der Öffnungszeit liegen.'),
  plan:model([
   text('group','Gruppe (frei erfunden)','Beispielgruppe 2A'),pick('day','Tag','Montag',days.slice(0,5)),
   field('start','Beginn','09:10','time'),field('end','Ende','10:10','time'),
@@ -53,7 +48,7 @@ export function normalize(c,input){
 }
 const el=(tag,value,cls)=>{const n=document.createElement(tag);if(value)n.textContent=value;if(cls)n.className=cls;return n;};
 function mount(host,key,c){
- const previewOnly=key==='guide'?['adults','children']:key==='fresh'?['chosen']:[];
+ const previewOnly=key==='fresh'?['chosen']:[];
  const sample=Object.fromEntries(c.fields.filter(f=>previewOnly.includes(f.name)).map(f=>[f.name,f.value]));
  const savedKey='dr-pilot-example-v1:'+key;
  let last=defaults(c);

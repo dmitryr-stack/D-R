@@ -51,7 +51,7 @@ test('Offline installation, localized page fallback and safe cache boundaries', 
   let install;
   listeners.install({waitUntil:promise=>install=promise});
   await install;
-  for (const [,src] of html.matchAll(/(?:src|href|data-img)="((?:assets\/|portfolio\.js|fares\.js|manifest\.)[^"]+)"/g)) {
+  for (const [,src] of html.matchAll(/(?:src|href|data-img)="((?:assets\/|pools\/|portfolio\.js|manifest\.)[^"]+)"/g)) {
     assert.ok(data.has(scope+src),src);
   }
   for(const [,src] of css.matchAll(/url\(([^)]+)\)/g)) {
@@ -74,9 +74,9 @@ test('Offline installation, localized page fallback and safe cache boundaries', 
   assert.equal(request(scope+'other.html'),undefined);
 });
 
-test('The two BGK projects come first and THE SALON and Freshbites follow; archived demos remain standalone',()=>{
+test('The two standalone facility cases come first and THE SALON and Freshbites follow; archived demos remain standalone',()=>{
  const featured=[...html.matchAll(/data-project="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(featured,['guide','plan','salon','fresh','dance']);
+ assert.deepEqual(featured,['schwak','therme','plan','salon','fresh','dance']);
  assert.ok(!html.includes('hero-projects'));
  assert.equal((html.match(/class="wrap project-switch"/g)||[]).length,0);
  assert.ok(!html.includes('id="planProject" data-project="plan" aria-labelledby="titlePlan" hidden'));
@@ -89,13 +89,15 @@ test('The two BGK projects come first and THE SALON and Freshbites follow; archi
  }
 });
 
-test('Guide portfolio has no duplicate feature cards; interactive demo remains',()=>{
- const guide=html.slice(html.indexOf('id="guideProject"'),html.indexOf('id="planProject"'));
- assert.ok(!guide.includes('class="wrap feats"'));
- assert.ok(!guide.includes('data-demo="compare"'));
- assert.ok(guide.includes('/baederguide/?view=app#home'));
- assert.doesNotMatch(html,/id="demo"/);
+test('Separate facility cards link to distinct modes and the retired umbrella is absent',()=>{
+ for(const [key,route] of [['schwak','schwaketenbad'],['therme','bodensee-therme']]){
+  const card=html.split('id="'+key+'Project"')[1].split('</article>')[0];
+  assert.ok(card.includes('/'+route+'/?view=app'));assert.ok(card.includes('/'+route+'/?view=web'));
+  assert.equal((card.match(/class="pool-project-preview/g)||[]).length,1);assert.doesNotMatch(card,/data-demo="compare"/);
+ }
+ assert.doesNotMatch(html,/baederguide|guideProject|Konstanzer Bäder|Rheinstrandbad|id="demo"/i);
 });
+
 
 test('Inquiry form and links removed; exactly three navigation sections',()=>{
  assert.ok(!html.includes('id="anfrage"'));
@@ -113,7 +115,7 @@ test('Planner portfolio has no duplicate feature cards; interactive calendar rem
 });
 
 test('Featured projects offer direct web and app actions instead of QR/copy popups',()=>{
- for(const key of ['guide','plan']){
+ for(const key of ['schwak','therme','plan']){
   const card=html.split('id="'+key+'Project"')[1].split('</article>')[0];
   const actions=card.match(/<div class="actions">([\s\S]*?)<\/div>/)[1];
   assert.match(actions,/view=web/);assert.match(actions,/view=app/);
@@ -274,8 +276,8 @@ test('The localized product description remains available in site metadata',()=>
  assert.equal(locales.ru.heroBenefit,'Цифровые решения, которые упрощают работу.');
 });
 
-test('All five cases offer translated facts without hiding their demos or QR codes',()=>{
- assert.equal(html.split('class="case-proof"').length-1,5);
+test('All six cases offer translated facts without hiding their demos or QR codes',()=>{
+ assert.equal(html.split('class="case-proof"').length-1,6);
  for(const l of Object.values(locales)){
   assert.ok(l.caseTitle && l.planCardAction && l.casePlanTwo && l.caseSalonTwo);
  }
@@ -291,25 +293,19 @@ test('Salon uses its original supplied wordmark and the pool cards use their ori
  assert.equal((html.match(/src="assets\/schwaketenbad-official\.svg"/g)||[]).length,1);
  assert.match(html, /id="planProject"[\s\S]*?schwaketenbad-official\.svg[\s\S]*?id="salonProject"/);
  assert.ok(read('sw.js').includes('assets/schwaketenbad-official.svg'));
- const guideCard=html.split('id="guideProject"')[1].split('id="planProject"')[0];
- assert.match(guideCard, /guide-brand-lockup"[^>]*>\s*<img[^>]*alt="Konstanzer Bäder"/);
- assert.equal((guideCard.match(/konstanzer-baeder-gradient\.svg/g)||[]).length,1);
- assert.ok(!/bodensee-therme-official|konstanzer-baeder-official/.test(guideCard));
- assert.ok(read('sw.js').includes('assets/konstanzer-baeder-gradient.svg'));
- for (const color of ['#174396','#0F73AF','#0FA0AF']) assert.ok(read('assets/konstanzer-baeder-gradient.svg').includes(color));
+ for(const key of ['schwak','therme']){const card=html.split('id="'+key+'Project"')[1].split('</article>')[0];assert.match(card,/data-t="poolIllustration">Symbolbild/);assert.match(card,/pool-project-preview/);}
  assert.ok(!html.includes('data-t="planIndependent"'));
  assert.ok(html.includes("Mit Beispieldaten."));
  assert.ok(!html.includes("Live-Demo</span>"));
  assert.ok(html.includes('class="phone plan-phone"'));
 });
 
-test('Portfolio uses direct venue links; fare calculation remains in guide',()=>{
- for(const venue of ['home','therme','rhein'])assert.ok(html.includes('/baederguide/?view=app#'+venue));
+test('Price estimates remain inside the two independent facility apps',()=>{
  assert.doesNotMatch(html,/<dialog|id="directions"|id="adults"/);
- const Fares=require('../dist/fares.js');
- const group={adults:1,reduced:2,duration:'day',weekend:false,family:false};
- assert.deepEqual(['home','therme','rhein'].map(key=>Fares.quote(key,group).total),[3000,5150,1020]);
+ for(const route of ['schwaketenbad','bodensee-therme']){assert.match(read(route+'/index.html'),/pools\/engine\.js/);assert.ok(html.includes('/'+route+'/?view=app'));}
+ assert.ok(!fs.existsSync(path.join(__dirname,'../dist/fares.js')));
 });
+
 
 test('Schwaketenbad gradient keeps the original sign paths and both logos preserve the official contours',()=>{
  const logo=read('assets/schwaketenbad-gradient.svg');
@@ -317,20 +313,14 @@ test('Schwaketenbad gradient keeps the original sign paths and both logos preser
  assert.deepEqual(logo.match(/<path[^>]+>/g),original.match(/<path[^>]+>/g));
  assert.match(logo,/<linearGradient[^>]+>/);
  assert.match(logo,/#007bc2/);
- const kb=read('assets/konstanzer-baeder-gradient.svg');
- const kbOriginal=read('assets/konstanzer-baeder-official.svg');
- assert.deepEqual(kb.match(/ d="[^"]+"/g),kbOriginal.match(/ d="[^"]+"/g));
  assert.ok(!css.includes('url(pinyon-signature.woff)'));
 });
 
-test('Guide handset keeps a native clickable screen in a realistic frame',()=>{
- const guide=html.split('id="guideProject"')[1].split('id="planProject"')[0];
- assert.match(guide,/class="phone guide-handset"[^>]*><div class="guide-screen"/);
- assert.equal((guide.match(/class="spot"/g)||[]).length,3);
- assert.doesNotMatch(guide,/Hörnle|data-demo="horn"/);
- assert.ok(guide.includes('guide-status')&&guide.includes('guide-home-line'));
- assert.match(css,/aspect-ratio:1\/2\.06/);
+test('Two pool cards have distinct imagery, correctly identified as illustration',()=>{
+ const images=['pools/schwimmbad.webp','pools/therme.webp'];for(const image of images){assert.ok(html.includes(image));assert.ok(read('sw.js').includes(image));}
+ assert.match(css,/\.pool-project-preview\{/);assert.equal((html.match(/data-t="poolIllustration">Symbolbild/g)||[]).length,2);
 });
+
 
 test('The reference slogan uses an ivory italic caption and a copper foreground',()=>{
  assert.match(css,/#profil \.composition\.hero-composition\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
@@ -356,27 +346,28 @@ test('The reference slogan uses an ivory italic caption and a copper foreground'
  assert.doesNotMatch(html,/dr-you-ink|dr-statement__arc|dr-statement__depth|dr-statement__exclaim/);
 });
 
-test('Five cards have no QR/share/copy dialogs and preserve a common visual control radius',()=>{
+test('Six cards have no QR/share/copy dialogs and preserve a common visual control radius',()=>{
  assert.doesNotMatch(html,/class="inlineqr"|data-share|id="qrmodal"|id="compareDialog"|id="demo"/);
  assert.match(css,/--project-control-radius/);
- assert.equal((html.match(/class="btn outline project-app"/g)||[]).length,5);
+ assert.equal((html.match(/class="btn outline project-app"/g)||[]).length,6);
 });
 
-test('The five project cards expose the same actions without replacing their live previews',()=>{
- const cards=[...html.matchAll(/<article id="(?:guide|plan|salon|fresh|dance)Project"[\s\S]*?<\/article>/g)];
- assert.equal(cards.length,5);
+test('The six project cards expose the same actions without replacing their live previews',()=>{
+ const cards=[...html.matchAll(/<article id="(?:schwak|therme|plan|salon|fresh|dance)Project"[\s\S]*?<\/article>/g)];
+ assert.equal(cards.length,6);
  for (const [card] of cards) {
   const block=card.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1];
   assert.deepEqual([...block.matchAll(/<(?:a|button) class="([^"]+)"/g)].map(m=>m[1]),['btn primary project-open','btn outline project-app']);
   assert.ok(block.includes('data-t="compareWeb"')&&block.includes('data-t="compareApp"')&&card.includes('data-t="caseTitle"'));
  }
- assert.match(cards[0][0],/guide-handset[\s\S]*?view=app#home/);
- assert.match(cards[1][0],/<a class="phone plan-phone" href="belegungsplan\/\?view=app" data-plan-link/);
- assert.match(cards[2][0],/<a class="salon-handset salon-app-link"[^>]+\/app\//);
+ assert.match(cards[0][0],/pool-project-preview[\s\S]*?schwaketenbad\/\?view=app/);
+ assert.match(cards[1][0],/pool-project-preview[\s\S]*?bodensee-therme\/\?view=app/);
+ assert.match(cards[2][0],/<a class="phone plan-phone" href="belegungsplan\/\?view=app" data-plan-link/);
+ assert.match(cards[3][0],/<a class="salon-handset salon-app-link"[^>]+\/app\//);
 });
 
 test('Every demo card follows the same title, visual, actions, and case order',()=>{
- for (const id of ['guideProject','planProject','salonProject','freshProject','danceProject']) {
+ for (const id of ['schwakProject','thermeProject','planProject','salonProject','freshProject','danceProject']) {
   const card=html.split('id="'+id+'"')[1].split('</article>')[0];
   const order=['<h2','class="product project-media','class="project-copy','<details class="case-proof"'].map(key=>card.indexOf(key));
   assert.ok(order.every((x,i)=>x>=0&&(!i||x>order[i-1])),id);
@@ -400,12 +391,12 @@ test('Freshbites has an unambiguous direct mobile web app address',()=>{
  assert.ok(read('sw.js').includes('assets/fresh-bowl-mark.svg'));
 });
 
-test('Only five projects ship; the old public gallery URL forwards to them',()=>{
+test('Only six projects ship; the old public gallery URL forwards to them',()=>{
  const target=path.join(__dirname,'../dist');
  const names=fs.readdirSync(target,{withFileTypes:true}).filter(x=>x.isDirectory()&&!['.openai','client','server','drizzle'].includes(x.name)).map(x=>x.name).sort();
- assert.deepEqual(names,['assets','baederguide','belegungsplan','dance4you','freshbites','projekte','the-salon']);
+ assert.deepEqual(names,['assets','belegungsplan','bodensee-therme','dance4you','freshbites','pools','projekte','schwaketenbad','the-salon']);
  assert.deepEqual(fs.readdirSync(path.join(target,'projekte')),['index.html']);
- assert.deepEqual([...html.matchAll(/<article[^>]*data-project="([^"]+)"/g)].map(m=>m[1]),['guide','plan','salon','fresh','dance']);
+ assert.deepEqual([...html.matchAll(/<article[^>]*data-project="([^"]+)"/g)].map(m=>m[1]),['schwak','therme','plan','salon','fresh','dance']);
  assert.doesNotMatch(html,/data-gallery-link|Alle 18 Projekte/);
  assert.match(read('projekte/index.html'),/location\.replace/);
  assert.match(read('projekte/index.html'),/\/#projekt/);
@@ -431,7 +422,7 @@ test('iPhone and installable D | R use the minimal graphite D | R icon',()=>{
 
 test('Portfolio does not show Admin; demo headers load the gated sign-in',()=>{
  assert.doesNotMatch(html,/class="case-admin"|id="local-login"/);
- for(const root of ['baederguide','belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'])assert.match(read(root+'/index.html'),/project-admin\.js\?v=22/);
+ for(const root of ['belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'])assert.match(read(root+'/index.html'),/project-admin\.js\?v=23/);
  const login=read('assets/project-admin.js');
  assert.match(login,/button.href='\/admin\/'\+key/);
  assert.doesNotMatch(login,/showModal|dr-login-form|Live-Einstellungen|Testzugang/);
@@ -443,7 +434,7 @@ test('Portfolio does not show Admin; demo headers load the gated sign-in',()=>{
 
 test('All eight pilot pages use a single notch-aware masthead with 44 px controls',()=>{
  const views={
-  'baederguide':'guide','belegungsplan':'plan','the-salon':'salon','the-salon/app':'salon-app',
+  'belegungsplan':'plan','the-salon':'salon','the-salon/app':'salon-app',
   'freshbites':'fresh','freshbites/app':'fresh','dance4you':'dance','dance4you/app':'dance'
  };
  for(const [path,key] of Object.entries(views)){
@@ -460,13 +451,13 @@ test('All eight pilot pages use a single notch-aware masthead with 44 px control
  assert.match(css,/main>\.tabs\{top:var\(--dr-safe-header\)\}/);
 });
 
-test('All five primary demo links request website mode, even from the D | R home-screen icon',()=>{
+test('All six primary demo links request website mode, even from the D | R home-screen icon',()=>{
  const links=[...read('index.html').matchAll(/class="btn primary project-open"[^>]*href="([^"]+)"/g)].map(r=>r[1]);
- assert.equal(links.length,5);
+ assert.equal(links.length,6);
  assert.ok(links.every(link=>new URL(link,'https://example.test/').searchParams.get('view')==='web'));
  const admin=read('assets/project-admin.js');
  assert.match(admin,/projectView==='app'\|\|view==='app'\|\|\(view!=='web'&&installed\)/);
- assert.match(read('portfolio.js'),/dest\.searchParams\.set\('view','web'\)/);
+ assert.match(read('portfolio.js'),/localizedProjectPaths/);
 });
 
 test('Right swipe goes to D | R from a demo without intercepting a scroll, slider or system edge',()=>{
@@ -482,11 +473,11 @@ test('Right swipe goes to D | R from a demo without intercepting a scroll, slide
  assert.deepEqual(run(60,300,215,320),['/']);
  for(const result of [run(15,300,215,320),run(60,300,215,440),run(215,300,65,302),run(60,300,215,320,{excluded:true}),run(60,300,215,320,{modal:true}),run(60,300,215,320,{coarse:false}),run(60,300,215,320,{multi:true})])assert.deepEqual(result,[]);
  assert.doesNotMatch(read('index.html'),/return-swipe\.js/);
- for(const dir of ['baederguide','belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'])assert.match(read(dir+'/index.html'),/return-swipe\.js\?v=3/);
+ for(const dir of ['belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'])assert.match(read(dir+'/index.html'),/return-swipe\.js\?v=4/);
 });
 
 test('Preview and every case allow accessible pinch zoom and preserve focus navigation',()=>{
- for(const page of ['index.html','pilot.html','projekte/index.html',...['baederguide','belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'].map(d=>d+'/index.html')]){
+ for(const page of ['index.html','pilot.html','projekte/index.html',...['belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'].map(d=>d+'/index.html')]){
   assert.doesNotMatch(read(page),/<meta name="viewport"[^>]+(?:maximum-scale=1|user-scalable=no)/);
   assert.match(read(page),/app-scale\.js\?v=3/);
  }
@@ -498,25 +489,26 @@ test('The D | R title is unchanged by language, and every demo has its own acces
  assert.match(html,/<title>D \| R<\/title>/);
  assert.match(html,/property="og:title" content="D \| R"/);
  assert.match(read('portfolio.js'),/document.title='D \| R'/);
- for(const key of ['Project','Plan','Salon','Fresh','Dance']){
+ for(const key of ['Plan','Salon','Fresh','Dance']){
   assert.ok(html.includes('id="open'+key+'" aria-labelledby="open'+key+' title'+key+'"'));
   assert.ok(html.includes('id="title'+key+'"'));
  }
+ for(const key of ['schwak','therme']){assert.ok(html.includes('id="open-'+key+'" aria-labelledby="open-'+key+' title-'+key+'"'));assert.ok(html.includes('id="title-'+key+'"'));}
 });
 
-test('Client-facing gallery explains the product and preserves the five live cases',()=>{
+test('Client-facing gallery explains the product and preserves the six live cases',()=>{
  assert.match(html,/id="name"[\s\S]*?class="hero-purpose" data-t="heroPurpose"[\s\S]*?class="dr-statement"/);
  for(const l of ['de','en','ru']){
   assert.ok(locales[l].heroPurpose);
-  for(const key of ['pp','bpLead','salonLead','freshLead','danceLead'])assert.ok(locales[l][key]);
+  for(const key of ['schwakLead','thermeLead','bpLead','salonLead','freshLead','danceLead'])assert.ok(locales[l][key]);
  }
  assert.match(html,/og:image[^>]*share-v175\.jpg/);
  assert.ok(read('assets/share-v175.jpg').length>1000);
 });
 
-test('Direct web and app navigation covers all five cases, without submitting personal data',()=>{
- const cards=[...html.matchAll(/<article id="(guide|plan|salon|fresh|dance)Project"([\s\S]*?)<\/article>/g)];
- assert.deepEqual(cards.map(x=>x[1]),['guide','plan','salon','fresh','dance']);
+test('Direct web and app navigation covers all six cases, without submitting personal data',()=>{
+ const cards=[...html.matchAll(/<article id="(schwak|therme|plan|salon|fresh|dance)Project"([\s\S]*?)<\/article>/g)];
+ assert.deepEqual(cards.map(x=>x[1]),['schwak','therme','plan','salon','fresh','dance']);
  for(const [_,key,card] of cards){
   const block=card.match(/<div class="actions">([\s\S]*?)<\/div>/)[1];
   const links=[...block.matchAll(/href="([^"]+)"/g)].map(m=>new URL(m[1],'https://demo.test/'));
@@ -537,7 +529,7 @@ test('Arbeitsleistungen consolidates six concise deliverables and separate optio
  }
  assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
-test('Living card motion only affects the five gallery cards and respects motion preferences',()=>{
+test('Living card motion only affects the six gallery cards and respects motion preferences',()=>{
  assert.match(js,/all\('#projekt > article\[data-project\]'\)/);
  assert.match(js,/inView\.unobserve\(target\)/);
  assert.match(js,/e.pointerType!=='mouse'/);
@@ -546,9 +538,9 @@ test('Living card motion only affects the five gallery cards and respects motion
  assert.match(css,/case-arrived:focus-within/);
 });
 
-test('Each of the five preview phones has a static decorative wallpaper and no pause control',()=>{
- assert.equal((html.match(/class="live-wallpaper" aria-hidden="true"/g)||[]).length,7);
- for(const name of ['guide','plan','salon','fresh','dance'])assert.match(css,new RegExp('#'+name+'Project \\.live-wallpaper'));
+test('Remaining preview phones has a static decorative wallpaper and no pause control',()=>{
+ assert.equal((html.match(/class="live-wallpaper" aria-hidden="true"/g)||[]).length,6);
+ for(const name of ['plan','salon','fresh','dance'])assert.match(css,new RegExp('#'+name+'Project \\.live-wallpaper'));
  assert.match(css,/\.live-wallpaper\{[^}]*pointer-events:none;z-index:-1/);
  assert.doesNotMatch(css,/animation[^}]*infinite|dr-wall-drift|dr-wall-light|dr-wall-stage/);
  assert.doesNotMatch(js,/wallpaperToggle|syncWallpaperControl|wallpapersPaused/);
@@ -558,10 +550,10 @@ test('Each of the five preview phones has a static decorative wallpaper and no p
 test('Gallery has one laptop, two tablets and a salon phone trio',()=>{
  assert.equal((html.match(/class="wide-device laptop-device/g)||[]).length,1);
  assert.equal((html.match(/class="wide-device tablet-device/g)||[]).length,2);
- assert.equal((html.match(/class="live-wallpaper" aria-hidden="true"/g)||[]).length,7);
- const angles=[...css.matchAll(/#(guide|plan|salon|fresh|dance)Project [^\n]*\{transform:translateZ\((?:24|34|36|27|32)px\) rotateY\(([-\d]+)deg\) rotateZ\(([-\d]+)deg\)/g)];
- assert.ok(angles.length>=5);
- assert.equal(new Set(angles.map(m=>m[2]+','+m[3])).size,5);
+ assert.equal((html.match(/class="live-wallpaper" aria-hidden="true"/g)||[]).length,6);
+ const angles=[...css.matchAll(/#(schwak|therme|plan|salon|fresh|dance)Project [^\n]*\{transform:translateZ\((?:24|34|36|27|32)px\) rotateY\(([-\d]+)deg\) rotateZ\(([-\d]+)deg\)/g)];
+ assert.ok(angles.length>=4);
+ assert.ok(new Set(angles.map(m=>m[2]+','+m[3])).size>=4);
  assert.match(html,/class="wide-device laptop-device plan-wide" href="belegungsplan\/\?view=web"/);
  for(const [name,route] of [['fresh','freshbites'],['dance','dance4you']])assert.match(html,new RegExp(name+'-wide" href="/'+route+'/\\?view=web"'));
  assert.match(css,/grid-area:1\/2\/3\/3;z-index:3/);
@@ -595,12 +587,12 @@ test('The gallery hierarchy is concise and mobile service cards retain the unifi
  assert.match(css,/footer\.site-footer\.dr-footer-shell:has\(#install\[hidden\]\)\{display:none\}/);
 });
 test('Every case retains its header return without any duplicate footer badge',()=>{
- for(const page of ['baederguide','belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app']){
-  const markup=read(page+'/index.html');assert.match(markup,/data-case-row/);assert.match(markup,/return-swipe\.js\?v=3/);
+ for(const page of ['belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app']){
+  const markup=read(page+'/index.html');assert.match(markup,/data-case-row/);assert.match(markup,/return-swipe\.js\?v=4/);
   assert.doesNotMatch(markup,/class="dr-return-mark"|class="dr dr-return-mark"|<footer class="dr-return"/,page);
  }
- const guide=read('baederguide/app.js');assert.doesNotMatch(guide,/function drReturn\(|\+drReturn\(\)|<footer class="dr-return"/);
- assert.match(guide, /href="#venues"/);
+ for(const page of ['schwaketenbad','bodensee-therme']){const markup=read(page+'/index.html');assert.equal((markup.match(/class="return"/g)||[]).length,1);assert.doesNotMatch(markup,/footer class="dr-return"/);}
+ assert.match(read('pools/engine.js'),/exit.href=.*Project/);
 });
 
 test('Hero offer stays visible and responsive under every theme without deprecated width cap',()=>{

@@ -31,7 +31,7 @@ test('Gallery propagates selected language to all web and app views without losi
  const code=source.slice(source.indexOf('const localizedProjectPaths'),source.indexOf('function setLanguage('));
  const env={URL};vm.createContext(env);vm.runInContext(code,env);
  const base='https://example.test/';
- for(const path of ['/baederguide/?view=web','/belegungsplan/?view=app','/the-salon/app/#termin','/freshbites/?view=web','/dance4you/app/']){
+ for(const path of ['/schwaketenbad/?view=web','/bodensee-therme/?view=app','/belegungsplan/?view=app','/the-salon/app/#termin','/freshbites/?view=web','/dance4you/app/']){
   const target=new URL(env.localizeProjectHref(path,'ru',base));const orig=new URL(path,base);
   assert.equal(target.searchParams.get('lang'),'ru');assert.equal(target.searchParams.get('view'),orig.searchParams.get('view'));assert.equal(target.hash,orig.hash);
  }

@@ -2,8 +2,6 @@
 const T={
   "de": {
     "caseTitle": "Was umgesetzt wurde",
-    "caseGuideOne": "Der Chat empfiehlt ein Bad passend zu Termin und Gruppe.",
-    "caseGuideTwo": "Sprachfragen und Rückfragen wie „Morgen?“ behalten den Kontext.",
     "casePlanOne": "Öffnet immer die aktuelle Kalenderwoche in Konstanz.",
     "casePlanTwo": "Getrennte Becken mit Anwesenheitsstatus und dokumentierten Ausnahmen.",
     "caseSalonOne": "Die gewählte Leistung wird in die Terminanfrage übernommen.",
@@ -94,9 +92,6 @@ const T={
     "heroPurpose": "Websites & Mobile Apps",
     "heroBenefit": "Digitale Lösungen, die den Arbeitsalltag erleichtern.",
     "own": "Eigenes Projekt",
-    "pp": "Familienbesuch planen, ohne drei Preislisten zu durchsuchen.",
-    "open": "BäderGuide öffnen",
-    "scan": "Öffne den BäderGuide auf deinem Smartphone mit der Kamera.",
     "how": "Arbeitsweise – vom Konzept zum Release",
     "copied": "Link kopiert",
     "w": [
@@ -139,13 +134,11 @@ const T={
     "menu": "Menü",
     "skip": "Zum Inhalt",
     "discover": "Projekte ansehen",
-    "use": "Passende Bäder, Eintrittspreise, Öffnungszeiten und Anfahrt vergleichen.",
     "qr": "QR-Code",
     "copy": "Link kopieren",
     "close": "Schließen",
     "top": "Zum Anfang",
     "print": "Drucken",
-    "shareGuide": "BäderGuide teilen",
     "shareAction": "Teilen",
     "compare": "Bäder vergleichen",
     "langShort": "DE",
@@ -162,7 +155,7 @@ const T={
     "adult": "Erwachsene",
     "children": "Kinder / ermäßigt",
     "map": "Google Maps",
-    "sample": "Rechenbeispiel, keine verbindlichen Preise. Aktuelle Tarife und Ermäßigungen im BäderGuide prüfen.",
+    "sample": "Rechenbeispiel, keine verbindlichen Preise. Aktuelle Tarife bei der offiziellen Quelle prüfen.",
     "groupTotal": "Gesamtpreis für die Gruppe",
     "lowestExample": "Niedrigster Beispielpreis",
     "riverDayRate": "Tageskarte",
@@ -231,11 +224,10 @@ const T={
     "dr185Title5": "Perspektiven & Qualitätsziele",
     "dr185Body5": "Geplant bzw. projektabhängig: TypeScript, React, Supabase, Playwright, Lighthouse, KI-APIs. Ziele: WCAG 2.2 AA, LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1. Keine bestätigten Messergebnisse.",
     "compareOpen": "Projekte vergleichen",
-    "compareTitle": "5 Projekte · direkt vergleichen",
+    "compareTitle": "6 Projekte · direkt vergleichen",
     "compareLead": "Wähle die passende Funktion und öffne dieselbe Demo als Website oder App.",
     "compareWeb": "Web",
     "compareApp": "App",
-    "compareGuide": "Bäder, Öffnungszeiten, Tarife und Routen",
     "comparePlan": "Belegung, Kalender und Anwesenheit",
     "compareSalon": "Services, Preise und Terminanfrage",
     "compareFresh": "Menü, Bowl-Konfigurator und Auswahl",
@@ -253,12 +245,24 @@ const T={
     "serviceBody3": "Datenbanken, APIs, Rollen und verwaltbare Inhalte.",
     "serviceBody4": "Digitale Abläufe, Schnittstellen und KI nach Bedarf.",
     "serviceBody5": "Tests, Fehlerbehebung, Leistung und Wartung.",
-    "techOpen": "Technologien & Qualitätsziele"
+    "techOpen": "Technologien & Qualitätsziele",
+    "poolIllustration": "Symbolbild",
+    "poolRole": "Unabhängiges Designkonzept",
+    "poolTimes": "Zeiten",
+    "poolPrices": "Preise",
+    "schwakSubtitle": "Schwimmen & Kurse",
+    "thermeSubtitle": "Therme · Sauna · Wellness",
+    "schwakTask": "Kurse",
+    "thermeTask": "Angebote",
+    "schwakLead": "Schwimmbadbesuch und passende Kurse planen.",
+    "thermeLead": "Thermenbesuch, Sauna und Wellness bequem planen.",
+    "schwakProofOne": "Öffnungszeiten, Richtpreise und Kurse an einem Ort.",
+    "schwakProofTwo": "Merkliste lokal, keine Kursbuchung.",
+    "thermeProofOne": "Thermen- und Saunatarife sowie Wellness-Angebote.",
+    "thermeProofTwo": "Richtpreise, offizielle Hinweise und Anfahrt; keine Reservierung."
   },
   "en": {
     "caseTitle": "What was built",
-    "caseGuideOne": "The guide chat suggests a venue based on the day and who’s going.",
-    "caseGuideTwo": "Voice questions and follow-ups like ‘What about tomorrow?’ keep their context.",
     "casePlanOne": "Opens on the current week in Konstanz.",
     "casePlanTwo": "Separate pools with attendance tracking and recorded exceptions.",
     "caseSalonOne": "The selected service carries through to the appointment enquiry.",
@@ -349,9 +353,6 @@ const T={
     "heroPurpose": "Websites & Mobile Apps",
     "heroBenefit": "Digital products that make work simpler.",
     "own": "Personal project",
-    "pp": "Plan a family swim without searching three price lists.",
-    "open": "Open BäderGuide",
-    "scan": "Point your phone camera at the code to open BäderGuide.",
     "how": "Workflow – concept to release",
     "copied": "Link copied",
     "w": [
@@ -394,13 +395,11 @@ const T={
     "menu": "Menu",
     "skip": "Skip to content",
     "discover": "View projects",
-    "use": "Compare pools, prices, opening hours and directions.",
     "qr": "QR code",
     "copy": "Copy link",
     "close": "Close",
     "top": "Back to top",
     "print": "Print",
-    "shareGuide": "Share BäderGuide",
     "shareAction": "Share",
     "compare": "Compare pools",
     "langShort": "EN",
@@ -417,7 +416,7 @@ const T={
     "adult": "Adults",
     "children": "Children / reduced",
     "map": "Google Maps",
-    "sample": "Illustrative prices, not a binding offer. Check current fares and eligibility in BäderGuide.",
+    "sample": "Illustrative prices, not a binding offer. Check current rates at the official source.",
     "groupTotal": "Total for the group",
     "lowestExample": "Lowest example price",
     "riverDayRate": "Day ticket",
@@ -486,11 +485,10 @@ const T={
     "dr185Title5": "Roadmap & quality targets",
     "dr185Body5": "Planned or project-dependent: TypeScript, React, Supabase, Playwright, Lighthouse, AI APIs. Targets: WCAG 2.2 AA, LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Not verified measurements.",
     "compareOpen": "Compare projects",
-    "compareTitle": "5 projects · compare directly",
+    "compareTitle": "6 projects · compare directly",
     "compareLead": "Choose the function and open the same demo as a website or app.",
     "compareWeb": "Web",
     "compareApp": "App",
-    "compareGuide": "Pools, opening hours, fares and routes",
     "comparePlan": "Allocation, calendar and attendance",
     "compareSalon": "Services, prices and appointment enquiries",
     "compareFresh": "Menu, bowl builder and selection",
@@ -508,12 +506,24 @@ const T={
     "serviceBody3": "Databases, APIs, roles and managed content.",
     "serviceBody4": "Digital workflows, integrations and AI when needed.",
     "serviceBody5": "Testing, bug fixes, performance and maintenance.",
-    "techOpen": "Technologies & quality targets"
+    "techOpen": "Technologies & quality targets",
+    "poolIllustration": "Illustrative image",
+    "poolRole": "Independent design concept",
+    "poolTimes": "Hours",
+    "poolPrices": "Prices",
+    "schwakSubtitle": "Swimming & courses",
+    "thermeSubtitle": "Thermal baths · Sauna · Wellness",
+    "schwakTask": "Courses",
+    "thermeTask": "Offers",
+    "schwakLead": "Plan a swim and find suitable courses.",
+    "thermeLead": "Plan thermal baths, sauna and wellness.",
+    "schwakProofOne": "Opening hours, indicative prices and courses in one place.",
+    "schwakProofTwo": "Local saved courses, no booking.",
+    "thermeProofOne": "Thermal-bath and sauna rates and wellness offers.",
+    "thermeProofTwo": "Indicative rates, official information and directions; no reservation."
   },
   "ru": {
     "caseTitle": "Что сделано",
-    "caseGuideOne": "Чат подбирает бассейн под дату и состав компании.",
-    "caseGuideTwo": "Голосовые вопросы и уточнения вроде «А завтра?» не теряют контекст.",
     "casePlanOne": "При открытии показывает текущую неделю по времени Констанца.",
     "casePlanTwo": "Отдельные дорожки для чаш, отметки посещаемости и причины отсутствий.",
     "caseSalonOne": "Выбранная услуга подставляется в запрос на запись.",
@@ -604,9 +614,6 @@ const T={
     "heroPurpose": "Сайты и мобильные приложения",
     "heroBenefit": "Цифровые решения, которые упрощают работу.",
     "own": "Свой проект",
-    "pp": "Спланировать семейный поход, не изучая три прайс-листа.",
-    "open": "Открыть BäderGuide",
-    "scan": "Наведи камеру телефона на код, чтобы открыть BäderGuide.",
     "how": "Методология — от концепции до релиза",
     "copied": "Ссылка скопирована",
     "w": [
@@ -649,13 +656,11 @@ const T={
     "menu": "Меню",
     "skip": "К содержанию",
     "discover": "Смотреть проекты",
-    "use": "Сравнить бассейны, цены, часы работы и маршруты.",
     "qr": "QR-код",
     "copy": "Скопировать ссылку",
     "close": "Закрыть",
     "top": "К началу",
     "print": "Печать",
-    "shareGuide": "Поделиться BäderGuide",
     "shareAction": "Поделиться",
     "compare": "Сравнить бассейны",
     "langShort": "RU",
@@ -672,7 +677,7 @@ const T={
     "adult": "Взрослые",
     "children": "Дети / льготники",
     "map": "Google Карты",
-    "sample": "Пример расчёта, не окончательные цены. Актуальные тарифы и льготы уточняй в BäderGuide.",
+    "sample": "Пример расчёта, не окончательные цены. Уточняйте актуальные тарифы у официального источника.",
     "groupTotal": "Цена за всю группу",
     "lowestExample": "Самый низкий пример цены",
     "riverDayRate": "Дневной билет",
@@ -741,11 +746,10 @@ const T={
     "dr185Title5": "Перспективы и цели качества",
     "dr185Body5": "Планируемые или зависящие от проекта: TypeScript, React, Supabase, Playwright, Lighthouse, AI API. Цели: WCAG 2.2 AA, LCP ≤ 2,5 с, INP ≤ 200 мс, CLS ≤ 0,1. Не подтверждённые измерения.",
     "compareOpen": "Сравнить проекты",
-    "compareTitle": "5 проектов · сравнение",
+    "compareTitle": "6 проектов · сравнить",
     "compareLead": "Выбери функцию и открой одну и ту же демоверсию как сайт или приложение.",
     "compareWeb": "Веб",
     "compareApp": "App",
-    "compareGuide": "Бассейны, часы работы, тарифы и маршруты",
     "comparePlan": "Загрузка, календарь и посещаемость",
     "compareSalon": "Услуги, цены и запрос записи",
     "compareFresh": "Меню, конструктор боулов и выбор",
@@ -763,7 +767,21 @@ const T={
     "serviceBody3": "Базы данных, API, роли и управление контентом.",
     "serviceBody4": "Цифровые процессы, интеграции и ИИ при необходимости.",
     "serviceBody5": "Тесты, исправления, производительность и поддержка.",
-    "techOpen": "Технологии и цели качества"
+    "techOpen": "Технологии и цели качества",
+    "poolIllustration": "Иллюстрация",
+    "poolRole": "Независимый дизайн-концепт",
+    "poolTimes": "Часы",
+    "poolPrices": "Цены",
+    "schwakSubtitle": "Плавание и курсы",
+    "thermeSubtitle": "Термы · Сауна · Велнес",
+    "schwakTask": "Курсы",
+    "thermeTask": "Услуги",
+    "schwakLead": "Запланировать посещение бассейна и найти курсы.",
+    "thermeLead": "Спланировать посещение терм, сауны и велнес.",
+    "schwakProofOne": "Часы работы, ориентировочные цены и курсы в одном месте.",
+    "schwakProofTwo": "Локальное избранное, без бронирования курсов.",
+    "thermeProofOne": "Тарифы терм и сауны, предложения велнес.",
+    "thermeProofTwo": "Ориентировочные цены, официальные сведения и маршрут; без бронирования."
   }
 };
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -781,7 +799,7 @@ function notice(message){
  const n=$('#toast');n.textContent=message;n.classList.add('showing');
  clearTimeout(toastId);toastId=setTimeout(()=>n.classList.remove('showing'),2300)
 }
-const localizedProjectPaths=new Set(['/baederguide/','/belegungsplan/','/the-salon/','/the-salon/app/','/freshbites/','/freshbites/app/','/dance4you/','/dance4you/app/']);
+const localizedProjectPaths=new Set(['/schwaketenbad/','/bodensee-therme/','/belegungsplan/','/the-salon/','/the-salon/app/','/freshbites/','/freshbites/app/','/dance4you/','/dance4you/app/']);
 function localizeProjectHref(href,lang,base){
  const dest=new URL(href,base);
  if(dest.origin!==new URL(base).origin||!localizedProjectPaths.has(dest.pathname))return href;
@@ -792,10 +810,6 @@ function setLanguage(l){
  document.documentElement.lang=lang;
  try{sessionStorage.setItem('dr.gallery.language',lang)}catch{}
 
- const dest=new URL(url);dest.searchParams.set('lang',lang);dest.searchParams.set('view','web');
- all('a[data-place]').forEach(el=>{
-  dest.hash=el.dataset.place||'';el.href=dest.href
- });
  document.title='D | R';
  $('meta[property="og:title"]').content=document.title;
  $('meta[property="og:description"]').content=t.heroPurpose+' · '+t.heroBenefit+' '+t.bpMeta;
@@ -939,7 +953,6 @@ addEventListener('popstate',()=>{
 let expansion;
 addEventListener('beforeprint',()=>{expansion=all('details').map(d=>d.open);all('details').forEach(d=>d.open=true)});
 addEventListener('afterprint',()=>all('details').forEach((d,i)=>d.open=expansion?.[i]??d.open));
-const url=new URL('/baederguide/',document.baseURI).href;
 function planUrl(app=false){
  const target=new URL('belegungsplan/',location.href);
  target.searchParams.set('lang',lang);
@@ -960,31 +973,16 @@ function renderPlanPhone(){
  }));
 }
 
-// Local BäderGuide preview. Day tickets in cents from BGK v80.
+// Root keeps only shared project navigation; each pool owns its own data and screens.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const cards=all('.spot');
-const photo=card=>'url("'+new URL(card.dataset.img,document.baseURI).href+'")';
-function showImages(){
- for(const card of cards)card.style.setProperty('--picture',photo(card));
-}
-if(window.IntersectionObserver){
- const lazy=new IntersectionObserver(entries=>{
-  if(entries.some(entry=>entry.isIntersecting)){showImages();lazy.disconnect()}
- },{rootMargin:'260px'});
- lazy.observe($('.phone'));
-}else showImages();
-function connection(){
- $('#offline').hidden=navigator.onLine;
-}
-addEventListener('offline',connection);addEventListener('online',connection);
-setLanguage(lang);menus();connection();
+setLanguage(lang);menus();
 if(root.classList.contains('returning')){
  addEventListener('pageshow',()=>requestAnimationFrame(()=>{
   root.classList.remove('returning');queueMeasureNavigation();
  }),{once:true});
 }
 addEventListener('pageshow',event=>{
- if(event.persisted){menus();renderPlanPhone();connection();queueMeasureNavigation();}
+ if(event.persisted){menus();renderPlanPhone();queueMeasureNavigation();}
 });
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)renderPlanPhone();
@@ -1019,7 +1017,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  });
 }
 
-// Five living glass cards: one finite entrance per visit, pointer depth only on fine pointers.
+// Six living glass cards: one finite entrance per visit, pointer depth only on fine pointers.
 // Layout and hit targets remain stable on touch; reduced-motion users get the still design.
 {
  const items=all('#projekt > article[data-project]');
@@ -1029,7 +1027,8 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  if(window.IntersectionObserver){
   const inView=new IntersectionObserver(entries=>{
    for(const {target,isIntersecting} of entries){
-    if(!isIntersecting||!motion.matches)continue;
+    if(!isIntersecting)continue;
+    if(!motion.matches||!fine.matches){inView.unobserve(target);continue;}
     target.classList.add('case-arrived');
     inView.unobserve(target); // one entrance per page, never replay on scroll
    }

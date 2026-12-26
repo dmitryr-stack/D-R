@@ -5,4 +5,4 @@ const excluded=new Set(['client','server','.openai','pilot.html','drizzle']);
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 for(const name of await readdir(src))if(!excluded.has(name))await cp(new URL(name,src),new URL(name,out),{recursive:true});
 await markLocalMode(out,'static');
-console.log('Static preview built: five cases and app routes, no live admin or polling.');
+console.log('Static preview built: six cases and app routes, no live admin or polling.');

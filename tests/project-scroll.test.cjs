@@ -31,19 +31,14 @@ test('Desktop/no-JS sections stay visible, and desktop navigation reflects verti
  root.scrollTop=1800;events.scroll();frames.shift()();assert.deepEqual(selected(),['#visit']);
 });
 
-test('Pool scrolling retains native gestures and the day planner retains controls and its scrollable dialog',()=>{
- const guide=read('baederguide/app.js'),plan=read('belegungsplan/style.css');
- assert.match(guide, /\['touchstart','wheel'\]\)app\.addEventListener\(type,stopGlide,\{passive:true\}\)/);
- assert.match(guide, /const visible=atEnd\?bounds\.at\(-1\)\?\.id/);
- assert.match(read('baederguide/dr-return.css'), /not\(\[data-flow-kind=home\]\)\{\s*min-height:0/);
+test('Day planner retains controls and its scrollable dialog',()=>{
+ const plan=read('belegungsplan/style.css');
  assert.match(plan,/body>main>\.tabs\{\s*position:sticky/);
  assert.match(plan,/#dayDialog\{max-height:min\(86dvh,840px\);overflow-y:auto/);
 });
 
 test('Plain section shortcuts are not repeated inside mobile screens',()=>{
- const guide=read('baederguide/app.js');
- assert.doesNotMatch(guide,/visit-contact|const timer=add\(items\[1\]/);
- assert.match(guide,/contact:\(\)=>venues\.contacts/);
+
  const salon=read('the-salon/app/index.html');
  assert.equal((salon.match(/href="#leistungen"/g)||[]).length,1);
  assert.equal((salon.match(/google\.com\/maps\/dir\//g)||[]).length,1);

@@ -19,7 +19,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 | Раздел | Исходники | Адрес от корня сайта |
 | --- | --- | --- |
 | D | R | dist/index.html, dist/portfolio.js, dist/assets/studio.css | / |
-| BäderGuide | dist/baederguide/ | /baederguide/ |
+| Schwaketenbad | dist/schwaketenbad/ | /schwaketenbad/ |
+| Bodensee-Therme | dist/bodensee-therme/ | /bodensee-therme/ |
 | Belegungsplan | dist/belegungsplan/ | /belegungsplan/ |
 | THE SALON | dist/the-salon/ | /the-salon/ и /the-salon/app/ |
 | Freshbites | dist/freshbites/ | /freshbites/ и /freshbites/app/ |
@@ -73,7 +74,7 @@ npx cap open ios           # Xcode на Mac
 
 ## v186: безопасное превью и нативный демо-режим
 
-`node scripts/build-preview.mjs` создаёт `preview/` для Vercel. Статический режим содержит пять кейсов, локальные данные, без формы live-администрирования и опроса API каждые 4 секунды. Перед публикацией включите Vercel Authentication для всех развёртываний. Это не перенос Cloudflare/D1: серверный код остаётся в `admin-worker/`, исходные данные не копируются.
+`node scripts/build-preview.mjs` создаёт `preview/` для Vercel. Статический режим содержит шесть кейсов, локальные данные, без формы live-администрирования и опроса API каждые 4 секунды. Перед публикацией включите Vercel Authentication для всех развёртываний. Это не перенос Cloudflare/D1: серверный код остаётся в `admin-worker/`, исходные данные не копируются.
 
 На Cloudflare перед обновлением Worker проверьте журнал применённых миграций (D1: d1_migrations; [официальная документация](https://developers.cloudflare.com/d1/reference/migrations/)). Сгенерированный wrangler.json содержит migrations_dir: ../drizzle (миграции копируются в dist/drizzle, вне публичного dist/client); сначала локально проверьте list/apply, затем с разрешения владельца примените только оставшиеся миграции на нужной базе. Не переписывайте 0000–0005 и не запускайте все SQL вручную поверх существующих таблиц. Если журнал и схема расходятся, остановитесь до согласованного восстановления. Миграция 0003 нужна для общего лимита пяти попыток за 10 минут на нормализованный разрешённый email; новые сессии привязаны к email и стабильному ID, старые сессии недействительны. Локальная проверка не доказывает состояние живой D1. До выпуска независимо проверьте защиту ingress и отсутствие прямого доступа, а также реальный лимит на отдельной тестовой базе. Живая инфраструктура не проверена и не менялась.
 
@@ -94,3 +95,6 @@ Flowdesk is an internal CRM with no sample/customer data in Git. It is rendered 
 Migration 0005 adds the durable credential epoch and a nullable session-epoch column. Legacy sessions have no epoch and are rejected. Only the typed high-entropy credential is accepted; no fallback to either old PIN variable. The owner identity hash used by Flowdesk orders stays unchanged. Existing rate limit remains shared per normalized allowlisted email. On the first authorized request observing a changed secret (including disabled state), an atomic epoch update generates a new session generation. On subsequent requests only sessions with that generation are accepted. Rotating back after a change has been observed does not revive old cookies. Authorized same-origin logout deletes the current actor/token and clears the cookie even when no secret is configured.
 
 Rotate using a newly generated independent random secret. Drain/disable old Worker versions before enabling the new one; concurrent incompatible secret configuration can cause denial of service through epoch thrashing. A secret change that never reaches a request is not observable by the Worker; never reuse an old secret. Do not roll back to the four-digit PIN Worker (disable live administration instead). Keep Flowdesk disabled until the actual ingress and D1 migration ledger have been verified. No hosted secret or real DB was changed in this branch.
+
+### Отдельные проекты бассейнов
+Schwaketenbad и Bodensee-Therme используют общий модуль `dist/pools/`, но отдельные маршруты, локальные данные и понятные режимы `?view=app`/`?view=web`. Это независимые демонстрации, без живой статистики, бронирования или серверной администрации. Старый объединённый путеводитель и его маршруты удалены из активного исходника/сборки; прежние источники доступны в Git. Все шесть исходных D1 миграций и исторические записи остаются нетронутыми; прежний ключ конфигурации закрыт для HTTP API и не переносится автоматически. Для четырёх остальных проектов действуют прежние административные права, Flowdesk защищён существующей owner-сессией. Реальная проверка ingress и удалённой D1 по-прежнему обязательна перед публикацией.

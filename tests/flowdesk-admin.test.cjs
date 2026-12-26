@@ -17,7 +17,7 @@ function req(route,{actor='owner',id,method='GET',cookie,body,source=origin,head
 }
 const send=async(e,route,options)=>(await worker).fetch(req(route,options),e);
 const getCookie=async(e,actor='owner',id)=>{
- const r=await send(e,'/api/admin/'+(actor==='salon'?'salon':'guide'),{method:'POST',actor,id,body:{login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}});
+ const r=await send(e,'/api/admin/'+(actor==='salon'?'salon':'plan'),{method:'POST',actor,id,body:{login:'Admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}});
  assert.equal(r.status,200);return r.headers.get('set-cookie').split(';')[0];
 };
 const crm='/admin/flowdesk';
@@ -37,10 +37,10 @@ test('Flowdesk fails closed for anonymous, project editors, wrong identity, disa
  owner=await getCookie(env);
  env.DR_SITE_ORIGIN='https://wrong.example.test';assert.equal((await send(env,crm,{cookie:owner})).status,404);
  env.DR_SITE_ORIGIN=origin;
- let r=await send(env,'/admin/guide',{cookie:owner});const ownerHTML=await r.text();assert.match(ownerHTML,/<main class="editor-main"><a class="flowdesk-entry" href="\/admin\/flowdesk"/);assert.equal((ownerHTML.match(/href="\/admin\/flowdesk"/g)||[]).length,1);
+ let r=await send(env,'/admin/plan',{cookie:owner});const ownerHTML=await r.text();assert.match(ownerHTML,/<main class="editor-main"><a class="flowdesk-entry" href="\/admin\/flowdesk"/);assert.equal((ownerHTML.match(/href="\/admin\/flowdesk"/g)||[]).length,1);
  r=await send(env,'/admin/salon',{cookie:owner});assert.match(await r.text(),/<main class="editor-main"><a class="flowdesk-entry" href="\/admin\/flowdesk"/);
  r=await send(env,'/admin/salon',{actor:'salon',cookie:salon});assert.doesNotMatch(await r.text(),/Flowdesk/);
- delete env.DR_FLOWDESK_ENABLED;r=await send(env,'/admin/guide',{cookie:owner});assert.doesNotMatch(await r.text(),/Flowdesk/);
+ delete env.DR_FLOWDESK_ENABLED;r=await send(env,'/admin/plan',{cookie:owner});assert.doesNotMatch(await r.text(),/Flowdesk/);
  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM flowdesk_order').get().n,0);
  db.close();
 });
@@ -94,7 +94,7 @@ test('Owner mutations enforce same-origin form, duplicate rejection, bounded siz
 test('Logout invalidates CRM and the static/native source contains no private navigation or data',async()=>{
  const {env,db}=setup();const cookie=await getCookie(env);
  assert.equal((await send(env,crm,{cookie})).status,200);
- await send(env,'/admin/guide',{cookie,method:'POST',body:{mode:'logout'}});
+ await send(env,'/admin/plan',{cookie,method:'POST',body:{mode:'logout'}});
  assert.equal((await send(env,crm,{cookie})).status,404);
  assert.equal((await send(env,crm+'/export',{cookie})).status,404);
  for(const file of ['index.html','pilot.html','assets/pilot-demo-login.js'])assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'../dist',file),'utf8'),/\/admin\/flowdesk/);
@@ -176,7 +176,7 @@ test('Secret rotation rejects all prior sessions including legacy cookies; owner
  env.DR_ADMIN_LIVE_SECRET='TEST_ONLY_rotated-Z_45A2mN9Q81hX';
  for(const route of [crm,crm+'/export',crm+'/ui.js'])assert.equal((await send(env,route,{cookie})).status,404);
  assert.equal((await post(env,valid,{cookie})).status,404);
- const newCookie=(await send(env,'/api/admin/guide',{method:'POST',body:{login:'Admin',secret:env.DR_ADMIN_LIVE_SECRET}})).headers.get('set-cookie').split(';')[0];
+ const newCookie=(await send(env,'/api/admin/plan',{method:'POST',body:{login:'Admin',secret:env.DR_ADMIN_LIVE_SECRET}})).headers.get('set-cookie').split(';')[0];
  assert.match(await (await send(env,crm+'?view=orders',{cookie:newCookie})).text(),/Design/);
  assert.equal(db.prepare('SELECT owner_actor FROM flowdesk_order').get().owner_actor,original.owner_actor);
  env.DR_ADMIN_LIVE_SECRET=initial;
@@ -188,8 +188,8 @@ test('Secret rotation rejects all prior sessions including legacy cookies; owner
  env.DR_ADMIN_LIVE_SECRET=initial;
  assert.equal((await send(env,crm,{cookie:restored})).status,404);
  const active=await getCookie(env);delete env.DR_ADMIN_LIVE_SECRET;
- const invalidLogout=await send(env,'/admin/guide',{method:'POST',cookie:active,source:'https://attacker.example.test',body:{mode:'logout'}});assert.equal(invalidLogout.status,403);
- const logout=await send(env,'/admin/guide',{method:'POST',cookie:active,body:{mode:'logout'}});assert.equal(logout.status,303);assert.match(logout.headers.get('set-cookie'),/Max-Age=0/);
+ const invalidLogout=await send(env,'/admin/plan',{method:'POST',cookie:active,source:'https://attacker.example.test',body:{mode:'logout'}});assert.equal(invalidLogout.status,403);
+ const logout=await send(env,'/admin/plan',{method:'POST',cookie:active,body:{mode:'logout'}});assert.equal(logout.status,303);assert.match(logout.headers.get('set-cookie'),/Max-Age=0/);
  env.DR_ADMIN_LIVE_SECRET=initial;assert.equal((await send(env,crm,{cookie:active})).status,404);
  const epoch=db.prepare('SELECT fingerprint,generation FROM pilot_admin_credential_epoch').get();assert.match(epoch.fingerprint,/^[a-f0-9]{64}$/);assert.notEqual(epoch.fingerprint,initial);assert.match(epoch.generation,/^[a-f0-9]{64}$/);
  db.close();
@@ -197,7 +197,7 @@ test('Secret rotation rejects all prior sessions including legacy cookies; owner
 test('Legacy PINs cannot configure or authenticate, even without old demo env',async()=>{
  const {env,db}=setup(),good=env.DR_ADMIN_LIVE_SECRET;
  delete env.DR_PILOT_DEMO_PIN;env.DR_ADMIN_LIVE_PIN='0000';delete env.DR_ADMIN_LIVE_SECRET;
- const login=body=>send(env,'/api/admin/guide',{method:'POST',body});
+ const login=body=>send(env,'/api/admin/plan',{method:'POST',body});
  assert.equal((await login({login:'Admin',pin:'0000'})).status,503);
  env.DR_ADMIN_LIVE_SECRET='0000';assert.equal((await login({login:'Admin',secret:'0000'})).status,503);
  env.DR_ADMIN_LIVE_SECRET='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';assert.equal((await login({login:'Admin',secret:env.DR_ADMIN_LIVE_SECRET})).status,503);
@@ -293,7 +293,7 @@ test('Integrated context action rejects stale credential epoch and revision, whi
  assert.equal((await post(env,statusAction,{cookie:old})).status,404);
  assert.equal((await post(env,{mode:'delete',id:selected.id,revision:'1',confirm:'yes'},{cookie:old})).status,404);
  assert.equal((await send(env,crm+'?view=clients',{cookie:old})).status,404);
- const response=await send(env,'/api/admin/guide',{method:'POST',body:{login:'Admin',secret:env.DR_ADMIN_LIVE_SECRET}});assert.equal(response.status,200);
+ const response=await send(env,'/api/admin/plan',{method:'POST',body:{login:'Admin',secret:env.DR_ADMIN_LIVE_SECRET}});assert.equal(response.status,200);
  const fresh=response.headers.get('set-cookie').split(';')[0];
  const page=await (await send(env,crm+'?view=clients',{cookie:fresh})).text();assert.match(page,/data-client><summary/);assert.match(page,new RegExp(selected.id));assert.match(page,new RegExp(other.id));
  assert.equal((await post(env,statusAction,{cookie:fresh})).status,303);
@@ -335,3 +335,5 @@ test('Flowdesk overview is read-only, Orders is the unique mutation/export scree
  const invalid=await post(env,{...valid,title:'keep draft',amount:'not valid'},{cookie});assert.match(await invalid.text(),/view=orders" aria-current="page"/);
  db.close();
 });
+
+test('Owner CRM returns and signs out through retained administrator route after legacy case retirement',()=>{const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../admin-worker/flowdesk.mjs'),'utf8');assert.match(source,/href="\/admin\/plan"/);assert.match(source,/action="\/admin\/plan"/);assert.doesNotMatch(source,/\/admin\/guide/);});

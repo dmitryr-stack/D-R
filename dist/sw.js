@@ -1,14 +1,14 @@
 // Cache only this portfolio. Never cache requests to external services or form data.
-const VERSION='dr-portfolio-188-task-1-calm-1-' + self.registration.scope;
+const VERSION='dr-portfolio-188-case-split-1-' + self.registration.scope;
 const base=self.registration.scope;
 const planner=new URL('belegungsplan/',base).href;
 const pages=[base,planner];
-const paths=['assets/project-admin.css?v=13','assets/project-admin.js?v=22','assets/return-swipe.js?v=3','./','assets/app-scale.css?v=3','assets/app-scale.js?v=3',
- 'belegungsplan/','belegungsplan/logic.js?v=31','belegungsplan/app.js?v=43','belegungsplan/locale.js?v=34','belegungsplan/style.css?v=waterlight-10','dr-return.css?v=7','belegungsplan/water.webp','fares.js?v=25','portfolio.js?v=188-section-1','manifest.webmanifest?v=dr-icon5','assets/studio.css?v=188-section-1','assets/dr-axis.svg','assets/dr-axis-ink.svg','assets/flow.svg','assets/rewired-ink.svg',
+const paths=['assets/project-admin.css?v=13','assets/project-admin.js?v=23','assets/return-swipe.js?v=4','./','assets/app-scale.css?v=3','assets/app-scale.js?v=3',
+ 'belegungsplan/','belegungsplan/logic.js?v=31','belegungsplan/app.js?v=43','belegungsplan/locale.js?v=34','belegungsplan/style.css?v=waterlight-10','dr-return.css?v=7','belegungsplan/water.webp','portfolio.js?v=188-case-split-3','manifest.webmanifest?v=dr-icon5','assets/studio.css?v=188-case-split-3','assets/dr-axis.svg','assets/dr-axis-ink.svg','assets/flow.svg','assets/rewired-ink.svg',
  'favicon.ico','apple-touch-icon-preview-v5.png','assets/dr-preview-home.svg','assets/bgk-mark.svg','assets/dr-preview-home-192.png','assets/dr-preview-home-512.png',
  'assets/manrope-latin.8c2def024c.woff2','assets/manrope-extended.2f73351190.woff2',
  'assets/manrope-cyrillic.447c49583b.woff2','assets/space-latin.0640890476.woff2','assets/caveat.woff',
- 'assets/the-salon-original.png','assets/planner-desktop-preview.webp','assets/fresh-bowl-mark.svg','assets/salon-cover.webp','assets/dance-cover.webp','assets/fresh-cover.webp','dance4you/mark.svg','dance4you/stage.svg','assets/schwaketenbad-official.svg','assets/konstanzer-baeder-gradient.svg','assets/schwak-card.webp','assets/therme-card.webp','assets/rhein-card.webp'];
+ 'assets/the-salon-original.png','assets/planner-desktop-preview.webp','assets/fresh-bowl-mark.svg','assets/salon-cover.webp','assets/dance-cover.webp','assets/fresh-cover.webp','dance4you/mark.svg','dance4you/stage.svg','assets/schwaketenbad-official.svg','pools/schwimmbad.webp','pools/therme.webp'];
 const allowed=new Set(paths.map(p=>new URL(p,base).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(VERSION);
@@ -18,14 +18,14 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   const response=await fetch(url,{cache:'no-cache',redirect:'error'});
   const html=response.headers.get('content-type')?.includes('text/html');
   if(!response.ok||Boolean(html)!==pages.includes(url))throw Error('Asset not available: '+url);
-  if(html && !(await response.clone().text()).includes(url===base?'id="titleProject"':url===planner?'id="calendar"':'id="app"'))throw Error('Unexpected page');
+  if(html && !(await response.clone().text()).includes(url===base?'id="schwakProject"':url===planner?'id="calendar"':'id="app"'))throw Error('Unexpected page');
   await cache.put(url,response);
  }
  }
  await Promise.all(Array.from({length:4},download));
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- for(const key of await caches.keys())if(((key.startsWith('dr-portfolio-')&&key.endsWith(base))||key==='dr-portfolio-v22-3'||key==='dr-portfolio-v23-1')&&key!==VERSION)await caches.delete(key);
+ for(const key of await caches.keys())if(key.startsWith('dr-baederguide-')||((key.startsWith('dr-portfolio-')&&key.endsWith(base))||key==='dr-portfolio-v22-3'||key==='dr-portfolio-v23-1')&&key!==VERSION)await caches.delete(key);
  await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{

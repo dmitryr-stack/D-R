@@ -1,19 +1,12 @@
 const localTime=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'});
 const when=s=>{const time=new Date(s);return Number.isFinite(time.getTime())?localTime.format(time):'—';};
-const projectLabels={schwak:'Schwaketenbad',therme:'Bodensee-Therme',rhein:'Rheinstrandbad'};
 const names={plan:'Belegung',salon:'Leistung & Preis',fresh:'Angebot & Preis',dance:'Kurs & Plätze'};
 const equal=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 export function areas(key,oldValue,nextValue){
  if(!oldValue)return nextValue?['Gespeicherte Einstellungen']:['Originaldaten'];
  if(!nextValue)return ['Originaldaten'];
  const changed=[];
- if(key==='guide'){
-  for(const [pool,label] of Object.entries(projectLabels)){
-   const a=oldValue.pools?.[pool]??(oldValue.venue===pool?oldValue:null);
-   const b=nextValue.pools?.[pool]??(nextValue.venue===pool?nextValue:null);
-   if(!equal(a,b))changed.push(label);
-  }
- }else{
+ {
   const {opening:aHours,dated:aDates,...a}=oldValue,{opening:bHours,dated:bDates,...b}=nextValue;
   if(!equal(a,b))changed.push(names[key]);
   if(!equal(aHours,bHours))changed.push('Öffnungszeiten');

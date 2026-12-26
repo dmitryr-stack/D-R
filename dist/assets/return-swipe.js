@@ -1,6 +1,6 @@
 (() => {
  const project=location.pathname?.split('/')[1];
- const cards=new Map([['baederguide','guide'],['belegungsplan','plan'],['the-salon','salon'],['freshbites','fresh'],['dance4you','dance']]);
+ const cards=new Map([['belegungsplan','plan'],['the-salon','salon'],['freshbites','fresh'],['dance4you','dance']]);
  const card=cards.get(project);
  function language(){
   let requested='',saved='';

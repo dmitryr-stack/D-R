@@ -2,7 +2,7 @@
  const entry=document.currentScript;
  const key=entry?.dataset.project;
  const localMode=['static','native'].includes(document.documentElement?.dataset?.drMode);
- if(!['guide','plan','salon','fresh','dance'].includes(key))return;
+ if(!['plan','salon','fresh','dance'].includes(key))return;
  const localDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date());
  const publicLang=()=>['de','en','ru'].includes(document.documentElement?.lang)?document.documentElement.lang:'de';
  const publicCopy={de:{notice:'Hinweis',closed:'Geschlossen',demoHours:'Öffnungszeiten · Demo-Einstellungen',unavailable:'Nicht verfügbar',available:'Verfügbar',soldout:'Ausverkauft',cancel:'Fällt aus',slots:'freie Plätze',days:['Mo','Di','Mi','Do','Fr','Sa','So']},en:{notice:'Notice',closed:'Closed',demoHours:'Opening hours · demo settings',unavailable:'Unavailable',available:'Available',soldout:'Sold out',cancel:'Cancelled',slots:'places available',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']},ru:{notice:'Объявление',closed:'Закрыто',demoHours:'Часы работы · демонастройки',unavailable:'Недоступно',available:'В наличии',soldout:'Распродано',cancel:'Отменено',slots:'свободных мест',days:['Пн','Вт','Ср','Чт','Пт','Сб','Вс']}};

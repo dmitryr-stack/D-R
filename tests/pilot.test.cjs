@@ -5,13 +5,13 @@ const path=require('node:path');
 const root=path.join(__dirname,'../dist');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 
-test('German meeting guide includes five projects and valid demo paths',()=>{
+test('German meeting guide includes six projects and valid demo paths',()=>{
  const html=read('pilot.html');
- assert.deepEqual([...html.matchAll(/data-case="([^"]+)"/g)].map(m=>m[1]),['guide','plan','salon','fresh','dance']);
- assert.equal((html.match(/Abnahme im Pilotbetrieb/g)||[]).length,5);
+ assert.deepEqual([...html.matchAll(/data-case="([^"]+)"/g)].map(m=>m[1]),['schwak','therme','plan','salon','fresh','dance']);
+ assert.equal((html.match(/Abnahme im Pilotbetrieb/g)||[]).length,6);
  assert.match(html,/Vorführung, kein Live-Betrieb/);
  for(const [,url] of html.matchAll(/href="(\/[^"]+)"/g)){
-  if(/^\/admin\/(guide|plan|salon|fresh|dance)$/.test(url))continue;
+  if(/^\/admin\/(plan|salon|fresh|dance)$/.test(url))continue;
   const rel=url.split(/[?#]/)[0].slice(1);
   assert.ok(fs.existsSync(path.join(root,rel.endsWith('/')||!rel?rel+'index.html':rel)),url);
  }
@@ -48,9 +48,9 @@ test('Starting a demo focuses non-editable context, not a keyboard input',()=>{
   const events={},focused=[];
   const node=name=>({name,hidden:false,textContent:'',addEventListener(type,fn){events[name+':'+type]=fn},querySelector(){return null},append(){},focus(options){focused.push({name,options})}});
   const title=node('title'),back=node('back'),start=node('start'),open=node('open'),out=node('status'),shell=node('shell'),tools=node('tools'),nav=node('nav'),editor=node('editor'),logout=node('logout'),input=node('input'),link=node('link');
-  const panel=node('panel'),card=node('card'),workbench=node('workbench'),heading={textContent:'Guide'},action={href:'/baederguide/'};
-  workbench.dataset={workbench:'guide'};workbench.closest=()=>card;
-  card.dataset={case:'guide'};card.querySelector=s=>s==='h2'?heading:action;
+  const panel=node('panel'),card=node('card'),workbench=node('workbench'),heading={textContent:'Belegungsplan'},action={href:'/belegungsplan/'};
+  workbench.dataset={workbench:'plan'};workbench.closest=()=>card;
+  card.dataset={case:'plan'};card.querySelector=s=>s==='h2'?heading:action;
   panel.querySelector=s=>({'#local-start':start,'#local-open':open,'[role=status]':out})[s];
   editor.querySelector=s=>s==='input,select'&&search?input:null;nav.querySelector=s=>s==='a'&&!search?link:null;
   const nodes={'#local-login':panel,'#pilot-editor':shell,'#editor-tools':tools,'#editor-cases':nav,'#editor-fields':editor,'#local-logout':logout,'#editor-title':title,'#editor-back':back};
@@ -66,6 +66,6 @@ test('Starting a demo focuses non-editable context, not a keyboard input',()=>{
   events['logout:click']();
   assert.equal(focused.at(-1).name,'open');
  }
- launch('?admin=guide','');launch('','#local-login');launch('?admin=guide','',true);
+ launch('?admin=plan','');launch('','#local-login');launch('?admin=plan','',true);
  assert.match(html,/<h1 id="editor-title" tabindex="-1">/);
 });

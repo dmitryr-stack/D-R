@@ -23,7 +23,7 @@ function returnFrom(pathname,language){
 }
 test('The header and right swipe restore the matching project in the gallery language',()=>{
  const gallery=read('index.html');
- for(const [route,card] of Object.entries({baederguide:'guide',belegungsplan:'plan','the-salon':'salon',freshbites:'fresh',dance4you:'dance'})){
+ for(const [route,card] of Object.entries({belegungsplan:'plan','the-salon':'salon',freshbites:'fresh',dance4you:'dance'})){
   assert.ok(gallery.includes('id="'+card+'Project"'));
   for(const lang of ['ru','de','en',null,'unsupported']){
    const href='/'+(['ru','de','en'].includes(lang)?'?lang='+lang:'')+'#'+card+'Project';
@@ -32,14 +32,9 @@ test('The header and right swipe restore the matching project in the gallery lan
   }
  }
 });
-test('Pool comparison is reachable from the chooser in all gallery languages',()=>{
- const hub=vm.runInNewContext(read('baederguide/venues.js')+';venues.hub');
- for(const [i,label] of ['Bäder vergleichen','Сравнить бассейны','Compare pools'].entries()){
-  const markup=hub((...t)=>t[i],'2026-12-22');
-  assert.equal((markup.match(/id="compareOpen"/g)||[]).length,1);
-  assert.match(markup,new RegExp('id="compareOpen"[^>]+aria-haspopup="dialog".*'+label));
-  assert.ok(markup.includes('id="rocketOpen"'));
- }
+test('Independent facility return restores the matching gallery card and language',()=>{
+ for(const [route,key] of [['schwaketenbad','schwak'],['bodensee-therme','therme']]){assert.match(read(route+'/index.html'),/class="return"/);assert.ok(read('index.html').includes('id="'+key+'Project"'));}
+ assert.match(read('pools/engine.js'),/exit.href=.*Project/);
 });
 test('Calendar changes week on Monday while preserving a manually selected week and an open dialog',()=>{
  const Plan=require('../dist/belegungsplan/logic.js');

@@ -1,11 +1,10 @@
 import {savedVersions,savedVersion,historyView,decode} from './history.mjs';
-import {poolOK,dateOK,changeGuide,guideEditor} from './guide-editor.mjs';
 import {cases,defaults,normalize} from './pilot-model.mjs';
 import {flowdeskRoute} from './flowdesk.mjs';
 
-const names={guide:'BäderGuide',plan:'Belegungsplan',salon:'THE SALON',fresh:'Fresh Bites & Coffee',dance:'DANCE4YOU'};
-const paths={guide:'/baederguide/',plan:'/belegungsplan/',salon:'/the-salon/',fresh:'/freshbites/',dance:'/dance4you/'};
-const envNames={guide:'DR_ADMIN_GUIDE_EMAIL',plan:'DR_ADMIN_PLAN_EMAIL',salon:'DR_ADMIN_SALON_EMAIL',fresh:'DR_ADMIN_FRESH_EMAIL',dance:'DR_ADMIN_DANCE_EMAIL'};
+const names={plan:'Belegungsplan',salon:'THE SALON',fresh:'Fresh Bites & Coffee',dance:'DANCE4YOU'};
+const paths={plan:'/belegungsplan/',salon:'/the-salon/',fresh:'/freshbites/',dance:'/dance4you/'};
+const envNames={plan:'DR_ADMIN_PLAN_EMAIL',salon:'DR_ADMIN_SALON_EMAIL',fresh:'DR_ADMIN_FRESH_EMAIL',dance:'DR_ADMIN_DANCE_EMAIL'};
 const email=s=>String(s||'').trim().toLowerCase();
 // These headers are platform assertions, not a credential. Enable only behind an
 // independently verified Sites ingress that removes caller-supplied identity headers.
@@ -23,23 +22,16 @@ function validDate(s){if(typeof s!=='string'||!/^20\d\d-\d\d-\d\d$/.test(s))retu
 const extraDate={name:'date',label:'Datum',type:'date'};
 function fields(key){
  const cfg=cases[key].fields;
- if(key==='guide')return [{name:'venue',label:'Bad',options:['schwak'],display:{schwak:'Schwaketenbad'}},extraDate,...cfg.filter(f=>!['adults','children'].includes(f.name))];
  if(key==='plan')return [extraDate,...cfg.filter(f=>f.name!=='day')];
  if(key==='fresh')return cfg.filter(f=>f.name!=='chosen');
  return cfg;
 }
-function baseline(key){return {...defaults(cases[key]),...(key==='guide'?{venue:'schwak',date:day()}:key==='plan'?{date:day()}:{} )};}
+function baseline(key){return {...defaults(cases[key]),...(key==='plan'?{date:day()}:{} )};}
 function filter(key,v){return Object.fromEntries(fields(key).map(f=>[f.name,v[f.name]]));}
 export function normalizeProject(key,input){
  if(!Object.hasOwn(names,key)||!input||typeof input!=='object')return null;
  const v=normalize(cases[key],{...baseline(key),...filter(key,input)});
  if(!v||cases[key].valid(v))return null;
- if(key==='guide'){
-  if(input.venue!=='schwak'||!validDate(input.date))return null;
-  const min=s=>Number(s.slice(0,2))*60+Number(s.slice(3,5));
-  if(min(v.close)-min(v.open)<=60)return null;
-  v.venue=input.venue;v.date=input.date;
- }
  if(key==='plan'){
   if(!validDate(input.date))return null;
   const d=new Date(input.date+'T12:00Z').getUTCDay();
@@ -53,7 +45,7 @@ function ownerFlowdeskCard(enabled){
 }
 function editorHeader(key,state,back=paths[key]){
  const action='/admin/'+key;
- return `<header class="editor-header"><a class="editor-back" href="${esc(back)}" aria-label="Zurück zum Projekt">‹</a><div class="editor-brand"><h1>${esc(names[key])}</h1><small>${state.revision?`Stand ${state.revision} · gespeichert`:'Originaldaten'}</small></div><details class="editor-menu"><summary aria-label="Weitere Aktionen">⋯</summary><div class="editor-menu-panel"><a href="?verlauf=1">Verlauf</a><form method="post" action="${action}"><button type="submit" class="secondary" name="mode" value="logout">Abmelden</button></form>${key!=='guide'&&state.data?`<details class="editor-reset"><summary>Originaldaten</summary><form method="post" action="${action}"><input type="hidden" name="revision" value="${state.revision}"><button type="submit" class="secondary" name="mode" value="reset">Alle Originaldaten laden</button></form></details>`:''}</div></details></header>`;
+ return `<header class="editor-header"><a class="editor-back" href="${esc(back)}" aria-label="Zurück zum Projekt">‹</a><div class="editor-brand"><h1>${esc(names[key])}</h1><small>${state.revision?`Stand ${state.revision} · gespeichert`:'Originaldaten'}</small></div><details class="editor-menu"><summary aria-label="Weitere Aktionen">⋯</summary><div class="editor-menu-panel"><a href="?verlauf=1">Verlauf</a><form method="post" action="${action}"><button type="submit" class="secondary" name="mode" value="logout">Abmelden</button></form>${state.data?`<details class="editor-reset"><summary>Originaldaten</summary><form method="post" action="${action}"><input type="hidden" name="revision" value="${state.revision}"><button type="submit" class="secondary" name="mode" value="reset">Alle Originaldaten laden</button></form></details>`:''}</div></details></header>`;
 }
 function ui(title,content,status=200,savedKey,editor=''){
  const editorKey=Object.keys(names).find(key=>title.endsWith(names[key]));
@@ -94,10 +86,7 @@ async function write(env,key,data,revision){
  const sql=revision===0?'INSERT INTO pilot_project_config(project,revision,data,updated_at) VALUES(?,1,?,?) ON CONFLICT(project) DO NOTHING RETURNING revision':'UPDATE pilot_project_config SET data=?, updated_at=?, revision=revision+1 WHERE project=? AND revision=? RETURNING revision';
  return await env.DB.prepare(sql).bind(...(revision===0?[key,value,now]:[value,now,key,revision])).first();
 }
-function showGuide(state,venue,date,message='',error=false,status=200,input=null,flowdesk=false){
- const key=poolOK(venue)?venue:'schwak';
- return ui('Admin · BäderGuide',ownerFlowdeskCard(flowdesk)+guideEditor(state,key,dateOK(date)?date:day(),esc,message,error,input),status,message==='Gespeichert.'?'guide':undefined,editorHeader('guide',state,'/baederguide/#'+(key==='schwak'?'home':key)));
-}
+
 const openingLabels={mon:'Montag',tue:'Dienstag',wed:'Mittwoch',thu:'Donnerstag',fri:'Freitag',sat:'Samstag',sun:'Sonntag'};
 function editOpening(key,state,attempt=null){
  if(!['salon','fresh'].includes(key))return '';
@@ -148,13 +137,13 @@ function datedEditor(key,state,date,p,input){
 }
 function editView(key,state,message='',error=false,input=null,status=200,selectedDate=null,flowdesk=false){
  const p='/admin/'+key;const v={...baseline(key),...state.data,...(input?.mode==='publish'?input:null)};
- const label=sectionNames[key],date=dateOK(selectedDate)?selectedDate:day();
+ const label=sectionNames[key],date=validDate(selectedDate)?selectedDate:day();
  return ui('Admin · '+names[key],`${ownerFlowdeskCard(flowdesk)}${message?`<p role="status" class="note ${error?'error':''}">${esc(message)}</p>`:''}
  ${datedEditor(key,state,date,p,input)}
  <details class="guide-section compact-panel" id="stamm"${input?.mode==='publish'?' open':''}><summary>${label} · Standard</summary><form method="post" action="${p}"><input type="hidden" name="revision" value="${state.revision}"><div class="field">${editFields(fields(key),v)}</div><div class="actions"><button type="submit" name="mode" value="publish">Speichern</button></div></form></details>${editOpening(key,state,input?.mode==='save-opening'?input:null)}`,status,message==='Gespeichert.'?key:undefined,editorHeader(key,state));
 }
 function datedChange(key,base,body){
- if(!dateOK(body.date))return {error:true};
+ if(!validDate(body.date))return {error:true};
  const all={...base?.dated};
  if(body.mode==='dated-reset')delete all[body.date];
  else{
@@ -272,11 +261,11 @@ export default {async fetch(req,env){
    return await flowdeskRoute(req,env,await sessionActor(who),formBody);
   }catch{return new Response('Der interne Arbeitsbereich ist vorübergehend nicht verfügbar.',{status:503,headers:secure});}
  }
- const visit=p.match(/^\/api\/project-config\/(guide|plan|salon|fresh|dance)$/);
- const access=p.match(/^\/api\/admin\/(guide|plan|salon|fresh|dance)$/);
- const admin=p.match(/^\/admin\/(guide|plan|salon|fresh|dance)$/);
+ const visit=p.match(/^\/api\/project-config\/(plan|salon|fresh|dance)$/);
+ const access=p.match(/^\/api\/admin\/(plan|salon|fresh|dance)$/);
+ const admin=p.match(/^\/admin\/(plan|salon|fresh|dance)$/);
  if(!visit&&!access&&!admin){
-  if(p==='/admin'||p.startsWith('/api/admin/')||p.startsWith('/api/project-config/'))return notFound();
+  if(p==='/admin'||p.startsWith('/admin/')||p.startsWith('/api/admin/')||p.startsWith('/api/project-config/')||p==='/baederguide'||p.startsWith('/baederguide/'))return notFound();
   return env.ASSETS?.fetch?env.ASSETS.fetch(req):notFound();
  }
  const key=(visit||access||admin)[1],who=identity(req,env);
@@ -343,7 +332,6 @@ export default {async fetch(req,env){
   if(req.method==='GET'){
    if(url.searchParams.has('verlauf'))return showHistory(env,key,state,url.searchParams.get('version'),url.searchParams.has('saved'));
    const message=url.searchParams.has('saved')?'Gespeichert.':'';
-   if(key==='guide')return showGuide(state,url.searchParams.get('venue'),url.searchParams.get('date'),message,false,200,null,flowdeskAllowed(who,env));
    return editView(key,state,message,false,null,200,url.searchParams.get('date'),flowdeskAllowed(who,env));
   }
   return json({error:'method'},405);
@@ -356,14 +344,6 @@ async function showHistory(env,key,state,wanted,saved=false,error='',status=200)
 }
 async function saveEdit(env,key,p,state,body){
   const rev=Number(body.revision);
-  if(key==='guide'){
-   const fail=(value,code,msg)=>showGuide(value,body.venue,body.date,msg,true,code,code===422?body:null);
-   if(!/^(?:0|[1-9]\d{0,8})$/.test(body.revision||'')||rev!==state.revision)return fail(state,409,'Neuere Version. Bitte prüfen.');
-   const data=changeGuide(state.data,body);
-   if(!data)return fail(state,422,'Bitte Datum, Zeiten oder Preise prüfen.');
-   if(!await write(env,key,data,rev))return fail(await read(env,key),409,'Neuere Version. Bitte prüfen.');
-   return new Response(null,{status:303,headers:{...secure,Location:p+'?venue='+body.venue+'&date='+(dateOK(body.date)?body.date:day())+'&saved=1'}});
-  }
   if(!/^(?:0|[1-9]\d{0,8})$/.test(body.revision||'')||rev!==state.revision)return editView(key,state,'Eine neuere Version wurde gespeichert. Bitte prüfen und erneut veröffentlichen.',true,null,409);
   if(['dated-save','dated-reset'].includes(body.mode)){
    const result=datedChange(key,state.data,body);

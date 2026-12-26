@@ -1,13 +1,13 @@
 'use strict';
 // Only public static files. No API responses, accounts or submitted forms.
-const prefix='dr-freshbites-public-', version=prefix+'188-task-1';
+const prefix='dr-freshbites-public-', version=prefix+'188-case-split-1';
 const pages=["/freshbites/"];
 const files=[
   "/assets/app-scale.css?v=3",
   "/assets/app-scale.js?v=3",
   "/assets/task-ui.css?v=2","/assets/project-admin.css?v=13",
-  "/assets/project-admin.js?v=22",
-  "/assets/return-swipe.js?v=3",
+  "/assets/project-admin.js?v=23",
+  "/assets/return-swipe.js?v=4",
   "/freshbites/assets/hero.webp",
   "/freshbites/assets/icon-192.png",
   "/freshbites/assets/mark.svg",

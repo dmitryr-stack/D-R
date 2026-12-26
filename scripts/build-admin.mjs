@@ -5,7 +5,6 @@ const entries=(await readdir(r('dist/'))).filter(x=>!excluded.has(x));
 for(const dir of ['dist/client/','dist/server/','dist/.openai/','dist/drizzle/']){await rm(r(dir),{recursive:true,force:true});await mkdir(r(dir),{recursive:true});}
 for(const name of entries)await cp(r('dist/'+name),r('dist/client/'+name),{recursive:true});
 await cp(r('admin-worker/index.js'),r('dist/server/index.js'));
-await cp(r('admin-worker/guide-editor.mjs'),r('dist/server/guide-editor.mjs'));
 await cp(r('admin-worker/history.mjs'),r('dist/server/history.mjs'));
 await cp(r('admin-worker/flowdesk.mjs'),r('dist/server/flowdesk.mjs'));
 await cp(r('dist/assets/pilot-workbench.mjs'),r('dist/server/pilot-model.mjs'));
