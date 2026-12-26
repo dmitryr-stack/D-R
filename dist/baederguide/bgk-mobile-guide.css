@@ -102,3 +102,30 @@ body[data-venue=hub] #app .hub-extra{margin:0;gap:8px}
  html body[data-flow] #sideMenu .railTabs a[aria-current] svg{color:#dcfbf7}
  @media(prefers-reduced-motion:reduce){html body[data-flow] #sideMenu .railTabs a,html body[data-flow] #sideMenu .railTabs a::before{transition:none}}
 }
+
+/* Phone task screens: the dock is a flex sibling, not an overlay with a guessed reserve. */
+@media (max-width:860px) and (orientation:portrait){
+ html body[data-view][data-venue]:not([data-view=venues]){
+  height:100vh;height:100dvh;min-height:0;padding-bottom:0!important;overflow:hidden
+ }
+ html body[data-view][data-mobile-view=detail] #app{
+  flex:1 1 0;min-height:0;width:100%!important;margin-inline:auto!important;
+  padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))!important;
+  padding-bottom:12px!important;overflow-y:auto!important;scroll-padding-bottom:12px
+ }
+ html body[data-flow] #app>.flow-section[hidden]{display:none!important}
+ html body[data-flow] #app>.flow-section:not([hidden]){scroll-snap-align:none}
+ html body[data-view]:not([data-view=venues]) #sideMenu{
+  position:relative;inset:auto;flex:0 0 auto;align-self:stretch;width:100%;height:auto;
+  margin:0;padding:0 max(5px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(5px,env(safe-area-inset-left,0px));
+  background:linear-gradient(180deg,#153f55fa,#102237);pointer-events:auto
+ }
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:100%;padding:3px 0;border:0;border-radius:0;touch-action:manipulation
+ }
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs::before{display:none}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a{min-width:0;min-height:48px;height:auto;padding:6px 2px 3px;gap:2px;font-size:clamp(.68rem,3vw,.78rem);border-radius:16px 16px 9px 9px;touch-action:manipulation}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a svg{width:20px;height:20px}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a[aria-current]::before{top:0;left:calc(50% - 17px);width:34px;height:5px;border-radius:50% 50% 12px 12px / 100% 100% 12px 12px;background:linear-gradient(90deg,#d2faf3,#72c7e4)}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a[aria-current]{background:linear-gradient(155deg,#376d85,#30516b);color:#fff}
+}

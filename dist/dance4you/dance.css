@@ -87,3 +87,8 @@ html[data-layout=app]{scroll-padding-bottom:calc(68px + env(safe-area-inset-bott
  html[data-layout=app]{scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
  @media(prefers-reduced-motion:reduce){html[data-layout=app] .app-tabs a,html[data-layout=app] .app-tabs a::before{transition:none}}
 }
+
+/* Native hidden state takes priority over project layout selectors. */
+[data-mobile-home][hidden], [data-screen][hidden], main>section[hidden]{display:none!important}
+
+@media (max-width:860px) and (orientation:portrait){html[data-layout=app]{scroll-behavior:auto}}

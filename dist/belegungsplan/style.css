@@ -339,3 +339,6 @@ header::before{background:linear-gradient(118deg,#113a59f5,#125b79eb 54%,#146d7f
  .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
  @media(prefers-reduced-motion:reduce){.plan-screen .calendar-views button,.plan-screen .calendar-views button::before{transition:none}}
 }
+
+/* Short viewports: the complete week picker remains scrollable, including the final action. */
+#weekDialog{max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}

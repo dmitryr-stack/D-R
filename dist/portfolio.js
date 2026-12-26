@@ -851,9 +851,13 @@ all('[data-l]').forEach(n=>n.onclick=()=>{
  });
 });
 // Move focus to the visible menu trigger before hiding the mobile navigation.
-all('#links a').forEach(link=>link.addEventListener('click',()=>{
+all('#links a').forEach(link=>link.addEventListener('click',event=>{
  if($('#bar').classList.contains('open')&&matchMedia('(max-width:760px)').matches) {
   $('#hamburger').focus({preventScroll:true});menus();
+  if(!event.defaultPrevented&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&link.getAttribute('href')?.startsWith('#')){
+   const target=document.getElementById(link.hash.slice(1));
+   if(target){event.preventDefault();if(location.hash!==link.hash)history.pushState(null,'',link.hash);target.scrollIntoView({block:'start',behavior:'instant'});}
+  }
  }
 }));
 document.addEventListener('click',e=>{if((!$('#langpop').hidden||$('#bar').classList.contains('open'))&&!e.target.closest('#locale,#hamburger'))menus()});

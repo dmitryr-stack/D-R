@@ -197,7 +197,7 @@ if(typeof document!=='undefined')(()=>{
    option.dispatchEvent(new Event('input',{bubbles:true}));
    const target=$('#mix'),title=$('#mix-title');
    if(location.hash!=='#mix'){
-    try{history.pushState(null,'','#mix')}catch{location.hash='mix'}
+    try{history.pushState(null,'','#mix');document.dispatchEvent(new Event('dr:section'))}catch{location.hash='mix'}
    }
    title.setAttribute('tabindex','-1');title.focus({preventScroll:true});
    target.scrollIntoView({block:'start'});

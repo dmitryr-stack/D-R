@@ -125,16 +125,10 @@ function drawWeekPicker(){ $('pickerYear').textContent=String(pickerYear);const 
 function closeWeek(){$('weekDialog').close();}
 $('today').addEventListener('click',()=>{pickerYear=isoYear(week);drawWeekPicker();$('weekDialog').showModal();$('weekChoices').querySelector('.selected')?.scrollIntoView({block:'nearest'});});
 $('yearPrev').addEventListener('click',()=>{if(pickerYear>1900){pickerYear--;drawWeekPicker();}});$('yearNext').addEventListener('click',()=>{if(pickerYear<2100){pickerYear++;drawWeekPicker();}});$('closeWeek').addEventListener('click',closeWeek);$('currentWeek').addEventListener('click',()=>{week=weekOf(Plan.berlin().date);closeWeek();drawWeek();});
-let tabMotion;
-function enterTab(panel){
- tabMotion?.cancel();
- if(!panel?.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- tabMotion=panel.animate([{opacity:.86,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],
-  {duration:185,easing:'cubic-bezier(.22,.61,.36,1)'});
-}
+function enterTab(){window.scrollTo({top:0,behavior:'instant'});}
 function switchSection(value){section=value;document.body.classList.toggle('sport',section==='club');$('clubTab').setAttribute('aria-pressed',String(section==='club'));$('pageTitle').textContent=section==='club'?tr('Sportvereine'):tr('Schulschwimmen');$('calendar').setAttribute('aria-label',(section==='club'?tr('Sportvereine'):poolNames[pool])+tr(' von Montag bis Freitag'));$('daySubtitle').textContent=section==='club'?tr('VEREINSPLAN · 14–20 UHR'):poolNames[pool].toUpperCase()+tr(' · 08–15 UHR');document.body.classList.toggle('course-pool',section==='school'&&pool==='kurs');$('sport2Pool').setAttribute('aria-pressed',String(section==='school'&&pool==='demo'));$('coursePool').setAttribute('aria-pressed',String(section==='school'&&pool==='kurs'));$('editWholeDay').hidden=false;drawWeek();}
-$('sport2Pool').addEventListener('click',()=>{if(section==='school'&&pool==='demo')return;pool='demo';flashId='';switchSection('school');enterTab($('calendar'))});$('coursePool').addEventListener('click',()=>{if(section==='school'&&pool==='kurs')return;pool='kurs';flashId='';switchSection('school');enterTab($('calendar'))});
-$('clubTab').addEventListener('click',()=>{if(section!=='club'){switchSection('club');enterTab($('calendar'))}});switchSection('school');let lastClock=Plan.berlin(),clockTimer;
+$('sport2Pool').addEventListener('click',()=>{if(section==='school'&&pool==='demo')return;pool='demo';flashId='';switchSection('school');enterTab()});$('coursePool').addEventListener('click',()=>{if(section==='school'&&pool==='kurs')return;pool='kurs';flashId='';switchSection('school');enterTab()});
+$('clubTab').addEventListener('click',()=>{if(section!=='club'){switchSection('club');enterTab()}});switchSection('school');let lastClock=Plan.berlin(),clockTimer;
 function updateClock(){
  const now=Plan.berlin();
  if(now.date!==lastClock.date){

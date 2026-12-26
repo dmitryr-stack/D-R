@@ -623,7 +623,7 @@ const motionAllowed=()=>!window.matchMedia('(prefers-reduced-motion: reduce)').m
 function routeMotion(){
  const old=document.querySelector('.scene-crossfade');
  old?.remove()
- if(!motionAllowed()||!app.animate)return null
+ if(phoneSections.matches||!motionAllowed()||!app.animate)return null
  const previous=getComputedStyle(document.body,'::before').background
  if(!previous||previous==='none')return null
  const layer=document.createElement('div')
@@ -635,7 +635,7 @@ const tabDirection=(from,to,sameVenue)=>sameVenue&&from>=0&&to>=0?Math.sign(to-f
 const activeTabIndex=()=>Array.from(document.querySelectorAll('nav:not([hidden]) a')).findIndex(a=>a.hasAttribute('aria-current'))
 function revealRoute(layer,direction){
  contentMotion?.cancel()
- if(!motionAllowed()||!app.animate){delete app.dataset.transitionFrom;layer?.remove();return}
+ if(phoneSections.matches||!motionAllowed()||!app.animate){delete app.dataset.transitionFrom;layer?.remove();return}
  const distance=Math.min(62,Math.max(28,window.innerWidth*.09))
  const from=direction?(verticalUI().matches?'translateY(':'translateX(')+direction*distance+'px)':'translateY(4px)'
  app.dataset.transitionFrom=direction?(verticalUI().matches?(direction>0?'bottom':'top'):(direction>0?'right':'left')):'center'
@@ -650,6 +650,8 @@ function revealRoute(layer,direction){
 function pageFunctions(){return {home,times,contact:()=>venues.contacts("schwak",t,link),history:()=>venues.historyPage('schwak',t,go),food:()=>venues.dining('schwak',t,link),price:()=>calculator(false),wallet:guide.walletPage,pass:()=>guide.passes(adultPassOffer(berlin().day)),plan:()=>visit()+'<div class="plan-links">'+go('pool',titles().pool)+go('family',titles().family)+'</div>',classes,pool,family:families,route}}
 function schwakMarkup(p,pages){return p==='home'?home():p==='history'?pages.history():'<div class="page '+p+'"><header class="scene-title schwak-section-title"><p>'+venues.locations.schwak.name+'</p><h1>'+(p==='price'?navData().price:titles()[p])+'</h1></header>'+pages[p]()+'</div>'}
 const flowTabs=['home','times','price','route','contact'];
+const phoneSections=matchMedia('(max-width:860px) and (orientation:portrait)');
+const flowPageVisible=(id,target)=>navTarget(id)===navTarget(target);
 const venueFor=p=>flowTabs.includes(p)?'schwak':/^(therme|rhein)(?:-(?:times|price|route|contact))?$/.exec(p)?.[1];
 const flowPaths=key=>key==='schwak'?flowTabs:flowTabs.map(x=>x==='home'?key:key+'-'+x);
 const visibleTab=(bounds,top,bottom,current)=>{
@@ -662,20 +664,22 @@ const visibleTab=(bounds,top,bottom,current)=>{
 };
 let flow=null,flowFrame=0
 const getFlowSection=id=>flow?.sections.get(id)
+function selectFlowTab(visible){
+ if(!flow||!visible||visible===flow.active)return;
+ flow.active=visible;
+ for(const el of document.querySelectorAll('#sideMenu .railTabs a,header nav a')){
+  const on=el.hash==='#'+navTarget(visible);
+  el.classList.toggle('active',on);
+  if(on)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current');
+ }
+}
 function updateFlowSelection(){
- if(!flow)return
+ if(!flow||phoneSections.matches)return
  const {top,bottom}=app.getBoundingClientRect()
  const bounds=[...flow.sections].map(([id,node])=>{const r=node.getBoundingClientRect();return {id,top:r.top,bottom:r.bottom}})
  const atEnd=app.scrollHeight>app.clientHeight+3&&app.scrollTop+app.clientHeight>=app.scrollHeight-3
  const visible=atEnd?bounds.at(-1)?.id:visibleTab(bounds,top,bottom,flow.active)
- if(visible===flow.active)return
- flow.active=visible
- for(const el of document.querySelectorAll('#sideMenu .railTabs a,header nav a')){
-  const on=el.hash==='#'+navTarget(visible)
-  el.classList.toggle('active',on)
-  if(on)el.setAttribute('aria-current','location')
-  else el.removeAttribute('aria-current')
- }
+ selectFlowTab(visible)
 }
 function queueFlowSelection(){
  if(flow&&!flowFrame)flowFrame=requestAnimationFrame(()=>{flowFrame=0;updateFlowSelection()})
@@ -705,6 +709,13 @@ function scrollToFlow(id,smooth){
  const section=getFlowSection(id)
  if(!section)return
  if(section.dataset.flowKind==='contact')section.querySelector('.facility-secondary')?.setAttribute('open','');
+ // Keep the DOM and state, but remove other tasks from visual/accessibility layout.
+ for(const [key,node] of flow.sections)node.hidden=phoneSections.matches&&!flowPageVisible(key,id);
+ if(phoneSections.matches){
+  stopGlide();app.scrollTop=0;
+  if(section.dataset.flowKind==='contact')app.scrollTop=section.getBoundingClientRect().top-app.getBoundingClientRect().top;
+  selectFlowTab(id);return;
+ }
  const top=app.scrollTop+section.getBoundingClientRect().top-app.getBoundingClientRect().top
  glideTo(top,smooth)
  queueFlowSelection()
@@ -757,8 +768,8 @@ function mountFlow(key,p){
  guide.after(p)
  paintClock()
  if(oldSection){
-  scrollToFlow(oldEntry[0],false)
-  app.scrollTop+=oldOffset
+  scrollToFlow(phoneSections.matches?(p||ov):oldEntry[0],false)
+  if(!phoneSections.matches||flowPageVisible(oldEntry[0],p||ov))app.scrollTop+=oldOffset
  }else scrollToFlow(p||ov,false)
  updateFlowSelection()
 }
@@ -868,10 +879,15 @@ document.addEventListener('change',ev=>{
  else return
  render(flow?(el.id==='day'||el.id==='priceDay'?['times','price']:['spaDate','spaPriceDate'].includes(el.id)?['therme-times','therme-price']:['riverDate','riverPriceDate'].includes(el.id)?['rhein-times','rhein-price']:el.id==='family'?['price']:null):null)
 })
-// A single live document on phones: no interception of touch or wheel input.
+// Native scrolling within a phone screen; desktop keeps the full continuous document.
 app.addEventListener('scroll',queueFlowSelection,{passive:true})
 app.addEventListener('toggle',queueFlowSelection,true)
 window.addEventListener('resize',queueFlowSelection,{passive:true})
+phoneSections.addEventListener('change',()=>{
+ if(!flow)return;
+ const target=flow.active||page();
+ if(getFlowSection(target)){if(target!==page())history.replaceState(null,'','#'+target);scrollToFlow(target,false)}
+});
 verticalUI().addEventListener('change',()=>{
  const target=flow?.active||page()
  if(venueFor(target)&&target!==page())history.replaceState(null,'','#'+target)

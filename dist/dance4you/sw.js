@@ -1,6 +1,6 @@
 'use strict';
-const version='dr-dance4you-188-signature-1',base='/dance4you/';
-const files=['/assets/app-scale.css?v=3','/assets/app-scale.js?v=3','/assets/project-admin.css?v=13','/assets/project-admin.js?v=21','/assets/return-swipe.js?v=3',base,base+'app/',base+'dance.css?v=7',base+'dance-data.js?v=2',base+'dance-i18n.js?v=2',base+'dance.js?v=10',base+'mark.svg',base+'studio.webp',base+'manifest.webmanifest',base+'icon-192.png',base+'icon-512.png','/project-scroll.js?v=3'];
+const version='dr-dance4you-188-section-1',base='/dance4you/';
+const files=['/assets/app-scale.css?v=3','/assets/app-scale.js?v=3','/assets/project-admin.css?v=13','/assets/project-admin.js?v=21','/assets/return-swipe.js?v=3',base,base+'app/',base+'dance.css?v=8',base+'dance-data.js?v=2',base+'dance-i18n.js?v=2',base+'dance.js?v=10',base+'mark.svg',base+'studio.webp',base+'manifest.webmanifest',base+'icon-192.png',base+'icon-512.png','/project-scroll.js?v=4'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dr-dance4you-')&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

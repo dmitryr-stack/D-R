@@ -146,3 +146,20 @@ test('The BGK active thumb tab follows the reading position rather than the larg
  assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
  assert.match(css,/min-height:56px/);
 });
+
+test('BGK portrait shows one task, groups contact with route, and changes immediately without scrolling across other panels',()=>{
+ const sourceText=between('function scrollToFlow','function flowMarkup');
+ const ids=['home','times','price','route','contact'], nodes=new Map(ids.map(id=>[id,{hidden:false,dataset:{flowKind:id},querySelector:()=>({setAttribute(k,v){this[k]=v}}),getBoundingClientRect:()=>({top:id==='contact'?350:0})}]));
+ const app={scrollTop:99,getBoundingClientRect:()=>({top:0})},selected=[],glides=[];
+ const phoneSections={matches:true};
+ const box=ctx(sourceText,{getFlowSection:id=>nodes.get(id),flow:{sections:nodes},phoneSections,flowPageVisible:(id,target)=>(id==='contact'?'route':id)===(target==='contact'?'route':target),stopGlide(){},app,selectFlowTab:id=>selected.push(id),glideTo:(n,smooth)=>glides.push([n,smooth]),queueFlowSelection(){}});
+ const visible=()=>[...nodes].filter(([,n])=>!n.hidden).map(([id])=>id);
+ box.scrollToFlow('home',true);assert.deepEqual(visible(),['home']);assert.equal(app.scrollTop,0);assert.equal(selected.at(-1),'home');assert.equal(glides.length,0);
+ box.scrollToFlow('times',true);assert.deepEqual(visible(),['times']);assert.equal(selected.at(-1),'times');
+ box.scrollToFlow('price',true);assert.deepEqual(visible(),['price']);
+ box.scrollToFlow('contact',true);assert.deepEqual(visible(),['route','contact']);assert.equal(app.scrollTop,350);assert.equal(selected.at(-1),'contact');assert.equal(glides.length,0);
+ phoneSections.matches=false;box.scrollToFlow('home',false);assert.deepEqual(visible(),ids);assert.equal(glides.length,1);
+ assert.match(source,/const flowPageVisible=\(id,target\)=>navTarget\(id\)===navTarget\(target\)/);
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/bgk-mobile-guide.css'),'utf8');
+ assert.match(css,/\.flow-section\[hidden\]\{display:none!important\}/);assert.match(css,/height:100vh;height:100dvh;min-height:0;padding-bottom:0!important/);assert.match(css,/position:relative;inset:auto;flex:0 0 auto/);assert.match(css,/min-height:48px/);
+});

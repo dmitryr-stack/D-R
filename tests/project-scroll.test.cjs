@@ -5,11 +5,11 @@ const vm=require('node:vm');
 const path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8');
 
-test('PWA sections stay visible, and the navigation reflects vertical scroll through the last section',()=>{
+test('Desktop/no-JS sections stay visible, and desktop navigation reflects vertical scroll',()=>{
  for(const page of ['the-salon/app/index.html','freshbites/app/index.html']){
   const html=read(page);
   assert.match(html,/data-project-tabs/);
-  assert.match(html,/\/project-scroll\.js\?v=3/);
+  assert.match(html,/\/project-scroll\.js\?v=4/);
   assert.equal((html.match(/<section[^>]*data-screen/g)||[]).length,4);
   assert.doesNotMatch(html,/<section[^>]*data-screen[^>]*\bhidden\b/);
  }
@@ -63,4 +63,26 @@ test('Initial deep links repair top-of-page restoration without overriding manua
  frames.shift()();events.pageshow();while(frames.length)frames.shift()();
  assert.equal(calls.length,1);assert.equal(calls[0].block,'start');assert.equal(calls[0].behavior,'instant');
  root.scrollTop=800;events.pageshow();while(frames.length)frames.shift()();assert.equal(calls.length,1);
+});
+
+test('Phone task panels switch synchronously with a single history entry and native desktop fallback',()=>{
+ const events={},docEvents={},frames=[],scrolls=[],historyCalls=[];const ids=['menu','edit','visit'];
+ const links=ids.map(id=>({hash:'#'+id,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}}));
+ const panels=Object.fromEntries(ids.map(id=>[id,{id,hidden:false,contains:x=>x?.parent===id,scrollIntoView:o=>scrolls.push(o),getBoundingClientRect:()=>({top:500})}]));
+ const homes=[{hidden:false},{hidden:false}];const location={hash:'#edit'};
+ const phone={matches:true,addEventListener:(k,cb)=>phone.change=cb};
+ const nav={querySelectorAll:()=>links,offsetHeight:64};
+ const window={scrollTo:o=>scrolls.push(o)};
+ const document={querySelector:()=>nav,querySelectorAll:()=>homes,getElementById:id=>panels[id],documentElement:{},scrollingElement:{scrollHeight:2400,clientHeight:600,scrollTop:0},addEventListener:(k,cb)=>docEvents[k]=cb};
+ const history={pushState:(state,title,hash)=>{historyCalls.push(hash);location.hash=hash}};
+ vm.runInNewContext(read('project-scroll.js'),{document,window,history,location,matchMedia:()=>phone,getComputedStyle:()=>({scrollPaddingTop:'70px'}),innerHeight:600,addEventListener:(k,cb)=>(events[k]??=[]).push(cb),requestAnimationFrame:cb=>frames.push(cb)});
+ const visible=()=>Object.values(panels).filter(x=>!x.hidden).map(x=>x.id);
+ const selected=()=>links.filter(x=>x['aria-current']==='location').map(x=>x.hash);
+ assert.deepEqual(visible(),['edit']);assert.deepEqual(selected(),['#edit']);assert.ok(homes.every(x=>x.hidden));
+ const click=link=>docEvents.click({button:0,target:{closest:()=>link},preventDefault(){this.defaultPrevented=true}});
+ click(links[2]);assert.deepEqual(visible(),['visit']);assert.deepEqual(selected(),['#visit']);assert.deepEqual(historyCalls,['#visit']);assert.equal(scrolls.at(-1).behavior,'instant');
+ click(links[2]);assert.deepEqual(historyCalls,['#visit']);
+ location.hash='#start';events.hashchange.forEach(fn=>fn());assert.deepEqual(visible(),[]);assert.ok(homes.every(x=>!x.hidden));assert.deepEqual(selected(),[]);
+ location.hash='#menu';docEvents['dr:section']();assert.deepEqual(visible(),['menu']);assert.deepEqual(selected(),['#menu']);
+ phone.matches=false;phone.change();assert.deepEqual(visible(),ids);assert.ok(homes.every(x=>!x.hidden));assert.equal(scrolls.at(-1).behavior,'instant');
 });

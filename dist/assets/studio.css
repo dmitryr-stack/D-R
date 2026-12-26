@@ -2584,3 +2584,6 @@ html.returning{scroll-behavior:auto}
 .native-sample-note{grid-column:1/-1;min-width:0;margin:0;padding:.3rem .6rem;border-radius:8px;font-size:.78rem;color:#253b56;background:#fff5e3de}
 
 @media print{#profil .hero-purpose{font-size:11pt;background:none;box-shadow:none;padding:.2em .5em}}
+
+/* Keep language options reachable on short mobile viewports. */
+@media(max-width:760px){#bar #langpop{max-height:max(44px,calc(100dvh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));overflow-y:auto;overscroll-behavior:contain}}
