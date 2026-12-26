@@ -2063,11 +2063,11 @@ html[data-tone="indigo"]{
  align-items:center;justify-items:center;column-gap:clamp(12px,3vw,48px);
 }
 #profil .intro.hero-brand{grid-area:1 / 1;justify-self:start;min-inline-size:0;max-inline-size:100%}
-html #profil .intro.hero-brand #name{margin:0;font-size:clamp(2.4rem,10.6vw,11rem);line-height:1;text-wrap:nowrap}
+html #profil .intro.hero-brand #name{margin:0;font-size:clamp(2.4rem,13.8vw,13rem);line-height:1;text-wrap:nowrap}
 /* Subtle raised ink on the principal wordmark; leave navigation logo flat. */
 @media screen and (forced-colors:none){
- #profil #name .dr-letters{text-shadow:-1px -1px 0 #f8e6d4bd,1px 1px 0 #89543caa,2px 3px 0 #59372442,3px 6px 9px #20354738}
- #profil #name .dr-letters i{box-shadow:1px 1px 0 #89543c80,1px 2px 5px #20354745}
+ #profil #name .dr-letters{text-shadow:1px 1px 0 #111e30,2px 2px 0 #111e30,3px 4px 1px #111e3060,5px 8px 10px #17253b40}
+ #profil #name .dr-letters i{box-shadow:1px 1px 0 #111e30,2px 3px 1px #111e3060,4px 6px 8px #17253b38}
 }
 #profil .dr-statement{grid-area:1 / 3;justify-self:end;min-inline-size:0;max-inline-size:100%;margin:0;color:#1e3441;text-align:right;display:grid;justify-items:center;align-content:center;row-gap:clamp(2px,.5vw,7px);--dr-caption-size:clamp(.95rem,1.8vw,1.6rem)}
 .dr-statement__intro{font:italic 650 var(--dr-caption-size)/1.18 Georgia,'Times New Roman',serif;letter-spacing:-.025em;color:#eee5df;text-shadow:0 1px 1px #fff5e63d,1px 2px 3px #142b39,0 3px 5px #142b3980;text-align:center;text-wrap:balance;max-inline-size:100%}
@@ -2086,7 +2086,7 @@ html #profil .intro.hero-brand #name{margin:0;font-size:clamp(2.4rem,10.6vw,11re
 @media screen and (max-width:760px){
  html[data-style="reference"][data-tone="indigo"] #profil .composition.hero-composition{padding-block:calc(var(--bar) + env(safe-area-inset-top,0px) + 22px) 28px}
  #profil .composition.hero-composition{grid-template-columns:minmax(0,.92fr) minmax(0,1.15fr) minmax(0,.92fr);column-gap:clamp(7px,2.8vw,16px)}
- html #profil .intro.hero-brand #name{font-size:clamp(2.45rem,11.3vw,4.8rem)}
+ html #profil .intro.hero-brand #name{font-size:clamp(3.2rem,15.9vw,6.1rem)}
  #profil .dr-statement{--dr-caption-size:clamp(.75rem,3.3vw,1.12rem);row-gap:1px}
  .dr-statement__you{font-size:clamp(2.25rem,10vw,3.8rem);filter:drop-shadow(1px 1px 0 #572d2480) drop-shadow(2px 4px 3px #080f1a66)}
  .dr-statement__underline{inline-size:clamp(48px,16vw,86px);block-size:9px}
@@ -2482,13 +2482,8 @@ html.returning{scroll-behavior:auto}
 }
 @media screen and (max-width:350px){.pool-phone{width:min(96%,98px)}}
 @media (prefers-reduced-motion:reduce){.pool-phone,.pool-preview-image{transform:none}}
-/* Make the main serif DR wordmark materially dimensional like the copper signature. */
-@media screen and (forced-colors:none){
- #profil #name .dr-letters{text-shadow:-1px -1px 0 #fff0d6df,1px 1px 0 #b87954,2px 2px 0 #8e5137,3px 4px 0 #653b2e8c,4px 6px 5px #442e2870,7px 12px 12px #142b3a50}
- #profil #name .dr-letters i{box-shadow:1px 1px 0 #b87954,2px 3px 0 #69402d80,3px 6px 8px #142b3a55}
-}
 @media screen and (max-width:760px){
  #profil .composition.hero-composition{grid-template-columns:minmax(0,1.05fr) minmax(0,1.05fr) minmax(0,.92fr);column-gap:clamp(5px,2.1vw,14px)}
- html #profil .intro.hero-brand #name{font-size:clamp(2.95rem,13.8vw,5.6rem)}
+ html #profil .intro.hero-brand #name{font-size:clamp(3.2rem,15.9vw,6.1rem)}
  #profil #name .dr-letters{gap:.15em}
 }

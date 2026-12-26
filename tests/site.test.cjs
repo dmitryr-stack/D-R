@@ -325,8 +325,8 @@ test('Two pool cards have distinct imagery, correctly identified as illustration
 
 test('The restrained hero lockup shares a horizontal row at every viewport',()=>{
  assert.match(css,/#profil \.composition\.hero-composition\{[\s\S]*?grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.15fr\) minmax\(0,1fr\)/);
- assert.match(css,/html #profil \.intro\.hero-brand #name\{margin:0;font-size:clamp\(2\.4rem,10\.6vw,11rem\)/);
- assert.match(css,/html #profil \.intro\.hero-brand #name\{font-size:clamp\(2\.45rem,11\.3vw,4\.8rem\)/);
+ assert.match(css,/html #profil \.intro\.hero-brand #name\{margin:0;font-size:clamp\(2\.4rem,13\.8vw,13rem\)/);
+ assert.match(css,/html #profil \.intro\.hero-brand #name\{font-size:clamp\(3\.2rem,15\.9vw,6\.1rem\)/);
  assert.match(css,/#profil \.intro\.hero-brand\{grid-area:1 \/ 1;justify-self:start/);
  assert.match(css,/#profil \.hero-purpose\{display:block;grid-area:1 \/ 2;[^}]*background:none[^}]*box-shadow:none/);
  assert.match(css,/#profil #name \.dr-letters\{text-shadow:/);
@@ -599,8 +599,8 @@ test('Hero offer stays visible and responsive under every theme without deprecat
 });
 
 test('DR mobile principal mark gains depth, pool previews use matching portrait handset rails and direct links',()=>{
- assert.match(css,/font-size:clamp\(2\.95rem,13\.8vw,5\.6rem\)/);
- assert.match(css,/#profil #name \.dr-letters\{text-shadow:-1px -1px 0 #fff0d6df/);
+ assert.match(css,/font-size:clamp\(3\.2rem,15\.9vw,6\.1rem\)/);
+ assert.match(css,/#profil #name \.dr-letters\{text-shadow:1px 1px 0 #111e30/);
  assert.match(css,/\.pool-phone\{[^}]*aspect-ratio:1\/2\.06/);
  for(const [id,logo,route] of [['schwak','schwaketenbad-official.svg','schwaketenbad'],['therme','bodensee-therme-official.svg','bodensee-therme']]){
   const card=html.split('id="'+id+'Project"')[1].split('</article>')[0];
@@ -608,4 +608,12 @@ test('DR mobile principal mark gains depth, pool previews use matching portrait 
   assert.ok(card.includes('/'+route+'/?view=web'));assert.ok(card.includes('/'+route+'/?view=app'));assert.ok(read('sw.js').includes(logo));
   assert.match(card,/data-t="poolIllustration">Symbolbild/);
  }
+});
+
+test('DR primary serif shadow is navy only; distinct copper signature and global background stay unchanged',()=>{
+ const relief=Array.from(css.matchAll(/#profil #name \.dr-letters(?: i)?\{([^}]*)\}/g),m=>m[1]).join(' ');
+ assert.match(relief,/#111e30/);assert.doesNotMatch(relief,/#(?:b87954|8e5137|89543c|fff0d6|f8e6d4)/);
+ assert.match(css,/\.dr-statement__you\{[^}]*#9a533a/);
+ assert.match(css,/font-family:Georgia,'Times New Roman',serif/);
+ assert.match(css,/font-size:clamp\(2\.4rem,13\.8vw,13rem\)/);
 });
