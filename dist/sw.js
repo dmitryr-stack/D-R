@@ -1,5 +1,5 @@
 // Cache only this portfolio. Never cache requests to external services or form data.
-const VERSION='dr-portfolio-188-pool-signature-glass-57-' + self.registration.scope;
+const VERSION='dr-portfolio-188-pool-price-first-58-' + self.registration.scope;
 const base=self.registration.scope;
 const planner=new URL('belegungsplan/',base).href;
 const pages=[base,planner];

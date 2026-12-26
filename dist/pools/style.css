@@ -312,3 +312,32 @@ html[data-pool-app=true] .dock a:focus-visible{outline:2px solid currentColor;ou
 @media (min-width:861px),(min-width:568px) and (orientation:landscape){html[data-pool-app=true] .dock{background:var(--rail-mirror);border:0;box-shadow:inset 2px 0 0 var(--dock-sheen),inset -2px 0 7px var(--dock-depth),4px 0 15px var(--dock-depth)}html[data-pool-app=true] .dock::before{inset:4px auto 4px 1px;width:clamp(12px,3vw,24px);height:auto;border-radius:0 12px 12px 0;background:linear-gradient(90deg,var(--dock-sheen),transparent)}}
 @media(prefers-reduced-transparency:reduce){html[data-pool-app=true] .dock{background:var(--water-wash);box-shadow:none}html[data-pool-app=true] .dock::before{display:none}}
 @media(forced-colors:active){html[data-pool-app=true] .dock{background:Canvas;border:1px solid CanvasText;box-shadow:none}html[data-pool-app=true] .dock::before{display:none}html[data-pool-app=true] .dock a{color:CanvasText}html[data-pool-app=true] .dock a[aria-current]{background:Highlight;color:HighlightText;box-shadow:none}html[data-pool-app=true] .dock a[aria-current] svg{color:HighlightText}}
+
+/* v58 price calculator: single canonical amount first, compact form rows,
+   stable 44px native-backed controls. No duplicated price or changed math. */
+#prices>.panel:first-of-type{padding:clamp(10px,3vw,16px)}
+#prices .price-quote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;min-height:54px;padding:8px 11px;margin:0 0 9px;border-radius:15px;background:var(--signature-glass,var(--accent));color:#fff;box-shadow:inset 0 2px var(--signature-line,#abd3e0),0 4px 10px var(--surface-shadow,#17372f18)}
+#prices .price-quote .data-caption{font-size:.72rem;line-height:1.28;color:#fff;margin:0;overflow-wrap:anywhere}
+html #prices .price-quote>.estimate,html[data-pool-app=true] #prices .price-quote>.estimate{display:block;min-width:0;padding:0;margin:0;border:0;border-radius:0;background:none;color:#fff;box-shadow:none;text-align:right;font-size:clamp(1.05rem,5vw,1.65rem);font-weight:780;line-height:1.14;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+html[data-pool-app=true] #prices:not([hidden])>.panel:first-of-type{margin-top:0}
+html[data-pool-app=true] #prices>.panel:first-of-type>h2{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-pool-app=true] #prices .price-quote{position:sticky;top:calc(var(--head) + env(safe-area-inset-top,0px) + 2px);z-index:3}
+#prices .visit-date-control,#prices .price-field{display:grid;grid-template-columns:minmax(68px,.72fr) minmax(0,1.5fr);align-items:center;gap:7px;min-height:44px;margin:0 0 7px;font-size:.88rem;font-weight:650}
+#prices .price-field .pool-choice-button,#prices .visit-date-button{min-height:44px;padding:6px 9px;font-size:.86rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#prices .visit-date-button>span{min-width:0;overflow-wrap:anywhere}#prices .visit-date-button svg{width:18px;height:18px}
+#prices .quantities{gap:7px;margin:8px 0}#prices .quantity{padding:6px 9px;margin:0;gap:0}#prices .quantity>span:first-child{min-height:24px;font-size:.88rem}#prices .quantity output{min-width:28px;min-height:24px;font-size:1rem}#prices .quantity .range-pill,#prices .quantity input[type=range]{height:44px;min-height:44px}
+#prices .quantity .range-scale{font-size:.69rem;line-height:1.12}#prices .check{min-height:44px;margin:2px 0 0;gap:6px;font-size:.82rem}
+html[data-pool-app=true] #prices :is(.price-field,.visit-date-control,.quantity,.check,.price-field>button,.visit-date-button,.quantity input){scroll-margin-top:calc(var(--head) + env(safe-area-inset-top,0px) + 85px)}
+@media (min-width:861px),(min-width:568px) and (orientation:landscape){#prices>.panel:first-of-type{padding:12px}#prices .price-quote{min-height:48px;padding-block:6px}#prices .quantities{margin:6px 0}}
+@media(prefers-reduced-transparency:reduce){html[data-pool-app=true] #prices .price-quote{background:var(--signature-solid);box-shadow:none}}
+@media(forced-colors:active){html #prices .price-quote,html[data-pool-app=true] #prices .price-quote{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}html #prices .price-quote :is(.data-caption,.estimate),html[data-pool-app=true] #prices .price-quote :is(.data-caption,.estimate){color:CanvasText;background:none;box-shadow:none;border:0}}
+
+/* Section title only: a soft halo that dissolves into each canvas, instead of
+   a separate opaque capsule. The actual fixed mast and colored dock stay as-is. */
+html[data-pool-app=true][data-facility=schwak]{--heading-shimmer:#b9e8f3b0}
+html[data-pool-app=true][data-facility=therme]{--heading-shimmer:#fff1cfb0}
+html[data-pool-app=true][data-facility] .screen:not(#home)>h1{padding:7px 5px 5px;margin:0 0 11px;border:0;border-radius:0;box-shadow:none;background:radial-gradient(ellipse at 18% 52%,var(--heading-shimmer),transparent 72%);color:var(--surface-ink);text-shadow:0 1px #ffffff90;letter-spacing:-.035em}
+html[data-pool-app=true][data-facility] .screen:not(#home)>h1::after{height:2px;width:62px;margin-top:3px;background:var(--accent-line);opacity:.73}
+@media (min-width:861px),(min-width:568px) and (orientation:landscape){html[data-pool-app=true][data-facility] .screen:not(#home)>h1{padding-block:3px 4px;margin-bottom:8px}}
+@media(prefers-reduced-transparency:reduce){html[data-pool-app=true][data-facility] .screen:not(#home)>h1{background:none;text-shadow:none}}
+@media(forced-colors:active){html[data-pool-app=true][data-facility] .screen:not(#home)>h1{background:none;color:CanvasText;border:0;text-shadow:none}html[data-pool-app=true][data-facility] .screen:not(#home)>h1::after{background:CanvasText}}
