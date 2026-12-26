@@ -27,7 +27,7 @@ test('Both Salon demos support sample and reset and do not post or launch email'
   assert.match(js,/DEMO · Nicht versenden/);
   assert.doesNotMatch(js,/mailto:|\.submit\(|\bfetch\(/);
  }
- assert.match(read('belegungsplan/index.html'),/DEMO · LOKAL/);
+ assert.match(read('belegungsplan/index.html'),/Beispieldaten · Änderungen bleiben in diesem Browser/);
 });
 test('Admin prototype has a dedicated workspace and no public admin rail',()=>{
  const html=read('pilot.html'), admin=html.split('<main id="pilot-editor"')[1].split('</main>')[0];

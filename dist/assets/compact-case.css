@@ -70,3 +70,40 @@ html[data-compact-case="the-salon"] #leistungen:has(#service-selection:not([hidd
 html[data-compact-case="the-salon"] #leistungen:has(#service-selection[hidden]){grid-template-rows:auto repeat(3,minmax(min-content,1fr))}
 html[data-compact-case="dance4you"] button[data-select-course]{border:1px solid #ffc69b;background:transparent;color:#ffc69b}
 @media(max-width:860px){html[data-compact-case="freshbites"] body #start .hero-media{max-height:520px}html[data-compact-case="dance4you"] body .hero .poster{height:clamp(150px,calc(100dvh - 390px),390px)}}
+
+/* The official DR mark and one genuine native locale picker. Decorative icons
+   are inline vectors, and never intercept the select's 44px touch target. */
+html[data-compact-case] body .dr-case-header .dr-case-return span{display:inline-flex;align-items:center;font:400 1.36rem/1 Georgia,'Times New Roman',serif;letter-spacing:-.05em;gap:.22em}
+html[data-compact-case] body .dr-case-header .dr-case-return i{width:max(1px,.014em);height:.9em;background:currentColor}
+html[data-compact-case] body .dr-case-header .case-language{order:1;grid-column:2;grid-row:1;justify-self:center;position:relative;display:flex;align-items:center;width:82px;min-width:82px;max-width:82px;height:44px;min-height:44px;margin:0;padding:0;color:inherit;flex:none}
+html[data-compact-case] body .dr-case-header .case-language select{appearance:none;-webkit-appearance:none;display:block;width:82px;max-width:82px;min-width:82px;height:44px;min-height:44px;margin:0;padding:0 20px 0 26px;background:none;border:0;border-radius:8px;color:inherit;font:650 16px/1 system-ui,sans-serif;cursor:pointer;text-align:center}
+html[data-compact-case] body .dr-case-header .case-language .case-globe,html[data-compact-case] body .dr-case-header .case-language .case-caret{position:absolute;width:18px;height:18px;pointer-events:none;top:50%;transform:translateY(-50%);flex:none}
+html[data-compact-case] body .dr-case-header .case-language .case-globe{left:5px}html[data-compact-case] body .dr-case-header .case-language .case-caret{right:4px;width:13px;height:13px}
+html[data-compact-case] body .dr-case-header .case-language select:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+html[data-compact-case="plan"] body .dr-case-header .case-language select,html[data-compact-case="dance4you"] body .dr-case-header .case-language select{color:#fff;color-scheme:dark}
+html[data-compact-case="the-salon"] body .dr-case-header .case-language select,html[data-compact-case="freshbites"] body .dr-case-header .case-language select{color:#302c26;color-scheme:light}
+
+/* Same root wordmark and language color on every case. The dark palettes receive
+   a continuous warm/aqua header ground so the navy mark remains legible. */
+html[data-compact-case] body .dr-case-header>.dr-case-return,html[data-compact-case] body .dr-case-header .case-language,html[data-compact-case] body .dr-case-header .case-language select{color:#17253b!important}
+html[data-compact-case] body .dr-case-header .case-language select{color-scheme:light}
+html[data-compact-case="plan"] body header[data-case-mast]{color:#17253b!important;background:none!important}
+html[data-compact-case="plan"] body header[data-case-mast]::before{background:linear-gradient(112deg,#dfede8,#bbdcd9 70%,#afd1d4)!important;backdrop-filter:none}
+html[data-compact-case="plan"] body .dr-case-header .brand small{color:#35535c}
+html[data-compact-case="dance4you"] body header[data-case-mast]{color:#17253b!important;background:none!important}
+html[data-compact-case="dance4you"] body header[data-case-mast]::before{background:linear-gradient(110deg,#f3e7d8,#ddc3aa 65%,#c9ac95)!important;backdrop-filter:none}
+html[data-compact-case="dance4you"] body .dr-case-header .brand small{color:#3f332d}
+html[data-compact-case="dance4you"] body .dr-case-header .brand .case-brand-name{color:#17253b;white-space:nowrap}
+html[data-compact-case="dance4you"] body .dr-case-header .brand .case-brand-name>span{color:#885333}
+html[data-compact-case] body .dr-case-header .dr-case-brand:has(.case-emblem){display:flex!important;align-items:center;justify-content:flex-end;gap:4px;text-align:right;min-width:0}
+html[data-compact-case] body .dr-case-header .dr-case-brand .case-emblem{display:block;width:24px;height:24px;flex:none;object-fit:contain}
+html[data-compact-case] body .dr-case-header .case-brand-name{display:grid;align-content:center;justify-items:end;line-height:1.04;min-width:0}
+html[data-compact-case="dance4you"] body .dr-case-header .case-brand-name{display:block;font-size:.95rem}
+html[data-compact-case="plan"] body .dr-case-header .brand>div{min-width:0;max-width:100%}
+@media(max-width:375px){
+ html[data-compact-case] body .dr-case-header .dr-case-brand .case-emblem,html[data-compact-case="freshbites"] body .dr-case-header .wordmark img{display:block;width:17px;height:17px}
+ html[data-compact-case] body .dr-case-header .dr-case-brand :is(b,strong){font-size:.72rem;overflow-wrap:normal;word-break:normal}
+ html[data-compact-case] body .dr-case-header .dr-case-brand small{font-size:.51rem;letter-spacing:0}
+ html[data-compact-case="dance4you"] body .dr-case-header .case-brand-name{font-size:.74rem;letter-spacing:-.04em}
+ html[data-compact-case="plan"] body .dr-case-header .brand strong{font-size:.68rem}
+}

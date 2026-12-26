@@ -20,9 +20,10 @@ const legacy=isTherme?{'therme':'home','therme-times':'times','therme-price':'pr
 function routeHash(){const value=location.hash.slice(1);return tabs.includes(value)?value:legacy[value]||'home'}
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&plus(d,0)===d&&d>=dateNow()&&d<=plus(dateNow(),365);
 let day=validDate(read('day',null))?read('day',null):dateNow(),adults=1,reduced=0,duration=1,family=false,tariff='bath',group=1,saved=read('courses',{});if(!saved||Array.isArray(saved)||typeof saved!=='object')saved={};
-let statusTimer,active=null,positions={},currentMode=query.get('view')==='web'?'web':'app';
+let statusTimer,active=null,positions={},currentMode=query.get('view');
 const mobile=matchMedia('(max-width:860px) and (orientation:portrait)');
-const isApp=()=>currentMode==='app'&&mobile.matches;
+const isApp=()=>currentMode==='app'||(currentMode!=='web'&&(document.documentElement.dataset.drMode==='native'||mobile.matches));
+let previousApp=isApp();
 const sourceNote=()=>'<p class="source-note">'+t('Unabhängiges DR-Designkonzept · Datenstand 25.12.2026. Zeiten und Preise unverbindlich.','Independent DR design concept · source date 25 Dec 2026. Times and prices are indicative.','Независимый дизайн-концепт DR · данные на 25.12.2026. Время и цены ориентировочные.')+'</p>';
 const ext=(url,label)=>'<a class="action external" href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(label)+' <span aria-hidden="true">↗</span></a>',link=(hash,label)=>'<a class="action" href="#'+hash+'">'+html(label)+'</a>',panel=(heading,inside)=>'<section class="panel"><h2>'+html(heading)+'</h2>'+inside+'</section>';
 const special={'2026-12-14':[9,17],'2026-12-24':[9,14],'2026-12-25':[0,0],'2026-12-26':[10,18],'2026-12-31':[9,14],'2027-01-01':[10,18]};
@@ -74,9 +75,9 @@ const renders={home:renderHome,times:renderTimes,prices:renderPrices,courses:ren
 function setNav(){nav.innerHTML=tabs.map(k=>'<a href="#'+k+'"'+(active===k?' aria-current="location"':'')+'>'+icon(k)+'<span>'+t(...keys[k])+'</span></a>').join('')}
 function drawPanel(k){const node=document.getElementById(k);node.innerHTML='<h1 tabindex="-1">'+t(...names[k])+'</h1>'+renders[k]()}
 function chooseLanguage(next){if(!supported.includes(next)||next===language)return false;language=next;save('lang',language);const u=new URL(location.href);u.searchParams.set('lang',language);history.replaceState(null,'',u);draw();return true}
-const headerLanguage=document.querySelector('#pool-language');
+const headerLanguage=document.querySelector('#pool-language'),headerLanguageWrap=document.querySelector('#pool-language-wrap'),headerLanguageCode=document.querySelector('#pool-language-code');
 headerLanguage?.addEventListener('change',()=>chooseLanguage(headerLanguage.value));
-function syncHeader(){document.documentElement.dataset.poolApp=isApp()?'true':'false';if(headerLanguage){headerLanguage.hidden=!isApp();headerLanguage.value=language;headerLanguage.setAttribute('aria-label',t('Sprache auswählen','Choose language','Выбрать язык'))}}
+function syncHeader(){document.documentElement.dataset.poolApp=isApp()?'true':'false';const name=document.querySelector('#profile-title');if(isApp())name?.setAttribute('aria-hidden','true');else name?.removeAttribute('aria-hidden');if(headerLanguageWrap)headerLanguageWrap.hidden=!isApp();if(headerLanguageCode)headerLanguageCode.textContent=language.toUpperCase();if(headerLanguage){headerLanguage.hidden=!isApp();headerLanguage.value=language;headerLanguage.setAttribute('aria-label',t('Sprache auswählen','Choose language','Выбрать язык'))}}
 function draw(){document.documentElement.lang=language;document.querySelector('#profile-title').textContent=c.title;nav.setAttribute('aria-label',t('Navigation','Navigation','Навигация'));document.title=c.title+' · DR';const exit=document.querySelector('.return');if(exit){exit.href='/?lang='+language+'#'+(isTherme?'therme':'schwak')+'Project';exit.setAttribute('aria-label',t('Zurück zu DR','Back to DR','Назад к DR'))}tabs.forEach(drawPanel);setNav();sync()}
 function sync(){syncHeader();tabs.forEach(k=>document.getElementById(k).hidden=isApp()&&k!==active);for(const a of nav.querySelectorAll('a'))a.hash==='#'+active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')}
 function go(k,reason){if(!tabs.includes(k))k='home';if(k===active&&reason==='navigate')return;const old=active;if(old)positions[old]=document.scrollingElement.scrollTop;active=k;sync();if(isApp()){if(reason!=='restore'){const top=positions[k]||0;window.scrollTo({top,behavior:'instant'});if(reason==='history'&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(active===k&&isApp()&&document.scrollingElement.scrollTop!==top)window.scrollTo({top,behavior:'instant'})})}}else if(reason!=='restore'){document.getElementById(k).scrollIntoView({block:'start',behavior:'instant'})}}
@@ -90,6 +91,6 @@ document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="#"]')
 addEventListener('hashchange',()=>{const k=routeHash();if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);go(k,'history')});
 let observedDay=dateNow();function refreshCalendar(){const today=dateNow();if(today===observedDay)return;observedDay=today;if(!validDate(day)){day=today;save('day',day)}drawPanel('home');drawPanel('times');drawPanel('prices');drawPanel('settings');if(!isTherme)drawPanel('courses');sync()}
 addEventListener('pageshow',ev=>{if(ev.persisted){active=routeHash();sync()}refreshCalendar()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCalendar()});
-mobile.addEventListener('change',()=>{drawPanel('home');drawPanel('settings');sync();if(!isApp())document.getElementById(active).scrollIntoView({block:'start',behavior:'instant'})});
+mobile.addEventListener('change',()=>{const next=isApp();if(next!==previousApp){previousApp=next;drawPanel('home');drawPanel('settings');sync();if(!next)document.getElementById(active).scrollIntoView({block:'start',behavior:'instant'})}});
 if(document.documentElement.dataset.drMode!=='native'&&'serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();

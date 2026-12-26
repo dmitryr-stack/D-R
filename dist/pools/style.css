@@ -35,3 +35,38 @@ html[data-pool-app=true] main{padding-block-end:calc(65px + env(safe-area-inset-
    Growing panels retain normal minimum content height; long forms scroll. */
 html[data-pool-app=true] #home:not([hidden])>.panel{flex:1 0 auto;display:grid;align-content:space-evenly;gap:8px}
 html[data-pool-app=true] #home:not([hidden])>.panel>.actions{margin-block:4px}
+
+/* Explicit app mode is independent of viewport orientation. Wide and landscape
+   use one scrollable side dock; the document remains the content scroll surface. */
+@media (min-width:861px), (min-width:568px) and (orientation:landscape){
+ html[data-pool-app=true]{--rail:calc(clamp(120px,20vw,184px) + env(safe-area-inset-left,0px));scroll-padding-bottom:env(safe-area-inset-bottom,0px)}
+ html[data-pool-app=true] body{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-content:start;min-height:100dvh}
+ html[data-pool-app=true] .mast{grid-column:2;grid-row:1;align-self:start;padding-inline:12px max(12px,env(safe-area-inset-right,0px));min-width:0}
+ html[data-pool-app=true] .mast-inner{min-height:44px}
+ html[data-pool-app=true] main{grid-column:2;grid-row:2;min-width:0;width:min(840px,100%);margin-inline:auto;padding-inline:14px max(14px,env(safe-area-inset-right,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ html[data-pool-app=true] .dock{grid-column:1;grid-row:1/span 2;position:sticky;top:0;bottom:auto;left:auto;right:auto;align-self:start;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;border:0;border-right:1px solid var(--line);border-radius:0;background:linear-gradient(150deg,var(--pale),color-mix(in srgb,var(--paper) 85%,var(--pale)))}
+ html[data-pool-app=true] .dock a{flex:0 0 auto;min-height:44px;min-width:0;display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;justify-content:start;gap:7px;padding:5px 7px;text-align:left;font-size:.82rem;white-space:normal;overflow-wrap:anywhere;border-radius:10px}
+ html[data-pool-app=true] .dock a[aria-current]{background:var(--paper)}
+ html[data-pool-app=true] .dock a[aria-current] svg{box-shadow:none;background:transparent}
+ html[data-pool-app=true] #status{inset:auto max(14px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(var(--rail) + 12px)}
+ html[data-pool-app=true] #home:not([hidden])>.panel{flex:0 0 auto;align-content:start}
+ html[data-pool-app=true] .screen>.source-note:last-child{margin-top:16px!important;padding-top:0}
+}
+
+/* Match DR's root wordmark and language presentation, with a real native select. */
+.return .dr-letters{display:inline-flex;align-items:center;gap:.22em;font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1;letter-spacing:-.05em;white-space:nowrap}
+.return .dr-letters i{display:block;width:max(1px,.014em);height:1.04em;background:currentColor;flex:none}
+html[data-pool-app=true] .return .dr-letters{font-size:1.15rem}
+html[data-pool-app=true] .pool-language-wrap{position:relative;grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:76px;padding:4px 5px;color:var(--ink);font-size:.875rem;font-weight:650;cursor:pointer}
+.pool-language-wrap svg{width:18px;height:18px;flex:none;pointer-events:none}
+.pool-language-wrap #pool-language-code{pointer-events:none}
+html[data-pool-app=true] .pool-language-wrap .pool-language{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:44px;max-width:none;padding:0;cursor:pointer}
+.pool-language-wrap:focus-within{outline:3px solid #2878c2;outline-offset:2px;border-radius:8px}
+
+/* Use existing operator logo assets for the app identity, not a second text lockup. */
+.pool-logo{display:none}
+html[data-pool-app=true] .brand{position:relative;display:flex;justify-content:flex-end;align-items:center;min-height:44px}
+html[data-pool-app=true] .pool-logo{display:block;width:auto;height:auto;max-height:38px;max-width:min(100%,96px);object-fit:contain;object-position:right center}
+html[data-pool-app=true] #profile-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-pool-app=true] .return,html[data-pool-app=true] .pool-language-wrap{color:#17253b}
+html[data-pool-app=true] .return .dr-letters{font-size:21.76px;font-family:Georgia,'Times New Roman',serif}

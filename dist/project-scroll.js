@@ -1,5 +1,5 @@
 'use strict';
-// Phone apps display one task screen; desktop and no-JS remain a continuous document.
+// Explicit app routes display one task screen at every orientation; web remains continuous.
 (()=>{
  const nav=document.querySelector('[data-project-tabs]');
  if(!nav)return;
@@ -9,7 +9,9 @@
  let active,frame=0;
  const homeNodes=typeof document.querySelectorAll==='function'?[...document.querySelectorAll('[data-mobile-home]')]:[];
  const phone=homeNodes.length&&typeof matchMedia==='function'?matchMedia('(max-width:860px) and (orientation:portrait)'):null;
- const mobile=()=>!!phone?.matches;
+ const explicitApp=!!document.documentElement?.dataset?.compactCase;
+ const sideLayout=explicitApp&&typeof matchMedia==='function'?matchMedia('(orientation: landscape) and (min-width:568px), (min-width:861px)'):null;
+ const mobile=()=>explicitApp||!!phone?.matches;
  function paint(next){
   active=next;
   if(homeLink){if(!next)homeLink.setAttribute('aria-current','location');else homeLink.removeAttribute('aria-current');}
@@ -35,7 +37,9 @@
  // Shared task-screen lifecycle. Scroll is local to this document/history entry;
  // filters, forms and business records stay owned by the individual case.
  let initialized=false,entryKey=null,sequence=0;
- const positions=new Map(),entryField='drTaskEntry';
+ const positions=new Map(),orientationPositions=new Map(),entryField='drTaskEntry';
+ let layout=sideLayout?.matches?'side':'bottom';
+ const orientationKey=(key,mode=layout)=>key+'|'+mode;
  const freshKey=()=>Date.now().toString(36)+'-'+(++sequence);
  const scrollTop=()=>document.scrollingElement?.scrollTop||0;
  function currentEntry(){
@@ -47,12 +51,15 @@
   return {key,created:true};
  }
  function remember(){
-  if(mobile()&&entryKey!==null)positions.set(entryKey,scrollTop());
+  if(mobile()&&entryKey!==null){
+   const top=scrollTop();positions.set(entryKey,top);
+   if(sideLayout&&(sideLayout.matches?'side':'bottom')===layout)orientationPositions.set(orientationKey(entryKey),top);
+  }
  }
  function transitionPosition(reason,created,key){
   if(reason==='route'||reason==='viewport')return 0;
   if(reason==='initial')return created?0:null;
-  if(reason==='history')return positions.get(key)??null;
+  if(reason==='history')return orientationPositions.get(orientationKey(key))??positions.get(key)??null;
   // Browser page restoration owns its scroll; never reset an active screen.
   return null;
  }
@@ -86,7 +93,15 @@
   return true;
  }
  if(phone){
+  if(sideLayout)sideLayout.addEventListener('change',()=>{
+   const next=sideLayout.matches?'side':'bottom';if(next===layout)return;
+   const key=entryKey,prior=orientationPositions.get(orientationKey(key))??positions.get(key)??scrollTop();
+   layout=next;const target=orientationPositions.get(orientationKey(key))??prior;
+   requestAnimationFrame(()=>{if(entryKey===key&&layout===next){window.scrollTo({top:target,behavior:'instant'});remember();}});
+  });
   phone.addEventListener('change',()=>{
+   if(explicitApp)return; // CSS changes the dock, not the current screen or its data.
+
    // A layout transition preserves the route, but begins inside the new screen.
    initialized=false;
    if(showMobile('viewport'))return;

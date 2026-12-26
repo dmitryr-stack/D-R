@@ -1,4 +1,9 @@
 const $=id=>document.getElementById(id);
+// Resolve the requested surface once. A rotate must never demote an app to a website.
+const planView=new URLSearchParams(location.search).get('view');
+const installedPlan=window.navigator?.standalone===true||window.matchMedia?.('(display-mode: standalone), (display-mode: window-controls-overlay)').matches===true;
+const planApp=planView==='app'||(planView!=='web'&&(installedPlan||window.matchMedia?.('(max-width:650px), (pointer:coarse)').matches===true));
+if(planApp)document.documentElement.dataset.planApp='true';
 const initial=Plan.berlin(), monday=Plan.plus(initial.date,-initial.day);
 let batchEntries=[];let section="school",pool="demo",week=monday,pickerYear=0,dayDate=null,selectedHour=null,editing=null,cancelTarget=null,toastTimer,quickTarget=null,returnToDay=false,editReturnDay=false,cancelReturn=false,gesturePending=false,flashId='',flashUntil=0,store=Plan.readStore();
 const poolNames={demo:tr("Sportbecken 2"),kurs:tr("Kursbecken"),club:tr("Sportvereine"),live:"Früherer Echtzeit-Test"};
@@ -144,8 +149,20 @@ $('today').addEventListener('click',()=>{pickerYear=isoYear(week);drawWeekPicker
 $('yearPrev').addEventListener('click',()=>{if(pickerYear>1900){pickerYear--;drawWeekPicker();}});$('yearNext').addEventListener('click',()=>{if(pickerYear<2100){pickerYear++;drawWeekPicker();}});$('closeWeek').addEventListener('click',closeWeek);$('currentWeek').addEventListener('click',()=>{week=weekOf(Plan.berlin().date);closeWeek();drawWeek();});
 const tabPositions=new Map();
 const tabKey=()=>week+':'+(section==='club'?'club':pool);
-function rememberTab(){tabPositions.set(tabKey(),document.scrollingElement?.scrollTop||0);}
-function enterTab(){window.scrollTo({top:tabPositions.get(tabKey())||0,behavior:'instant'});}
+let planWideLayout=null;
+const positionKey=()=>tabKey()+(planWideLayout===null?'':planWideLayout?':wide':':portrait');
+function rememberTab(){tabPositions.set(positionKey(),document.scrollingElement?.scrollTop||0);}
+function enterTab(){window.scrollTo({top:tabPositions.get(positionKey())||0,behavior:'instant'});}
+function trackPlanLayout(){
+ const media=window.matchMedia('(min-width:568px) and (orientation:landscape), (min-width:861px)');
+ planWideLayout=media.matches;rememberTab();
+ window.addEventListener('scroll',()=>{if(media.matches===planWideLayout)rememberTab();},{passive:true});
+ media.addEventListener('change',()=>{
+  const previous=tabPositions.get(positionKey())??(document.scrollingElement?.scrollTop||0);
+  planWideLayout=media.matches;const destination=positionKey(),top=tabPositions.get(destination)??previous;
+  requestAnimationFrame(()=>{if(positionKey()!==destination)return;window.scrollTo({top,behavior:'instant'});});
+ });
+}
 function switchSection(value){section=value;document.body.classList.toggle('sport',section==='club');$('clubTab').setAttribute('aria-pressed',String(section==='club'));$('pageTitle').textContent=section==='club'?tr('Sportvereine'):tr('Schulschwimmen');$('calendar').setAttribute('aria-label',(section==='club'?tr('Sportvereine'):poolNames[pool])+tr(' von Montag bis Freitag'));$('daySubtitle').textContent=section==='club'?tr('VEREINSPLAN · 14–20 UHR'):poolNames[pool].toUpperCase()+tr(' · 08–15 UHR');document.body.classList.toggle('course-pool',section==='school'&&pool==='kurs');$('sport2Pool').setAttribute('aria-pressed',String(section==='school'&&pool==='demo'));$('coursePool').setAttribute('aria-pressed',String(section==='school'&&pool==='kurs'));$('editWholeDay').hidden=false;drawWeek();}
 $('sport2Pool').addEventListener('click',()=>{if(section==='school'&&pool==='demo')return;rememberTab();pool='demo';flashId='';switchSection('school');enterTab()});$('coursePool').addEventListener('click',()=>{if(section==='school'&&pool==='kurs')return;rememberTab();pool='kurs';flashId='';switchSection('school');enterTab()});
 $('clubTab').addEventListener('click',()=>{if(section!=='club'){rememberTab();switchSection('club');enterTab()}})
@@ -158,7 +175,7 @@ if(planLanguage){
  planLanguage.value=locale;planLanguage.hidden=false;planLanguage.setAttribute('aria-label',({de:'Sprache',en:'Language',ru:'Язык'})[locale]);
  planLanguage.addEventListener('change',()=>{if(!['de','en','ru'].includes(planLanguage.value))return;const u=new URL(location.href);u.searchParams.set('lang',planLanguage.value);u.searchParams.set('week',week);u.searchParams.set('pool',selectedKey());u.hash='';location.assign(u.href);});
 }
-switchSection(section);let lastClock=Plan.berlin(),clockTimer;
+switchSection(section);if(planApp&&window.matchMedia)trackPlanLayout();let lastClock=Plan.berlin(),clockTimer;
 function updateClock(){
  const now=Plan.berlin();
  if(now.date!==lastClock.date){

@@ -527,3 +527,14 @@ test('Workflow centers only the overview group and preserves order/customer inde
  assert.match(overview,/\.overview-group\{margin-block:auto;width:100%;flex:0 0 auto\}/);
  for(const v of ['orders','clients'])assert.doesNotMatch(await get(v),/<div class="overview-group">/);db.close();
 });
+
+test('Workflow wide and landscape shell reuses one accessible navigation without changing owner destinations',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ const page=await (await send(env,crm+'?view=clients',{cookie})).text();
+ assert.match(page,/@media \(orientation:landscape\) and \(min-width:568px\),\(min-width:821px\)/);
+ assert.match(page,/--workflow-side:clamp\(136px,24vw,230px\)/);
+ assert.match(page,/\.tabs\{position:fixed;inset:0 auto 0 0;[^}]*overflow-y:auto/);
+ assert.equal((page.match(/<nav class="tabs" aria-label="Workflow">/g)||[]).length,1);
+ assert.match(page,/<a href="\/admin\/flowdesk\?view=clients" aria-current="page">Kunden<\/a>/);
+ assert.match(page,/id="clientSearch"/);assert.doesNotMatch(page,/data-quick-status/);db.close();
+});

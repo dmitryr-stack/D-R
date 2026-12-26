@@ -5,11 +5,11 @@ const vm=require('node:vm');
 const path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8');
 
-test('Desktop/no-JS sections stay visible, and desktop navigation reflects vertical scroll',()=>{
+test('Web/no-JS sections stay visible, and web navigation reflects vertical scroll',()=>{
  for(const page of ['the-salon/app/index.html','freshbites/app/index.html']){
   const html=read(page);
   assert.match(html,/data-project-tabs/);
-  assert.match(html,/\/project-scroll\.js\?v=9/);
+  assert.match(html,/\/project-scroll\.js\?v=10/);
   assert.equal((html.match(/<section[^>]*data-screen/g)||[]).length,4);
   assert.doesNotMatch(html,/<section[^>]*data-screen[^>]*\bhidden\b/);
  }
@@ -126,4 +126,19 @@ test('Native Home is an explicit current destination, active reselect keeps the 
  assert.equal(home.hidden,false);assert.equal(panel.hidden,true);assert.equal(homeLink['aria-current'],'location');root.scrollTop=122;click(homeLink);assert.equal(pushes,0);assert.equal(root.scrollTop,122);
  click(task);assert.equal(pushes,1);assert.equal(task['aria-current'],'location');assert.equal(home.hidden,true);assert.equal(panel.hidden,false);assert.equal(homeLink['aria-current'],undefined);
  click(homeLink);assert.equal(pushes,2);assert.equal(home.hidden,false);assert.equal(panel.hidden,true);assert.equal(homeLink['aria-current'],'location');
+});
+
+test('Explicit app keeps one task across rotations, with per-orientation scroll and no history changes',()=>{
+ const events={},docEvents={},frames=[];const root={scrollHeight:2400,clientHeight:600,scrollTop:0};const location={hash:'#edit'};let state={},pushes=0;
+ const link=hash=>({hash,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}}),links=[link('#menu'),link('#edit')];
+ const panels={menu:{hidden:false,querySelector(){return null}},edit:{hidden:false,querySelector(){return null}}},home={hidden:false};
+ const phone={matches:true,addEventListener(k,cb){this.change=cb}},side={matches:false,addEventListener(k,cb){this.change=cb}};
+ const nav={querySelectorAll:()=>links,contains:l=>links.includes(l),offsetHeight:64};const history={get state(){return state},replaceState(s){state=s},pushState(s,_title,hash){state=s;location.hash=hash;pushes++}};
+ const document={querySelector:()=>nav,querySelectorAll:()=>[home],getElementById:id=>panels[id],documentElement:{dataset:{compactCase:'freshbites'}},scrollingElement:root,addEventListener:(k,cb)=>docEvents[k]=cb};
+ vm.runInNewContext(read('project-scroll.js'),{document,window:{scrollTo:o=>{root.scrollTop=o.top}},history,location,matchMedia:q=>q.includes('and (orientation:portrait)')?phone:side,getComputedStyle:()=>({scrollPaddingTop:'70px'}),innerHeight:600,addEventListener:(k,cb)=>(events[k]??=[]).push(cb),requestAnimationFrame:cb=>frames.push(cb)});
+ const emit=type=>(events[type]||[]).forEach(fn=>fn());const flush=()=>{while(frames.length)frames.shift()()};
+ assert.equal(panels.edit.hidden,false);assert.equal(panels.menu.hidden,true);assert.equal(home.hidden,true);
+ root.scrollTop=312;emit('scroll');phone.matches=false;side.matches=true;phone.change();side.change();flush();assert.equal(root.scrollTop,312);assert.equal(panels.edit.hidden,false);assert.equal(panels.menu.hidden,true);
+ root.scrollTop=71;emit('scroll');phone.matches=true;side.matches=false;phone.change();side.change();flush();assert.equal(root.scrollTop,312);assert.equal(pushes,0);assert.equal(location.hash,'#edit');
+ phone.matches=false;side.matches=true;phone.change();side.change();flush();assert.equal(root.scrollTop,71);assert.equal(links[1]['aria-current'],'location');assert.equal(pushes,0);
 });
