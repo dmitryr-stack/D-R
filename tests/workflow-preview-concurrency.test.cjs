@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const src=fs.readFileSync(__dirname+'/../owner-preview/flowdesk-demo/app.js','utf8').split('function render(){')[0]+';globalThis.api={loadOrders,transact,get:()=>orders,applyChange}';
+const src=fs.readFileSync(__dirname+'/../owner-preview/flowdesk-demo/app.js','utf8').split('function render(){')[0]+';globalThis.api={loadOrders,transact,get:()=>orders,applyChange,availableStatuses}';
 function fixture({locked=true,raw=null}={}){
  let value=raw,writes=0,tail=Promise.resolve();
  let locks={request(key,fn){assert.equal(key,'dr-flowdesk-preview-orders-v1');const p=tail.then(fn);tail=p.catch(()=>{});return p}};
@@ -33,3 +33,8 @@ test('malformed storage never overwritten and fallback re-reads current data',as
  const f=fixture({locked:false}),a=f.tab(),b=f.tab();
  await a.transact({type:'create',id:'A',row:row('A')});await b.transact({type:'create',id:'B',row:row('B')});assert.equal(f.read().filter(x=>['A','B'].includes(x.id)).length,2);
 });
+
+
+test('all three Workflow statuses remain selectable and reversible from any current active status',async()=>{const statuses=['Neu','In Bearbeitung','Erledigt'];for(const current of statuses)for(const next of statuses){const base={...row('A'),status:current},f=fixture({raw:JSON.stringify([base])}),a=f.tab();assert.deepEqual(Array.from(a.availableStatuses(current)),statuses);const result=await a.transact({type:'status',id:'A',base,status:next});assert.ok(!result.error);assert.equal(a.loadOrders()[0].status,next);}const legacy={...row('L'),status:'Storniert'},f=fixture({raw:JSON.stringify([legacy])}),a=f.tab();assert.deepEqual(Array.from(a.availableStatuses('Storniert')),[...statuses,'Storniert']);assert.ok((await a.transact({type:'status',id:'L',base:legacy,status:'Storniert'})).error);assert.ok(!(await a.transact({type:'status',id:'L',base:legacy,status:'Neu'})).error);});
+
+test('status menu choices must occupy independent grid rows and not inherit legacy outer order grid placement',()=>{const css=fs.readFileSync(__dirname+'/../owner-preview/flowdesk-demo/style.css','utf8'),html=fs.readFileSync(__dirname+'/../owner-preview/flowdesk-demo/index.html','utf8');assert.doesNotMatch(css,/\.order \.pill/);assert.match(css,/\.status-choices>button\.pill\{grid-area:auto;justify-self:stretch;display:flex/);assert.match(css,/\.status-choices\{display:grid;gap:4px/);assert.match(html,/style\.css\?v=67/);});
