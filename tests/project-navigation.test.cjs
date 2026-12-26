@@ -52,13 +52,13 @@ test('Calendar changes week on Monday while preserving a manually selected week 
  ctx.lastClock={date:'2027-01-03',minute:1439};ctx.week='2027-02-01';ctx.updateClock();
  assert.equal(ctx.week,'2027-02-01');
 });
-test('The menu only offers choices with a matching bowl style in both layouts',()=>{
+test('The menu is read-only and the matching bowl styles stay in the builder in both layouts',()=>{
  for(const page of ['freshbites/index.html','freshbites/app/index.html']){
   const html=read(page);
   const styles=[...html.matchAll(/name="protein" value="([^"]+)"/g)].map(m=>m[1]);
   assert.deepEqual(styles,['Veggy','Chicken','Pulled Beef','Mix Your Bowl']);
   assert.equal((html.match(/data-menu-group=/g)||[]).length,7);
   assert.ok(html.includes('id="extra-count"'));assert.ok(html.includes('id="menu-addons"'));
-  assert.match(read('freshbites/fresh.js'),/if\(item.protein\)connectBowl\(card,item.protein,item.name\)/);
+  assert.doesNotMatch(read('freshbites/fresh.js'),/connectBowl|data-choose-style|menu-selection/);assert.doesNotMatch(html,/id="menu-selection"/);
  }
 });

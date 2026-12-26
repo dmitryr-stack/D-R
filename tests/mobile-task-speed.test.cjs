@@ -4,9 +4,9 @@ test('Planner explicit pool switch restores its week-specific position without a
  const calls=[];const box={window:{scrollTo:o=>calls.push(o)},document:{scrollingElement:{scrollTop:230}},week:'2027-01-04',section:'school',pool:'demo'};vm.runInNewContext(str,box);box.enterTab();assert.equal(calls[0].top,0);assert.equal(calls[0].behavior,'instant');box.rememberTab();box.pool='kurs';box.enterTab();assert.equal(calls.at(-1).top,0);box.pool='demo';box.enterTab();assert.equal(calls.at(-1).top,230);box.week='2027-01-11';box.enterTab();assert.equal(calls.at(-1).top,0);assert.match(source,/switchSection\('club'\);enterTab\(\)/);
  assert.match(read('belegungsplan/style.css'),/#weekDialog\{max-height:calc\(100dvh[^}]+overflow-y:auto/);
 });
-test('Gallery direct task links remain instant; Fresh selection stays on the menu without query drift',()=>{
+test('Gallery direct task links remain instant; Fresh menu stays read-only without query drift',()=>{
  assert.match(read('portfolio.js'),/target\.scrollIntoView\(\{block:'start',behavior:'instant'\}\)/);
- assert.doesNotMatch(read('freshbites/fresh.js'),/new CustomEvent\('dr:navigate'/);assert.match(read('freshbites/fresh.js'),/option.checked=true;\s*option.dispatchEvent/);
+ assert.doesNotMatch(read('freshbites/fresh.js'),/new CustomEvent\('dr:navigate'/);assert.doesNotMatch(read('freshbites/fresh.js'),/connectBowl|data-choose-style|menu-selection/);assert.match(read('freshbites/fresh.js'),/form.addEventListener\('input'/);
  assert.match(read('assets/studio.css'),/#bar #langpop\{max-height:max\(44px,calc\(100dvh[^}]+overflow-y:auto/);
  for(const [file,home] of [['the-salon/app/index.html','id="start" data-mobile-home'],['freshbites/app/index.html','id="start" data-mobile-home'],['dance4you/app/index.html','section data-mobile-home']])assert.ok(read(file).includes(home));
 });

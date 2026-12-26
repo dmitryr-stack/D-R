@@ -10,8 +10,7 @@ test('Three visitor apps expose root-tab destinations only in the dock; web reta
 });
 test('Contextual actions preserve local selection without app navigation, and keep web paths',()=>{
  const fresh=read('freshbites/fresh.js'),salon=read('the-salon/app/app.js'),dance=read('dance4you/dance.js');
- const connect=fresh.slice(fresh.indexOf('function connectBowl'),fresh.indexOf('for(const item of menuItems)'));assert.match(connect,/option.dispatchEvent\(new Event\('input',\{bubbles:true\}\)\)/);assert.doesNotMatch(connect,/scrollIntoView|location\.hash|\.focus\(/);
- assert.match(fresh,/menu-selection/);assert.match(fresh,/aria-pressed',String\(active\)/);
+ assert.doesNotMatch(fresh,/connectBowl|data-choose-style|menu-selection/);assert.match(fresh,/form.addEventListener\('input'/);
  assert.match(salon,/service.value=a.dataset.price;setPriceQuestion\(true\)/);assert.match(salon,/service-selection/);
  assert.match(dance,/el\(independentApp\?'button':'a'/);assert.match(dance,/else link.href='#probe'/);assert.match(dance,/course.value=c.id;resetDraft\(\)/);assert.match(dance,/course-selection/);
 });

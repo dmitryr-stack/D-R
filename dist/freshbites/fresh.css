@@ -99,7 +99,6 @@ html body{background:linear-gradient(153deg,#fffaf0,#edf2e4)}
 .menu-grid .menu-top{width:100%}
 .menu-grid .menu-card :is(h3,p){overflow-wrap:anywhere;hyphens:auto}
 .menu-grid .menu-card p{margin-bottom:8px}
-.menu-grid .choose-bowl{margin-top:auto;min-height:44px;padding:8px 15px;border:0;border-radius:22px;background:#224d37;color:#fffef0;font-size:.9rem;font-weight:720;cursor:pointer}
 .menu-grid .choose-bowl:hover{background:#356e47}
 #extra-count{display:inline-block;padding:3px 8px;border-radius:16px;background:#e8edd3;color:#294a2b;letter-spacing:0;font:650 .83rem/1.35 system-ui}
 #extra-count.at-limit{color:#fffef0;background:#31543e}
@@ -168,7 +167,6 @@ html body .dr-case-header-fresh .button .short-app-text,.short-app-text{display:
 .build-group summary::-webkit-details-marker{display:none}.build-group summary:after{content:"⌄"}.build-group[open] summary:after{content:"⌃"}
 .build-group fieldset{margin:0;padding:4px 0;border:0!important}.build-group .dressing{display:block;margin:4px 0}
 
-@media(max-width:900px){html.fresh-task body .menu-card:has(.menu-price){grid-template-rows:auto auto}html.fresh-task body .menu-card:has(.menu-price) .menu-price{grid-column:1;grid-row:2}html.fresh-task body .menu-card:has(.menu-price) .choose-bowl{grid-column:2;grid-row:1/3}html.fresh-task body .menu-card:has(.menu-price):not(:has(.choose-bowl)) h3{grid-column:1!important;grid-row:1}html.fresh-task body .menu-card:has(.menu-price):not(:has(.choose-bowl)) .menu-price{grid-column:2;grid-row:1}}
 
 /* Top bowl steps use the same compact selectable rows as the optional menu.
    Native radios/checkboxes remain real, focusable controls; the whole row toggles. */
@@ -182,3 +180,11 @@ html .builder .build-group fieldset .choices>label>input:focus-visible+span{outl
 html .builder .build-group fieldset .choices>label:has(input:focus-visible){outline:2px solid #285838;outline-offset:1px;border-radius:6px}
 html .builder .build-group fieldset .choices>label:has(input:disabled){opacity:.58;cursor:default}
 html .builder .build-group fieldset .choices>label>strong{font-variant-numeric:tabular-nums;white-space:nowrap;color:#29422d;font-size:.88rem}
+
+/* Karte is read-only. Same left-name/right-price line for every official item
+   in both web and app, independent of the Bowl draft. */
+html.fresh-task body #karte .menu-group .menu-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid #dfe5d6;border-radius:15px;background:#fffdf5;overflow:hidden}
+html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price){display:grid;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid #dfe5d6;border-radius:0;background:#fffdf5;box-shadow:none}
+html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price):last-child{border-bottom:0}
+html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price)>h3{grid-column:1!important;grid-row:1;min-width:0;margin:0;font:700 1rem/1.25 system-ui;letter-spacing:-.01em;overflow-wrap:anywhere;color:#29422d}
+html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price)>.menu-price{grid-column:2;grid-row:1;margin:0;white-space:nowrap;justify-self:end;font:730 1rem/1.25 system-ui;font-variant-numeric:tabular-nums;color:#29422d}

@@ -107,10 +107,6 @@ const freshMessages={
  "phoneBooking":["Feiertags sind Abweichungen möglich. Tischreservierungen laut Café nur telefonisch.","Holiday hours may vary. According to the café, table reservations are by phone only.","В праздники график может меняться. По данным кафе, бронирование столиков только по телефону."],
  "official":["Offizielle Website des Cafés ↗","Official café website ↗","Официальный сайт кафе ↗"],
  "credit":["Designentwurf von D | R.","Design demo by D | R.","Дизайн-демо от D | R."],
- "choose":["Auswählen","Select","Выбрать"],
- "chosen":["Ausgewählt","Selected","Выбрано"],
- "menuChoice":["{name} für deine Bowl ausgewählt.","{name} selected for your bowl.","{name}: выбран вариант боула."],
- "chooseLabel":["{name} auswählen","Select {name}","Выбрать: {name}"],
  "pleaseChoose":["Bitte wählen","Please select","Выбери вариант"],
  "myBowl":["Meine Freshbites-Bowl","My Freshbites bowl","Мой боул Freshbites"],
  "offerPrice":["Preis des Demo-Angebots","Demo offer price","Цена демо-предложения"],
@@ -202,26 +198,11 @@ if(typeof document!=='undefined')(()=>{
  const bowlName=v=>v.protein===specialKey?special?.bowl:v.protein?opt(v.protein):t('pleaseChoose');
  const extraNames=v=>v.extras.map(x=>x===extraKey?special?.extra:opt(x)).filter(Boolean).join(', ')||'—';
  const selected=()=>({base:form.elements.base.value||null,protein:form.elements.protein.value||null,extras:extras.filter(x=>x.checked).map(x=>x.value),dressing:form.elements.dressing.value,addOns:addOns.filter(x=>x.checked).map(x=>x.value)});
- // A menu choice edits the current bowl without discarding the other ingredients.
- function connectBowl(card,style,label){
-  const button=document.createElement('button');
-  button.type='button';button.className='choose-bowl';button.dataset.i18n='choose';button.dataset.chooseStyle=style;button.textContent=t('choose');
-  button.setAttribute('aria-label',t('chooseLabel',{name:style===specialKey?label:opt(style)}));
-  button.addEventListener('click',()=>{
-   const option=all('input[name=protein]').find(input=>input.value===style);
-   if(!option||option.disabled)return;
-   option.checked=true;
-   option.dispatchEvent(new Event('input',{bubbles:true}));
-
-  });
-  card.append(button);
- }
  for(const item of menuItems){
   if(item.protein){const option=all('input[name=protein]').find(input=>input.value===item.protein),row=option?.closest('label');if(row){const amount=document.createElement('strong');amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);row.append(amount);}}
   const host=$('[data-menu-group="'+item.group+'"]');if(!host)continue;
   const card=document.createElement('article');card.className='menu-card';card.dataset.category=item.group;
   const title=document.createElement('h3'),amount=document.createElement('strong');title.textContent=item.name;amount.className='menu-price';amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);card.append(title,amount);host.append(card);
-  if(item.protein)connectBowl(card,item.protein,item.name);
  }
  const addonHost=$('#menu-addons');if(addonHost)for(const group of [...new Set(menuAddOns.map(item=>item.group))]){
   const details=document.createElement('details'),heading=document.createElement('summary');heading.dataset.i18n=group;heading.textContent=t(group);details.append(heading);
@@ -250,10 +231,6 @@ if(typeof document!=='undefined')(()=>{
   // A restored special can arrive after the visitor has edited the local draft.
   for(const x of extras.filter(x=>x.checked).slice(3))x.checked=false;
   const v=selected();
-  {
-   for(const button of all('[data-choose-style]')){const active=button.dataset.chooseStyle===v.protein;button.setAttribute('aria-pressed',String(active));button.textContent=t(active?'chosen':'choose');}
-   const selection=$('#menu-selection');if(selection){selection.hidden=!v.protein;selection.textContent=v.protein?t('menuChoice',{name:bowlName(v)}):'';}
-  }
   const counter=$('#extra-count');
   counter.textContent=t('count',{n:v.extras.length});
   counter.classList.toggle('at-limit',v.extras.length>=3);
@@ -362,7 +339,6 @@ if(typeof document!=='undefined')(()=>{
     host.append(wrapper);
     return input;
    };
-   connectBowl(card,specialKey,data.bowl);
    const protein=choice('radio','protein',specialKey,data.bowl,$('[name=protein]').closest('.choices'));
    specialExtra=choice('checkbox','extras',extraKey,data.extra+' (+'+euro.format(data.extraPrice)+')',$('#extras'));
    extras.push(specialExtra);localizeOffer();
@@ -406,7 +382,6 @@ if(typeof document!=='undefined')(()=>{
   try{sessionStorage.setItem(galleryLanguage,lang)}catch{}
   try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(history.state,'',u.href);}catch{}
   applyStatic();localizeShared();localizeOffer();for(const n of all('[data-menu-cents]'))n.textContent=euro.format(Number(n.dataset.menuCents)/100);
-  for(const btn of all('[data-choose-style]'))btn.setAttribute('aria-label',t('chooseLabel',{name:btn.dataset.chooseStyle===specialKey?special?.bowl:opt(btn.dataset.chooseStyle)}));
   if(statusKey)say(statusKey);
   clearCopy();render();
   if(typeof CustomEvent!=='undefined')document.dispatchEvent(new CustomEvent('dr:language',{detail:{language:lang}}));

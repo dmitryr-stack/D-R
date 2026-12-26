@@ -104,7 +104,7 @@ test('Special extra does not duplicate a generic extra; a live rename requires a
 test('Web and app consistently disclose demo-only pricing and pin assets to the cache revision',()=>{
  for(const page of ['index.html','app/index.html']){
   const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
-  for(const a of ['fresh.css?v=19','fresh.js?v=20']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
+  for(const a of ['fresh.css?v=20','fresh.js?v=21']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
   assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
   assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/26\.12\.2026/);assert.match(html,/mylightspeed\.app\/IGHWGYIR\/C-ordering\/menu/);
  }
@@ -160,3 +160,6 @@ test('Verified menu catalog has 34 unique positions and exact published cents; o
 
 
 test('all four upper bowl sections use single compact native rows, preserve checked defaults and verified bowl prices',()=>{for(const entry of ['index.html','app/index.html']){const html=fs.readFileSync(path.join(__dirname,'../dist/freshbites',entry),'utf8');for(const [name,type,num] of [['base','radio',3],['protein','radio',4],['extras','checkbox',4],['dressing','radio',3]]){const matches=html.match(new RegExp('<input type="'+type+'" name="'+name+'"','g'));assert.equal(matches.length,num);}assert.doesNotMatch(html,/<select name="dressing"/);assert.match(html,/name="dressing" value="Zitronen-Tahini" checked required/);}const css=fs.readFileSync(path.join(__dirname,'../dist/freshbites/fresh.css'),'utf8'),js=fs.readFileSync(path.join(__dirname,'../dist/freshbites/fresh.js'),'utf8');assert.match(css,/build-group fieldset \.choices\{display:grid;grid-template-columns:minmax\(0,1fr\)/);assert.match(css,/choices>label>input\{appearance:auto;position:static;inset:auto;opacity:1/);assert.match(css,/choices>label\{[^}]*min-height:44px/);assert.match(css,/label:has\(input:focus-visible\)/);assert.match(js,/if\(item.protein\).*amount.dataset.menuCents=item.cents/);});
+
+
+test('all 34 official Karte entries are read-only name/price rows, and changing Bowl has no menu selection state',()=>{const app=run(null);assert.equal(app.cards.length,34);for(const card of app.cards){assert.deepEqual(card.children.map(n=>n.tag),['h3','strong']);assert.equal(Object.keys(card.events).length,0);assert.equal(card.children[1].dataset.menuCents>0,true);}assert.equal(app.form.elements.protein.value,'Veggy');app.choose('protein','Chicken');assert.equal(app.form.elements.protein.value,'Chicken');for(const card of app.cards)assert.deepEqual(card.children.map(n=>n.tag),['h3','strong']);app.update(live);assert.equal(app.cards.find(c=>c.dataset.drPilotBowl!==undefined).children.some(n=>n.tag==='button'),false);const css=fs.readFileSync(path.join(root,'fresh.css'),'utf8');assert.match(css,/#karte \.menu-grid \.menu-card:has\(\.menu-price\)\{display:grid;grid-template-columns:minmax\(0,1fr\) max-content;grid-template-rows:auto/);});
