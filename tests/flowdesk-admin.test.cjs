@@ -100,21 +100,21 @@ test('Logout invalidates CRM and the static/native source contains no private na
  for(const file of ['index.html','pilot.html','assets/pilot-demo-login.js'])assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'../dist',file),'utf8'),/\/admin\/flowdesk/);
  db.close();
 });
-test('Mobile UI focuses only on explicit fields and supports local search plus status filter',async()=>{
+test('Mobile UI focuses only on explicit fields and supports local search across statuses',async()=>{
  const {env,db}=setup();const cookie=await getCookie(env);
  const response=await send(env,crm+'/ui.js',{cookie});assert.equal(response.status,200);
  const script=await response.text();
- const hooks={},search={value:'',addEventListener:(event,fn)=>hooks[event]=fn},filter={value:'',addEventListener:(event,fn)=>hooks[event]=fn},client={value:'Meyer'},clientChip={},searchChip={},searchLabel={};
+ const hooks={},search={value:'',addEventListener:(event,fn)=>hooks[event]=fn},client={value:'Meyer'},clientChip={},searchChip={},searchLabel={};
  const clearClient={addEventListener:(event,fn)=>hooks.clearClient=fn},clearSearch={addEventListener:(event,fn)=>hooks.clearSearch=fn};
  const list=[{dataset:{status:'new',id:'1'},querySelector:s=>({textContent:s==='h3'?'Design':'Meyer'}),hidden:false},{dataset:{status:'done',id:'2'},querySelector:s=>({textContent:s==='h3'?'Plan':'Nord'}),hidden:false},{dataset:{status:'cancelled',id:'3'},querySelector:s=>({textContent:s==='h3'?'Historic':'Meyer AA'}),hidden:false}],count={},empty={};
  let blurred=0;
- const document={querySelector:s=>({'#search':search,'#filter':filter,'#count':count,'#empty':empty,'#clientFilter':client,'#clientChip':clientChip,'#searchChip':searchChip,'#searchLabel':searchLabel,'#clearClient':clearClient,'#clearSearch':clearSearch})[s],querySelectorAll:()=>list,addEventListener:(event,fn)=>hooks[event]=fn,activeElement:{matches:()=>true,blur(){blurred++}}};
+ const document={querySelector:s=>({'#search':search,'#count':count,'#empty':empty,'#clientFilter':client,'#clientChip':clientChip,'#searchChip':searchChip,'#searchLabel':searchLabel,'#clearClient':clearClient,'#clearSearch':clearSearch})[s],querySelectorAll:()=>list,addEventListener:(event,fn)=>hooks[event]=fn,activeElement:{matches:()=>true,blur(){blurred++}}};
  vm.runInNewContext(script,{document,URLSearchParams});
  hooks.pointerdown({target:{closest:()=>true}});assert.equal(blurred,0);
  hooks.pointerdown({target:{closest:()=>null}});assert.equal(blurred,1);
  search.value='design';hooks.input();assert.equal(list[0].hidden,false);assert.equal(list[1].hidden,true);assert.equal(list[2].hidden,true);assert.match(count.textContent,/1 von 3/);assert.equal(clientChip.hidden,false);assert.equal(searchChip.hidden,false);
- filter.value='done';hooks.change();assert.equal(list[0].hidden,true);assert.equal(empty.hidden,false);
- filter.value='';hooks.change();assert.equal(list[0].hidden,false);assert.equal(list[2].hidden,true);assert.equal(client.value,'Meyer');assert.equal(search.value,'design');
+ search.value='unmatched';hooks.input();assert.equal(list[0].hidden,true);assert.equal(empty.hidden,false);
+ search.value='design';hooks.input();assert.equal(list[0].hidden,false);assert.equal(list[2].hidden,true);assert.equal(client.value,'Meyer');assert.equal(search.value,'design');
  hooks.clearClient({preventDefault(){}});assert.equal(client.value,'');assert.equal(search.value,'design');assert.equal(clientChip.hidden,true);assert.equal(list[2].hidden,true);
  hooks.clearSearch({preventDefault(){}});assert.equal(searchChip.hidden,true);assert.equal(list.every(x=>!x.hidden),true);assert.match(count.textContent,/3 von 3/);
  const html=await (await send(env,crm+'?new=1',{cookie})).text();assert.doesNotMatch(html,/autofocus/);assert.match(html,/16px system-ui/);
@@ -325,7 +325,7 @@ test('Flowdesk overview is read-only, Orders is the unique mutation/export scree
 });
 test('Owner CRM returns and signs out through retained administrator route after legacy case retirement',()=>{const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../admin-worker/flowdesk.mjs'),'utf8');assert.match(source,/href="\/admin\/plan"/);assert.match(source,/action="\/admin\/plan"/);assert.doesNotMatch(source,/\/admin\/guide/);});
 
-test('Three current status stages and explicit filters preserve query scope and export all historical rows when filters clear',async()=>{
+test('Three current status stages, search and client scope ignore stale UI status filters; export compatibility retains all historical rows',async()=>{
  const {env,db}=setup(),cookie=await getCookie(env);
  for(const [title,client,status] of [['First','Meyer','new'],['Second','Meyer','active'],['Other','Meyer AA','done'],['Historic','Nord','new']]){
   assert.equal((await post(env,{...valid,title,client,status},{cookie})).status,303);
@@ -333,16 +333,17 @@ test('Three current status stages and explicit filters preserve query scope and 
  db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='Historic'").run();db.prepare("UPDATE flowdesk_order SET status='waiting' WHERE title='Second'").run();
  const first=db.prepare("SELECT * FROM flowdesk_order WHERE title='First'").get();
  const all=await (await send(env,crm+'?view=orders',{cookie})).text();
- assert.match(all,/4 von 4 Aufträgen/);assert.match(all,/Alle Status/);assert.match(all,/In Bearbeitung/);assert.doesNotMatch(all,/Wartet auf Rückmeldung|value="waiting"|data-status="waiting"/);
+ assert.match(all,/4 von 4 Aufträgen/);assert.doesNotMatch(all,/Alle Status|id="filter"|Status filtern/);assert.match(all,/In Bearbeitung/);assert.doesNotMatch(all,/Wartet auf Rückmeldung|value="waiting"|data-status="waiting"/);
+ const stale=await (await send(env,crm+'?view=orders&status=done',{cookie})).text();assert.match(stale,/4 von 4 Aufträgen/);assert.doesNotMatch(stale,/data-order[^>]* hidden/);
  const active=await (await send(env,crm,{cookie})).text();assert.doesNotMatch(active,/<small>(Offen|Erledigt)<\/small>/);assert.match(active,/<small>Auftragswert gesamt<\/small>/);assert.match(active,/data-status="active"><span>In Bearbeitung<\/span>[\s\S]*?<progress[^>]*value="1"/);assert.doesNotMatch(active,/Wartet auf Rückmeldung/);
  const clients=await (await send(env,crm+'?view=clients',{cookie})).text();assert.match(clients,/data-client-name>Meyer<\/strong>/);assert.doesNotMatch(clients,/view=orders&amp;client=/);
  const scoped=await (await send(env,crm+'?view=orders&client=Meyer&status=new&q=First',{cookie})).text();
  assert.match(scoped,/1 von 4 Aufträgen/);assert.match(scoped,/id="clientChip"[^>]*><span>Kunde: <b>Meyer/);assert.match(scoped,/id="searchChip"[^>]*><span>Suche: <b id="searchLabel">First/);
- assert.match(scoped,/id="clearClient" href="[^"]*view=orders&amp;q=First&amp;status=new"/);
+ assert.match(scoped,/id="clearClient" href="[^"]*view=orders&amp;q=First"/);
  const changed=await send(env,crm+'?view=orders&client=Meyer&status=new&q=First',{method:'POST',cookie,body:{mode:'status',id:first.id,revision:'1',status:'active'}});
- assert.equal(changed.status,303);const location=new URL(changed.headers.get('location'),origin);assert.equal(location.searchParams.get('client'),'Meyer');assert.equal(location.searchParams.get('status'),'new');assert.equal(location.searchParams.get('q'),'First');
+ assert.equal(changed.status,303);const location=new URL(changed.headers.get('location'),origin);assert.equal(location.searchParams.get('client'),'Meyer');assert.equal(location.searchParams.get('status'),null);assert.equal(location.searchParams.get('q'),'First');
  assert.equal(db.prepare('SELECT status FROM flowdesk_order WHERE id=?').get(first.id).status,'active');
- const after=await (await send(env,location.pathname+location.search,{cookie})).text();assert.match(after,/0 von 4 Aufträgen/);
+ const after=await (await send(env,location.pathname+location.search,{cookie})).text();assert.match(after,/1 von 4 Aufträgen/);
  const clearStatus=await (await send(env,crm+'?view=orders&client=Meyer',{cookie})).text();assert.match(clearStatus,/2 von 4 Aufträgen/);
  const csv=async body=>(await (await send(env,crm+'/export',{cookie,method:'POST',body})).text());
  const clientCSV=await csv({client:'Meyer',q:'',status:''});assert.match(clientCSV,/"First"/);assert.match(clientCSV,/"Second"/);assert.doesNotMatch(clientCSV,/"Other"|"Historic"/);
