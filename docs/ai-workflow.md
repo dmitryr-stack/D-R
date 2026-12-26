@@ -42,22 +42,12 @@ PASS / FAIL / NOT RUN only. A missing required check is never PASS. Compare the 
 
 ### Confirmed starting baseline
 PR #67, head `28aaef6487807f3a5b91de10fcaa4e0d0e6df8a3`:
-[GitHub Actions PR run 146](https://github.com/dmitryr-stack/D-R/actions/runs/51950947059) reports success for all six original steps, including the regression command. PR text claims 294 tests; this number is not independently established by the workflow step list. Physical iPhone not independently verified. Do not treat this as a published release.
+[GitHub Actions PR run 146](https://github.com/dmitryr-stack/D-R/actions/runs/51950947059) reports success for all six original steps, including the regression command. The job log independently confirms 294 tests, 294 passed, 0 failed. Physical iPhone not independently verified. Do not treat this as a published release.
 
 ## Codex ↔ Claude handoff (manual, exact revision)
-1. Owner/implementer creates an issue or draft PR with objective, scope, prohibited changes and 3–5 acceptance checks. Use a separate branch, no direct pushes to main.
-2. Implementer fills the following packet:
-   - Task ID / repo / base SHA / head SHA / PR URL.
-   - Scope and changed files; expected behavior and non-goals.
-   - Eval report location or CI run URL; PASS/FAIL/NOT RUN for each gate.
-   - Known limitations, risks, explicit review question.
-3. Independent reviewer checks exact SHA, runs relevant checks separately where possible and responds:
-   - Verdict: PASS / CHANGES REQUIRED / INCONCLUSIVE.
-   - For each finding: severity P0/P1/P2/P3, file:line, evidence/reproduction, suggested fix.
-   - Independently run commands + outcomes; untested areas; review SHA.
-4. Implementer fixes defects on a new commit, reruns Eval and asks for re-review. No merge/deploy until applicable gates and owner approval.
+Reuse the [existing review workflow draft in PR #2](https://github.com/dmitryr-stack/D-R/pull/2) and its [versioned protocol](https://github.com/dmitryr-stack/D-R/blob/b75b8c665f8e83bda5fb36d4ca42871ed1040428/docs/review-protocol.md). The owner had confirmed Claude read access at v188; direct messaging, write access and current access are not verified. Maximum two review rounds; never claim an independent review without actual evidence.
 
-This handoff is ready to copy into Claude. There is no confirmed Claude API/repository connection, no automated review execution, and no secret stored in Git.
+Handoff packet: task ID, repo, base/head SHA, draft PR URL, changed files, objective, non-goals, CI/eval evidence and explicit review question. Reviewer returns exact SHA, PASS / CHANGES REQUIRED, severity P0–P3, file:line, evidence/reproduction, impact, suggested fix, actual test results and limitations. Unresolved blockers go to the owner; no merge or deployment without owner approval. Do not copy secrets or customer data.
 
 ## Model routing and measurement
 Start with deterministic tools rather than a model where practical. Code implementation and build/test: Codex; independent architecture/security critique: Claude when separately connected; factual verification: source-backed search; visual UI: browser + human device acceptance; creative BRUU! work: specialist media tools and reference-based human review. These are starting roles, not a measured model ranking.
