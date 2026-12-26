@@ -407,7 +407,11 @@ html[data-compact-case=plan][data-plan-app=true] body #dayDialog{max-width:100%;
 
 /* Full-bleed dock, gently feathered into the weekly canvas; rail stays unchanged. */
 @media(max-width:650px) and (orientation:portrait){
- html[data-compact-case=plan][data-plan-app=true] body .plan-screen main>nav.calendar-views{isolation:isolate;border-radius:0;background:none;padding-top:3px;padding-bottom:calc(1px + env(safe-area-inset-bottom,0px))}
- html[data-compact-case=plan][data-plan-app=true] body .plan-screen main>nav.calendar-views::before{content:"";position:absolute;inset:-14px 0 0;z-index:-1;pointer-events:none;background:linear-gradient(155deg,#eff9f7,#dfefed);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);mask-image:linear-gradient(transparent,#000 17px);-webkit-mask-image:linear-gradient(transparent,#000 17px)}
- html[data-plan-app=true] .plan-screen .calendar-views button svg{width:27px;height:27px}
+ html[data-plan-app=true]{scroll-padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+ html[data-plan-app=true] .plan-screen main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+ html[data-compact-case=plan][data-plan-app=true] body .plan-screen main>nav.calendar-views{isolation:isolate;border-radius:0;background:none;padding-top:2px;padding-bottom:calc(1px + env(safe-area-inset-bottom,0px))}
+ html[data-compact-case=plan][data-plan-app=true] body .plan-screen main>nav.calendar-views::before{content:"";position:absolute;inset:-7px 0 0;z-index:-1;pointer-events:none;background:linear-gradient(155deg,#eff9f7,#dfefed);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);mask-image:linear-gradient(transparent,#000 9px);-webkit-mask-image:linear-gradient(transparent,#000 9px)}
+ html[data-plan-app=true] .plan-screen .calendar-views button svg{width:26px;height:26px}
+ html[data-plan-app=true] .plan-screen .calendar-views button{min-height:44px;padding:1px 3px}
+ html[data-plan-app=true] .plan-screen .calendar-views button>span{grid-template-rows:27px auto}
 }
