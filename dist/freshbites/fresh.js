@@ -35,6 +35,7 @@ const freshMessages={
  "categories":["Kategorien","Categories","Категории"],
  "all":["Alles","All","Все"],
  "bowls":["Bowls","Bowls","Боулы"],
+ "salatBowl":["Salat Bowl","Salad Bowl","Салат-боул"],
  "brunch":["Brunch","Brunch","Бранч"],
  "drinks":["Getränke","Drinks","Напитки"],
  "plant":["Pflanzlich","Plant-based","Растительное"],
@@ -205,7 +206,7 @@ if(typeof document!=='undefined')(()=>{
   const title=document.createElement('h3'),amount=document.createElement('strong');title.textContent=item.name;amount.className='menu-price';amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);card.append(title,amount);host.append(card);
  }
  const addonHost=$('#menu-addons');if(addonHost)for(const group of [...new Set(menuAddOns.map(item=>item.group))]){
-  const details=document.createElement('details'),heading=document.createElement('summary');heading.dataset.i18n=group;heading.textContent=t(group);details.append(heading);
+  const details=document.createElement('details'),heading=document.createElement('summary');heading.dataset.i18n=group==='bowls'?'salatBowl':group;heading.textContent=t(heading.dataset.i18n);details.append(heading);
   for(const item of menuAddOns.filter(x=>x.group===group)){
    const label=document.createElement('label'),input=document.createElement('input'),name=document.createElement('span'),amount=document.createElement('strong');input.type='checkbox';input.name='menu-addon';input.value=item.id;name.textContent=item.name;amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);label.append(input,name,amount);details.append(label);addOns.push(input);
   }addonHost.append(details);
