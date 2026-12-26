@@ -324,3 +324,5 @@ header::before{background:linear-gradient(118deg,#113a59f5,#125b79eb 54%,#146d7f
  #calendar .day.compact-day .dayhead,.hour-action,.reason-option,.week-nav button{min-height:44px}
  #editDialog input,#editDialog select,#batchDialog input,#cancelDialog textarea{font-size:16px;min-height:44px;min-width:0}
 }
+
+#calendar .empty-day{grid-column:1/-1;margin:0;padding:4px 10px 8px;color:#3a5360;font-size:.875rem;line-height:1.4}

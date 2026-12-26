@@ -135,3 +135,5 @@ html body .dr-case-header-fresh .button .short-app-text,.short-app-text{display:
  html body .dr-case-header-fresh .button [data-i18n=website]{display:inline}
 }
 @media(max-width:375px){.locale-control select{min-width:54px}.demo-meta .demo-note{font-size:.68rem}}
+
+.menu-results{font-size:.875rem;line-height:1.4;margin:0 0 10px;color:var(--ink)}

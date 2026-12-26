@@ -108,3 +108,7 @@ html,body{background:#0d0e12;scroll-padding-top:calc(var(--safe-top) + 71px)}
 /* One compact app bar, with full-size touch targets and a clear active item. */
 .tabs{bottom:0;padding:4px 10px max(5px,env(safe-area-inset-bottom));width:min(504px,100%);height:auto;min-height:54px;border-radius:16px 16px 0 0;box-shadow:0 -5px 20px #10121a21}
 .tabs a{min-height:44px;font-size:.73rem;border-radius:10px}
+
+/* Keep focused fields, generated drafts and the last action above the fixed bar. */
+html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+#draft{scroll-margin-bottom:8px}

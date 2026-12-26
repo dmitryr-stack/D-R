@@ -53,7 +53,8 @@
   return b;
  });
  weekRail.replaceChildren(...weekButtons);weekRail.hidden=false;
- function resetDraft(){draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext()}
+ let draftRevision=0;
+ function resetDraft(){draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext()}
  const clearFilters=$('clear-filters');
  clearFilters.onclick=()=>{
   selectedDay=0;
@@ -107,12 +108,14 @@
   const name=form.elements.name.value.trim().replace(/[\r\n]/g,' ');
   const message=['Hallo DANCE4YOU-Team,','','ich interessiere mich für ein Probetraining.',c?'Wunschkurs: '+format(c)+(c.effectiveDate?' · '+c.effectiveDate.split('-').reverse().join('.'):''):'Ich freue mich über eine Kursempfehlung.',...(next?['Möglicher regulärer Termin (unverbindlich): '+i18n.date('de',next)]:[]),'Erfahrung: '+form.elements.level.value,'Könnt ihr mir bitte sagen, wann ein Platz frei ist und was das Probetraining kostet?','','Vielen Dank!'+(name?'\n'+name:'')].join('\n');
   out.value=custom?'D | R · Demo – nicht versenden\n'+message:message;mail.hidden=custom;if(custom)mail.removeAttribute('href');else mail.href='mailto:D4Y-konstanz@yogaforall.eu?subject='+encodeURIComponent('Anfrage zum Probetraining')+'&body='+encodeURIComponent(message);
-  draft.hidden=false;status.textContent=tr('Entwurf bereit. Es wurde nichts versendet.');
+  draftRevision++;draft.hidden=false;status.textContent=tr('Entwurf bereit. Es wurde nichts versendet.');
   $('copy-draft').focus({preventScroll:true});
   draft.scrollIntoView({block:'nearest',behavior:media.matches?'instant':'smooth'});
  });
  $('copy-draft').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(out.value);status.textContent=tr('Entwurf kopiert.')}catch{out.focus();out.select();status.textContent=tr('Text markiert. Du kannst ihn jetzt kopieren.')}
+  if(draft.hidden)return;
+  const revision=draftRevision;
+  try{await navigator.clipboard.writeText(out.value);if(revision===draftRevision)status.textContent=tr('Entwurf kopiert.')}catch{if(revision!==draftRevision)return;out.focus();out.select();status.textContent=tr('Text markiert. Du kannst ihn jetzt kopieren.')}
  });
  function updateLanguage(){
   try{sessionStorage.setItem(galleryLanguage,lang)}catch{}try{localStorage.setItem(languageKey,lang)}catch{}

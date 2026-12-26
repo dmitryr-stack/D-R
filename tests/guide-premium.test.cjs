@@ -134,3 +134,15 @@ test('Directions expose address, phone, parking and external maps without GPS pe
  assert.match(html,/Pool Street 1/);assert.match(html,/tel:\+491234/);assert.match(html,/Parkplatz/);assert.match(html,/google.com\/maps\/dir\/\?api=1&amp;destination=Pool\+Street\+1/);assert.match(html,/maps.apple.com\/\?daddr=Pool\+Street\+1/);assert.match(html,/data-travel="bus"/);assert.match(html,/data-travel="car"/);
  const venueSource=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/venues.js'),'utf8');assert.match(venueSource,/schwaketenbad.de\/kontakt-schwaketenbad/);
 });
+
+test('The BGK active thumb tab follows the reading position rather than the largest visible section',()=>{
+ const box=ctx(between('const visibleTab=','let flow=null')+';this.pick=visibleTab',{});
+ const base=[{id:'home',top:0,bottom:260},{id:'times',top:260,bottom:890},{id:'price',top:890,bottom:1500}];
+ assert.equal(box.pick(base,0,700,'times'),'home');
+ assert.equal(box.pick(base,260,960,'home'),'times');
+ assert.equal(box.pick(base,890,1590,'times'),'price');
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/bgk-mobile-guide.css'),'utf8');
+ assert.match(css,/padding-bottom:calc\(68px \+ env\(safe-area-inset-bottom,0px\)\)/);
+ assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(css,/min-height:56px/);
+});

@@ -71,3 +71,8 @@ html body :is(#filters,#trial-form) :is(select,input,textarea){font-size:1rem}
  .week-rail,.week-rail:has(.week-day:nth-child(7):not([hidden])),.week-rail:has(.week-day:nth-child(8):not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 .schedule-source{margin-top:7px;color:var(--muted);font-size:.875rem}
+
+/* Four task destinations, each at least 44px tall, without hidden prices. */
+html[data-layout=app] .app-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+html[data-layout=app] .app-tabs a{min-width:0;min-height:44px;overflow-wrap:anywhere;text-align:center;padding:5px 3px}
+html[data-layout=app]{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}

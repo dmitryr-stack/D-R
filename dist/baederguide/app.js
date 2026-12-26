@@ -653,15 +653,13 @@ const flowTabs=['home','times','price','route','contact'];
 const venueFor=p=>flowTabs.includes(p)?'schwak':/^(therme|rhein)(?:-(?:times|price|route|contact))?$/.exec(p)?.[1];
 const flowPaths=key=>key==='schwak'?flowTabs:flowTabs.map(x=>x==='home'?key:key+'-'+x);
 const visibleTab=(bounds,top,bottom,current)=>{
- let best=current,size=0
- for(const {id,top:start,bottom:end} of bounds){
-  const visible=Math.min(bottom,end)-Math.max(top,start)
-  if(visible>size+.5||(visible>0&&Math.abs(visible-size)<=.5&&id===current)){
-   best=id;size=visible
-  }
- }
- return best
-}
+ // A short overview still owns the reading position at the top. Do not select
+ // the next longer section just because more of it fits on the same display.
+ const readingLine=top+Math.min(96,Math.max(28,(bottom-top)*.14));
+ let best=bounds[0]?.id||current;
+ for(const {id,top:start} of bounds)if(start<=readingLine)best=id;
+ return best;
+};
 let flow=null,flowFrame=0
 const getFlowSection=id=>flow?.sections.get(id)
 function updateFlowSelection(){

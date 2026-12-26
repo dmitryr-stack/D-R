@@ -83,7 +83,7 @@ const DanceI18n=(()=>{
  ['Ferien, Events und Team','Holidays, events and team','Каникулы, события и команда'],
  ['Eine datumsabhängige Feriennotiz statt falscher Terminangebote. Aktuelle Events und Trainerprofile bleiben auf den offiziellen Kanälen.','A dated holiday notice instead of misleading appointment offers. Current events and instructors are on official channels.','Уведомление о каникулах с учётом даты вместо ложных предложений. События и информация о тренерах на официальных ресурсах.'],
  ['Mobil und Datenschutz','Mobile and privacy','Мобильная версия и конфиденциальность'],
- ['Drei Hauptaktionen im App-Menü, offline lesbare Auswahl nach dem ersten Aufruf, kein Konto, keine Analyse-Tracker und kein Speichern von Namen.','Three main app actions, selected timetable readable offline after the first visit, no account, analytics trackers or stored names.','Три основных раздела, расписание доступно офлайн после первого посещения, без аккаунта, аналитических трекеров и хранения имён.'],
+ ['Vier Hauptaktionen im App-Menü, offline lesbare Auswahl nach dem ersten Aufruf, kein Konto, keine Analyse-Tracker und kein Speichern von Namen.','Four main app actions, selected timetable readable offline after the first visit, no account, analytics trackers or stored names.','Четыре основных раздела, расписание доступно офлайн после первого посещения, без аккаунта, аналитических трекеров и хранения имён.'],
  ['Offizielle Website der Tanzschule','Official dance school website','Официальный сайт танцевальной школы'],
  ['Mobile Web-App öffnen','Open mobile web app','Открыть мобильное приложение'],
  ['Webseite öffnen','Open website','Открыть веб-сайт'],

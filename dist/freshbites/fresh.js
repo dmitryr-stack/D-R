@@ -22,6 +22,7 @@ const freshMessages={
  "discoverStep":["01 · Entdecken","01 · Discover","01 · Выбрать"],
  "menuTitle":["Auf der Karte","On the menu","В меню"],
  "menuLead":["Eine kurze Übersicht. Preise, Zutaten, Allergene und Verfügbarkeit bitte direkt beim Café prüfen.","A quick overview. Confirm prices, ingredients, allergens and availability directly with the café.","Краткий обзор. Цены, состав, аллергены и наличие уточняйте в кафе."],
+ "menuResults":["Auswahl: {count}","Selection: {count}","Позиций в подборке: {count}"],
  "categories":["Kategorien","Categories","Категории"],
  "all":["Alles","All","Все"],
  "bowls":["Bowls","Bowls","Боулы"],
@@ -289,7 +290,14 @@ if(typeof document!=='undefined')(()=>{
    say('resetDone');
   });
  });
- filters.forEach(btn=>btn.addEventListener('click',()=>{filters.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));all('[data-category]').forEach(x=>x.hidden=btn.dataset.filter!=='all'&&x.dataset.category!==btn.dataset.filter);}));
+ function updateMenuResults(){
+  const result=$('#menu-results');if(!result)return;
+  const current=filters.find(btn=>btn.getAttribute('aria-pressed')==='true')?.dataset.filter||'all';
+  const cards=all('[data-category]');
+  for(const card of cards)card.hidden=current!=='all'&&card.dataset.category!==current;
+  result.textContent=t('menuResults',{count:cards.filter(card=>!card.hidden).length});result.hidden=false;
+ }
+ filters.forEach(btn=>btn.addEventListener('click',()=>{filters.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));updateMenuResults();}));
  if(document.documentElement.dataset.layout==='app'){
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/freshbites/app/sw.js').catch(()=>{});
  }
@@ -350,7 +358,7 @@ if(typeof document!=='undefined')(()=>{
     }
    }
    if(!(wasSpecial||pending)||!sameOffer(wasSpecial?previous:pending?.offer,next))render();
-  }catch{/* Original menu and local draft remain usable offline. */}
+  }catch{/* Original menu and local draft remain usable offline. */}finally{updateMenuResults();}
  }
  function localizeOffer(){
   if(!special)return;
@@ -376,7 +384,7 @@ if(typeof document!=='undefined')(()=>{
   try{localStorage.setItem(ownLanguage,lang)}catch{}
   try{sessionStorage.setItem(galleryLanguage,lang)}catch{}
   try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u.href);}catch{}
-  applyStatic();localizeShared();localizeOffer();
+  applyStatic();localizeShared();localizeOffer();updateMenuResults();
   for(const btn of all('[data-choose-style]'))btn.setAttribute('aria-label',t('chooseLabel',{name:btn.dataset.chooseStyle===specialKey?special?.bowl:opt(btn.dataset.chooseStyle)}));
   if(statusKey)say(statusKey);
   clearCopy();render();
@@ -384,6 +392,6 @@ if(typeof document!=='undefined')(()=>{
  }
  languageSelect?.addEventListener('change',()=>updateLanguage(languageSelect.value));
  all('[data-js-disabled]').forEach(n=>n.disabled=false);
- render();
+ updateMenuResults();render();
  document.addEventListener('DOMContentLoaded',()=>window.drWatchProject?.(loadSpecial),{once:true});
 })();
