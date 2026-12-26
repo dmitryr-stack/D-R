@@ -352,3 +352,22 @@ header::before{background:linear-gradient(118deg,#113a59,#125b79)}
  .plan-screen .calendar-views button[aria-pressed=true]{background:none;color:#145565}
  .plan-screen .calendar-views button[aria-pressed=true]::after{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#c9e8e4;pointer-events:none}
 }
+
+/* Attendance is a direct, compact task action. The editor remains a separate action. */
+.attendance-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"identity time" "status edit";gap:5px 8px;padding:8px 0;align-items:center}
+.attendance-identity{grid-area:identity;min-width:0;display:grid;gap:2px;line-height:1.2;overflow-wrap:anywhere}
+.attendance-identity strong{font-size:.94rem;color:#153a49}.attendance-identity small{font-size:.78rem;color:#45616a;overflow-wrap:anywhere}
+.attendance-time{grid-area:time;font-size:.81rem;font-weight:750;color:#234a5e;white-space:nowrap;font-variant-numeric:tabular-nums}
+.attendance-select{grid-area:status;min-width:0;width:100%;min-height:44px;padding:6px 6px;border:1px solid currentColor;border-radius:10px;font:700 16px/1.2 system-ui,sans-serif;cursor:pointer;background:#eef0f1;color:#46515b}
+.attendance-select.planned{background:#eef0f1;color:#46515b}.attendance-select.arrived{background:#d9efe5;color:#0a5847}
+.attendance-select.noshow{background:#f7e3e7;color:#8e2239}.attendance-select.cancelled{background:#fbefcf;color:#694600}
+.attendance-edit{grid-area:edit;min-height:44px;min-width:44px;padding:5px 9px;border-radius:10px;background:#edf4f6;color:#184657;font-size:.82rem;white-space:normal;line-height:1.12}
+.attendance-row .reason-link{grid-column:1/-1;min-height:44px;text-align:left;overflow-wrap:anywhere}
+#statusDialog .status-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px;align-items:center}
+#statusDialog .status-choices{display:block;min-width:0;margin:0}#statusDialog .status-details{min-width:44px;margin:0;padding:7px 9px;white-space:normal;font-size:.86rem}
+#statusDialog .status-meta{margin-bottom:10px}#statusDialog .status-head{margin-bottom:8px}
+#calendar .slot.planned,#calendar .club-slot.planned,.course-pool #calendar .slot.planned{background:#eef0f1;border-color:#cdd5d9;color:#46515b}
+@media(min-width:651px){.attendance-row{grid-template-columns:minmax(0,1.3fr) minmax(88px,auto) minmax(140px,.8fr) auto;grid-template-areas:"identity time status edit"}}
+@media(max-width:360px){.attendance-row{grid-template-columns:minmax(0,1fr) minmax(0,88px)}.attendance-edit{font-size:.76rem;padding-inline:5px}#statusDialog .status-actions{grid-template-columns:minmax(0,1fr)}}
+
+#statusDialog .prior-reason{min-height:44px;width:100%;text-align:left;border:1px solid #e5c779}#dayDialog .blank-lesson{min-height:44px}

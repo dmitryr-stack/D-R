@@ -2487,3 +2487,16 @@ html.returning{scroll-behavior:auto}
  html #profil .intro.hero-brand #name{font-size:clamp(3.2rem,15.9vw,6.1rem)}
  #profil #name .dr-letters{gap:.15em}
 }
+
+/* Compact fixed navigation; the safe area and 44px touch targets remain intact. */
+@media screen{
+ html[data-style="reference"][data-tone="indigo"]{--bar:44px;--bar-feather:7px}
+ html[data-style="reference"][data-tone="indigo"] #bar{--bar:44px}
+ html[data-style="reference"][data-tone="indigo"] #bar .brand .dr-letters{font-size:1.55rem}
+ html[data-style="reference"][data-tone="indigo"] #bar.scrolled:not(.open){--bar-feather:7px}
+}
+@media screen and (max-width:760px){
+ html[data-style="reference"][data-tone="indigo"] #bar .brand .dr-letters{font-size:1.36rem}
+ html[data-style="reference"][data-tone="indigo"] #bar #lang{padding-block:0}
+ html[data-style="reference"][data-tone="indigo"] #bar #hamburger{padding-block:0}
+}

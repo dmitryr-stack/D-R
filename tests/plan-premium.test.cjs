@@ -61,3 +61,14 @@ test('absence reasons survive switching languages, including legacy data and fre
   assert.equal(vm.runInContext("parseReason('Другое – Test detail',keys).key",ctx),'Sonstiges');
  }
 });
+
+test('day and appointment sheet share one four-state picker, editor has no duplicate attendance change',()=>{
+ const app=source('app.js'),html=source('index.html'),css=source('style.css');
+ assert.match(app,/attendanceStates=\['planned','arrived','noshow','cancelled'\]/);
+ assert.match(app,/row\.replaceChildren\(identity,time,attendanceSelect\(x/);
+ assert.match(app,/statusChoices'\)\.replaceChildren\(select\)/);
+ assert.match(app,/editing=latest/);assert.match(app,/latestLocal\(cancelTarget\)/);
+ assert.doesNotMatch(html,/id="resetStatus"/);assert.match(html,/class="status-actions"/);
+ assert.match(css,/\.attendance-select\{[^}]*min-height:44px/);assert.match(css,/\.attendance-edit\{[^}]*min-height:44px/);
+ for(const lang of ['de','en','ru']){const c=localeContext(lang);vm.runInContext(source('locale.js'),c);assert.notEqual(vm.runInContext("tr('Offen')",c),'');}
+});
