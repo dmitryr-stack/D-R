@@ -195,7 +195,7 @@ test('Installed iPhone preview can paint the status-area inset without hiding th
 test('The preview signature has a restrained two-layer lift without changing the logo',()=>{
  assert.match(css, /font-size:clamp\(1\.56rem,3\.05vw,2\.65rem\)/);
  assert.match(css, /filter:drop-shadow\(0 1px 0 #fff4dfb8\) drop-shadow\(0 4px 3px #162b4c46\)/);
- assert.match(html, /id="name" aria-label="D \| R"><span class="dr-letters" aria-hidden="true">D<i><\/i>R<\/span>/);
+ assert.match(html, /id="name" aria-label="D \| R"><span class="dr-letters" aria-hidden="true"><span class="hero-letter">D<\/span><i><\/i><span class="hero-letter">R<\/span><\/span>/);
 });
 
 test('Indigo keeps one painted ground and limits live glass to the floating header',()=>{
@@ -617,3 +617,5 @@ test('DR primary serif shadow is navy only; distinct copper signature and global
  assert.match(css,/font-family:Georgia,'Times New Roman',serif/);
  assert.match(css,/font-size:clamp\(2\.4rem,13\.8vw,13rem\)/);
 });
+
+test('hero signature has equal contrasting letter cells around a centered axis',()=>{assert.match(css,/#profil #name \.dr-letters\{display:inline-grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:\.15em/);assert.match(css,/hero-letter:first-child\{justify-self:end\}/);assert.match(css,/hero-letter:last-child\{justify-self:start\}/)});

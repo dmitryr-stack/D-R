@@ -2500,3 +2500,11 @@ html.returning{scroll-behavior:auto}
  html[data-style="reference"][data-tone="indigo"] #bar #lang{padding-block:0}
  html[data-style="reference"][data-tone="indigo"] #bar #hamburger{padding-block:0}
 }
+
+/* One optically balanced DR signature: equal letter cells, common baseline,
+   centered vertical axis, identical inner spacing. Navigation mark is untouched. */
+#profil #name .dr-letters{display:inline-grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:.15em;letter-spacing:0;line-height:1}
+#profil #name .dr-letters .hero-letter{display:block;line-height:1;letter-spacing:0;white-space:nowrap}
+#profil #name .dr-letters .hero-letter:first-child{justify-self:end}
+#profil #name .dr-letters .hero-letter:last-child{justify-self:start}
+@media(min-width:761px){#profil #name .dr-letters{column-gap:.18em}}
