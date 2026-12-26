@@ -48,9 +48,9 @@ test('Owner CRUD persists exact cents, keeps rows isolated, protects CSV and rej
  const {env,db}=setup();const cookie=await getCookie(env);
  const read=route=>send(env,route,{cookie});
  let r=await read(crm);assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/no-store/);
- assert.match(await r.text(),/Keine Aufträge gefunden/);
+ assert.match(await r.text(),/Keine Aufträge erfasst/);
  r=await post(env,{...valid,title:'=SUM(1;1)',client:'<script>alert(1)</script>',amount:'123,45'},{cookie});
- assert.equal(r.status,303);assert.equal(r.headers.get('location'),crm);
+ assert.equal(r.status,303);assert.equal(r.headers.get('location'),crm+'?view=orders');
  let row=db.prepare('SELECT * FROM flowdesk_order').get();
  assert.equal(row.amount_cents,12345);assert.equal(row.revision,1);assert.equal(row.client,'<script>alert(1)</script>');
  const id=row.id;
@@ -148,7 +148,7 @@ test('Filtered CSV preserves owner isolation, exact UI fields, German decimal fo
  assert.equal((await exportFilter([['q','a'],['q','b']])).status,400);
  assert.equal((await exportFilter({q:'',status:''},{source:'https://attacker.example.test'})).status,403);
  assert.equal((await exportFilter({q:'',status:''},{actor:'salon',cookie:salon})).status,404);
- const html=await (await send(env,crm,{cookie})).text();assert.match(html,/action="\/admin\/flowdesk\/export" method="post" id="exportFilters"/);assert.match(html,/form="exportFilters"/);
+ const html=await (await send(env,crm+'?view=orders',{cookie})).text();assert.match(html,/action="\/admin\/flowdesk\/export" method="post" id="exportFilters"/);assert.match(html,/form="exportFilters"/);
  db.close();
 });
 
@@ -156,7 +156,7 @@ test('Quick status is a native touch-friendly choice, authorized and revision-ch
  const {env,db}=setup(),cookie=await getCookie(env),salon=await getCookie(env,'salon');
  await post(env,valid,{cookie});const original=db.prepare('SELECT * FROM flowdesk_order').get();
  const data={mode:'status',id:original.id,revision:'1',status:'done'};
- const html=await (await send(env,crm,{cookie})).text();assert.match(html,/<select class="tag" data-quick-status[^>]*aria-label="Status ändern:/);assert.match(html,/data-quick-status[^>]*name="status"/);assert.match(html,/option value="new" selected/);
+ const html=await (await send(env,crm+'?view=orders',{cookie})).text();assert.match(html,/<select class="tag" data-quick-status[^>]*aria-label="Status ändern:/);assert.match(html,/data-quick-status[^>]*name="status"/);assert.match(html,/option value="new" selected/);
  assert.equal((await post(env,data,{actor:'salon',cookie:salon})).status,404);
  assert.equal((await post(env,data,{cookie,source:'https://attacker.example.test'})).status,403);
  assert.equal((await post(env,{...data,status:'invalid'},{cookie})).status,422);
@@ -177,7 +177,7 @@ test('Secret rotation rejects all prior sessions including legacy cookies; owner
  for(const route of [crm,crm+'/export',crm+'/ui.js'])assert.equal((await send(env,route,{cookie})).status,404);
  assert.equal((await post(env,valid,{cookie})).status,404);
  const newCookie=(await send(env,'/api/admin/guide',{method:'POST',body:{login:'Admin',secret:env.DR_ADMIN_LIVE_SECRET}})).headers.get('set-cookie').split(';')[0];
- assert.match(await (await send(env,crm,{cookie:newCookie})).text(),/Design/);
+ assert.match(await (await send(env,crm+'?view=orders',{cookie:newCookie})).text(),/Design/);
  assert.equal(db.prepare('SELECT owner_actor FROM flowdesk_order').get().owner_actor,original.owner_actor);
  env.DR_ADMIN_LIVE_SECRET=initial;
  assert.equal((await send(env,crm,{cookie:newCookie})).status,404);
@@ -206,13 +206,13 @@ test('Legacy PINs cannot configure or authenticate, even without old demo env',a
  db.close();
 });
 
-test('Context actions expose only authenticated owner orders and client aggregates require a single-order choice',async()=>{
+test('Context actions expose only authenticated owner orders and clients link to individual orders without mutation controls',async()=>{
  const {env,db}=setup(),cookie=await getCookie(env),salon=await getCookie(env,'salon');
  await post(env,{...valid,title:'First client order'},{cookie});
  await post(env,{...valid,title:'Second client order'},{cookie});
  const orders=db.prepare('SELECT * FROM flowdesk_order ORDER BY title').all();
  db.prepare('INSERT INTO flowdesk_order VALUES(?,?,?,?,?,?,?,?)').run('v2:'+'f'.repeat(64),crypto.randomUUID(),'OTHER ORDER',valid.client,1,'new',1,'2026-01-01');
- const orderPage=await (await send(env,crm,{cookie})).text();
+ const orderPage=await (await send(env,crm+'?view=orders',{cookie})).text();
  assert.match(orderPage,/data-order data-context-card/);
  assert.match(orderPage,/data-context-trigger aria-haspopup="dialog"/);
  assert.match(orderPage,/id="contextActions"[^>]+aria-labelledby="contextTitle"/);
@@ -222,8 +222,8 @@ test('Context actions expose only authenticated owner orders and client aggregat
  assert.match(orderPage,/Auftrag dauerhaft entfernen/);
  assert.doesNotMatch(orderPage,/OTHER ORDER|autofocus/);
  const clientPage=await (await send(env,crm+'?view=clients',{cookie})).text();
- assert.equal((clientPage.match(/data-context-card data-context-client/g)||[]).length,1);
- for(const o of orders)assert.match(clientPage,new RegExp('value="'+o.id+'" data-revision="1"'));
+ assert.equal((clientPage.match(/data-client><summary/g)||[]).length,1);assert.doesNotMatch(clientPage,/data-context-trigger|id="contextActions"/);
+ for(const o of orders)assert.match(clientPage,new RegExp('view=orders&amp;q='+o.id));
  assert.doesNotMatch(clientPage,/OTHER ORDER/);
  assert.equal((await send(env,crm+'?view=clients',{actor:'salon',cookie:salon})).status,404);
  const [first,second]=orders;
@@ -295,11 +295,43 @@ test('Integrated context action rejects stale credential epoch and revision, whi
  assert.equal((await send(env,crm+'?view=clients',{cookie:old})).status,404);
  const response=await send(env,'/api/admin/guide',{method:'POST',body:{login:'Admin',secret:env.DR_ADMIN_LIVE_SECRET}});assert.equal(response.status,200);
  const fresh=response.headers.get('set-cookie').split(';')[0];
- const page=await (await send(env,crm+'?view=clients',{cookie:fresh})).text();assert.match(page,/data-context-client/);assert.match(page,new RegExp(selected.id));assert.match(page,new RegExp(other.id));
+ const page=await (await send(env,crm+'?view=clients',{cookie:fresh})).text();assert.match(page,/data-client><summary/);assert.match(page,new RegExp(selected.id));assert.match(page,new RegExp(other.id));
  assert.equal((await post(env,statusAction,{cookie:fresh})).status,303);
  assert.equal((await post(env,statusAction,{cookie:fresh})).status,409);
  assert.equal((await post(env,{mode:'delete',id:selected.id,revision:'2'},{cookie:fresh})).status,422);
  assert.equal((await post(env,{mode:'delete',id:selected.id,revision:'2',confirm:'yes'},{cookie:fresh})).status,303);
  assert.deepEqual(db.prepare('SELECT id,status,owner_actor FROM flowdesk_order').all().map(row=>({...row})),[{id:other.id,status:other.status,owner_actor:other.owner_actor}]);
+ db.close();
+});
+
+test('Flowdesk overview is read-only, Orders is the unique mutation/export screen and client drilldown prefilters exact order',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ await post(env,{...valid,title:'One private order',client:'Meyer',status:'new'},{cookie});
+ await post(env,{...valid,title:'Second private order',client:'Meyer',status:'done'},{cookie});
+ await post(env,{...valid,title:'Third private order',client:'Nord',status:'new'},{cookie});
+ const get=async(path)=>(await send(env,crm+path,{cookie})).text();
+ const overview=await get('');
+ assert.match(overview,/<small>Offen<\/small><strong>2<\/strong>/);
+ assert.match(overview,/<small>Erledigt<\/small><strong>1<\/strong>/);
+ assert.match(overview,/id="workflowTitle"/);
+ assert.doesNotMatch(overview,/One private order|Neuer Auftrag|id="rows"|id="contextActions"|data-quick-status|id="exportFilters"|data-client><summary/);
+ assert.match(overview,/href="\/admin\/flowdesk" aria-current="page"/);
+ const order=await get('?view=orders');
+ assert.match(order,/href="\/admin\/flowdesk\?view=orders" aria-current="page"/);
+ assert.match(order,/Neuer Auftrag|id="exportFilters"/);
+ assert.doesNotMatch(order,/class="btn edit"|id="workflowTitle"|data-client><summary/);
+ const clients=await get('?view=clients');
+ assert.match(clients,/Meyer<\/span><small>2 Aufträge · 1 offen · 1 geschlossen/);
+ assert.match(clients,/id="clientSearch"/);
+ assert.doesNotMatch(clients,/Neuer Auftrag|id="exportFilters"|id="contextActions"|data-quick-status|id="workflowTitle"/);
+ const selected=db.prepare("SELECT id FROM flowdesk_order WHERE title='One private order'").get().id;
+ assert.match(clients,new RegExp('view=orders&amp;q='+selected));
+ const deep=await get('?view=orders&q='+selected);
+ assert.match(deep,new RegExp('id="search" name="q" value="'+selected+'"'));
+ assert.match(deep,/1 von 3 Aufträgen/);
+ assert.equal((deep.match(/data-status="(?:new|done)" hidden><h3/g)||[]).length,2);
+ const edit=await get('?edit='+selected);assert.match(edit,/href="\/admin\/flowdesk\?view=orders" aria-current="page"/);
+ const add=await get('?new=1');assert.match(add,/href="\/admin\/flowdesk\?view=orders" aria-current="page"/);
+ const invalid=await post(env,{...valid,title:'keep draft',amount:'not valid'},{cookie});assert.match(await invalid.text(),/view=orders" aria-current="page"/);
  db.close();
 });
