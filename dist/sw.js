@@ -1,5 +1,5 @@
 // Cache only this portfolio. Never cache requests to external services or form data.
-const VERSION='dr-portfolio-188-pool-course-rows-59-' + self.registration.scope;
+const VERSION='dr-portfolio-188-pool-price-one-screen-60-' + self.registration.scope;
 const base=self.registration.scope;
 const planner=new URL('belegungsplan/',base).href;
 const pages=[base,planner];

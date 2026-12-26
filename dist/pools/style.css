@@ -353,3 +353,29 @@ html[data-pool-app=true][data-facility=schwak] #courses>.panel.course-list,#cour
 @media(forced-colors:active){#courses .course-book{background:ButtonFace;color:ButtonText;border:1px solid ButtonText}}
 
 :root{--course-safe-left:env(safe-area-inset-left,0px);--course-safe-top:env(safe-area-inset-top,0px);--course-safe-right:env(safe-area-inset-right,0px);--course-safe-bottom:env(safe-area-inset-bottom,0px)}
+
+/* v60 — one calculator panel including rates/discounts. Small-screen density
+   comes from shorter gaps, not smaller hit controls or clipping information. */
+html[data-pool-app=true] body:has(#prices:not([hidden])) main{padding-top:8px;padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom,0px) + 5px)}
+html[data-pool-app=true][data-facility] #prices>h1{padding-block:3px 4px;margin-bottom:6px}
+html[data-pool-app=true] #prices:not([hidden])>.panel:first-of-type{margin:0;padding:9px;border-radius:17px}
+#prices .price-quote{min-height:48px;padding:6px 9px;margin-bottom:5px;border-radius:12px}
+#prices .visit-date-control,#prices .price-field{gap:6px;min-height:44px;margin-bottom:4px}
+#prices .visit-date-button,#prices .price-field>.pool-choice-button{min-height:44px;padding:5px 8px}
+#prices .quantities{gap:5px;margin:5px 0}#prices .quantity{padding:4px 8px;gap:0;border-radius:12px}#prices .quantity>span:first-child{min-height:23px}#prices .quantity output{min-height:23px}#prices .quantity .range-scale{line-height:1.04;font-size:.69rem}#prices .quantity .range-pill,#prices .quantity input[type=range]{height:44px;min-height:44px}#prices .check{min-height:44px;margin:0;font-size:.79rem;line-height:1.22}
+#prices .price-facts{margin:5px 0 0;padding:6px 0 0;border-top:1px solid var(--surface-line,var(--line));min-width:0}#prices .price-facts h3{margin:0 0 4px;font-size:.91rem;line-height:1.15;color:var(--surface-ink,var(--accent));font-weight:780}#prices .price-facts-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:3px 9px}#prices .price-facts p{margin:0;min-width:0;font-size:.8rem;line-height:1.26;overflow-wrap:anywhere;color:var(--ink)}
+@media (min-width:365px){#prices .price-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:861px),(min-width:568px) and (orientation:landscape){html[data-pool-app=true] body:has(#prices:not([hidden])) main{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}html[data-pool-app=true] #prices:not([hidden])>.panel:first-of-type{padding:9px 13px}#prices .price-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v60 portrait dock: 44px complete icon+label target, with only 2px chrome
+   on each side and a single actual device-safe-area reserve. Rail unchanged. */
+@media (max-width:860px) and (orientation:portrait){
+ html[data-pool-app=true]{--dock:48px}
+ html[data-pool-app=true] .dock{bottom:0;padding:2px max(5px,env(safe-area-inset-right,0px)) calc(2px + env(safe-area-inset-bottom,0px)) max(5px,env(safe-area-inset-left,0px));border-radius:15px 15px 0 0}
+ html[data-pool-app=true] .dock a{min-height:44px;gap:1px;line-height:1.12;font-size:clamp(.65rem,2.4vw,.77rem)}
+ html[data-pool-app=true] .dock svg{width:22px;height:22px}
+ html[data-pool-app=true] .dock::before{height:10px;border-radius:13px 13px 5px 5px}
+ html[data-pool-app=true][data-facility] .dock a[aria-current]{border-radius:10px}
+ html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]::after{bottom:1px;height:2px}
+ html[data-pool-app=true][data-facility=therme] .dock a[aria-current]::after{top:1px;height:2px}
+}
