@@ -95,3 +95,42 @@ test('Past saved visits are marked archived and cannot export a new calendar rem
  assert.equal(box.isPastVisit({date:'2027-01-03',end:601}),false);
  assert.match(source,/if\(!v\|\|isPastVisit\(v\)\)return/);
 });
+
+test('Visitor hub presents exactly three single-link choices with schedule, indicative price and escaped inline dated notices',()=>{
+ const venueSource=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/venues.js'),'utf8');
+ const v=vm.runInNewContext(venueSource+';venues');
+ v.setManaged({pools:{schwak:{hours:{'2027-01-03':{open:'09:00',close:'13:00',note:'<script>demo</script>',prices:{adultPrice:12}}}}}});
+ for(const i of [0,1,2]){
+  const h=v.hub((...args)=>args[i],'2027-01-02');
+  assert.equal((h.match(/class="venue-card venue-/g)||[]).length,3);assert.equal((h.match(/data-hub-opening=/g)||[]).length,3);assert.equal((h.match(/data-hub-hours=/g)||[]).length,3);assert.equal((h.match(/data-hub-price=/g)||[]).length,3);assert.equal((h.match(/class="hub-date-note"/g)||[]).length,1);
+  assert.match(h,/03.01.2027/);assert.match(h,/&lt;script&gt;demo&lt;\/script&gt;/);assert.doesNotMatch(h,/<script>|hub-published-notices|Hörnle|Guide öffnen/);
+ }
+ assert.match(source,/data-hub-hours/);assert.match(source,/data-hub-price/);assert.match(source,/Saisonöffnung noch offen/);assert.match(source,/Demo-Richtpreis Erw\./);
+});
+
+test('Facility overview keeps secondary routes in disclosure, primary rail stays four anchors, and contact hash still opens the details',()=>{
+ const venueSource=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/venues.js'),'utf8');
+ const v=vm.runInNewContext(venueSource+';venues'),t=(de)=>de,go=(path,label)=>'<a href="#'+path+'">'+label+'</a>';
+ const more=v.moreLinks('schwak',t,go);
+ for(const key of ['pool','family','plan','pass','wallet','history','food','contact'])assert.match(more,new RegExp('href="#'+key+'"'));
+ assert.match(more,/<details class="facility-more">/);
+ for(const key of ['therme','rhein']){const links=v.moreLinks(key,t,go);for(const route of ['classes','history','food','contact'])assert.match(links,new RegExp('#'+key+'-'+route));assert.equal((v.navigation(key,t,(_k,_i,label)=>label,key).match(/<a/g)||[]).length,4);}
+ assert.match(source,/section.dataset.flowKind==='contact'.*facility-secondary/);assert.match(source,/story.hidden=true/);assert.doesNotMatch(source,/extras.className='railExtras'/);
+});
+
+test('One visit date per pool is changed in hours, thermal tariff opens by default and compare preserves all advanced fields',()=>{
+ const v=vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/venues.js'),'utf8')+';venues');
+ const html=v.render('therme-price',{t:de=>de,link:(a,b)=>'<a href="'+a+'">'+b+'</a>',priceForDate:()=>'<p>Selected date</p>'});
+ assert.match(html,/tariff-bath" open/);assert.match(html,/tariff-sauna">/);assert.match(html,/tariff-evening">/);
+ const price=source.slice(source.indexOf('function priceForDate'),source.indexOf('function thermalSchedule'));
+ assert.match(price,/Datum ändern/);assert.doesNotMatch(price,/type="date"/);
+ assert.match(source,/id="cmpAdvanced"/);for(const id of ['smallKids','olderKids','ownKids','tripDate','visitTime','lengthPick'])assert.ok(source.includes(id));
+ assert.match(source,/if\(older\|\|younger\)\$\('#cmpAdvanced'\).open=true/);
+});
+
+test('Directions expose address, phone, parking and external maps without GPS permission',()=>{
+ const d=vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/directions.js'),'utf8')+';directions',{URLSearchParams});
+ const html=d.render(de=>de,()=>'',{address:'Pool Street 1',phone:'+491234'},'<p>Bus</p>','Parkplatz');
+ assert.match(html,/Pool Street 1/);assert.match(html,/tel:\+491234/);assert.match(html,/Parkplatz/);assert.match(html,/google.com\/maps\/dir\/\?api=1&amp;destination=Pool\+Street\+1/);assert.match(html,/maps.apple.com\/\?daddr=Pool\+Street\+1/);assert.match(html,/data-travel="bus"/);assert.match(html,/data-travel="car"/);
+ const venueSource=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/venues.js'),'utf8');assert.match(venueSource,/schwaketenbad.de\/kontakt-schwaketenbad/);
+});

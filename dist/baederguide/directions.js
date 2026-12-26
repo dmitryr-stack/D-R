@@ -28,7 +28,7 @@ const directions=(()=>{
  function reset(){selected='';from='';status='idle';serial++;}
  function render(t,icon,v,bus,parking=''){
   const option=(mode,i,label,caption)=>'<button type="button" class="travel-choice" data-travel="'+mode+'" aria-controls="travel-'+mode+'" aria-expanded="false">'+icon(i)+'<span><b>'+label+'</b><small>'+caption+'</small></span></button>';
-  return '<section class="travel" aria-label="'+t('Verkehrsmittel','Транспорт','Travel mode')+'"><div class="travel-options">'+
+  return '<section class="travel" aria-label="'+t('Verkehrsmittel','Транспорт','Travel mode')+'"><div class="travel-destination panel"><strong>'+v.address+'</strong>'+(v.phone?'<a class="travel-phone" href="tel:'+v.phone+'">'+t('Telefon','Телефон','Phone')+' · '+v.phone+'</a>':'')+(parking?'<small>'+parking+'</small>':'')+'<div class="travel-direct"><a class="btn" href="'+mapURL('google',v.address,'',false).replace(/&/g,'&amp;')+'">Google Maps</a><a class="btn light" href="'+mapURL('apple',v.address,'',false).replace(/&/g,'&amp;')+'">Apple Maps</a></div></div><div class="travel-options">'+
    option('bus','bus',t('Mit Bus','На автобусе','By bus'),t('Fahrplan','Расписание','Timetable'))+
    option('car','car',t('Mit Auto','На машине','By car'),t('Ab meinem Standort','От моего местоположения','From my location'))+
    '</div><div id="travel-bus" hidden>'+bus+'</div><div id="travel-car" hidden><div class="travel-feedback">'+

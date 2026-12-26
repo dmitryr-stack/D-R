@@ -66,25 +66,33 @@ function overviewCopy(key,t){
  return '<div class="timeBlock overview-copy"><p class="overview-place">'+locations[key].name+'</p><h1>'+head+'</h1><p class="pool-slogan">'+line+'</p></div>'
 }
 function hub(t,today){
- const preview=Object.entries(locations).map(([k,v])=>{
-  const d=Object.keys(managed[k]?.hours??{}).sort().find(d=>d>=today);
+ const preview=(key)=>{
+  const d=Object.keys(managed[key]?.hours??{}).sort().find(d=>d>=today);
   if(!d)return '';
-  const row=changes(k,d),span=managedHours(k,d);
+  const row=changes(key,d),span=managedHours(key,d);
   const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   const hours=span?(span[1]?span.map(hh).join('–'):t('Geschlossen','Закрыто','Closed')):'';
   const n=row.prices?.adultPrice??row.adultPrice;
-  const price=Number.isFinite(n)?t('Erwachsene','Взрослые','Adults')+' · '+n.toFixed(2).replace('.',',')+' €':'';
-  return '<div class="hub-published-note"><strong>'+v.name+' · '+t('Demo-Angaben','Демоданные','Demo details')+' · '+d.split('-').reverse().join('.')+'</strong>'
-   +([hours,price].some(Boolean)?'<small>'+[hours,price].filter(Boolean).join(' · ')+'</small>':'')+noteMarkup(k,d)+'</div>';
- }).join('');
- return '<section class="venue-hub" aria-labelledby="hub-heading"><h1 id="hub-heading" class="hub-heading">BäderGuide Konstanz</h1><div class="venue-grid">'+Object.entries(locations).map(([k,v])=>{
-  const opening=k==='rhein'?t('Sommer 2027','Лето 2027','Summer 2027'):''
-  return '<a class="venue-card venue-'+k+'" href="#'+v.href+'" style="--venue-photo:url('+v.image+')"><span data-hub-opening="'+k+'">'+opening+'</span><h2>'+v.name+'</h2><p class="hub-slogan">'+desc(k,t)+'</p><b>'+t('Guide öffnen','Открыть гид','Open guide')+'</b></a>'
- }).join('')+'</div>'+(preview?'<aside class="hub-published-notices" aria-live="polite">'+preview+'</aside>':'')+'<div class="hub-extra"><button id="compareOpen" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>'+t('Bäder vergleichen','Сравнить бассейны','Compare pools')+'</button><button id="rocketOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 17a9 9 0 1 1 4 3l-5 1z"/><path d="m7 13 3-3 3 3 4-4"/></svg>'+t('Fragen?','Есть вопросы?','Have a question?')+'</button></div></section>'
+  const price=Number.isFinite(n)?n.toFixed(2).replace('.',',')+' €':'';
+  const note=notes(key,d).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return '<small class="hub-date-note">'+t('Demo-Angaben','Демоданные','Demo details')+' · '+d.split('-').reverse().join('.')+([hours,price].some(Boolean)?' · '+[hours,price].filter(Boolean).join(' · '):'')+(note?' · '+note:'')+'</small>';
+ };
+ return '<section class="venue-hub" aria-labelledby="hub-heading"><h1 id="hub-heading" class="hub-heading">BäderGuide Konstanz</h1><p class="hub-provenance">'+t('Planzeiten und Richtpreise · keine Live-Auslastung','Расписание и ориентировочные цены · нет данных о загрузке','Scheduled hours and indicative prices · no live occupancy')+'</p><div class="venue-grid">'+Object.entries(locations).map(([k,v])=>{
+  const opening=k==='rhein'?t('Sommer 2027','Лето 2027','Summer 2027'):'';
+  return '<a class="venue-card venue-'+k+'" href="#'+v.href+'" style="--venue-photo:url('+v.image+')"><h2>'+v.name+'</h2><p class="hub-slogan">'+desc(k,t)+'</p><span data-hub-opening="'+k+'">'+opening+'</span><small class="hub-today" data-hub-hours="'+k+'"></small><small class="hub-price" data-hub-price="'+k+'"></small>'+preview(k)+'</a>';
+ }).join('')+'</div>'+'<div class="hub-extra"><button id="compareOpen" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>'+t('Bäder vergleichen','Сравнить бассейны','Compare pools')+'</button><button id="rocketOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 17a9 9 0 1 1 4 3l-5 1z"/><path d="m7 13 3-3 3 3 4-4"/></svg>'+t('Fragen?','Есть вопросы?','Have a question?')+'</button></div></section>'
 }
 function navigation(key,t,dockItem,view){
- const labels=[['',t('Übersicht','Обзор','Overview'),'home'],['-times',t('Zeiten','Часы','Hours'),'times'],['-price',t('Preise','Цены','Prices'),'price'],['-route',t('Besuch','Визит','Visit'),'route']]
+ const labels=[['',t('Übersicht','Обзор','Overview'),'home'],['-times',t('Zeiten','Часы','Hours'),'times'],['-price',t('Preise','Цены','Prices'),'price'],['-route',t('Anfahrt','Проезд','Directions'),'route']]
  return labels.map(([suffix,label,i])=>'<a href="#'+key+suffix+'" '+(((view===key+'-contact'?key+'-route':view)===key+suffix||[key+'-food',key+'-classes',key+'-history'].includes(view)&&suffix==='')?'class="active" aria-current="page"':'')+'>'+dockItem(key,i,label)+'</a>').join('')
+}
+function moreLinks(key,t,go){
+ const prefix=key==='schwak'?'':key+'-';
+ const routes=key==='schwak'?[
+  ['pool',t('Bad entdecken','О бассейне','Explore')],['family',t('Für Familien','С детьми','For families')],['plan',t('Besuch planen','План визита','Plan a visit')],['pass',t('Familienbäderpass','Семейный абонемент','Family season pass')],['wallet',t('Tickets','Билеты','Tickets')]
+ ]:[[prefix+'classes',t('Bad entdecken','О бассейне','Explore')]];
+ routes.push([prefix+'history',t('Geschichte','История','History')],[prefix+'food',foodTitle(t)],[prefix+'contact',t('Weitere Kontakte','Другие контакты','Other contacts')]);
+ return '<details class="facility-more"><summary>'+t('Mehr','Ещё','More')+'</summary><div>'+routes.map(([path,label])=>go(path,label,'btn light')).join('')+'<button type="button" class="btn light" id="rocketOpen" aria-haspopup="dialog">'+t('Fragen?','Есть вопросы?','Have a question?')+'</button></div></details>';
 }
 function section(title,html){return '<section class="panel venue-panel"><h2>'+title+'</h2>'+html+'</section>'}
 const foodInfo={
@@ -156,7 +164,7 @@ function thermePrices(t,link,shopBtn){
   rows.map(([time,wd,we])=>'<tr><th scope="row">'+time+'</th>'+cell(...wd)+cell(...we)+'</tr>').join('')+'</tbody></table>'
  const bath=t('Thermalbad','Термы','Thermal baths'),sauna=t('Sauna inkl. Thermalbad','Сауна с термами','Sauna incl. thermal baths')
  const evening=t('Abendkarte · ab 18 Uhr','Вечерний билет · с 18:00','Evening ticket · from 18:00')
- const card=(kind,title,inside)=>'<details class="panel tariff-card tariff-'+kind+'"><summary><strong>'+title+'</strong><span aria-hidden="true"></span></summary><div class="tariff-body">'+inside+'</div></details>'
+ const card=(kind,title,inside)=>'<details class="panel tariff-card tariff-'+kind+'"'+(kind==='bath'?' open':'')+'><summary><strong>'+title+'</strong><span aria-hidden="true"></span></summary><div class="tariff-body">'+inside+'</div></details>'
  return '<div class="therme-price-guide">'+
  card('bath',bath,'<p class="tariff-hint">'+adult+' · '+reduced+'</p>'+table(bath,[[t('1,5 Std.','1,5 часа','1.5 h'),[13.5,11.5],[null]],[three,rates('therme'),rates('therme',true)],[day,[19.5,16],[22,18.5]]])+
  '<p class="tariff-hint">'+t('Bis einschließlich 2 Jahre frei. Für Zeitkarten: +1,50 € je begonnene 30 Min.','До 2 лет включительно бесплатно. Для билетов по времени: +1,50 € за каждые начатые 30 мин.','Free through age 2. Timed tickets: €1.50 per additional started 30 min.')+'</p>')+
@@ -166,7 +174,7 @@ function thermePrices(t,link,shopBtn){
  '<details class="panel fold special-hours tariff-extras"><summary><span class="special-text"><b>'+t('Salzraum & Ermäßigung','Соляная комната и льготы','Salt room & concessions')+'</b></span></summary><div>'+
  '<p><strong>'+t('Salzraum','Соляная комната','Salt room')+' · '+euro(9.5)+'</strong><br>'+t('45 Min. zusätzlich zum Thermen- oder Saunaticket.','45 мин. в дополнение к билету в термы или сауну.','45 min, in addition to a thermal bath or sauna ticket.')+'</p>'+
  '<p><strong>'+reduced+'</strong><br>'+t('Kinder und Jugendliche von 3 bis 17 Jahren, Schüler, Vollzeitstudierende, Auszubildende, FSJ/BFD und Menschen mit GdB ab 80.','Дети 3–17 лет, школьники, студенты очной формы, учащиеся профобучения, участники FSJ/BFD и люди с GdB от 80.','Ages 3–17, school pupils, full-time students, apprentices, FSJ/BFD volunteers and people with a disability rating of at least 80.')+'</p></div></details>'+
- '<div class="actions tariff-shop">'+shopBtn+'</div><p class="visitor-note">'+link('https://www.therme-konstanz.de/sauna/preise-zeiten',t('Offizielle Preisliste','Официальный прайс','Official price list'),'visitor-note-link')+'</p></div>'
+ '<div class="actions tariff-shop">'+shopBtn+'</div></div>'
 }
 function contacts(key,t,link){
  const v=locations[key],rhein=key==='rhein'
@@ -190,7 +198,7 @@ function contacts(key,t,link){
  (shared?general:'')+address('Max-Stromeyer-Str. 21–29, 78467 Konstanz')+links(link(bgk,'BGK'),link(form,formLabel)))
  const venue=block(v.name,call(v.phone)+(rhein?email('rheinstrandbad@konstanzer-baeder.de')+'<p>Fax · +49 7531 942399-22</p>':general)+
  address(v.address)+
- links(link(site,t('Website','Сайт','Website')),shared?'':link(site+'kontakt',formLabel)))
+ links(link(site,t('Website','Сайт','Website')),shared?'':link(key==='schwak'?'https://www.schwaketenbad.de/kontakt-schwaketenbad':site+'kontakt',formLabel)))
  const service=key==='schwak'?block(t('Kursbüro','Отдел курсов','Course office'),email('kurseschwaketenbad@konstanzer-baeder.de')):
  key==='therme'?block('Massage- und Kosmetikpraxis Christiana',call('+4975314573720')+email('massagekosmetik@hotmail.com')+links(link(site+'wellness','Wellness'))):''
  const restaurant=block(d.name,call(d.tel)+(restaurantMail?email(restaurantMail):'')+links(link(d.site,t('Restaurant-Website','Сайт ресторана','Restaurant website'))))
@@ -209,7 +217,7 @@ function render(view,{t,clock,link,go,thermalSchedule,riverSchedule,priceForDate
  if(part==='home'){
   body='<section class="today venue-today pool-entry"><div class="face">'+overviewCopy(key,t)+
   (hot?openingPanel():riverSchedule?riverSchedule(true):'<div class="deadline venue-deadline season-panel"><div><div class="timerCaption">'+t('Nächste Öffnung','Следующее открытие','Next opening')+'</div><p class="season-summary">'+t('Sommer 2027','Лето 2027','Summer 2027')+'</p></div></div>')+
-  '<div class="actions pool-explore">'+go(key+'-classes',hot?t('Therme entdecken','Открыть для себя термы','Explore the spa'):t('Strandbad entdecken','Посмотреть пляж','Explore the lido'),'btn ice')+'</div></div></section>'
+  moreLinks(key,t,go)+'</div></section>'
  }else if(part==='food'){
   body=dining(key,t,link)
  }else if(part==='times'){
@@ -234,5 +242,5 @@ function render(view,{t,clock,link,go,thermalSchedule,riverSchedule,priceForDate
  (part==='home'?'':'<header class="scene-title"><p>'+v.name+'</p><h1>'+(part==='food'?foodTitle(t):({times:t('Öffnungszeiten','Часы работы','Opening hours'),price:t('Preise','Цены','Prices'),classes:t('Bad entdecken','О бассейне','Explore'),route:t('Anfahrt','Проезд','Directions')})[part])+'</h1></header>')+body+'</article>'
 
 }
-return {setManaged,managedHours,changes,rates,notes,noteMarkup,hasRates,rheinHours,rheinDates,rheinKnown,contacts,locations,historyCard,historyPage,thermeHours,saunaDay,saunaEligibility,kind,hub,overviewCopy,navigation,render,dining,foodTitle,foodRoute}
+return {setManaged,managedHours,changes,rates,notes,noteMarkup,hasRates,rheinHours,rheinDates,rheinKnown,contacts,locations,historyCard,historyPage,thermeHours,saunaDay,saunaEligibility,kind,hub,overviewCopy,moreLinks,navigation,render,dining,foodTitle,foodRoute}
 })()

@@ -75,7 +75,7 @@ function hours(day){
 const range=h=>h.end?clock(h.open)+' – '+clock(h.end):t('Geschlossen','Закрыто',"Closed")
 const cutoffs=h=>h.end?t('Letzter Einlass ','Вход до ',"Last entry ")+clock(h.last)+'<i></i>'+t('Badeschluss ','В воде до ',"Leave the water by ")+clock(h.water):t('Heute kein Badebetrieb','Сегодня бассейн закрыт',"Closed today")
 const navData=()=>({home:t('Übersicht','Обзор',"Overview"),times:t('Zeiten','Часы',"Hours"),price:t('Preise','Цены',"Prices"),route:t('Anfahrt','Проезд',"Directions"),contact:t("Kontakt","Контакты","Contact")})
-const mainNav=()=>Object.entries(navData()).filter(([k])=>k!=='contact').map(([k,v])=>[k,k==='route'?t('Besuch','Визит','Visit'):v])
+const mainNav=()=>Object.entries(navData()).filter(([k])=>k!=='contact')
 const navTarget=p=>p==='contact'?'route':p?.replace(/-contact$/,'-route')
 const specialLabel=()=>t('Sonderöffnungszeiten','Особые часы работы','Special opening hours')
 const closedLabel=()=>t('Geschlossen','Закрыто','Closed')
@@ -121,7 +121,7 @@ function openingLabel(opening){
 function home(){
  return '<section class="today pool-entry"><div class="face">'+venues.overviewCopy('schwak',t)+
  openingPanel()+venues.noteMarkup('schwak',berlin().day)+
- '<div class="actions pool-explore">'+go('pool',t('Schwaketenbad entdecken','Открыть Schwaketenbad','Explore Schwaketenbad'),'btn ice')+go('classes',icon('classes')+t('Kurse buchen','Записаться на курс','Book lessons'),'btn ice course-tile')+'</div></div></section>'
+ '<div class="facility-course">'+go('classes',icon('classes')+t('Kurse & Anmeldung','Запись на курсы','Courses & booking'),'btn ice course-tile')+'</div>'+venues.moreLinks('schwak',t,go)+'</div></section>'
 }
 function openingPanel(){
  return '<div class="deadline venue-deadline next-opening" id="next-opening"><div><div class="timerCaption">'+icon('times')+'<span id="next-caption"></span>'+'</div><div id="next-open-target"></div><div id="next-open-hours" hidden></div></div><time id="next-open-remain" aria-live="off"></time></div>'
@@ -153,6 +153,11 @@ function paintClock(moment=new Date()){
    if(!badge)continue
    badge.dataset.active=state?.open&&!state.late?'yes':'no'
    badge.textContent=state?(state.late?t('Einlass laut Plan beendet','Вход по расписанию закрыт','Scheduled entry closed'):state.label):key==='rhein'?t('Sommer 2027','Лето 2027','Summer 2027'):openingLabel(null)
+   const schedule=key==='therme'?venues.thermeHours(now.day):key==='rhein'?venues.rheinHours(now.day):schwakSchedule(now.day);
+   const hoursText=schedule[1]>schedule[0]?schedule.map(clock).join('–'):key==='rhein'&&!venues.rheinKnown(now.day)?t('Saisonöffnung noch offen','Дата начала сезона уточняется','Season opening pending'):t('Geschlossen','Закрыто','Closed');
+   const todayHours=$('[data-hub-hours="'+key+'"]');if(todayHours)todayHours.textContent=t('Heute','Сегодня','Today')+' · '+hoursText;
+   const todayRate=$('[data-hub-price="'+key+'"]');if(todayRate){const [adult]=venues.rates(key,hours(now.day).weekend,false,now.day);todayRate.textContent=(venues.hasRates(key)||venues.changes(key,now.day)?.prices?t('Demo-Richtpreis Erw.','Демо-цена, взрослый','Demo indicative adult price'):t('Richtpreis Erw.','Ориентир, взрослый','Indicative adult price'))+' · '+(key==='rhein'?t('Tag','День','Day'):t('3 Std.','3 часа','3 h'))+' '+euro(adult);}
+
   }
   return
  }
@@ -208,12 +213,16 @@ function riverSchedule(compact=false){
 }
 function priceForDate(key){
  const d=key==='therme'?spaDate:riverDate;
- const today=berlin().day,id=key==='therme'?'spaPriceDate':'riverPriceDate';
- const picker='<label class="line">'+t('Besuchstag','Дата визита','Visit date')+'<input id="'+id+'" type="date" min="'+today+'" max="'+plus(today,365)+'" value="'+d+'"></label>';
- if(!venues.changes(key,d)?.prices&&!venues.notes(key,d))return '<section class="panel venue-panel">'+picker+'</section>';
+ const selected='<p class="selected-day"><strong>'+t('Besuchstag','Дата визита','Visit date')+' · '+fmt(d,true)+'</strong>'+go(key+'-times',t('Datum ändern','Изменить дату','Change date'),'btn light')+'</p>';
+ const source='<p class="hint">'+link(venues.locations[key].hours,t('Offizielle Zeiten & Preise prüfen','Проверить официальные часы и цены','Check official hours & prices'),'visitor-note-link')+'</p>';
+ const span=key==='therme'?venues.thermeHours(d):venues.rheinHours(d);
+ const note=venues.noteMarkup(key,d);
+ if(span[1]<=span[0])return '<section class="panel venue-panel">'+selected+'<p class="hint">'+(key==='rhein'&&!venues.rheinKnown(d)?t('Für dieses Datum ist noch keine Öffnung bestätigt.','Открытие на эту дату ещё не подтверждено.','Opening is not yet confirmed for this date.'):t('Laut Plan geschlossen.','По расписанию закрыто.','Scheduled closed.'))+'</p>'+note+source+'</section>';
  const [adult,child]=venues.rates(key,hours(d).weekend,false,d),[onlineAdult,onlineChild]=venues.rates(key,false,true,d);
  const wording=key==='rhein'?t('Tageskarte · Kasse','Дневной билет · касса','Day pass · gate'):t('3 Std.','3 часа','3 h');
- return '<section class="panel venue-panel">'+picker+'<h2>'+fmt(d,true)+' · '+wording+'</h2><p>'+t('Erwachsene','Взрослые','Adults')+' '+euro(adult)+' · '+t('Ermäßigt','Льготный','Reduced')+' '+euro(child)+'</p>'+(key==='rhein'?'<p>Online · '+euro(onlineAdult)+' / '+euro(onlineChild)+'</p>':'')+venues.noteMarkup(key,d)+'<p class="visitor-note">'+t('Datumsbezogene Demo-Angaben; reguläre Tarife unten können abweichen.','Данные демо на выбранную дату; обычные тарифы ниже могут отличаться.','Date-specific demo details; regular tariffs below may differ.')+'</p></section>';
+ const demo=venues.hasRates(key)||venues.changes(key,d)?.prices;
+ return '<section class="panel venue-panel">'+selected+'<h2>'+(demo?t('Demo-Richtpreis','Ориентировочная демо-цена','Demo indicative price'):t('Richtpreis','Ориентировочная цена','Indicative price'))+' · '+wording+'</h2><p>'+t('Erwachsene','Взрослые','Adults')+' '+euro(adult)+' · '+t('Ermäßigt','Льготный','Reduced')+' '+euro(child)+'</p>'+(key==='rhein'?'<p>Online · '+euro(onlineAdult)+' / '+euro(onlineChild)+'</p>':'')+note+source+'</section>';
+
 }
 function thermalSchedule(){
  const today=berlin().day
@@ -288,7 +297,7 @@ function calculator(plan){
  if(date===berlin().day)first=Math.max(first,Math.ceil(berlin().m/5)*5)
  let can=first<h.last, familyOK=adults>0&&adults<=2&&discount&&duration
  if(arrival===null||arrival<first||arrival>=h.last)arrival=first
- let out='<div class="panel calculator">'+dayPick(undefined,plan?'day':'priceDay')+'<p class="hint">'+fmt(date,true)+' · '+range(h)+'</p>'+venues.noteMarkup('schwak',date)+'<p class="hint">'+t('Unverbindliche Demo-Berechnung. Aktuelle Preise und Zeiten beim Bad prüfen.','Демонстрационный расчёт. Актуальные цены и время уточняйте в бассейне.','Illustrative demo estimate. Check current prices and hours with the pool.')+'</p>'
+ let out='<div class="panel calculator">'+(plan?dayPick(undefined,'day'):'<p class="selected-day"><strong>'+t('Besuchstag','Дата визита','Visit date')+' · '+fmt(date,true)+'</strong>'+go('times',t('Datum ändern','Изменить дату','Change date'),'btn light')+'</p>')+'<p class="hint">'+fmt(date,true)+' · '+range(h)+'</p>'+venues.noteMarkup('schwak',date)+'<p class="hint">'+t('Unverbindliche Demo-Berechnung. Aktuelle Preise und Zeiten beim Bad prüfen.','Демонстрационный расчёт. Актуальные цены и время уточняйте в бассейне.','Illustrative demo estimate. Check current prices and hours with the pool.')+' '+link(official+'zeiten-preise',t('Offizielle Zeiten & Preise','Официальные часы и цены','Official hours & prices'),'visitor-note-link')+'</p>'
  if(!h.end)return featured+out+'<button class="btn nextDate" data-date="'+nextDay(date)+'">'+t('Weiter · ','Выбрать · ',"Next · ")+fmt(nextDay(date))+'</button></div>'+pay
  if(plan&&!can)return out+'<p class="notice">'+t('Der Einlass ist für heute beendet.','Сегодня вход уже закрыт.',"Entry has closed for today.")+'</p><button class="btn" data-date="'+nextDay(date)+'">'+t('Weiter · ','Выбрать · ',"Next · ")+fmt(nextDay(date))+'</button></div>'
  if(plan)out+='<label class="line row"><b>'+t('Ankunft','Приход',"Arrival")+'</b><select id="arrival">'+Array.from({length:Math.ceil((h.last-first)/5)},(_,n)=>first+n*5).map(v=>'<option value="'+v+'" '+(v===arrival?'selected':'')+'>'+clock(v)+'</option>').join('')+'</select></label>'
@@ -535,7 +544,6 @@ function mountRail(){
  rail.id='sideMenu'
  rail.setAttribute('role','navigation')
  rail.setAttribute('aria-label',nav.getAttribute('aria-label'))
- const overview=$('.pool-entry')
  const group=document.createElement('div')
  group.className='railTabs'
  rail.append(group)
@@ -554,28 +562,6 @@ function mountRail(){
  for(const a of items){
   add(a.hash,a.querySelector('svg').outerHTML,a.textContent.trim(),a.classList.contains('active'))
  }
- const extras=document.createElement('div')
- extras.className='railExtras'
- if(overview){
-  const timer=document.createElement('div')
-  extras.append(timer)
-  timer.className='railClock'
-  for(const node of overview.querySelectorAll('.deadline span[id],.deadline div[id],.deadline time,.season-summary,.season-panel .timerCaption')){
-   const copy=document.createElement('span')
-   if(node.id)copy.dataset.clock=node.id
-   copy.textContent=node.textContent
-   copy.hidden=node.hidden
-   timer.append(copy)
-  }
-  timer.prepend(document.createRange().createContextualFragment(icon('times')))
-   for(const action of overview.querySelectorAll('.pool-explore a')){
-    const course=action.classList.contains('course-tile')
-    extras.append(add(action.hash,icon(course?'classes':'locate'),course?action.textContent.trim():t('Entdecken','Что есть','Explore')))
-   }
- }
- const story=$('#history-spot a')
- if(story)extras.append(add(story.hash,story.querySelector('svg').outerHTML,story.textContent.trim()))
- if(overview)rail.append(extras)
  document.body.append(rail)
 }
 function renderLanguagePicker(){
@@ -720,12 +706,14 @@ for(const type of ['touchstart','wheel'])app.addEventListener(type,stopGlide,{pa
 function scrollToFlow(id,smooth){
  const section=getFlowSection(id)
  if(!section)return
+ if(section.dataset.flowKind==='contact')section.querySelector('.facility-secondary')?.setAttribute('open','');
  const top=app.scrollTop+section.getBoundingClientRect().top-app.getBoundingClientRect().top
  glideTo(top,smooth)
  queueFlowSelection()
 }
 function flowMarkup(key,id){
  const content=key==='schwak'?schwakMarkup(id,pageFunctions()):venues.render(id,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate})
+ if(id===(key==='schwak'?'contact':key+'-contact'))return '<details class="facility-secondary"><summary>'+t('Weitere Kontakte','Другие контакты','Other contacts')+'</summary>'+content+'</details>';
  return id===(key==='schwak'?'price':key+'-price')?content+'<div class="price-comparison-entry"><button id="compareOpen" type="button" aria-haspopup="dialog">'+t('Eintrittspreise vergleichen','Сравнить цены','Compare prices')+'</button></div>':content
 }
 function updateFlowSection(id){
@@ -738,7 +726,7 @@ function updateFlowSection(id){
  const focusIndex=section.contains(focus)?[...section.querySelectorAll('input,button,select,a,summary')].indexOf(focus):-1
  const details=[...section.querySelectorAll('details')].map(e=>e.open)
  section.innerHTML=flowMarkup(flow.key,id)
- section.querySelectorAll('details').forEach((el,i)=>{if(details[i])el.open=true})
+ section.querySelectorAll('details').forEach((el,i)=>{if(i<details.length)el.open=details[i]})
  if(focusIndex>=0)section.querySelectorAll('input,button,select,a,summary')[focusIndex]?.focus({preventScroll:true})
  if(anchor&&anchor!==section)app.scrollTop+=anchor.getBoundingClientRect().top-before
  else app.scrollTop=oldTop
@@ -757,8 +745,8 @@ function mountFlow(key,p){
  const ov=ids[0]
  $('nav').innerHTML=key==='schwak'?mainNav().map(([k,v])=>go(k,dockItem('schwak',k,v),k===navTarget(p)?'active':'')).join(''):venues.navigation(key,t,dockItem,p)
  const story=$('#history-spot')
- story.hidden=false
- story.innerHTML=venues.historyCard(key,t,go)
+ story.hidden=true
+ story.innerHTML=''
  app.innerHTML=ids.map((id,i)=>'<section class="flow-section" data-flow-section="'+id+'" data-flow-kind="'+flowTabs[i]+'">'+flowMarkup(key,id)+'</section>').join('')
  app.querySelectorAll('[data-flow-section]').forEach(el=>flow.sections.set(el.dataset.flowSection,el))
  const band=$('#screen-title'),name=venues.locations[key].name
@@ -1076,9 +1064,9 @@ function showCompare(){
  cmpChips()+
  '<div class="picks"><label>'+t('Datum','Дата','Date')+'<input type="date" id="tripDate" min="'+today.day+'" max="'+plus(today.day,365)+'" value="'+compareDate+'"></label><label>'+w.arrive+'<select id="visitTime"><option value="">'+w.auto+'</option>'+options(57,at===null?-1:(at-420)/15,i=>clock(420+15*i))+'</select></label></div>'+
  '<div class="party"><select id="lengthPick" aria-label="'+t('Dauer','Время визита','Duration')+'"><option>'+labels()[1]+'</option><option '+(fullDay?'selected':'')+'>'+labels()[2]+'</option></select><span>'+t('Erwachsene','Взрослые','Adults')+'</span><button id="fewer" aria-label="'+t('Weniger','Уменьшить','Fewer')+'">−</button><output id="partySize"></output><button id="more" aria-label="'+t('Mehr','Увеличить','More')+'">+</button></div>'+
- '<div class="picks">'+ages('smallKids','3–5',younger)+ages('olderKids','6–17',older)+'</div><label id="parents"><input type="checkbox" id="ownKids">'+w.parents+'</label><small>'+w.info+'</small>'+
+ '<details id="cmpAdvanced"'+(older||younger||ownKids?' open':'')+'><summary>'+t('Kinder & Familienoptionen','Дети и семейные условия','Children & family options')+'</summary><div class="picks">'+ages('smallKids','3–5',younger)+ages('olderKids','6–17',older)+'</div><label id="parents"><input type="checkbox" id="ownKids">'+w.parents+'</label><small>'+w.info+'</small></details>'+
  '<details id="weekPicker"><summary>'+t('7 Tage vergleichen','Сравнить 7 дней','Compare 7 days')+'</summary><div id="weekRows"></div></details>'+
- '<h3 class="cmp-results-heading" id="cmp-results-heading">'+t('Gesamtpreis für die Gruppe','Цена за всю группу','Total for the group')+'</h3><div id="results" role="region" aria-labelledby="cmp-results-heading" aria-live="polite"></div><small id="timeTip"></small><button id="sendPlan">'+t('Vergleich teilen','Поделиться сравнением','Share comparison')+'</button><small>'+w.basis+'</small><small>'+w.sources+' · '+link(official+'zeiten-preise','Schwaketenbad')+' · '+link(venues.locations.therme.hours,'Therme')+'</small>'
+ '<h3 class="cmp-results-heading" id="cmp-results-heading">'+t('Gesamtpreis für die Gruppe','Цена за всю группу','Total for the group')+'</h3><div id="results" role="region" aria-labelledby="cmp-results-heading" aria-live="polite"></div><small id="timeTip"></small><button id="sendPlan">'+t('Vergleich teilen','Поделиться сравнением','Share comparison')+'</button><small>'+w.basis+'</small><small>'+w.sources+' · '+link(official+'zeiten-preise','Schwaketenbad')+' · '+link(venues.locations.therme.hours,'Therme')+' · '+link(venues.locations.rhein.hours,'Rheinstrandbad')+'</small>'
  updateCompare()
  $('#weekPicker').addEventListener('toggle',updateWeek)
  compare.showModal()
@@ -1122,6 +1110,7 @@ compare.addEventListener('click',async e=>{
  if(preset){
   [party,older,younger]=cmpPresets[preset.dataset.cmpPreset]
   ownKids=false
+  if(older||younger)$('#cmpAdvanced').open=true;
   $('#olderKids').value=older
   $('#smallKids').value=younger
   rememberGroup();updateCompare();return

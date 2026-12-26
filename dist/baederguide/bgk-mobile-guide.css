@@ -1,0 +1,64 @@
+/* Compact visitor-first layout, retain the established water backgrounds and typography. */
+body[data-venue=hub] #app .venue-hub{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-height:0;height:auto}
+body[data-venue=hub] #app .hub-provenance{color:#e1edf0;font:500 .8rem/1.3 system-ui;margin:0;text-align:center;max-width:100%}
+body[data-venue=hub] #app .venue-grid{flex:none;grid-auto-rows:auto;gap:9px}
+body[data-venue=hub] #app .venue-grid>.venue-card{position:relative;display:grid;grid-template-columns:1fr;align-content:center;justify-items:start;gap:4px;min-width:0;min-height:0;height:auto;padding:14px 15px;text-align:start}
+body[data-venue=hub] #app .venue-grid>.venue-card h2{margin:0;color:#fff;text-wrap:pretty;overflow-wrap:anywhere;line-height:1.13}
+body[data-venue=hub] #app .venue-card .hub-slogan{margin:0;color:#e3f2f3}
+body[data-venue=hub] #app .venue-card>[data-hub-opening]{position:static;display:inline-block;max-width:100%;margin:1px 0;padding:4px 8px;line-height:1.2;color:#163d46;background:#ecfaf9;font:700 .78rem/1.25 system-ui;text-shadow:none;border-radius:20px;white-space:normal}
+body[data-venue=hub] #app .venue-card :is(.hub-today,.hub-price,.hub-date-note){display:block;font:600 .8rem/1.3 system-ui;color:#f5fbfb;margin:0;max-width:100%;overflow-wrap:anywhere;text-shadow:0 1px 4px #00131e}
+body[data-venue=hub] #app .venue-card .hub-date-note{color:#ffdc9a;font-size:.75rem}
+body[data-venue=hub] #app .hub-extra{margin:0;gap:8px}
+.facility-more,.facility-secondary,#cmpAdvanced{min-width:0;border:1px solid #d6f7ff47;border-radius:13px;background:#082c3de8;color:#f7fbfb;text-align:start;overflow-wrap:anywhere}
+.facility-more>summary,.facility-secondary>summary,#cmpAdvanced>summary{min-height:44px;display:flex;align-items:center;padding:9px 12px;font:700 .92rem/1.3 system-ui;cursor:pointer;list-style:none}
+.facility-more>summary::after,.facility-secondary>summary::after,#cmpAdvanced>summary::after{content:'+';margin-inline-start:auto}
+.facility-more[open]>summary::after,.facility-secondary[open]>summary::after,#cmpAdvanced[open]>summary::after{content:'−'}
+.facility-more>div{display:grid;gap:6px;padding:0 8px 8px}
+.facility-more>div>a,.facility-more>div>button{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.facility-secondary>article,.facility-secondary>.page{padding:8px}
+.facility-course{width:100%;min-width:0}
+.facility-course .btn{min-height:44px;width:100%;white-space:normal}
+.selected-day{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:0 0 7px;min-width:0}
+.selected-day .btn{min-height:44px;padding:7px 10px}
+.travel-destination{display:grid;gap:7px;min-width:0;padding:12px;overflow-wrap:anywhere;margin:0 0 10px}
+.travel-destination strong{font:700 1rem/1.3 system-ui}
+.travel-phone{min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere;color:inherit;text-decoration:underline}
+.travel-direct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.travel-direct .btn{min-height:44px;padding:8px 4px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+#cmpAdvanced{padding:0 8px 7px;margin:6px 0}
+#cmpAdvanced:not([open]){padding-bottom:0}
+#cmpAdvanced small{display:block;color:inherit}
+@media(min-width:861px) and (pointer:fine){
+ body[data-venue=hub] #app .venue-grid>.venue-card{min-height:240px;padding:22px}
+ #app .pool-entry .facility-more,#app .pool-entry .facility-course{max-width:480px}
+}
+@media(max-width:860px),(pointer:coarse){
+ html body[data-venue=hub] #app{overflow-y:auto!important;scroll-snap-type:none!important}
+ body[data-venue=hub] #app .venue-grid{grid-template-columns:1fr}
+ body[data-venue=hub] #app .venue-grid>.venue-card{padding:11px 13px}
+ body[data-venue=hub] #app .venue-grid>.venue-card h2{font-size:clamp(1.05rem,5vw,1.35rem)}
+ html body[data-flow] #app{scroll-snap-type:none!important}
+ html body[data-flow] #app>.flow-section[data-flow-kind]{min-height:0;display:block;padding:12px 0 20px;scroll-snap-align:none}
+ html body[data-flow] #app .flow-section .page,html body[data-flow] #app .flow-section .timetable{display:block;flex:none;min-height:0;justify-content:flex-start}
+ html body[data-flow] #app .pool-entry,html body[data-flow] #app .pool-entry .face{height:auto!important;min-height:0!important;justify-content:flex-start!important;gap:10px}
+ html body[data-flow] #app .pool-entry .face .overview-copy{padding:0!important}
+ html body[data-flow] #app .pool-entry .overview-copy h1{font-size:clamp(24px,6.8vw,35px)!important;margin:3px 0!important}
+ html body[data-flow] #app .pool-entry .overview-copy .pool-slogan{font-size:clamp(15px,4vw,18px)!important}
+ body[data-flow] #app .overview-place{display:none!important}
+ html body[data-flow] #app .pool-entry .deadline{display:flex!important;width:100%;margin:0;min-height:0}
+ html body[data-flow] #app .pool-entry .season-panel{margin:0;width:100%}
+ html body[data-flow] #app .pool-entry .facility-more{width:100%}
+ html body[data-flow] #app .flow-section .travel-choice{min-height:60px!important;padding:9px 8px}
+ body[data-flow] #app .travel-direct{grid-template-columns:minmax(0,1fr)}
+ body[data-flow] #app .flow-section[data-flow-kind=contact]{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ body[data-flow] #sideMenu .railTabs a{min-height:44px}
+ #app .spa-calendar input,#app .spa-days button{min-height:44px}
+}
+/* Supersede the old viewport-filling hub sizing at its original specificity. */
+@media(max-width:860px),(pointer:coarse){
+ html body[data-view=venues][data-venue=hub] #app>.venue-hub{display:flex;flex-direction:column;align-content:normal;min-height:0;gap:7px;padding-block:4px 12px}
+ html body[data-view=venues][data-venue=hub] #app .venue-grid{grid-auto-rows:auto;gap:7px}
+ html body[data-view=venues][data-venue=hub] #app .venue-grid>.venue-card{min-height:0;height:auto;padding:10px 12px;border-radius:17px}
+ html body[data-view=venues][data-venue=hub] #app .venue-grid>.venue-card h2{font-size:clamp(1.05rem,5vw,1.35rem)}
+ html body[data-view=venues][data-venue=hub] #app .venue-grid>.venue-card .hub-slogan{font-size:.84rem;line-height:1.2}
+}
