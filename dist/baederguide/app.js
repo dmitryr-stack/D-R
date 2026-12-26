@@ -987,7 +987,20 @@ const compareGroup=read('compare-group')
 const savedCount=(key,min,fallback)=>Number.isInteger(compareGroup?.[key])&&compareGroup[key]>=min&&compareGroup[key]<=10?compareGroup[key]:fallback
 let compareDate='',party=savedCount('adults',1,2),fullDay=false,older=savedCount('older',0,0),younger=savedCount('younger',0,0),ownKids=false,at=null
 const cmpPresets={solo:[1,0,0],pair:[2,0,0],kids:[1,2,0]}
-const rememberGroup=()=>save('compare-group',{adults:party,older,younger})
+const validFamilyGroup=value=>Array.isArray(value)&&value.length===3&&value.every(Number.isInteger)&&value[0]>=1&&value[0]<=10&&value[1]>=0&&value[1]<=10&&value[2]>=0&&value[2]<=10&&(value[1]+value[2]>0)
+let familyGroup=older||younger?[party,older,younger]:validFamilyGroup(compareGroup?.family)?compareGroup.family.slice():cmpPresets.kids.slice(),familyParents=false
+const activeComparePreset=()=>older||younger?'kids':party===1?'solo':party===2?'pair':null
+const rememberGroup=()=>{
+ if(older||younger){familyGroup=[party,older,younger];familyParents=ownKids&&older>0&&party<=2}
+ save('compare-group',{adults:party,older,younger,family:familyGroup})
+}
+function selectComparePreset(preset){
+ if(!Object.hasOwn(cmpPresets,preset)||activeComparePreset()===preset)return false
+ if(older||younger){familyGroup=[party,older,younger];familyParents=ownKids&&older>0&&party<=2}
+ ;[party,older,younger]=preset==='kids'?familyGroup:cmpPresets[preset]
+ ownKids=preset==='kids'&&familyParents&&older>0&&party<=2
+ return true
+}
 const cmpChips=()=>'<div class="cmp-presets" role="group" aria-label="'+t('Gruppenauswahl','Состав группы','Group size')+'">'+
  Object.entries({solo:t('Allein','Один','Solo'),pair:t('Zu zweit','Вдвоём','Two'),kids:t('Mit Kindern','С детьми','With kids')}).map(([id,label])=>'<button type="button" data-cmp-preset="'+id+'" aria-pressed="false">'+label+'</button>').join('')+'</div>'
 const cmpWords=()=>({
@@ -1061,8 +1074,7 @@ function updateCompare(){
  const rows=currentRows(),w=cmpWords()
  $('#partySize').textContent=party
  for(const b of compare.querySelectorAll('[data-cmp-preset]')){
-  const [a,k,y]=cmpPresets[b.dataset.cmpPreset]
-  b.setAttribute('aria-pressed',String(party===a&&older===k&&younger===y))
+  b.setAttribute('aria-pressed',String(activeComparePreset()===b.dataset.cmpPreset))
  }
  $('#fewer').disabled=party<=1
  $('#more').disabled=party>=10
@@ -1091,11 +1103,12 @@ function showCompare(){
  const ages=(id,age,count)=>'<label>'+w.children+' '+age+'<select id="'+id+'">'+options(11,count,i=>i)+'</select></label>'
  compare.innerHTML='<div class="cmpTitle"><h2 id="compareTitle">'+t('Bäder vergleichen','Сравнить бассейны','Compare pools')+'</h2><button id="dismiss" aria-label="'+t('Schließen','Закрыть','Close')+'">×</button></div>'+
  cmpChips()+
- '<div class="picks"><label>'+t('Datum','Дата','Date')+'<input type="date" id="tripDate" min="'+today.day+'" max="'+plus(today.day,365)+'" value="'+compareDate+'"></label><label>'+w.arrive+'<select id="visitTime"><option value="">'+w.auto+'</option>'+options(57,at===null?-1:(at-420)/15,i=>clock(420+15*i))+'</select></label></div>'+
- '<div class="party"><select id="lengthPick" aria-label="'+t('Dauer','Время визита','Duration')+'"><option>'+labels()[1]+'</option><option '+(fullDay?'selected':'')+'>'+labels()[2]+'</option></select><span>'+t('Erwachsene','Взрослые','Adults')+'</span><button id="fewer" aria-label="'+t('Weniger','Уменьшить','Fewer')+'">−</button><output id="partySize"></output><button id="more" aria-label="'+t('Mehr','Увеличить','More')+'">+</button></div>'+
+ '<div class="picks cmp-visit"><label>'+t('Datum','Дата','Date')+'<input type="date" id="tripDate" min="'+today.day+'" max="'+plus(today.day,365)+'" value="'+compareDate+'"></label><label>'+w.arrive+'<select id="visitTime"><option value="">'+w.auto+'</option>'+options(57,at===null?-1:(at-420)/15,i=>clock(420+15*i))+'</select></label></div>'+
+ '<div class="picks cmp-visit"><label>'+t('Dauer','Время визита','Duration')+'<select id="lengthPick"><option>'+labels()[1]+'</option><option '+(fullDay?'selected':'')+'>'+labels()[2]+'</option></select></label><div class="cmp-adults"><span id="cmpAdultLabel">'+t('Erwachsene','Взрослые','Adults')+'</span><div class="party" role="group" aria-labelledby="cmpAdultLabel"><button id="fewer" type="button" aria-label="'+t('Weniger','Уменьшить','Fewer')+'">−</button><output id="partySize"></output><button id="more" type="button" aria-label="'+t('Mehr','Увеличить','More')+'">+</button></div></div></div>'+
  '<details id="cmpAdvanced"'+(older||younger||ownKids?' open':'')+'><summary>'+t('Kinder & Familienoptionen','Дети и семейные условия','Children & family options')+'</summary><div class="picks">'+ages('smallKids','3–5',younger)+ages('olderKids','6–17',older)+'</div><label id="parents"><input type="checkbox" id="ownKids">'+w.parents+'</label><small>'+w.info+'</small></details>'+
+ '<h3 class="cmp-results-heading" id="cmp-results-heading">'+t('Gesamtpreis für die Gruppe','Цена за всю группу','Total for the group')+'</h3><small class="cmp-basis">'+w.basis+'</small><div id="results" role="region" aria-labelledby="cmp-results-heading" aria-live="polite"></div>'+
  '<details id="weekPicker"><summary>'+t('7 Tage vergleichen','Сравнить 7 дней','Compare 7 days')+'</summary><div id="weekRows"></div></details>'+
- '<h3 class="cmp-results-heading" id="cmp-results-heading">'+t('Gesamtpreis für die Gruppe','Цена за всю группу','Total for the group')+'</h3><div id="results" role="region" aria-labelledby="cmp-results-heading" aria-live="polite"></div><small id="timeTip"></small><button id="sendPlan">'+t('Vergleich teilen','Поделиться сравнением','Share comparison')+'</button><small>'+w.basis+'</small><small>'+w.sources+' · '+link(official+'zeiten-preise','Schwaketenbad')+' · '+link(venues.locations.therme.hours,'Therme')+' · '+link(venues.locations.rhein.hours,'Rheinstrandbad')+'</small>'
+ '<small id="timeTip"></small><button id="sendPlan">'+t('Vergleich teilen','Поделиться сравнением','Share comparison')+'</button><small>'+w.sources+' · '+link(official+'zeiten-preise','Schwaketenbad')+' · '+link(venues.locations.therme.hours,'Therme')+' · '+link(venues.locations.rhein.hours,'Rheinstrandbad')+'</small>'
  updateCompare()
  $('#weekPicker').addEventListener('toggle',updateWeek)
  compare.showModal()
@@ -1122,7 +1135,7 @@ compare.addEventListener('change',e=>{
  else if(field.id==='smallKids')younger=Number(field.value)
  else if(field.id==='ownKids')ownKids=field.checked
  else if(field.id==='visitTime')at=field.value===''?null:420+15*Number(field.value)
- if(['olderKids','smallKids'].includes(field.id))rememberGroup()
+ if(['olderKids','smallKids','ownKids'].includes(field.id))rememberGroup()
  updateCompare()
 })
 function applyCompareDestination(destination){
@@ -1137,9 +1150,8 @@ function applyCompareDestination(destination){
 compare.addEventListener('click',async e=>{
  const preset=e.target.closest('[data-cmp-preset]')
  if(preset){
-  [party,older,younger]=cmpPresets[preset.dataset.cmpPreset]
-  ownKids=false
-  if(older||younger)$('#cmpAdvanced').open=true;
+  if(!selectComparePreset(preset.dataset.cmpPreset))return
+  $('#cmpAdvanced').open=Boolean(older||younger)
   $('#olderKids').value=older
   $('#smallKids').value=younger
   rememberGroup();updateCompare();return

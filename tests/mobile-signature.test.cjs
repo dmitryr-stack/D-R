@@ -8,7 +8,7 @@ const cases=[
  ['belegungsplan/style.css','aria-pressed=true','56','belegungsplan/index.html','style.css?v=waterlight-8','sw.js'],
  ['the-salon/app/app.css','aria-current=location','52','the-salon/app/index.html','app.css?v=menu-5','the-salon/sw.js'],
  ['freshbites/fresh.css','aria-current=location','52','freshbites/app/index.html','fresh.css?v=16','freshbites/app/sw.js'],
- ['dance4you/dance.css','aria-current=location','52','dance4you/app/index.html','dance.css?v=8','dance4you/sw.js']
+ ['dance4you/dance.css','aria-current=location','52','dance4you/app/index.html','dance.css?v=9','dance4you/sw.js']
 ];
 for(const [file,aria,size,html,asset,sw] of cases)test('Signature dock retains a semantic, reduced-motion-aware crest: '+file,()=>{
  const raw=read(file),css=raw.slice(raw.indexOf('/* DR signature:'));

@@ -148,7 +148,7 @@ test('Filtered CSV preserves owner isolation, exact UI fields, German decimal fo
  assert.equal((await exportFilter([['q','a'],['q','b']])).status,400);
  assert.equal((await exportFilter({q:'',status:''},{source:'https://attacker.example.test'})).status,403);
  assert.equal((await exportFilter({q:'',status:''},{actor:'salon',cookie:salon})).status,404);
- const html=await (await send(env,crm+'?view=orders',{cookie})).text();assert.match(html,/action="\/admin\/flowdesk\/export" method="post" id="exportFilters"/);assert.match(html,/form="exportFilters"/);
+ const html=await (await send(env,crm+'?view=orders',{cookie})).text();assert.match(html,/action="\/admin\/flowdesk\/export" method="post" id="exportFilters"/);assert.match(html,/form="exportFilters"/);assert.ok(html.indexOf('form="exportFilters"')<html.indexOf('id="rows"'));
  db.close();
 });
 

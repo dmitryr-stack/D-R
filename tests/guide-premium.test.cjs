@@ -125,7 +125,7 @@ test('One visit date per pool is changed in hours, thermal tariff opens by defau
  const price=source.slice(source.indexOf('function priceForDate'),source.indexOf('function thermalSchedule'));
  assert.match(price,/Datum ändern/);assert.doesNotMatch(price,/type="date"/);
  assert.match(source,/id="cmpAdvanced"/);for(const id of ['smallKids','olderKids','ownKids','tripDate','visitTime','lengthPick'])assert.ok(source.includes(id));
- assert.match(source,/if\(older\|\|younger\)\$\('#cmpAdvanced'\).open=true/);
+ assert.match(source,/\$\('#cmpAdvanced'\).open=Boolean\(older\|\|younger\)/);
 });
 
 test('Directions expose address, phone, parking and external maps without GPS permission',()=>{
@@ -188,4 +188,28 @@ test('Course opening restores the selected valid date and category update keeps 
  box.showCourse(0);assert.equal(box.slot,'0424-1000');assert.ok(sheet.innerHTML.includes('value="0424-1000" selected'));assert.equal(sheet.scrollTop,0);
  const focus=[];const panel={querySelector:s=>({focus:()=>focus.push(s)})};let fallback=0;const b=ctx(between('function refreshCourses','function showCourse'),{app:{querySelector:()=>panel},classes:()=>'<button>Updated</button>',render:()=>fallback++});b.refreshCourses(2);assert.equal(panel.innerHTML,'<button>Updated</button>');assert.deepEqual(focus,['[data-group="2"]']);assert.equal(fallback,0);
  assert.ok(source.includes("courseChoices.set(selected,slot)"));assert.ok(source.includes("sheet.addEventListener('close'"));
+});
+
+test('Compare presets are mutually exclusive, reselect is idempotent and switching away retains custom family values',()=>{
+ const box=ctx(between('const cmpPresets=','const cmpWords=')+';this.pick=activeComparePreset;this.select=selectComparePreset;this.remember=rememberGroup;this.state=()=>[party,older,younger,ownKids,at,fullDay,compareDate];', {party:2,older:0,younger:0,ownKids:false,at:780,fullDay:true,compareDate:'2027-01-03',compareGroup:{},save:()=>{},t:x=>x});
+ assert.equal(box.pick(),'pair');assert.equal(box.select('pair'),false);
+ assert.equal(box.select('kids'),true);assert.deepEqual(Array.from(box.state()),[1,2,0,false,780,true,'2027-01-03']);
+ vm.runInContext('party=2;older=3;younger=1;ownKids=true;rememberGroup()',box);
+ assert.equal(box.pick(),'kids');assert.equal(box.select('kids'),false);
+ assert.equal(box.select('solo'),true);assert.deepEqual(Array.from(box.state()).slice(0,4),[1,0,0,false]);
+ assert.equal(box.select('kids'),true);assert.deepEqual(Array.from(box.state()),[2,3,1,true,780,true,'2027-01-03']);
+ assert.equal(box.select('pair'),true);assert.equal(box.pick(),'pair');
+ vm.runInContext('party=3',box);assert.equal(box.pick(),null);
+ assert.equal(box.select('unknown'),false);
+ assert.match(source,/id="cmpAdvanced"/);
+ assert.ok(source.indexOf('id="results" role="region"')<source.indexOf('id="weekPicker"'));
+})
+test('Compare mobile layout cancels legacy specificity and has one compact fixed viewport scroll surface',()=>{
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/dr-return.css'),'utf8');
+ const legacy=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/kompass-v67.css'),'utf8');
+ assert.doesNotMatch(legacy,/#compare>div:not\(#results\)/);
+ assert.match(css,/#compare \.cmp-presets\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:0/);
+ assert.match(css,/#compare #dismiss\{width:44px;min-width:44px;height:44px/);
+ assert.match(css,/dialog#compare\{position:fixed;inset:env\(safe-area-inset-top\) 0 0/);
+ assert.match(css,/padding:0 12px max\(12px,env\(safe-area-inset-bottom\)\)/);
 });

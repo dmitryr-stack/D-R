@@ -207,14 +207,33 @@ html body[data-view=venues][data-venue=hub]::before{
 #compare #results .cmp-result-actions{justify-content:flex-start;column-gap:13px}
 #compare #results .cmp-result-actions :is(a,button){min-height:44px}
 
-#compare .cmp-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0 2px}
-#compare .cmp-presets button[data-cmp-preset]{min-width:0;min-height:44px;height:auto;padding:3px 4px;line-height:1.15;font-size:.81rem;font-weight:720;border-radius:10px}
-#compare .cmp-presets button[aria-pressed=true]{background:#cfebe4;border-color:#76b9ac}
-@media(max-width:365px){
- #compare .party{display:grid;grid-template-columns:1fr 44px auto 44px;gap:4px}
- #compare #lengthPick{grid-column:1/-1;width:100%;max-width:none}
- #compare #fewer{margin:0}
+/* Comparison: compact equal-sized presets and grouped controls, with a single scroll surface. */
+#compare{box-sizing:border-box;overflow-y:auto;scroll-padding-block:60px max(16px,env(safe-area-inset-bottom))}
+#compare>.cmpTitle{padding-block:6px;gap:8px;align-items:center}
+#compare #dismiss{width:44px;min-width:44px;height:44px;min-height:44px;flex:none;line-height:1;font-size:1.55rem}
+#compare .cmp-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:6px 0;padding:3px;background:#dceceb;border:1px solid #c5dcdb;border-radius:13px}
+#compare .cmp-presets button[data-cmp-preset]{min-width:0;min-height:44px;height:auto;padding:3px 4px;line-height:1.16;font:650 clamp(.78rem,3.8vw,.9rem)/1.16 system-ui;border-radius:9px;color:#24505c;background:transparent;border:1px solid transparent;box-shadow:none}
+#compare .cmp-presets button[aria-pressed=true]{background:#fff;color:#103d49;border-color:#a9d2cd;box-shadow:0 2px 6px #143b4915;font-weight:780}
+#compare .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:6px;margin:6px 0}
+#compare .picks label,#compare .cmp-adults{display:grid;gap:3px;min-width:0;font:650 .83rem/1.26 system-ui}
+#compare .picks :is(select,input),#compare #lengthPick{min-height:44px;height:44px;width:100%;max-width:none;min-width:0;margin:0;font-size:16px}
+#compare .party{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:2px;margin:0}
+#compare .party :is(#fewer,#more){min-width:44px;width:44px;height:44px;min-height:44px;margin:0;border-radius:12px}
+#compare #partySize{font:750 1rem/1.2 system-ui}
+#compare #cmpAdvanced{margin:6px 0;padding-inline:8px}
+#compare #cmpAdvanced .picks{margin:0 0 4px}
+#compare #cmpAdvanced small{margin:5px 0;font-size:.81rem}
+#compare #cmpAdvanced>summary,#compare #weekPicker>summary{min-height:44px;padding:8px 4px;box-sizing:border-box}
+#compare #weekPicker{margin:6px 0}
+#compare .cmp-results-heading{margin:8px 0 2px}
+#compare .cmp-basis{font-size:.77rem;margin:0 0 5px}
+#compare #results .cmp-result{padding:8px 10px 0;margin:5px 0}
+#compare #results .cmp-result-actions{column-gap:8px}
+#compare #results .cmp-result-actions :is(a,button){min-height:44px}
+@media(max-width:640px){
+ dialog#compare{position:fixed;inset:env(safe-area-inset-top) 0 0;width:100%;max-width:100%;height:calc(100dvh - env(safe-area-inset-top));max-height:calc(100dvh - env(safe-area-inset-top));margin:0;border-radius:14px 14px 0 0;padding:0 12px max(12px,env(safe-area-inset-bottom))}
 }
+@media(max-width:350px){#compare .cmp-presets button[data-cmp-preset]{overflow-wrap:anywhere}#compare .picks{gap:4px}#compare .picks :is(select,input),#compare #lengthPick{padding-inline-start:5px}#compare #lengthPick,#compare .picks select{padding-inline-end:18px;background-position:right 5px center}}
 
 #app .travel-feedback{padding:9px 0 0;color:#fff4ea}
 #app .travel-feedback [data-location-status]{display:inline-block;padding:5px 8px;border-radius:6px;background:#172b3d;color:#fff4ea;font-size:.86rem}

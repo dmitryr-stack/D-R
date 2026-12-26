@@ -932,14 +932,14 @@ body:is([data-view^="therme-"],[data-view^="rhein-"]):before{
 body[data-venue=hub] .venue-intro{padding-block:clamp(28px,7svh,85px) 6px}
 body[data-venue=hub] .venue-intro h1{max-width:none;letter-spacing:-.025em}
 .venue-intro{max-width:none}
- #compare>div:not(#results),#results section>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #compare>.cmpTitle,#results section>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #compareOpen,#sendPlan{border:0;border-radius:30px;background:#a4f6df;color:#073944;font:inherit;font-weight:750;padding:0 16px;min-height:44px;box-shadow:0 6px 19px #031d3050}
 #compareOpen span{font-size:1.25em;vertical-align:middle;margin-left:4px}
 #compareOpen:hover,#sendPlan:hover{background:#cbffef}
 body[data-venue=hub] .venue-card>span[data-active=yes]:before{display:inline-block;content:'';width:8px;height:8px;background:#17bc85;box-shadow:0 0 0 3px #68dfb035;border-radius:100%;margin-right:8px}
 #compare{--ink:#0c3644;color:var(--ink);background:#f1f8f8;padding:18px 18px max(18px,env(safe-area-inset-bottom));max-width:480px}
 #compare h2{margin:0;font:750 1.32rem/1.1 system-ui;letter-spacing:-.04em}
-#compare button:not(#sendPlan){background:white;color:var(--ink);font:500 1.4rem system-ui;min-width:42px;height:42px;border-radius:50%;border:1px solid #d3e6e5;padding:0}
+#compare :where(button:not(#sendPlan)){background:white;color:var(--ink);font:500 1.4rem system-ui;min-width:42px;height:42px;border-radius:50%;border:1px solid #d3e6e5;padding:0}
 #compare button:disabled{opacity:.45}
 #compare .picks{margin:12px 0}
 #compare :is(input,select){appearance:auto;min-width:0;width:49%;min-height:46px;color:var(--ink);background:white;border:1px solid #c0dadd;font:600 16px system-ui;border-radius:13px;padding:5px 8px}

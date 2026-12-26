@@ -57,7 +57,7 @@ html body :is(#filters,#trial-form) :is(select,input,textarea){font-size:1rem}
  #course-list .course h4{font-size:1.04rem;line-height:1.22}
  #course-list .small-action{grid-column:2;justify-self:start;min-height:44px;font-size:.875rem;padding:5px 13px;background:#fbc6a31c;border:1px solid #fbc6a338}
 }
-@media(max-width:410px){html body #filters{grid-template-columns:1fr}}
+@media(max-width:410px){html body #filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}html body #filters select{width:100%;min-width:0;padding-inline:6px;text-overflow:ellipsis}}
 
 /* Accessible language control and comfortable controls at phone widths. */
 .hero-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
