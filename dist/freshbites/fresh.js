@@ -217,6 +217,7 @@ if(typeof document!=='undefined')(()=>{
   card.append(button);
  }
  for(const item of menuItems){
+  if(item.protein){const option=all('input[name=protein]').find(input=>input.value===item.protein),row=option?.closest('label');if(row){const amount=document.createElement('strong');amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);row.append(amount);}}
   const host=$('[data-menu-group="'+item.group+'"]');if(!host)continue;
   const card=document.createElement('article');card.className='menu-card';card.dataset.category=item.group;
   const title=document.createElement('h3'),amount=document.createElement('strong');title.textContent=item.name;amount.className='menu-price';amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);card.append(title,amount);host.append(card);

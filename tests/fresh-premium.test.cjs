@@ -104,7 +104,7 @@ test('Special extra does not duplicate a generic extra; a live rename requires a
 test('Web and app consistently disclose demo-only pricing and pin assets to the cache revision',()=>{
  for(const page of ['index.html','app/index.html']){
   const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
-  for(const a of ['fresh.css?v=18','fresh.js?v=19']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
+  for(const a of ['fresh.css?v=19','fresh.js?v=20']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
   assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
   assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/26\.12\.2026/);assert.match(html,/mylightspeed\.app\/IGHWGYIR\/C-ordering\/menu/);
  }
@@ -131,7 +131,7 @@ test('Every static language key used by both pages has three non-empty labels an
   const html=fs.readFileSync(path.join(root,page),'utf8');
   for(const [,key] of html.matchAll(/data-i18n(?:-aria|-title)?="([^"]+)"/g))assert.ok(drafts.messages[key]?.length===3&&drafts.messages[key].every(Boolean),key);
   assert.match(html,/id="fresh-language"/);
-  for(const value of ['Zitronen-Tahini','Balsamico','Ohne Dressing'])assert.match(html,new RegExp('<option value="'+value+'"'));
+  for(const value of ['Zitronen-Tahini','Balsamico','Ohne Dressing'])assert.match(html,new RegExp('<input type="radio" name="dressing" value="'+value+'"'));
  }
  assert.equal(drafts.option('ru','Gurke'),'Огурец');assert.equal(drafts.text('en','count',{n:2}),'2 of 3');
 });
@@ -157,3 +157,6 @@ test('Verified menu catalog has 34 unique positions and exact published cents; o
  app.save();const saved=JSON.parse(app.storage.get('freshbites-demo-bowl-v1'));assert.deepEqual(saved.addOns,['espresso','rebowl']);assert.equal(drafts.publishedSubtotal(saved.protein,saved.addOns),2040);
  for(const page of ['index.html','app/index.html']){const html=fs.readFileSync(path.join(root,page),'utf8');assert.equal((html.match(/data-menu-group=/g)||[]).length,7);assert.match(html,/<details class="build-group">/);assert.match(html,/id="menu-addons"/);assert.doesNotMatch(html,/data-filter=|Stand 2023/);}
 });
+
+
+test('all four upper bowl sections use single compact native rows, preserve checked defaults and verified bowl prices',()=>{for(const entry of ['index.html','app/index.html']){const html=fs.readFileSync(path.join(__dirname,'../dist/freshbites',entry),'utf8');for(const [name,type,num] of [['base','radio',3],['protein','radio',4],['extras','checkbox',4],['dressing','radio',3]]){const matches=html.match(new RegExp('<input type="'+type+'" name="'+name+'"','g'));assert.equal(matches.length,num);}assert.doesNotMatch(html,/<select name="dressing"/);assert.match(html,/name="dressing" value="Zitronen-Tahini" checked required/);}const css=fs.readFileSync(path.join(__dirname,'../dist/freshbites/fresh.css'),'utf8'),js=fs.readFileSync(path.join(__dirname,'../dist/freshbites/fresh.js'),'utf8');assert.match(css,/build-group fieldset \.choices\{display:grid;grid-template-columns:minmax\(0,1fr\)/);assert.match(css,/choices>label>input\{appearance:auto;position:static;inset:auto;opacity:1/);assert.match(css,/choices>label\{[^}]*min-height:44px/);assert.match(css,/label:has\(input:focus-visible\)/);assert.match(js,/if\(item.protein\).*amount.dataset.menuCents=item.cents/);});
