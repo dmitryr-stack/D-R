@@ -92,38 +92,38 @@ const T={
     "heroPurpose": "Websites & Mobile Apps",
     "heroBenefit": "Digitale Lösungen, die den Arbeitsalltag erleichtern.",
     "own": "Eigenes Projekt",
-    "how": "Arbeitsweise – vom Konzept zum Release",
+    "how": "Arbeitsweise – vom Konzept zur Übergabe",
     "copied": "Link kopiert",
     "w": [
       [
-        "Analyse & Konzept",
-        "Anforderungen · Nutzerwege",
-        "Ziele, Zielgruppen und Abläufe verstehen. Funktionen priorisieren und den konkreten Nutzen des Produkts definieren."
+        "Ziele & Anforderungen",
+        "Zielgruppe · Alltag · Prioritäten",
+        "Gemeinsam klären wir den Zweck, die Zielgruppe und den Arbeitsablauf. Daraus entstehen klare Anforderungen und ein realistischer Funktionsumfang."
       ],
       [
-        "Design & Prototyp",
-        "HTML · CSS · SVG · Responsive Design",
-        "Passende Benutzeroberflächen entwerfen und die Bedienung auf Smartphone und Desktop prüfen."
+        "Konzept & Prototyp",
+        "Nutzerwege · Funktionsarchitektur",
+        "Wir strukturieren Funktionen, Inhalte und Datenflüsse. Klickbare Prototypen machen die Bedienung und Anforderungen früh überprüfbar."
       ],
       [
-        "Entwicklung & Integration",
-        "JavaScript · Worker API · D1/SQL",
-        "Funktionen umsetzen, Datenflüsse planen und benötigte Schnittstellen sowie Zugriffsrechte einbinden."
+        "Design & Umsetzung",
+        "Mobile-first · Responsive · Barrierearme Bedienung",
+        "Wir gestalten und entwickeln Websites und Web-Apps für Smartphone und Desktop, mit übersichtlicher Navigation im Hoch- und Querformat."
       ],
       [
-        "Qualitätssicherung",
-        "Node.js · Python · GitHub Actions",
-        "Funktionen, Eingaben, Ladezeiten und Zugänglichkeit prüfen. Abweichungen vor der Freigabe beheben."
+        "Funktionen & Integration",
+        "Interaktion · Daten · Berechtigungen",
+        "Wir setzen Rechner, Kalender, Menüs und Arbeitsprozesse um. Datenbanken, APIs und Zugriffsrechte richten sich nach geprüften Projektanforderungen."
       ],
       [
-        "Bereitstellung & Weiterentwicklung",
-        "Git · Service Worker · CI/CD",
-        "Neue Versionen kontrolliert bereitstellen, Rückmeldungen auswerten und Verbesserungen gezielt umsetzen."
+        "Prüfung & Abnahme",
+        "Nutzerszenarien · Browser · Automatisierte Tests",
+        "Wir prüfen typische und kritische Abläufe, Eingaben, Anpassung an Bildschirmgrößen sowie Zugänglichkeit und beheben Fehler vor der Abnahme."
       ],
       [
-        "Betrieb & Sicherheit",
-        "D1 · Sessions · HTTPS",
-        "Rollen und Zugriffe serverseitig prüfen, Migrationen und Rückrollmöglichkeiten vorbereiten. Produktive Freigabe erst nach Prüfung der Hosting-Konfiguration."
+        "Übergabe & Betreuung",
+        "Quellcode · Versionen · Rückfalloption",
+        "Wir übergeben die vereinbarten Ergebnisse und dokumentieren Versionen und Betrieb. Veröffentlichung erst nach Hosting- und Sicherheitsprüfung; Betreuung nach Vereinbarung."
       ]
     ],
     "profile": "Start",
@@ -221,8 +221,8 @@ const T={
     "salonMiniContact": "Kontakt",
     "dr185Title4": "Technologien im Quellcode",
     "dr185Body4": "HTML · CSS · JavaScript · Service Worker · Worker API · D1/SQL · Capacitor · Node.js · Python · GitHub Actions",
-    "dr185Title5": "Perspektiven & Qualitätsziele",
-    "dr185Body5": "Geplant bzw. projektabhängig: TypeScript, React, Supabase, Playwright, Lighthouse, KI-APIs. Ziele: WCAG 2.2 AA, LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1. Keine bestätigten Messergebnisse.",
+    "dr185Title5": "Integrationen & Qualitätsziele",
+    "dr185Body5": "Schnittstellen, externe Dienste und KI nur nach Prüfung von Daten, Zugriffsrechten und Projektumfang. Ziele: WCAG 2.2 AA, LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1. Ziele, keine bestätigten Messergebnisse.",
     "compareOpen": "Projekte vergleichen",
     "compareTitle": "6 Projekte · direkt vergleichen",
     "compareLead": "Wähle die passende Funktion und öffne dieselbe Demo als Website oder App.",
@@ -232,19 +232,19 @@ const T={
     "compareSalon": "Services, Preise und Terminanfrage",
     "compareFresh": "Menü, Bowl-Konfigurator und Auswahl",
     "compareDance": "Kurse, Stundenplan und Probetraining",
-    "serviceIntro": "Digitale Produkte aus einer Hand.",
-    "serviceTitle0": "Webentwicklung",
-    "serviceTitle1": "Mobile Apps & PWA",
-    "serviceTitle2": "UX/UI-Design",
-    "serviceTitle3": "Backend & Admin",
-    "serviceTitle4": "Automatisierung & KI",
-    "serviceTitle5": "Qualität & Betrieb",
-    "serviceBody0": "Responsive Websites, Landingpages und interaktive Oberflächen.",
-    "serviceBody1": "Installierbare Apps, Offline-Modus und native Projektstruktur.",
-    "serviceBody2": "Klarer Nutzerfluss, Prototypen und konsistentes Design.",
-    "serviceBody3": "Datenbanken, APIs, Rollen und verwaltbare Inhalte.",
-    "serviceBody4": "Digitale Abläufe, Schnittstellen und KI nach Bedarf.",
-    "serviceBody5": "Tests, Fehlerbehebung, Leistung und Wartung.",
+    "serviceIntro": "Digitale Lösungen für Kunden und Teams – von der Idee bis zum geprüften Produkt.",
+    "serviceTitle0": "Websites & Landingpages",
+    "serviceTitle1": "Mobile Web-Apps & PWA",
+    "serviceTitle2": "Interaktive Werkzeuge",
+    "serviceTitle3": "Workflow & Admin",
+    "serviceTitle4": "UX/UI & Mehrsprachigkeit",
+    "serviceTitle5": "Qualität & Betreuung",
+    "serviceBody0": "Responsive Unternehmensseiten, Landingpages und Portfolios mit klarer Navigation.",
+    "serviceBody1": "Mobile Web-Apps mit App-Navigation, Hoch-/Querformat und Offline-Funktionen nach Bedarf.",
+    "serviceBody2": "Preisrechner, Kalender, digitale Speisekarten, Kurs- und Serviceauswahl sowie Belegungspläne.",
+    "serviceBody3": "Kunden, Aufträge, Status, CSV und interne Dashboards; Rollen und Datenzugriff je nach Projekt.",
+    "serviceBody4": "Redesigns, klare Nutzerwege, Mehrsprachigkeit und zugängliche Bedienung.",
+    "serviceBody5": "Funktions-, Darstellungs- und Sicherheitstests, Leistung und vereinbarte Wartung.",
     "techOpen": "Technologien & Qualitätsziele",
     "poolIllustration": "Symbolbild",
     "poolRole": "Unabhängiges Designkonzept",
@@ -353,38 +353,38 @@ const T={
     "heroPurpose": "Websites & Mobile Apps",
     "heroBenefit": "Digital products that make work simpler.",
     "own": "Personal project",
-    "how": "Workflow – concept to release",
+    "how": "Our process – concept to handover",
     "copied": "Link copied",
     "w": [
       [
-        "Analysis & Concept",
-        "Requirements · User journeys",
-        "Understand goals, audiences and workflows. Prioritise features and define the practical value of the product."
+        "Goals & requirements",
+        "Audience · Daily work · Priorities",
+        "We clarify the purpose, audience and working process together to define clear requirements and a realistic scope."
       ],
       [
-        "Design & Prototype",
-        "HTML · CSS · SVG · Responsive Design",
-        "Design suitable interfaces and check usability on phones and desktops."
+        "Concept & prototype",
+        "User journeys · Functional architecture",
+        "We structure features, content and data flows. Clickable prototypes make usability and requirements testable early."
       ],
       [
-        "Development & Integration",
-        "JavaScript · Worker API · D1/SQL",
-        "Implement functionality, plan data flows and integrate necessary connections and access rules."
+        "Design & implementation",
+        "Mobile-first · Responsive · Accessible interaction",
+        "We design and build websites and web apps for phones and desktops, with clear portrait and landscape navigation."
       ],
       [
-        "Quality Assurance",
-        "Node.js · Python · GitHub Actions",
-        "Check functionality, inputs, loading times and accessibility. Resolve issues before release."
+        "Features & integration",
+        "Interaction · Data · Permissions",
+        "We implement calculators, calendars, menus and workflows. Databases, APIs and access rules depend on verified project requirements."
       ],
       [
-        "Deployment & Improvement",
-        "Git · Service Worker · CI/CD",
-        "Release versions in a controlled way, evaluate feedback and implement focused improvements."
+        "Testing & acceptance",
+        "User scenarios · Browser · Automated tests",
+        "We test typical and critical flows, inputs, screen layouts and accessibility, and fix issues before acceptance."
       ],
       [
-        "Operations & security",
-        "D1 · Sessions · HTTPS",
-        "Check roles and access server-side, prepare migrations and rollback. Release only after hosting configuration is verified."
+        "Handover & support",
+        "Source code · Versions · Rollback",
+        "We hand over the agreed deliverables and document versions and operations. Release follows hosting and security checks; support is agreed separately."
       ]
     ],
     "profile": "Home",
@@ -482,8 +482,8 @@ const T={
     "salonMiniContact": "Contact",
     "dr185Title4": "Technologies in source",
     "dr185Body4": "HTML · CSS · JavaScript · Service Worker · Worker API · D1/SQL · Capacitor · Node.js · Python · GitHub Actions",
-    "dr185Title5": "Roadmap & quality targets",
-    "dr185Body5": "Planned or project-dependent: TypeScript, React, Supabase, Playwright, Lighthouse, AI APIs. Targets: WCAG 2.2 AA, LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Not verified measurements.",
+    "dr185Title5": "Integrations & quality targets",
+    "dr185Body5": "Integrations, external services and AI depend on verified data, access rights and project scope. Targets: WCAG 2.2 AA, LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Targets, not verified measurements.",
     "compareOpen": "Compare projects",
     "compareTitle": "6 projects · compare directly",
     "compareLead": "Choose the function and open the same demo as a website or app.",
@@ -493,19 +493,19 @@ const T={
     "compareSalon": "Services, prices and appointment enquiries",
     "compareFresh": "Menu, bowl builder and selection",
     "compareDance": "Classes, timetable and trial sessions",
-    "serviceIntro": "Digital products, from one team.",
-    "serviceTitle0": "Web development",
-    "serviceTitle1": "Mobile apps & PWA",
-    "serviceTitle2": "UX/UI design",
-    "serviceTitle3": "Backend & admin",
-    "serviceTitle4": "Automation & AI",
-    "serviceTitle5": "Quality & operations",
-    "serviceBody0": "Responsive websites, landing pages and interactive interfaces.",
-    "serviceBody1": "Installable apps, offline mode and native project structure.",
-    "serviceBody2": "Clear user flows, prototypes and consistent design.",
-    "serviceBody3": "Databases, APIs, roles and managed content.",
-    "serviceBody4": "Digital workflows, integrations and AI when needed.",
-    "serviceBody5": "Testing, bug fixes, performance and maintenance.",
+    "serviceIntro": "Digital solutions for customers and teams – from an idea to a tested product.",
+    "serviceTitle0": "Websites & landing pages",
+    "serviceTitle1": "Mobile web apps & PWA",
+    "serviceTitle2": "Interactive tools",
+    "serviceTitle3": "Workflow & admin",
+    "serviceTitle4": "UX/UI & localisation",
+    "serviceTitle5": "Quality & support",
+    "serviceBody0": "Responsive business websites, landing pages and portfolios with clear navigation.",
+    "serviceBody1": "Mobile web apps with app-style navigation, portrait/landscape layouts and offline features as needed.",
+    "serviceBody2": "Price calculators, calendars, digital menus, course and service choices, and occupancy schedules.",
+    "serviceBody3": "Customers, orders, statuses, CSV and internal dashboards; roles and data access by project.",
+    "serviceBody4": "Redesigns, clear user journeys, multilingual interfaces and accessible interaction.",
+    "serviceBody5": "Function, layout and security testing, performance and agreed maintenance.",
     "techOpen": "Technologies & quality targets",
     "poolIllustration": "Illustrative image",
     "poolRole": "Independent design concept",
@@ -614,38 +614,38 @@ const T={
     "heroPurpose": "Сайты и мобильные приложения",
     "heroBenefit": "Цифровые решения, которые упрощают работу.",
     "own": "Свой проект",
-    "how": "Методология — от концепции до релиза",
+    "how": "Подход к работе — от концепции до передачи",
     "copied": "Ссылка скопирована",
     "w": [
       [
-        "Анализ и концепция",
-        "Требования · Сценарии",
-        "Понять цели, аудиторию и процессы. Расставить приоритеты функций и определить практическую пользу продукта."
+        "Цели и требования",
+        "Аудитория · Рабочий день · Приоритеты",
+        "Вместе определяем задачу, аудиторию и рабочий процесс. Формируем ясные требования и реалистичный объём функций."
       ],
       [
-        "Дизайн и прототип",
-        "HTML · CSS · SVG · Responsive Design",
-        "Спроектировать интерфейсы и проверить удобство на смартфонах и компьютерах."
+        "Концепция и прототип",
+        "Сценарии · Функциональная архитектура",
+        "Структурируем функции, контент и работу с данными. Интерактивные прототипы позволяют рано проверить удобство и требования."
       ],
       [
-        "Разработка и интеграция",
-        "JavaScript · Worker API · D1/SQL",
-        "Реализовать функции, продумать работу с данными, подключение интеграций и права доступа."
+        "Дизайн и реализация",
+        "Mobile-first · Адаптивность · Доступность",
+        "Проектируем и разрабатываем сайты и веб-приложения для смартфонов и компьютеров с понятной навигацией в обоих режимах экрана."
       ],
       [
-        "Проверка качества",
-        "Node.js · Python · GitHub Actions",
-        "Проверить функциональность, ввод данных, скорость и доступность. Исправить ошибки до выпуска."
+        "Функции и интеграции",
+        "Взаимодействие · Данные · Права доступа",
+        "Создаём калькуляторы, календари, меню и рабочие процессы. Базы данных, API и права доступа определяются проверенными требованиями проекта."
       ],
       [
-        "Публикация и развитие",
-        "Git · Service Worker · CI/CD",
-        "Контролируемо выпускать обновления, анализировать обратную связь и целенаправленно улучшать продукт."
+        "Проверка и приёмка",
+        "Сценарии · Браузер · Автотесты",
+        "Проверяем обычные и критичные сценарии, ввод, адаптивность и доступность; исправляем ошибки до приёмки."
       ],
       [
-        "Эксплуатация и безопасность",
-        "D1 · Sessions · HTTPS",
-        "Проверять роли и доступ на сервере, готовить миграции и откат. Релиз после проверки конфигурации хостинга."
+        "Передача и поддержка",
+        "Исходный код · Версии · Откат",
+        "Передаём согласованный результат и документируем версии и эксплуатацию. Публикация после проверки хостинга и безопасности; поддержка по договорённости."
       ]
     ],
     "profile": "Главная",
@@ -743,8 +743,8 @@ const T={
     "salonMiniContact": "Контакты",
     "dr185Title4": "Технологии в исходнике",
     "dr185Body4": "HTML · CSS · JavaScript · Service Worker · Worker API · D1/SQL · Capacitor · Node.js · Python · GitHub Actions",
-    "dr185Title5": "Перспективы и цели качества",
-    "dr185Body5": "Планируемые или зависящие от проекта: TypeScript, React, Supabase, Playwright, Lighthouse, AI API. Цели: WCAG 2.2 AA, LCP ≤ 2,5 с, INP ≤ 200 мс, CLS ≤ 0,1. Не подтверждённые измерения.",
+    "dr185Title5": "Интеграции и цели качества",
+    "dr185Body5": "Интеграции, внешние сервисы и ИИ зависят от проверенных данных, прав доступа и объёма проекта. Цели: WCAG 2.2 AA, LCP ≤ 2,5 с, INP ≤ 200 мс, CLS ≤ 0,1. Это цели, не подтверждённые измерения.",
     "compareOpen": "Сравнить проекты",
     "compareTitle": "6 проектов · сравнить",
     "compareLead": "Выбери функцию и открой одну и ту же демоверсию как сайт или приложение.",
@@ -754,19 +754,19 @@ const T={
     "compareSalon": "Услуги, цены и запрос записи",
     "compareFresh": "Меню, конструктор боулов и выбор",
     "compareDance": "Курсы, расписание и пробные занятия",
-    "serviceIntro": "Цифровые продукты в одном месте.",
-    "serviceTitle0": "Веб-разработка",
-    "serviceTitle1": "Мобильные приложения и PWA",
-    "serviceTitle2": "UX/UI-дизайн",
-    "serviceTitle3": "Backend и админка",
-    "serviceTitle4": "Автоматизация и ИИ",
+    "serviceIntro": "Цифровые решения для клиентов и команд — от идеи до проверенного продукта.",
+    "serviceTitle0": "Сайты и лендинги",
+    "serviceTitle1": "Мобильные веб-приложения и PWA",
+    "serviceTitle2": "Интерактивные инструменты",
+    "serviceTitle3": "Workflow и управление",
+    "serviceTitle4": "UX/UI и языковые версии",
     "serviceTitle5": "Качество и поддержка",
-    "serviceBody0": "Адаптивные сайты, лендинги и интерактивные интерфейсы.",
-    "serviceBody1": "Устанавливаемые приложения, офлайн и нативная структура.",
-    "serviceBody2": "Понятные сценарии, прототипы и единый дизайн.",
-    "serviceBody3": "Базы данных, API, роли и управление контентом.",
-    "serviceBody4": "Цифровые процессы, интеграции и ИИ при необходимости.",
-    "serviceBody5": "Тесты, исправления, производительность и поддержка.",
+    "serviceBody0": "Адаптивные сайты компаний, лендинги и портфолио с понятной навигацией.",
+    "serviceBody1": "Веб-приложения с удобной навигацией, портретным и альбомным режимами и офлайном при необходимости.",
+    "serviceBody2": "Калькуляторы цен, календари, цифровые меню, выбор курсов и услуг, планы загрузки.",
+    "serviceBody3": "Клиенты, заказы, статусы, CSV и внутренние панели; роли и доступ к данным по проекту.",
+    "serviceBody4": "Редизайн, понятные сценарии, языковые версии и доступное управление.",
+    "serviceBody5": "Функциональные, визуальные проверки и безопасность, производительность и согласованная поддержка.",
     "techOpen": "Технологии и цели качества",
     "poolIllustration": "Иллюстрация",
     "poolRole": "Независимый дизайн-концепт",
