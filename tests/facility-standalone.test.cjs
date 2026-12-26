@@ -2,13 +2,13 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),path=require('path');
 const root=path.join(__dirname,'../dist'),src=fs.readFileSync(path.join(root,'pools/engine.js'),'utf8');
 function app(facility,hash='#home',query='?view=app&lang=de',initial={},now='2026-12-25T10:00:00Z'){
- const nodes=new Map(),eventHandlers={},storage=new Map(Object.entries(initial));let scroll=0;const fixed=new Date(now);class Clock extends Date{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return +fixed}};
+ const nodes=new Map(),eventHandlers={},storage=new Map(Object.entries(initial));let scroll=0;const media={matches:true,addEventListener(k,f){eventHandlers['media:'+k]=f}};const fixed=new Date(now);class Clock extends Date{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return +fixed}};
  const node=(id='')=>({id,hidden:false,innerHTML:'',textContent:'',className:'',append(el){nodes.set(el.id,el)},setAttribute(){},removeAttribute(){},querySelectorAll(){return[]},querySelector(){return null},scrollIntoView(){},focus(){},addEventListener(k,f){eventHandlers[id+':'+k]=f},contains(){return false}});
  for(const k of ['tasks','dock','profile-title','status','pool-language'])nodes.set(k,node(k));
  const location={hash,search:query,href:'https://demo.local/'+(facility==='therme'?'bodensee-therme':'schwaketenbad')+'/'+query+hash};
- const ctx={document:{documentElement:{dataset:{facility}},querySelector:s=>nodes.get(s.slice(1))||null,getElementById:id=>nodes.get(id),createElement:()=>node(),scrollingElement:{get scrollTop(){return scroll}},addEventListener(k,f){eventHandlers['doc:'+k]=f}},navigator:{},URL,URLSearchParams,location,history:{replaceState(s,t,h){location.hash=String(h).startsWith('#')?h:new URL(h,location.href).hash;},pushState(s,t,h){location.hash=h}},matchMedia:()=>({matches:true,addEventListener(){}}),window:{isSecureContext:false,scrollTo(o){scroll=o.top}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},addEventListener(k,f){eventHandlers[k]=f},console,Intl,Date:Clock,setTimeout:()=>0,clearTimeout(){}};
+ const ctx={document:{documentElement:{dataset:{facility}},querySelector:s=>nodes.get(s.slice(1))||null,getElementById:id=>nodes.get(id),createElement:()=>node(),scrollingElement:{get scrollTop(){return scroll}},addEventListener(k,f){eventHandlers['doc:'+k]=f}},navigator:{},URL,URLSearchParams,location,history:{replaceState(s,t,h){location.hash=String(h).startsWith('#')?h:new URL(h,location.href).hash;},pushState(s,t,h){location.hash=h}},matchMedia:()=>media,window:{isSecureContext:false,scrollTo(o){scroll=o.top}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},addEventListener(k,f){eventHandlers[k]=f},console,Intl,Date:Clock,setTimeout:()=>0,clearTimeout(){}};
  vm.runInNewContext(src.replace(/\}\)\(\);\s*$/, "globalThis.fixture={hours,holiday,saunaRule,validDate,price,upcoming,programs,renderCourses,renderPrices,go,get active(){return active},setValues(v){({day,adults,reduced,duration,family,tariff,group}={day,adults,reduced,duration,family,tariff,group,...v})}};})();"),ctx);
- return {nodes,location,eventHandlers,storage,markup:ctx.document.documentElement,fixture:ctx.fixture,get scroll(){return scroll},set scroll(v){scroll=v}};
+ return {nodes,location,eventHandlers,storage,media,markup:ctx.document.documentElement,fixture:ctx.fixture,get scroll(){return scroll},set scroll(v){scroll=v}};
 }
 test('Distinct mobile routes expose six correct facility-specific tabs, no old hub or comparison',()=>{
  for(const [id,expected] of [['schwak',['home','times','prices','courses','route','settings']],['therme',['home','times','prices','offers','route','settings']]]){
@@ -33,7 +33,7 @@ test('Facility source dates, course slot choices, estimates, maps and offline ca
  const route=a.nodes.get('route').innerHTML;assert.match(route,/Google Maps/);assert.match(route,/Apple Maps/);assert.match(route,/schwaketenbad.de/);
  for(const n of ['schwaketenbad','bodensee-therme']){
   const page=fs.readFileSync(path.join(root,n,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,n,'sw.js'),'utf8');
-  assert.match(page,/\/pools\/engine.js\?v=4/);assert.match(sw,/\/pools\/engine.js\?v=4/);assert.match(sw,/\/pools\/style.css\?v=4/);assert.doesNotMatch(sw,/api\/|rhein|baederguide/i);
+  assert.match(page,/\/pools\/engine.js\?v=5/);assert.match(sw,/\/pools\/engine.js\?v=5/);assert.match(sw,/\/pools\/style.css\?v=4/);assert.doesNotMatch(sw,/api\/|rhein|baederguide/i);
   const manifest=JSON.parse(fs.readFileSync(path.join(root,n,'manifest.webmanifest'),'utf8'));assert.match(manifest.start_url,/view=app/);
  }
 });
@@ -76,4 +76,19 @@ test('App header owns language on both pools, changing language keeps the curren
   const web=app(id,'#settings','?view=web&lang=en');assert.equal(web.markup.dataset.poolApp,'false');assert.equal(web.nodes.get('pool-language').hidden,true);assert.match(web.nodes.get('settings').innerHTML,/data-lang="de".*data-lang="en".*data-lang="ru"/);
  }
  const css=fs.readFileSync(path.join(root,'pools/style.css'),'utf8');assert.match(css,/data-pool-app=true.*minmax\(44px,1fr\) auto minmax\(0,1fr\)/);assert.match(css,/pool-language\{.*min-height:44px/);
+});
+
+test('Mobile pool tabs are self-contained without in-body cross-tab jumps; web and responsive transitions retain web shortcuts',()=>{
+ for(const id of ['schwak','therme']){
+  const a=app(id,'#home','?view=app&lang=de',{['dr.pool.'+id+'.day']:JSON.stringify('2027-01-03')});
+  const body=a.nodes.get('home').innerHTML;
+  assert.match(body,/Öffnungszeiten/);assert.doesNotMatch(body,/href="#(?:times|prices|courses|offers)"|Zeiten prüfen|Preis berechnen|Entdecken/);
+  const settings=a.nodes.get('settings').innerHTML;assert.match(settings,/Mein Besuch/);assert.match(settings,/3. Januar 2027/);assert.doesNotMatch(settings,/href="#times"|data-show-saved/);
+  assert.match(settings,/Offizielle Website/);assert.match(a.nodes.get('prices').innerHTML,/data-duration|Offizielle Tarife/);assert.match(a.nodes.get('times').innerHTML,/data-day|Offizielle Zeiten/);assert.match(a.nodes.get('route').innerHTML,/Google Maps/);
+  for(const key of ['home','times','prices',id==='schwak'?'courses':'offers','route','settings'])assert.doesNotMatch(a.nodes.get(key).innerHTML,/href="#(?:home|times|prices|courses|offers|route|settings)"|data-show-saved/);
+  if(id==='schwak')assert.match(a.nodes.get('courses').innerHTML,/data-group="4"[^>]*>Gemerkt/);else assert.match(a.nodes.get('offers').innerHTML,/Offizielle Angebote/);
+  a.media.matches=false;a.eventHandlers['media:change']();assert.match(a.nodes.get('home').innerHTML,/href="#times"/);assert.match(a.nodes.get('settings').innerHTML,/href="#times"/);
+  a.media.matches=true;a.eventHandlers['media:change']();assert.doesNotMatch(a.nodes.get('home').innerHTML,/href="#times"/);assert.doesNotMatch(a.nodes.get('settings').innerHTML,/href="#times"|data-show-saved/);
+  const web=app(id,'#home','?view=web&lang=de');assert.match(web.nodes.get('home').innerHTML,/href="#times".*href="#prices"/);assert.match(web.nodes.get('settings').innerHTML,/href="#times"/);
+ }
 });

@@ -100,6 +100,8 @@ const freshMessages={
  "official":["Offizielle Website des Cafés ↗","Official café website ↗","Официальный сайт кафе ↗"],
  "credit":["Designentwurf von D | R.","Design demo by D | R.","Дизайн-демо от D | R."],
  "choose":["Auswählen","Select","Выбрать"],
+ "chosen":["Ausgewählt","Selected","Выбрано"],
+ "menuChoice":["{name} für deine Bowl ausgewählt.","{name} selected for your bowl.","{name}: выбран вариант боула."],
  "chooseLabel":["{name} auswählen","Select {name}","Выбрать: {name}"],
  "pleaseChoose":["Bitte wählen","Please select","Выбери вариант"],
  "myBowl":["Meine Freshbites-Bowl","My Freshbites bowl","Мой боул Freshbites"],
@@ -178,6 +180,7 @@ if(typeof document!=='undefined')(()=>{
 
  const extras=all('[name=extras]'), filters=all('[data-filter]');
  let restoring=false,savedDraft=null,special=null,specialExtra=null,pendingSpecial=null,copyTurn=0;
+ const independentApp=document.documentElement.dataset.compactCase==='freshbites';
  const {specialKey,extraKey,snapshot,sameOffer,sameExtra,makeDraft,parse}=freshDrafts;
  const saveButton=form.querySelector('button[type=submit]');
  const formats=new Map();
@@ -196,6 +199,7 @@ if(typeof document!=='undefined')(()=>{
    if(!option||option.disabled)return;
    option.checked=true;
    option.dispatchEvent(new Event('input',{bubbles:true}));
+   if(independentApp)return;
    const target=$('#mix'),title=$('#mix-title');
    const navigation=new CustomEvent('dr:navigate',{detail:{hash:'#mix',focus:true},cancelable:true});
    const handled=!document.dispatchEvent(navigation);
@@ -226,6 +230,10 @@ if(typeof document!=='undefined')(()=>{
   // A restored special can arrive after the visitor has edited the local draft.
   for(const x of extras.filter(x=>x.checked).slice(3))x.checked=false;
   const v=selected();
+  if(independentApp){
+   for(const button of all('[data-choose-style]')){const active=button.dataset.chooseStyle===v.protein;button.setAttribute('aria-pressed',String(active));button.textContent=t(active?'chosen':'choose');}
+   const selection=$('#menu-selection');if(selection){selection.hidden=!v.protein;selection.textContent=v.protein?t('menuChoice',{name:bowlName(v)}):'';}
+  }
   const counter=$('#extra-count');
   counter.textContent=t('count',{n:v.extras.length});
   counter.classList.toggle('at-limit',v.extras.length>=3);

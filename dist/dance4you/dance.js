@@ -13,6 +13,7 @@
   return candidates.find(v=>['de','en','ru'].includes(v))||'de';
  }
  let lang=initialLanguage();
+ const independentApp=typeof document==='object'&&document.documentElement?.dataset?.compactCase==='dance4you';
  const tr=key=>i18n.tr(lang,key),localDay=d=>tr(days[d]),localName=c=>c.id==='pilot-managed'?c.name:tr(c.name);
  const localFormat=c=>(c.id==='pilot-managed'?tr('Demo ·')+' ':'')+localName(c)+' · '+localDay(c.day)+' '+timeOf(c);
  const slotsText=n=>n?(lang==='en'?n+' available places':lang==='ru'?'Свободных мест: '+n:n+' freie Plätze'):tr('Ausgebucht');
@@ -54,7 +55,8 @@
  });
  weekRail.replaceChildren(...weekButtons);weekRail.hidden=false;
  let draftRevision=0;
- function resetDraft(){draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext()}
+ function syncCourseChoice(){if(!independentApp)return;const value=course.value;for(const b of document.querySelectorAll('[data-select-course]')){const on=b.dataset.selectCourse===value;b.setAttribute('aria-pressed',String(on));b.textContent=tr(on?'Vorgemerkt':'Vormerken');}const notice=$('course-selection'),chosen=selectedCourse();if(notice){notice.hidden=!chosen;notice.textContent=chosen?tr('Kurs für die Anfrage vorgemerkt.')+' '+localName(chosen):'';}}
+ function resetDraft(){draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext();syncCourseChoice()}
  const clearFilters=$('clear-filters');
  clearFilters.onclick=()=>{
   selectedDay=0;
@@ -88,15 +90,16 @@
     const sourceAge=c.age||'',age=lang==='en'?sourceAge.replace('ab ','ages ').replace('Jahren','+').replace('Jahre','years'):lang==='ru'?sourceAge.replace('ab ','от ').replace(/Jahre[n]?/,'лет'):sourceAge;
     body.append(el('h4',localName(c)),el('p',custom?tr('Pilotkurs')+(c.effectiveDate?' · '+i18n.date(lang,c.effectiveDate):'')+' · '+(c.running==='Fällt aus'?tr('Fällt aus'):slotsText(c.slots)):[c.teacher,age].filter(Boolean).join(' · ')));
     if(custom&&(c.running==='Fällt aus'||!c.slots)){row.append(time,body);box.append(row);continue;}
-    const link=el('a',tr('Probetraining'),'small-action');link.href='#probe';
-    link.setAttribute('aria-label',tr('Probetraining anfragen')+' · '+localFormat(c));
+    const link=el(independentApp?'button':'a',tr(independentApp?'Vormerken':'Probetraining'),'small-action');
+    if(independentApp){link.type='button';link.dataset.selectCourse=c.id;link.setAttribute('aria-pressed',String(course.value===c.id));}else link.href='#probe';
+    link.setAttribute('aria-label',tr(independentApp?'Vormerken':'Probetraining anfragen')+' · '+localFormat(c));
     link.addEventListener('click',()=>{course.value=c.id;resetDraft()});
     row.append(time,body,link);box.append(row);
    }
    list.push(box);
   }
   if(!list.length)list.push(el('p',tr('Keine passenden Kurse. Wähle einen anderen Tag oder ändere die Filter.'),'empty'));
-  $('course-list').replaceChildren(...list);
+  $('course-list').replaceChildren(...list);syncCourseChoice();
  }
  for(const id of ['style','audience'])$(id).addEventListener('change',render);
  form.addEventListener('input',resetDraft);

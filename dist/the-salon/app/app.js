@@ -6,12 +6,15 @@ const stat=document.querySelector('#booking-status'),draft=document.querySelecto
 const tr=value=>globalThis.salonTranslate?.(value)??value;
 const idle=()=>tr('Ein Entwurf wird nur hier im Browser angezeigt.');
 let asksPrice=false,revision=0;
+const serviceSelection=document.querySelector('#service-selection');
+function syncServiceSelection(){const active=asksPrice&&service.value;for(const b of document.querySelectorAll('button[data-price]'))b.setAttribute('aria-pressed',String(!!active&&b.dataset.price===service.value));if(serviceSelection){serviceSelection.hidden=!active;serviceSelection.textContent=active?tr('Leistung ausgewählt. Der Entwurf fragt auch nach dem Preis.'):'';}}
 function setPriceQuestion(enabled){asksPrice=enabled;hint.hidden=!enabled;
     if(enabled)service.setAttribute("aria-describedby","price-hint");
-    else service.removeAttribute("aria-describedby");}
+    else service.removeAttribute("aria-describedby");syncServiceSelection();}
 function clearDraft(){revision++;draft.hidden=true;text.value='';stat.textContent=idle();}
 document.querySelectorAll('[data-price]').forEach(a=>a.addEventListener('click',e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ if(a.tagName==='BUTTON')e.preventDefault();
  service.value=a.dataset.price;setPriceQuestion(true);clearDraft();
  stat.textContent=tr('Leistung ausgewählt. Der Entwurf fragt auch nach dem Preis.');
 }));
@@ -50,6 +53,6 @@ copy.addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(text.value);if(turn===revision)stat.textContent=tr('Entwurf kopiert. Es wurde nichts versendet.');}
  catch{if(turn!==revision)return;text.focus();text.select();text.setSelectionRange(0,text.value.length);stat.textContent=tr('Text markiert. Du kannst ihn jetzt kopieren.');}
 });
-document.addEventListener('dr:language',()=>{[name,phone].forEach(field=>field.setCustomValidity(''));clearDraft();});
+document.addEventListener('dr:language',()=>{[name,phone].forEach(field=>field.setCustomValidity(''));clearDraft();syncServiceSelection();});
 document.querySelector('#prepare').disabled=false;
 }());

@@ -45,7 +45,7 @@ test('Plain section shortcuts are not repeated inside mobile screens',()=>{
  assert.match(salon,/id="kontakt"/);
  const fresh=read('freshbites/app/index.html');
  for(const id of ['karte','besuch'])assert.equal((fresh.match(new RegExp('href="#'+id+'"','g'))||[]).length,1);
- assert.equal((fresh.match(/href="#mix"/g)||[]).length,2);assert.match(fresh,/task-home-action[^>]*><a[^>]*href="#mix"/);
+ assert.equal((fresh.match(/href="#mix"/g)||[]).length,1);assert.doesNotMatch(fresh,/task-home-action[^>]*><a[^>]*href="#mix"/);
  assert.equal((fresh.match(/href="https:\/\/mylightspeed\.app\//g)||[]).length,1);
 });
 

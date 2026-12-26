@@ -62,3 +62,11 @@ html[data-compact-case="the-salon"] main,html[data-compact-case="the-salon"] mai
 }
 
 @media(max-width:860px){html[data-compact-case] body .dr-case-header>a.dr-case-brand{min-height:44px;align-items:center;align-content:center}}
+
+/* Contextual selection is local to the task, with honest feedback rather than a tab jump. */
+.case-inline-selection:not([hidden]){display:block;color:inherit;font-size:.84rem;line-height:1.35;padding:9px 12px;border:1px solid currentColor;border-radius:10px;margin:6px 0;overflow-wrap:anywhere}
+html[data-compact-case] :is(.choose-bowl,button[data-price],button[data-select-course])[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor;font-weight:800}
+html[data-compact-case="the-salon"] #leistungen:has(#service-selection:not([hidden])){grid-template-rows:auto auto repeat(3,minmax(min-content,1fr))}
+html[data-compact-case="the-salon"] #leistungen:has(#service-selection[hidden]){grid-template-rows:auto repeat(3,minmax(min-content,1fr))}
+html[data-compact-case="dance4you"] button[data-select-course]{border:1px solid #ffc69b;background:transparent;color:#ffc69b}
+@media(max-width:860px){html[data-compact-case="freshbites"] body #start .hero-media{max-height:520px}html[data-compact-case="dance4you"] body .hero .poster{height:clamp(150px,calc(100dvh - 390px),390px)}}
