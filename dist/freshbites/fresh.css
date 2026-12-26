@@ -137,3 +137,14 @@ html body .dr-case-header-fresh .button .short-app-text,.short-app-text{display:
 @media(max-width:375px){.locale-control select{min-width:54px}.demo-meta .demo-note{font-size:.68rem}}
 
 .menu-results{font-size:.875rem;line-height:1.4;margin:0 0 10px;color:var(--ink)}
+
+/* DR signature: botanical lime crest over the fresh menu dock. */
+@media(max-width:650px){
+ html[data-layout=app] .tabs{background:#f8f6e8fa;box-shadow:0 -5px 20px #21372228}
+ html[data-layout=app] .tabs a{position:relative;min-height:52px;padding-top:9px;border-radius:24px 24px 12px 12px;transition:color .2s ease,background-color .2s ease}
+ html[data-layout=app] .tabs a::before{content:"";position:absolute;top:0;left:calc(50% - 17px);width:34px;height:7px;border-radius:26px 26px 4px 4px;background:linear-gradient(90deg,#779e48,#a4c65f);opacity:0;transform:scaleX(.55);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+ html[data-layout=app] .tabs a[aria-current=location]::before{opacity:1;transform:scaleX(1)}
+ html[data-layout=app] .tabs a[aria-current=location]{background:linear-gradient(145deg,#e7efb2,#cfdf8c);color:#23402b}
+ html[data-layout=app]{scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+ @media(prefers-reduced-motion:reduce){html[data-layout=app] .tabs a,html[data-layout=app] .tabs a::before{transition:none}}
+}

@@ -1,6 +1,6 @@
 'use strict';
 // Only public static files. No API responses, accounts or submitted forms.
-const prefix='dr-freshbites-public-', version=prefix+'188-flagship-1';
+const prefix='dr-freshbites-public-', version=prefix+'188-signature-1';
 const pages=["/freshbites/"];
 const files=[
   "/assets/app-scale.css?v=3",
@@ -11,7 +11,7 @@ const files=[
   "/freshbites/assets/hero.webp",
   "/freshbites/assets/icon-192.png",
   "/freshbites/assets/mark.svg",
-  "/freshbites/fresh.css?v=14",
+  "/freshbites/fresh.css?v=15",
   "/freshbites/fresh.js?v=13"
 ];
 self.addEventListener('install',event=>event.waitUntil(

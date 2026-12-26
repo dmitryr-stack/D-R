@@ -326,3 +326,16 @@ header::before{background:linear-gradient(118deg,#113a59f5,#125b79eb 54%,#146d7f
 }
 
 #calendar .empty-day{grid-column:1/-1;margin:0;padding:4px 10px 8px;color:#3a5360;font-size:.875rem;line-height:1.4}
+
+/* DR signature: quiet operations dock. Same existing pool-selection buttons. */
+@media(max-width:650px) and (orientation:portrait){
+ html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ .plan-screen main{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ html body .plan-screen main>nav.calendar-views{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;margin:0;z-index:20;padding:5px max(7px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(7px,env(safe-area-inset-left,0px));border-radius:16px 16px 0 0;background:#f0faf9;box-shadow:0 -5px 20px #174c5930;gap:4px}
+ .plan-screen .calendar-views button{position:relative;isolation:isolate;min-height:56px;padding:10px 4px 5px;border-radius:15px 15px 8px 8px;transition:background-color .2s ease,color .2s ease}
+ .plan-screen .calendar-views button::before{content:"";position:absolute;top:0;left:calc(50% - 15px);width:30px;height:7px;border-radius:15px 15px 3px 3px;background:linear-gradient(100deg,#a1f2e7,#b6e3ef);opacity:0;transform:scaleX(.55);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+ .plan-screen .calendar-views button[aria-pressed=true]::before{opacity:1;transform:scaleX(1)}
+ .plan-screen .calendar-views button[aria-pressed=true]{background:linear-gradient(145deg,#145565,#137b87);color:#fff}
+ .toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ @media(prefers-reduced-motion:reduce){.plan-screen .calendar-views button,.plan-screen .calendar-views button::before{transition:none}}
+}

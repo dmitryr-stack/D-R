@@ -91,3 +91,14 @@ body[data-venue=hub] #app .hub-extra{margin:0;gap:8px}
  }
  html body[data-flow] #sideMenu .railTabs a[aria-current]{background:#354a66;color:#fff}
 }
+
+/* DR signature: water-blue dock, a soft wave crest on the active destination. */
+@media (max-width:860px) and (orientation:portrait){
+ html body[data-flow] #sideMenu{background:linear-gradient(180deg,#153f55fa,#102237);box-shadow:0 -4px 18px #001c3270}
+ html body[data-flow] #sideMenu .railTabs a{position:relative;isolation:isolate;padding-top:9px;min-height:56px;border-radius:20px 20px 11px 11px;transition:background-color .2s ease,color .2s ease}
+ html body[data-flow] #sideMenu .railTabs a::before{content:"";position:absolute;top:0;left:calc(50% - 17px);width:34px;height:7px;border-radius:50% 50% 12px 12px / 100% 100% 12px 12px;background:linear-gradient(90deg,#d2faf3,#72c7e4);opacity:0;transform:scaleX(.55);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+ html body[data-flow] #sideMenu .railTabs a[aria-current]::before{top:0;left:calc(50% - 17px);width:34px;height:7px;background:linear-gradient(90deg,#d2faf3,#72c7e4);opacity:1;transform:scaleX(1)}
+ html body[data-flow] #sideMenu .railTabs a[aria-current]{background:linear-gradient(155deg,#376d85,#30516b);box-shadow:inset 0 0 0 1px #aee9eb50;color:#fff}
+ html body[data-flow] #sideMenu .railTabs a[aria-current] svg{color:#dcfbf7}
+ @media(prefers-reduced-motion:reduce){html body[data-flow] #sideMenu .railTabs a,html body[data-flow] #sideMenu .railTabs a::before{transition:none}}
+}

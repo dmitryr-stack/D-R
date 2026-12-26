@@ -76,3 +76,14 @@ html body :is(#filters,#trial-form) :is(select,input,textarea){font-size:1rem}
 html[data-layout=app] .app-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
 html[data-layout=app] .app-tabs a{min-width:0;min-height:44px;overflow-wrap:anywhere;text-align:center;padding:5px 3px}
 html[data-layout=app]{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+
+/* DR signature: warm studio spotlight and a softer copper crest. */
+@media(max-width:650px){
+ html[data-layout=app] .app-tabs{background:linear-gradient(180deg,#352529fa,#181719);box-shadow:0 -5px 24px #150b1670}
+ html[data-layout=app] .app-tabs a{position:relative;min-height:52px;padding:9px 3px 5px;border-radius:17px 17px 8px 8px;transition:color .2s ease,background-color .2s ease}
+ html[data-layout=app] .app-tabs a::before{content:"";position:absolute;top:0;left:calc(50% - 15px);width:30px;height:7px;border-radius:18px 18px 2px 2px;background:linear-gradient(115deg,#ffd3a4,#e99c82);opacity:0;transform:scaleX(.55);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+ html[data-layout=app] .app-tabs a[aria-current=location]::before{opacity:1;transform:scaleX(1)}
+ html[data-layout=app] .app-tabs a[aria-current=location]{background:linear-gradient(145deg,#f6d5bd,#dc9b7d);color:#321e1c}
+ html[data-layout=app]{scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+ @media(prefers-reduced-motion:reduce){html[data-layout=app] .app-tabs a,html[data-layout=app] .app-tabs a::before{transition:none}}
+}

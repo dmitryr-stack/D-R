@@ -112,3 +112,14 @@ html,body{background:#0d0e12;scroll-padding-top:calc(var(--safe-top) + 71px)}
 /* Keep focused fields, generated drafts and the last action above the fixed bar. */
 html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 #draft{scroll-margin-bottom:8px}
+
+/* DR signature: balayage-inspired warm silver-to-champagne sweep. */
+@media(max-width:650px){
+ .tabs{background:linear-gradient(145deg,#28252bec,#201e22f5);border:1px solid #d5c6b580;padding-top:4px;box-shadow:0 -6px 24px #1512156b}
+ .tabs a{position:relative;min-height:52px;padding:9px 3px 5px;border-radius:20px 20px 10px 10px;transition:color .2s ease,background-color .2s ease}
+ .tabs a::before{content:"";position:absolute;top:0;left:calc(50% - 17px);width:34px;height:7px;border-radius:26px 26px 2px 2px;background:linear-gradient(90deg,#faf1dc,#bd9a79);opacity:0;transform:scaleX(.55);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+ .tabs a[aria-current=location]::before{opacity:1;transform:scaleX(1)}
+ .tabs a[aria-current=location]{background:linear-gradient(145deg,#f5ebdf,#c9b9a2);color:#382e2a}
+ html{scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+ @media(prefers-reduced-motion:reduce){.tabs a,.tabs a::before{transition:none}}
+}

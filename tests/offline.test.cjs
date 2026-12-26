@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.join(__dirname,'../dist');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 for(const [dir,pages] of Object.entries({
- '/':['/belegungsplan/'],'/baederguide/':['/baederguide/'],
+ '/':['/','/belegungsplan/'],'/baederguide/':['/baederguide/'],
  '/dance4you/':['/dance4you/','/dance4you/app/'],
  '/the-salon/':['/the-salon/','/the-salon/app/'],
  '/freshbites/':['/freshbites/'],'/freshbites/app/':['/freshbites/app/']
