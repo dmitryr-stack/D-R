@@ -5,3 +5,33 @@ html[data-facility=therme]{color:#17372f;background:#edf3e9;--ink:#17372f;--mute
 @media(min-width:861px){main{padding-bottom:110px}.dock{border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}.panel{padding:22px}.source-note{font-size:.86rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media(max-width:390px){.week{grid-template-columns:repeat(4,minmax(44px,1fr));gap:5px}}
+
+/* App mode only: pinned, centered language, right-aligned facility identity. */
+html[data-pool-app=true]{--head:54px}
+html[data-pool-app=true] body{display:flex;flex-direction:column}
+html[data-pool-app=true] .mast{padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
+html[data-pool-app=true] .mast-inner{display:grid;grid-template-columns:minmax(44px,1fr) auto minmax(0,1fr);gap:8px;min-height:var(--head)}
+html[data-pool-app=true] .return{grid-column:1;grid-row:1;justify-self:start}
+html[data-pool-app=true] .pool-language{grid-column:2;grid-row:1;min-width:64px;min-height:44px;font-size:16px;font-weight:650;padding:7px 8px;max-width:84px;cursor:pointer}
+html[data-pool-app=true] .brand{grid-column:3;grid-row:1;text-align:right;justify-self:stretch}
+html[data-pool-app=true] .brand b{font-size:clamp(.72rem,3.8vw,1.05rem);overflow-wrap:anywhere;line-height:1.15}
+html[data-pool-app=true] .brand small{display:none}
+html[data-pool-app=true] main{flex:1;display:flex;flex-direction:column;padding-top:14px}
+html[data-pool-app=true] .screen:not([hidden]){flex:1;display:flex;flex-direction:column;min-width:0}
+html[data-pool-app=true] .screen>.source-note:last-child{margin-top:auto!important;padding-top:10px}
+
+/* Keep the existing desktop brand-first layout; DOM order follows app controls. */
+.mast-inner>.return{order:2}.mast-inner>.brand{order:0}.mast-inner>.pool-language{order:1}
+
+html[data-pool-app=true]{--head:44px}
+html[data-pool-app=true] .mast{isolation:isolate;border:0;background:transparent}
+html[data-pool-app=true] .mast::before{content:"";position:absolute;inset:0 0 -7px;z-index:-1;pointer-events:none;background:linear-gradient(150deg,var(--pale),color-mix(in srgb,var(--pale) 86%,var(--paper)));mask-image:linear-gradient(#000 calc(100% - 7px),transparent);-webkit-mask-image:linear-gradient(#000 calc(100% - 7px),transparent)}
+html[data-pool-app=true] .return{border:0;font:400 1.15rem/1 Georgia,serif;background:transparent}
+html[data-pool-app=true] .pool-language{border:0;background:transparent;color:var(--ink)}
+html[data-pool-app=true] .brand b{font-size:clamp(.72rem,3.5vw,1rem);line-height:1.04}
+html[data-pool-app=true] main{padding-block-end:calc(65px + env(safe-area-inset-bottom,0px) + 6px)}
+
+/* Short overview content fills the space with its actual visit information.
+   Growing panels retain normal minimum content height; long forms scroll. */
+html[data-pool-app=true] #home:not([hidden])>.panel{flex:1 0 auto;display:grid;align-content:space-evenly;gap:8px}
+html[data-pool-app=true] #home:not([hidden])>.panel>.actions{margin-block:4px}

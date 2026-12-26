@@ -4,15 +4,15 @@ const root=path.join(__dirname,'../dist'),src=fs.readFileSync(path.join(root,'po
 function app(facility,hash='#home',query='?view=app&lang=de',initial={},now='2026-12-25T10:00:00Z'){
  const nodes=new Map(),eventHandlers={},storage=new Map(Object.entries(initial));let scroll=0;const fixed=new Date(now);class Clock extends Date{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return +fixed}};
  const node=(id='')=>({id,hidden:false,innerHTML:'',textContent:'',className:'',append(el){nodes.set(el.id,el)},setAttribute(){},removeAttribute(){},querySelectorAll(){return[]},querySelector(){return null},scrollIntoView(){},focus(){},addEventListener(k,f){eventHandlers[id+':'+k]=f},contains(){return false}});
- for(const k of ['tasks','dock','profile-title','status'])nodes.set(k,node(k));
+ for(const k of ['tasks','dock','profile-title','status','pool-language'])nodes.set(k,node(k));
  const location={hash,search:query,href:'https://demo.local/'+(facility==='therme'?'bodensee-therme':'schwaketenbad')+'/'+query+hash};
  const ctx={document:{documentElement:{dataset:{facility}},querySelector:s=>nodes.get(s.slice(1))||null,getElementById:id=>nodes.get(id),createElement:()=>node(),scrollingElement:{get scrollTop(){return scroll}},addEventListener(k,f){eventHandlers['doc:'+k]=f}},navigator:{},URL,URLSearchParams,location,history:{replaceState(s,t,h){location.hash=String(h).startsWith('#')?h:new URL(h,location.href).hash;},pushState(s,t,h){location.hash=h}},matchMedia:()=>({matches:true,addEventListener(){}}),window:{isSecureContext:false,scrollTo(o){scroll=o.top}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},addEventListener(k,f){eventHandlers[k]=f},console,Intl,Date:Clock,setTimeout:()=>0,clearTimeout(){}};
  vm.runInNewContext(src.replace(/\}\)\(\);\s*$/, "globalThis.fixture={hours,holiday,saunaRule,validDate,price,upcoming,programs,renderCourses,renderPrices,go,get active(){return active},setValues(v){({day,adults,reduced,duration,family,tariff,group}={day,adults,reduced,duration,family,tariff,group,...v})}};})();"),ctx);
- return {nodes,location,eventHandlers,storage,fixture:ctx.fixture,get scroll(){return scroll},set scroll(v){scroll=v}};
+ return {nodes,location,eventHandlers,storage,markup:ctx.document.documentElement,fixture:ctx.fixture,get scroll(){return scroll},set scroll(v){scroll=v}};
 }
 test('Distinct mobile routes expose six correct facility-specific tabs, no old hub or comparison',()=>{
  for(const [id,expected] of [['schwak',['home','times','prices','courses','route','settings']],['therme',['home','times','prices','offers','route','settings']]]){
-  const a=app(id);assert.deepEqual([...a.nodes.keys()].slice(4),expected);
+  const a=app(id);assert.deepEqual([...a.nodes.keys()].slice(5),expected);
   assert.deepEqual(expected.filter(k=>!a.nodes.get(k).hidden),['home']);
   assert.doesNotMatch(a.nodes.get('dock').innerHTML,/rhein|compare|venues/i);
   assert.equal(a.location.hash,'#home');
@@ -33,7 +33,7 @@ test('Facility source dates, course slot choices, estimates, maps and offline ca
  const route=a.nodes.get('route').innerHTML;assert.match(route,/Google Maps/);assert.match(route,/Apple Maps/);assert.match(route,/schwaketenbad.de/);
  for(const n of ['schwaketenbad','bodensee-therme']){
   const page=fs.readFileSync(path.join(root,n,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,n,'sw.js'),'utf8');
-  assert.match(page,/\/pools\/engine.js\?v=3/);assert.match(sw,/\/pools\/engine.js\?v=3/);assert.match(sw,/\/pools\/style.css\?v=1/);assert.doesNotMatch(sw,/api\/|rhein|baederguide/i);
+  assert.match(page,/\/pools\/engine.js\?v=4/);assert.match(sw,/\/pools\/engine.js\?v=4/);assert.match(sw,/\/pools\/style.css\?v=4/);assert.doesNotMatch(sw,/api\/|rhein|baederguide/i);
   const manifest=JSON.parse(fs.readFileSync(path.join(root,n,'manifest.webmanifest'),'utf8'));assert.match(manifest.start_url,/view=app/);
  }
 });
@@ -64,4 +64,16 @@ test('Local saved course survives reconstruction; past date is marked and no new
 });
 test('Facility reselect retains position, explicit task navigation restores stored offsets',()=>{
  const a=app('schwak','#times');a.scroll=410;a.fixture.go('times','navigate');assert.equal(a.scroll,410);a.fixture.go('prices','navigate');assert.equal(a.scroll,0);a.scroll=160;a.fixture.go('times','history');assert.equal(a.scroll,410);a.fixture.go('prices','history');assert.equal(a.scroll,160);
+});
+
+test('App header owns language on both pools, changing language keeps the current screen and visit settings; web retains settings language',()=>{
+ for(const id of ['schwak','therme']){
+  const a=app(id,'#settings','?view=app&lang=de',{['dr.pool.'+id+'.day']:JSON.stringify('2027-01-03')});
+  const selector=a.nodes.get('pool-language');assert.equal(a.markup.dataset.poolApp,'true');assert.equal(selector.hidden,false);assert.equal(selector.value,'de');
+  assert.doesNotMatch(a.nodes.get('settings').innerHTML,/data-lang=/);assert.match(a.nodes.get('settings').innerHTML,/Mein Besuch/);
+  selector.value='en';a.eventHandlers['pool-language:change']();assert.equal(a.markup.lang,'en');assert.equal(a.location.hash,'#settings');assert.equal(a.storage.get('dr.pool.'+id+'.lang'),'"en"');assert.match(a.nodes.get('settings').innerHTML,/My visit/);
+  assert.match(a.nodes.get('settings').innerHTML,/January 3, 2027|3 January 2027/);assert.doesNotMatch(a.nodes.get('settings').innerHTML,/data-lang=/);
+  const web=app(id,'#settings','?view=web&lang=en');assert.equal(web.markup.dataset.poolApp,'false');assert.equal(web.nodes.get('pool-language').hidden,true);assert.match(web.nodes.get('settings').innerHTML,/data-lang="de".*data-lang="en".*data-lang="ru"/);
+ }
+ const css=fs.readFileSync(path.join(root,'pools/style.css'),'utf8');assert.match(css,/data-pool-app=true.*minmax\(44px,1fr\) auto minmax\(0,1fr\)/);assert.match(css,/pool-language\{.*min-height:44px/);
 });

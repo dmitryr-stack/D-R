@@ -50,7 +50,7 @@
   home.setAttribute('aria-label',label());
   home.title=label();
   home.innerHTML='<span aria-hidden="true">D<i></i>R</span>';
-  row.append(home);
+  if(document.documentElement?.dataset?.compactCase)row.prepend(home);else row.append(home);
   otherLinks=Array.from(document.querySelectorAll('.dr-return a[href="/"], footer a.dr-return-mark[href="/"]'));
   for(const a of otherLinks){
    a.href=back();a.title=label();a.setAttribute('aria-label',label());

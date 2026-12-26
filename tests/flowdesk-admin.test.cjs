@@ -473,8 +473,8 @@ test('Workflow owner header sticks above scrolling content without altering rout
  const {env,db}=setup(),cookie=await getCookie(env);
  const page=await (await send(env,crm+'?view=clients',{cookie})).text();
  assert.match(page,/header\{position:sticky;top:env\(safe-area-inset-top,0px\);z-index:4/);
- assert.match(page,/scroll-padding-top:calc\(154px \+ env\(safe-area-inset-top,0px\)\)/);
- assert.match(page,/href="\/admin\/plan"/);assert.match(page,/id="clientSearch"/);db.close();
+ assert.match(page,/scroll-padding-top:calc\(54px \+ env\(safe-area-inset-top,0px\)\)/);
+ assert.match(page,/<header><a class="dr-return" href="\/admin\/plan"[^>]*>D<span>\|<\/span>R<\/a><form class="header-logout" method="post" action="\/admin\/plan"><button name="mode" value="logout">Abmelden<\/button><\/form><span class="workflow-brand">/);assert.match(page,/class="workflow-mark"[^>]*>W<span>\.<\/span>/);assert.match(page,/min-height:48px/);assert.match(page,/id="clientSearch"/);db.close();
 });
 
 test('Workflow orders and mixed customers follow live priority Neu, In Bearbeitung, Erledigt, historical cancelled',async()=>{

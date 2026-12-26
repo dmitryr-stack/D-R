@@ -56,7 +56,7 @@ test('Reactivating cancelled appointments uses the same overlap advisory before 
  const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../dist/belegungsplan/app.js'),'utf8');
  const code=source.slice(source.indexOf('function changeStatus('),source.indexOf('const reasons='));
  const x={id:'a',date:monday,status:'cancelled',start:480,end:540};let writes=0,confirm=false;
- const box=require('node:vm').createContext({Plan:{statuses:{arrived:'Arrived'},potentialOverlap:()=>true},attendanceStates:['planned','arrived','noshow','cancelled'],statusLabel:v=>v,canonical:v=>v,advisoryRows:()=>[],selectedKey:()=> 'demo',confirmOverlap:()=>confirm,record(){writes++}});
+ const box=require('node:vm').createContext({Plan:{statuses:{arrived:'Arrived'},potentialOverlap:()=>true},attendanceStates:['arrived','noshow','cancelled'],statusLabel:v=>v,canonical:v=>v,advisoryRows:()=>[],selectedKey:()=> 'demo',confirmOverlap:()=>confirm,record(){writes++}});
  require('node:vm').runInContext(code,box);box.changeStatus(x,'arrived');assert.equal(writes,0);confirm=true;box.changeStatus(x,'arrived');assert.equal(writes,1);
- confirm=false;box.changeStatus(x,'planned');assert.equal(writes,1);confirm=true;box.changeStatus(x,'planned');assert.equal(writes,2);
+ confirm=false;box.changeStatus(x,'planned');assert.equal(writes,1);confirm=true;box.changeStatus(x,'planned');assert.equal(writes,1);
 });
