@@ -405,3 +405,8 @@ html[data-compact-case=plan][data-plan-app=true] body #calendar{background:#ffff
 html[data-plan-app=true] .week-nav button,html[data-plan-app=true] .week-nav #today{background:#ffffffad;border-color:#bad7d9;box-shadow:none}
 html[data-compact-case=plan][data-plan-app=true] body .plan-screen main>nav.calendar-views{background:linear-gradient(155deg,#f0faf8f5,#dfefedfa);box-shadow:none;border:0}
 html[data-plan-app=true] dialog{background:linear-gradient(145deg,#fff,#edf7f5);box-shadow:0 12px 38px #123b4933}
+
+/* Planner-specific selected tab: an inset schedule marker, not a floating icon. */
+html[data-compact-case=plan][data-plan-app=true] body .plan-screen .calendar-views button[aria-pressed=true]{background:linear-gradient(145deg,#c3e6df,#b5dce1);color:#144d56;border-radius:12px;box-shadow:inset 0 3px #277f82;transition:none}
+html[data-plan-app=true] .calendar-views button[aria-pressed=true]::after{display:none}
+@media (min-width:568px) and (orientation:landscape),(min-width:861px){html[data-compact-case=plan][data-plan-app=true] body .plan-screen .calendar-views button[aria-pressed=true]{box-shadow:inset 3px 0 #277f82}}

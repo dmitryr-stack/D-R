@@ -113,3 +113,67 @@ html[data-pool-app=true][data-facility=therme] #home .visit-clock>div{border-rad
 html[data-pool-app=true] #home>.panel>.facts:not(:has(>div:only-child)) strong{font-size:clamp(1.3rem,5.3vw,2rem)}
 html[data-pool-app=true] #home>.panel>.facts:has(>div:only-child) strong{font-size:clamp(1.55rem,7vw,2.4rem)}
 @media (min-width:861px), (min-width:568px) and (orientation:landscape){html[data-pool-app=true] #home .visit-clock{gap:12px}html[data-pool-app=true] .visit-clock :is(time,strong){font-size:clamp(1.4rem,3vw,2.2rem)}}
+/* Native quantity sliders: drag along the track, keyboard step of exactly one,
+   visible value and scale; no rerender or loss of pointer capture during input. */
+.quantities{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}
+.panel .quantity{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;padding:10px 12px;border-radius:16px;background:#ffffffb5;border:1px solid var(--water-rim,var(--line))}
+.quantity>span:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px}
+.quantity output{display:inline-grid;place-items:center;min-width:32px;min-height:30px;border-radius:10px;background:var(--pale);color:var(--accent);font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums}
+.panel .quantity input[type=range]{appearance:none;-webkit-appearance:none;min-height:44px;width:100%;margin:0;padding:0;border:0;background:transparent;accent-color:var(--accent);cursor:pointer;touch-action:pan-y}
+.quantity input[type=range]::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,var(--water-depth,var(--pale)),var(--accent));border-radius:8px}
+.quantity input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border:3px solid #fff;background:var(--accent);border-radius:50%;box-shadow:0 2px 6px #17372f35}
+.quantity input[type=range]::-moz-range-track{height:8px;background:linear-gradient(90deg,var(--water-depth,var(--pale)),var(--accent));border-radius:8px}
+.quantity input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid #fff;background:var(--accent);border-radius:50%}
+.quantity .range-scale{display:flex;justify-content:space-between;font-size:.75rem;line-height:1.2;color:var(--muted)}
+.contact-methods{display:grid;gap:6px;margin:8px 0}.contact-methods a{min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere;color:var(--accent);font-weight:650}
+html[data-pool-app=true][data-facility=schwak]{--pool-canvas:radial-gradient(ellipse at 87% 14%,#86cce080 0%,transparent 55%),radial-gradient(ellipse at 2% 91%,#87c6db78 0%,transparent 53%),linear-gradient(148deg,#e1f3f6 5%,#f1faf9 53%,#bcdeeb 100%)}
+html[data-pool-app=true][data-facility=therme]{--pool-canvas:radial-gradient(ellipse at 4% 2%,#fff0c69c 0%,transparent 54%),radial-gradient(ellipse at 96% 87%,#8eb9a780 0%,transparent 62%),linear-gradient(146deg,#f7f1e4 0%,#edf6ec 48%,#b7d9c9 100%)}
+@media (min-width:861px), (min-width:568px) and (orientation:landscape){.quantities{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Arrival information is practical, not filler: one tidy contact/navigation
+   surface, then mode-specific travel rows and the existing timetable action. */
+.arrival-list{margin:0;display:grid;gap:8px}.arrival-list>div{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:start;gap:8px;padding:8px 10px;border-radius:13px;background:color-mix(in srgb,var(--water-wash,var(--pale)) 44%,white)}.arrival-list dt{font-weight:750;color:var(--accent);line-height:1.35}.arrival-list dd{margin:0;line-height:1.35;color:var(--ink);font-size:.875rem}
+html[data-pool-app=true] #route .panel{padding:clamp(12px,4vw,16px)}html[data-pool-app=true] #route .panel .actions{margin:8px 0 0;grid-template-columns:repeat(2,minmax(0,1fr))}html[data-pool-app=true] #route .contact-methods{gap:0;margin:6px 0}html[data-pool-app=true] #route .contact-methods a{min-height:44px}
+html[data-pool-app=true] #times .timecard{display:grid;gap:4px;padding-block:4px}html[data-pool-app=true] #times .timecard strong{font-size:clamp(1rem,4.7vw,1.35rem)}
+html[data-pool-app=true] #times .week .day{border-radius:16px}
+html[data-pool-app=true] #route>.source-note:last-child,html[data-pool-app=true] #times>.source-note:last-child,html[data-pool-app=true] #offers>.source-note:last-child,html[data-pool-app=true] #courses>.source-note:last-child,html[data-pool-app=true] #settings>.source-note:last-child,html[data-pool-app=true] #prices>.source-note:last-child{margin-top:12px!important;padding-top:0}
+/* No repeated independent-concept footer on working tabs. Provenance stays
+   beside material facts and in the existing Information und Hilfe card. */
+.data-caption{display:block;color:var(--muted);font-size:.72rem;line-height:1.28;margin:0 0 6px}.estimate-label+.estimate{margin-top:5px}
+html[data-pool-app=true] #home .data-caption{margin:0;order:4}
+html[data-pool-app=true] #home:not([hidden])>.panel{margin-block:auto}
+html[data-pool-app=true] #settings .panel>.source-note{margin:10px 0 0!important;padding:0!important}
+@media (min-width:861px), (min-width:568px) and (orientation:landscape){html[data-pool-app=true] #home:not([hidden])>.panel{margin-block:0 12px}}
+/* One stable task dock, two individual identities. The active state changes
+   instantly, with no transition delay; all existing link hit regions stay. */
+html[data-pool-app=true][data-facility=schwak] .dock a[aria-current] svg{background:#d2f3fa;box-shadow:0 0 0 4px #d2f3fa,0 0 0 5px #fff9;border-radius:50%;color:#0d6683}
+html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]::after{content:"";position:absolute;bottom:2px;left:calc(50% - 9px);width:18px;height:2px;border-radius:2px;background:#0d6683;pointer-events:none}
+html[data-pool-app=true][data-facility=therme] .dock a[aria-current]{background:linear-gradient(145deg,#fff8e8,#dcece3);border-radius:16px;box-shadow:inset 0 1px 0 #fff8}
+html[data-pool-app=true][data-facility=therme] .dock a[aria-current] svg{background:none;box-shadow:none;border-radius:0;color:#316354}
+html[data-pool-app=true][data-facility=therme] .dock a[aria-current]::after{content:"";position:absolute;top:3px;left:calc(50% - 8px);width:16px;height:2px;border-radius:3px;background:#9c7351;pointer-events:none}
+@media (min-width:861px), (min-width:568px) and (orientation:landscape){
+ html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]{background:linear-gradient(100deg,#e1f7fc,#ffffffa6);border-radius:0 16px 16px 0}
+ html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]::after{left:0;top:9px;bottom:9px;width:3px;height:auto}
+ html[data-pool-app=true][data-facility=schwak] .dock a[aria-current] svg{background:none;box-shadow:none}
+ html[data-pool-app=true][data-facility=therme] .dock a[aria-current]{border-radius:16px;background:linear-gradient(135deg,#fff8e8,#e1eee1);box-shadow:inset 0 0 0 1px #b798795c,0 2px 6px var(--water-shadow)}
+ html[data-pool-app=true][data-facility=therme] .dock a[aria-current]::after{left:auto;right:5px;top:calc(50% - 8px);width:2px;height:16px}
+}
+/* Auto margins balance short meaningful task groups between heading and dock;
+   once content is taller than the viewport, margins resolve to zero and the
+   document scrolls normally. No artificial card height or decorative filler. */
+@media (orientation:portrait){html[data-pool-app=true] :is(#times,#route,#settings,#offers,#prices):not([hidden])>.panel:first-of-type{margin-top:auto}html[data-pool-app=true] :is(#times,#route,#settings,#offers,#prices):not([hidden])>.panel:last-of-type{margin-bottom:auto}html[data-pool-app=true] #courses:not([hidden])>.panel:last-of-type{margin-bottom:auto}}
+/* Only dates with an actual different schedule get amber; fully closed dates
+   are soft red. Regular overnight closing remains the normal plan state. */
+.schedule-badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;width:fit-content;padding:6px 10px;border-radius:12px;font-size:.81rem;font-weight:750;line-height:1.28;margin:0 0 8px}
+.schedule-badge[data-schedule=special],.timecard[data-schedule=special],html[data-pool-app=true] #times .week .day[data-schedule=special]{background:linear-gradient(145deg,#fff1ce,#f3cb83);color:#674000;border:1px solid #d5a34c}
+.schedule-badge[data-schedule=closed],.timecard[data-schedule=closed],html[data-pool-app=true] #times .week .day[data-schedule=closed]{background:linear-gradient(145deg,#ffebe9,#efb8b3);color:#792f2e;border:1px solid #cd8882}
+.week .day[data-schedule]:not([data-schedule=regular]){position:relative}.day-flag{position:absolute;top:3px;right:4px;font-size:.7rem;font-weight:850;line-height:1}
+html[data-pool-app=true] #times .week .day:is([data-schedule=special],[data-schedule=closed])[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+html[data-pool-app=true] #times .timecard:is([data-schedule=special],[data-schedule=closed]){padding:10px;border-radius:16px}
+/* Native range retains its real keyboard/pointer behavior under an inlaid
+   horizontal capsule. The fill has no separate protruding thumb. */
+.quantity .range-pill{position:relative;display:block;min-height:44px;height:44px;isolation:isolate;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--water-wash,var(--pale)) 74%,white);box-shadow:inset 0 1px 5px #17372f18}
+.quantity .range-pill::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--fill,0%);border-radius:999px;background:linear-gradient(100deg,var(--water-depth,var(--pale)),var(--accent));pointer-events:none;transition:width 90ms ease-out}
+.panel .quantity .range-pill input[type=range]{position:absolute;inset:0;opacity:0;z-index:1;min-height:44px;height:44px;cursor:pointer}
+.quantity .range-pill:has(input:focus-visible){outline:3px solid #2878c2;outline-offset:3px;overflow:visible}
+@media(prefers-reduced-motion:reduce){.quantity .range-pill::before{transition:none}}
+@media(forced-colors:active){.quantity .range-pill{border:1px solid CanvasText}.quantity .range-pill::before{background:Highlight}}
