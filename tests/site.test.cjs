@@ -291,7 +291,7 @@ test('Salon uses its original supplied wordmark and the pool cards use their ori
  assert.ok(html.includes('assets/the-salon-original.png'));
  assert.ok(fs.existsSync(path.join(__dirname,'../dist/assets/the-salon-original.png')));
  assert.ok(read('sw.js').includes('assets/the-salon-original.png'));
- assert.equal((html.match(/src="assets\/schwaketenbad-official\.svg"/g)||[]).length,1);
+ assert.equal((html.match(/src="assets\/schwaketenbad-official\.svg"/g)||[]).length,2);
  assert.match(html, /id="planProject"[\s\S]*?schwaketenbad-official\.svg[\s\S]*?id="salonProject"/);
  assert.ok(read('sw.js').includes('assets/schwaketenbad-official.svg'));
  for(const key of ['schwak','therme']){const card=html.split('id="'+key+'Project"')[1].split('</article>')[0];assert.match(card,/data-t="poolIllustration">Symbolbild/);assert.match(card,/pool-project-preview/);}
@@ -596,4 +596,16 @@ test('Every case retains its header return without any duplicate footer badge',(
 test('Hero offer stays visible and responsive under every theme without deprecated width cap',()=>{
  assert.doesNotMatch(css,/\.hero-purpose\{display:none|\.hero-purpose\{max-width:min\(26ch,55vw\)/);
  assert.match(css,/#profil \.hero-purpose\{display:block;grid-area:1 \/ 2;[^}]*max-inline-size:100%/);
+});
+
+test('DR mobile principal mark gains depth, pool previews use matching portrait handset rails and direct links',()=>{
+ assert.match(css,/font-size:clamp\(2\.95rem,13\.8vw,5\.6rem\)/);
+ assert.match(css,/#profil #name \.dr-letters\{text-shadow:-1px -1px 0 #fff0d6df/);
+ assert.match(css,/\.pool-phone\{[^}]*aspect-ratio:1\/2\.06/);
+ for(const [id,logo,route] of [['schwak','schwaketenbad-official.svg','schwaketenbad'],['therme','bodensee-therme-official.svg','bodensee-therme']]){
+  const card=html.split('id="'+id+'Project"')[1].split('</article>')[0];
+  assert.match(card,/class="pool-phone"><div class="pool-phone-screen">/);assert.match(card,new RegExp('assets/'+logo.replace('.','\\.')));
+  assert.ok(card.includes('/'+route+'/?view=web'));assert.ok(card.includes('/'+route+'/?view=app'));assert.ok(read('sw.js').includes(logo));
+  assert.match(card,/data-t="poolIllustration">Symbolbild/);
+ }
 });

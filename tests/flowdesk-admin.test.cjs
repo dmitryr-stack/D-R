@@ -519,3 +519,11 @@ test('Workflow customer active amounts use saturated gold with readable contrast
  assert.ok((l('fff3ef')+.05)/(l('926900')+.05)>=4.5);
  db.close();
 });
+
+test('Workflow centers only the overview group and preserves order/customer independent task screens',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ const get=async v=>(await send(env,crm+'?view='+v,{cookie})).text();
+ const overview=await get('overview');assert.match(overview,/<div class="overview-group"><section class="metrics"[^>]*>[\s\S]*?Auftragsübersicht[\s\S]*?<\/section><\/div><p class="footer">/);
+ assert.match(overview,/\.overview-group\{margin-block:auto;width:100%;flex:0 0 auto\}/);
+ for(const v of ['orders','clients'])assert.doesNotMatch(await get(v),/<div class="overview-group">/);db.close();
+});

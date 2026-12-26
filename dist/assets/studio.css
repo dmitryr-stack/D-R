@@ -2458,33 +2458,37 @@ html.returning{scroll-behavior:auto}
 /* Keep language options reachable on short mobile viewports. */
 @media(max-width:760px){#bar #langpop{max-height:max(44px,calc(100dvh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));overflow-y:auto;overscroll-behavior:contain}}
 
-/* Separate pool cases reuse the existing gallery grid, not the old comparison handset. */
-#projekt .pool-project-media{display:grid;place-items:center;min-width:0;padding:4px}
-.pool-project-preview{display:grid;grid-template-columns:1fr;gap:0;max-width:320px;width:100%;border:1px solid #d5e0dc;overflow:hidden;border-radius:20px;background:#edf5f5;color:#142e37;box-shadow:0 12px 32px #102f3845;transform:none}
-.pool-project-preview.pool-therme{background:#edf3e9;color:#17372f;border-color:#d1dfd0}
-.pool-preview-image{position:relative;display:block;aspect-ratio:16/9;min-width:0;overflow:hidden}
+/* Independent pool cases share the gallery's portrait handset presentation. */
+#projekt .pool-project-preview{grid-column:1/-1;grid-row:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:52px minmax(0,1fr);align-items:center;justify-items:center;gap:6px;min-width:0;width:100%;height:100%;--pool-ink:#142e37;--pool-accent:#0f5267;--pool-pale:#d7edf0}
+#projekt .pool-therme{--pool-ink:#17372f;--pool-accent:#316354;--pool-pale:#deeade}
+.pool-brand{grid-area:1/1;display:grid;place-items:center;overflow:hidden;width:78%;max-width:145px;height:48px;padding:5px;border:1px solid #fff9;border-radius:9px;background:#fff9;box-shadow:0 6px 12px #2035471a}
+.pool-brand img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;object-fit:contain}
+.pool-preview-image{grid-area:2/1;position:relative;width:95%;max-width:160px;aspect-ratio:16/10;overflow:hidden;border:3px solid #35454b;border-radius:8px;box-shadow:5px 9px 15px #132a3940;transform:rotate(-4deg)}
 .pool-preview-image img{width:100%;height:100%;object-fit:cover}
-.pool-preview-image small{position:absolute;inset:auto 7px 7px auto;color:white;background:#19343ce8;border-radius:6px;padding:3px 6px;font-size:.58rem}
-.pool-preview-body{display:grid;gap:6px;padding:12px;min-width:0;overflow-wrap:anywhere}
-.pool-preview-body strong{font:700 clamp(.85rem,2.4vw,1.15rem)/1.2 system-ui;letter-spacing:-.03em}
-.pool-preview-body>small{font-size:.77rem;line-height:1.26}
-.pool-preview-tasks{display:flex;flex-wrap:wrap;gap:4px;font-size:.64rem;line-height:1.2;font-weight:650}
-.pool-preview-tasks span{background:#d7edf0;border-radius:7px;padding:5px 6px}
-.pool-therme .pool-preview-tasks span{background:#deeade}
-@media(max-width:650px){#projekt .pool-project-media{padding:0 0 8px}#projekt :is(#schwakProject,#thermeProject) .show{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#projekt :is(#schwakProject,#thermeProject) .project-copy{min-width:0}#projekt :is(#schwakProject,#thermeProject) .project-copy .actions{display:grid;grid-template-columns:1fr;gap:6px}#projekt :is(#schwakProject,#thermeProject) .project-copy .actions a{min-width:0;min-height:44px}.pool-preview-body{padding:8px}.pool-preview-body>small{font-size:.65rem}.pool-preview-tasks span{font-size:.6rem;padding:4px 5px}}
-
-/* New independent cases: compact horizontal content preview on phones, not a narrow old phone mockup. */
-@media (max-width:760px){
- html[data-style="reference"][data-tone="indigo"] #projekt :is(#schwakProject,#thermeProject) .show{grid-template-columns:minmax(0,1fr);gap:10px;--project-visual-height:auto}
- html[data-style="reference"][data-tone="indigo"] #projekt :is(#schwakProject,#thermeProject) .show>.project-media{grid-column:1/-1;grid-row:auto;grid-template-columns:minmax(0,1fr);height:auto;min-height:0;max-height:none;align-items:start;justify-items:stretch;padding:0}
- html[data-style="reference"][data-tone="indigo"] #projekt :is(#schwakProject,#thermeProject) .show>.project-copy{grid-column:1/-1;grid-row:auto;min-width:0;gap:6px;align-self:start}
- html[data-style="reference"][data-tone="indigo"] #projekt :is(#schwakProject,#thermeProject) .show>.project-copy>.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 0;padding:0}
- html[data-style="reference"][data-tone="indigo"] #projekt :is(#schwakProject,#thermeProject) .show>.project-copy>.actions>a{grid-column:auto;min-height:44px;width:100%;max-width:none;padding-inline:8px}
- html[data-style="reference"][data-tone="indigo"] #projekt :is(#schwakProject,#thermeProject) .show>.case-proof{grid-column:1/-1;grid-row:auto}
- .pool-project-preview{grid-template-columns:minmax(0,41%) minmax(0,59%);max-width:100%;border-radius:14px;min-height:105px;align-items:stretch;box-shadow:none}
- .pool-preview-image{aspect-ratio:auto;height:100%;min-height:105px}
- .pool-preview-body{align-content:center;gap:5px;padding:8px;min-width:0;overflow-wrap:normal;word-break:normal}
- .pool-preview-body strong{font-size:clamp(.78rem,3.8vw,1.05rem);overflow-wrap:normal;line-height:1.13}
- .pool-preview-body>small{font-size:.7rem;line-height:1.16}
- .pool-preview-tasks span{font-size:.63rem;padding:4px 5px}
+.pool-preview-image small{position:absolute;inset:auto 2px 2px auto;color:white;background:#19343ce8;border-radius:3px;padding:2px 3px;font-size:.48rem}
+.pool-phone{grid-area:1/2/3/3;width:min(100%,var(--project-handset-width,125px));aspect-ratio:1/2.06;min-width:0;position:relative;display:grid;padding:3px;border:3px solid #30383b;border-radius:clamp(13px,1.6vw,19px);background:#39484d;box-shadow:0 0 0 1px #788b91,6px 13px 22px -7px #172e426e;transform:perspective(740px) rotateY(8deg) rotate(4deg);container-type:inline-size}
+.pool-phone-screen{min-width:0;min-height:0;overflow:hidden;border-radius:clamp(8px,1vw,13px);padding:5%;display:grid;grid-template-rows:auto auto 1fr auto;align-content:stretch;gap:5%;background:linear-gradient(150deg,var(--pool-pale),#f7faf9 65%);color:var(--pool-ink);font:500 7cqw/1.2 system-ui,sans-serif}
+.pool-phone-mast{display:grid;gap:3%;padding:5% 2%;border-bottom:1px solid var(--pool-pale)}
+.pool-phone-mast strong{font:800 9cqw/1.1 system-ui,sans-serif;overflow-wrap:anywhere;letter-spacing:-.03em}.pool-phone-mast small{font-size:6cqw}
+.pool-phone-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9%;padding:7%;border-radius:5px;background:#fff;border:1px solid var(--pool-pale);min-width:0}
+.pool-phone-panel strong{font-weight:750;overflow-wrap:anywhere}.pool-phone-panel>span:not(.pool-phone-action){font-size:10cqw;color:var(--pool-accent)}
+.pool-phone-offers{grid-template-columns:minmax(0,1fr);align-content:center;gap:10%}
+.pool-phone-action{background:var(--pool-accent);color:#fff;border-radius:3px;padding:5%;text-align:center;overflow-wrap:anywhere}
+.pool-phone-dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2%;text-align:center;padding:5% 0 3%;background:#fff;border-radius:3px;color:var(--pool-accent);font:700 8cqw/1 system-ui,sans-serif}
+@media screen and (max-width:760px){
+ #projekt .pool-project-preview{grid-template-rows:48px minmax(0,1fr);gap:5px}
+ .pool-brand{height:44px;max-width:125px}
+ .pool-phone{width:min(96%,clamp(88px,25vw,104px))}
+}
+@media screen and (max-width:350px){.pool-phone{width:min(96%,98px)}}
+@media (prefers-reduced-motion:reduce){.pool-phone,.pool-preview-image{transform:none}}
+/* Make the main serif DR wordmark materially dimensional like the copper signature. */
+@media screen and (forced-colors:none){
+ #profil #name .dr-letters{text-shadow:-1px -1px 0 #fff0d6df,1px 1px 0 #b87954,2px 2px 0 #8e5137,3px 4px 0 #653b2e8c,4px 6px 5px #442e2870,7px 12px 12px #142b3a50}
+ #profil #name .dr-letters i{box-shadow:1px 1px 0 #b87954,2px 3px 0 #69402d80,3px 6px 8px #142b3a55}
+}
+@media screen and (max-width:760px){
+ #profil .composition.hero-composition{grid-template-columns:minmax(0,1.05fr) minmax(0,1.05fr) minmax(0,.92fr);column-gap:clamp(5px,2.1vw,14px)}
+ html #profil .intro.hero-brand #name{font-size:clamp(2.95rem,13.8vw,5.6rem)}
+ #profil #name .dr-letters{gap:.15em}
 }
