@@ -30,29 +30,81 @@
   heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
   if(scroll)heading.scrollIntoView({block:'start',behavior:'instant'});
  }
- function showMobile(reset=true,focusContent=false){
+ // Shared task-screen lifecycle. Scroll is local to this document/history entry;
+ // filters, forms and business records stay owned by the individual case.
+ let initialized=false,entryKey=null,sequence=0;
+ const positions=new Map(),entryField='drTaskEntry';
+ const freshKey=()=>Date.now().toString(36)+'-'+(++sequence);
+ const scrollTop=()=>document.scrollingElement?.scrollTop||0;
+ function currentEntry(){
+  const state=history.state;
+  if(state&&typeof state[entryField]==='string')return {key:state[entryField],created:false};
+  const key=freshKey();
+  // Preserve any application-specific history state; do not create an entry.
+  try{history.replaceState({...state,[entryField]:key},'')}catch{}
+  return {key,created:true};
+ }
+ function remember(){
+  if(mobile()&&entryKey!==null)positions.set(entryKey,scrollTop());
+ }
+ function transitionPosition(reason,created,key){
+  if(reason==='route'||reason==='viewport')return 0;
+  if(reason==='initial')return created?0:null;
+  if(reason==='history')return positions.get(key)??null;
+  // Browser page restoration owns its scroll; never reset an active screen.
+  return null;
+ }
+ function showMobile(reason='route',focusContent=false){
   if(!mobile())return false;
-  const next=mobileEntry(),previousFocus=document.activeElement;
-  if(next===active&&!reset)return true;
+  const next=mobileEntry(),previousFocus=document.activeElement,entry=currentEntry();
+  if(initialized&&next===active&&(entry.key===entryKey||reason==='resume')){
+   entryKey=entry.key;return true;
+  }
   for(const node of homeNodes)node.hidden=!!next;
-  for(const entry of entries)entry.panel.hidden=entry!==next;
-  paint(next);
-  if(reset)window.scrollTo({top:0,behavior:'instant'});
+  for(const item of entries)item.panel.hidden=item!==next;
+  paint(next);entryKey=entry.key;initialized=true;
+  const top=transitionPosition(reason,entry.created,entry.key);
+  if(top!==null){
+   window.scrollTo({top,behavior:'instant'});
+   // Native traversal can apply its saved offset after popstate. Restore once
+   // at the next paint, only if this exact task entry is still selected.
+   if(reason==='history'){const key=entry.key;requestAnimationFrame(()=>{if(mobile()&&entryKey===key&&scrollTop()!==top)window.scrollTo({top,behavior:'instant'});});}
+  }
   if(focusContent||previousFocus?.closest?.('[hidden]'))focusPanel(next);
+  return true;
+ }
+ function validHash(hash){return hash==='#start'||entries.some(x=>x.link.hash===hash)}
+ function navigateMobile(hash,focusContent=false){
+  if(!mobile()||!validHash(hash))return false;
+  if(location.hash===hash)return true; // Active tab remains idempotent.
+  remember();
+  try{history.pushState({[entryField]:freshKey()},'',hash)}
+  catch{location.hash=hash}
+  showMobile('route',focusContent);
   return true;
  }
  if(phone){
   phone.addEventListener('change',()=>{
-   if(showMobile())return;
+   // A layout transition preserves the route, but begins inside the new screen.
+   initialized=false;
+   if(showMobile('viewport'))return;
    for(const node of homeNodes)node.hidden=false;
    for(const entry of entries)entry.panel.hidden=false;
    const target=entries.find(x=>x.link.hash===location.hash);
    if(target)target.panel.scrollIntoView({block:'start',behavior:'instant'});
    queue();
   });
-  showMobile();
-  addEventListener('hashchange',()=>showMobile());
-  document.addEventListener('dr:section',()=>showMobile());
+  showMobile('initial');
+  addEventListener('popstate',()=>showMobile('history'));
+  addEventListener('hashchange',()=>showMobile('route'));
+  addEventListener('scroll',remember,{passive:true});
+  addEventListener('pagehide',remember);
+  document.addEventListener('dr:section',()=>showMobile('route'));
+  // Case actions can request the same shared navigation without adding duplicate
+  // entries or copying screen-controller internals.
+  document.addEventListener('dr:navigate',event=>{
+   if(navigateMobile(event.detail?.hash,!!event.detail?.focus))event.preventDefault();
+  });
   document.addEventListener('click',event=>{
    if(!mobile()||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
    const link=event.target.closest('a[href^="#"]');
@@ -61,11 +113,7 @@
    if(link.matches?.('.skip,.dr-skip-link')&&['#screen','#main'].includes(link.hash)){
     event.preventDefault();focusPanel(active,true);return;
    }
-   if(!entries.some(x=>x.link.hash===link.hash)&&link.hash!=='#start')return;
-   event.preventDefault();
-   if(location.hash===link.hash)return; // Re-tapping the active task preserves scroll/work.
-   try{history.pushState(null,'',link.hash)}catch{location.hash=link.hash}
-   showMobile(true,!nav.contains?.(link)&&link.hash!=='#start');
+   if(navigateMobile(link.hash,!nav.contains?.(link)&&link.hash!=='#start'))event.preventDefault();
   });
  }
 
@@ -87,8 +135,9 @@
  // A direct link opened from a portfolio device must land on its selected section.
  // Some browsers restore at the top after initial fragment navigation. Only repair
  // that case; ordinary clicking, back/forward and manual scrolling stay native.
- function restoreInitialFragment(){
-  if(showMobile())return;
+ function restoreInitialFragment(event){
+  if(showMobile('resume'))return;
+  if(event?.persisted)return;
   const entry=entries.find(x=>x.link.hash===location.hash);
   if(!entry)return;
   requestAnimationFrame(()=>{
@@ -99,7 +148,7 @@
    queue();
   });
  }
- addEventListener('pageshow',()=>{restoreInitialFragment();queue()});
+ addEventListener('pageshow',event=>{restoreInitialFragment(event);queue()});
  document.addEventListener('toggle',queue,true);
  queue();
 })();

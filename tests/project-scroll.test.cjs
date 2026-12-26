@@ -9,7 +9,7 @@ test('Desktop/no-JS sections stay visible, and desktop navigation reflects verti
  for(const page of ['the-salon/app/index.html','freshbites/app/index.html']){
   const html=read(page);
   assert.match(html,/data-project-tabs/);
-  assert.match(html,/\/project-scroll\.js\?v=5/);
+  assert.match(html,/\/project-scroll\.js\?v=7/);
   assert.equal((html.match(/<section[^>]*data-screen/g)||[]).length,4);
   assert.doesNotMatch(html,/<section[^>]*data-screen[^>]*\bhidden\b/);
  }
@@ -89,4 +89,33 @@ test('Phone task panels switch synchronously with a single history entry and nat
  location.hash='#start';events.hashchange.forEach(fn=>fn());assert.deepEqual(visible(),[]);assert.ok(homes.every(x=>!x.hidden));assert.deepEqual(selected(),[]);
  location.hash='#menu';docEvents['dr:section']();assert.deepEqual(visible(),['menu']);assert.deepEqual(selected(),['#menu']);
  phone.matches=false;phone.change();assert.deepEqual(visible(),ids);assert.ok(homes.every(x=>!x.hidden));assert.equal(scrolls.at(-1).behavior,'instant');
+});
+
+test('Shared mobile screen lifecycle does not reset BFCache or active reselect, and restores exact history entries',()=>{
+ const events={},docEvents={},frames=[],scrolls=[];const ids=['kurse','probe','preise'];
+ const root={scrollHeight:2400,clientHeight:600,scrollTop:0};
+ const links=ids.map(id=>({hash:'#'+id,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}}));
+ const panels=Object.fromEntries(ids.map(id=>[id,{id,hidden:false,contains(){return false},querySelector(){return null},getBoundingClientRect:()=>({top:500})}]));
+ const home={hidden:false};const location={hash:'#kurse'};const entries=[{hash:'#kurse',state:{external:'kept'}}];let index=0;
+ const history={get state(){return entries[index].state},replaceState(state){entries[index].state=state},pushState(state,_title,hash){entries.splice(index+1);entries.push({hash,state});index++;location.hash=hash}};
+ const nav={querySelectorAll:()=>links,contains:link=>links.includes(link),offsetHeight:64};
+ const document={querySelector:()=>nav,querySelectorAll:()=>[home],getElementById:id=>panels[id],documentElement:{},scrollingElement:root,addEventListener:(k,cb)=>docEvents[k]=cb};
+ const phone={matches:true,addEventListener:(k,cb)=>phone.change=cb};
+ const window={scrollTo:o=>{scrolls.push(o.top);root.scrollTop=o.top}};
+ vm.runInNewContext(read('project-scroll.js'),{document,window,history,location,matchMedia:()=>phone,getComputedStyle:()=>({scrollPaddingTop:'70px'}),innerHeight:600,addEventListener:(k,cb)=>(events[k]??=[]).push(cb),requestAnimationFrame:cb=>frames.push(cb)});
+ const emit=(type,event={})=>(events[type]||[]).forEach(fn=>fn(event));
+ const click=link=>docEvents.click({button:0,target:{closest:()=>link},preventDefault(){this.defaultPrevented=true}});
+ const visible=()=>Object.values(panels).filter(x=>!x.hidden).map(x=>x.id);
+ assert.equal(entries[0].state.external,'kept');assert.ok(entries[0].state.drTaskEntry);
+ root.scrollTop=420;emit('scroll');emit('pagehide');const before=scrolls.length;emit('pageshow',{persisted:true});assert.equal(root.scrollTop,420);assert.equal(scrolls.length,before);
+ click(links[0]);assert.equal(root.scrollTop,420);assert.equal(entries.length,1);
+ click(links[1]);assert.equal(root.scrollTop,0);root.scrollTop=90;emit('scroll');click(links[0]);assert.equal(root.scrollTop,0);root.scrollTop=222;emit('scroll');
+ const back=()=>{index--;location.hash=entries[index].hash;emit('popstate',{state:entries[index].state});emit('hashchange')};
+ back();assert.deepEqual(visible(),['probe']);assert.equal(root.scrollTop,90);
+ back();assert.deepEqual(visible(),['kurse']);assert.equal(root.scrollTop,420);
+ const n=scrolls.length;emit('pageshow',{persisted:true});assert.equal(scrolls.length,n);
+ // Shared case action uses the same controller, avoids route-specific state.
+ const evt={detail:{hash:'#preise',focus:false},preventDefault(){this.defaultPrevented=true}};
+ docEvents['dr:navigate'](evt);assert.equal(evt.defaultPrevented,true);assert.deepEqual(visible(),['preise']);assert.equal(root.scrollTop,0);
+ const count=entries.length;docEvents['dr:navigate'](evt);assert.equal(entries.length,count);
 });

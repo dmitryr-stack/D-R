@@ -1,6 +1,6 @@
 'use strict';
-const cacheName='dr-freshbites-draft-v188-calm-1';
-const items=['/assets/app-scale.css?v=3','/assets/app-scale.js?v=3','/assets/project-admin.css?v=13','/assets/project-admin.js?v=21','/assets/return-swipe.js?v=3','/freshbites/assets/icon-512.png','/project-scroll.js?v=5','/freshbites/dr-return.css?v=6','/freshbites/app/','/freshbites/fresh.css?v=17','/freshbites/fresh.js?v=14','/freshbites/assets/hero.webp','/freshbites/assets/mark.svg','/freshbites/assets/icon-192.png','/freshbites/app/manifest.webmanifest'];
+const cacheName='dr-freshbites-draft-v188-lifecycle-1';
+const items=['/assets/app-scale.css?v=3','/assets/app-scale.js?v=3','/assets/project-admin.css?v=13','/assets/project-admin.js?v=22','/assets/return-swipe.js?v=3','/freshbites/assets/icon-512.png','/project-scroll.js?v=7','/freshbites/dr-return.css?v=6','/freshbites/app/','/freshbites/fresh.css?v=17','/freshbites/fresh.js?v=15','/freshbites/assets/hero.webp','/freshbites/assets/mark.svg','/freshbites/assets/icon-192.png','/freshbites/app/manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(items)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dr-freshbites-draft-')&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

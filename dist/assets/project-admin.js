@@ -42,9 +42,12 @@
  }
  let current=null,pending=false,queued=false,seenDate=null;
  async function refreshProject(force=false){
-  if(localMode||!readers.size||navigator.onLine===false||(!force&&(document.hidden||Date.now()<retryAt)))return;
+  if(localMode||!readers.size)return;
+  if(document.hidden||navigator.onLine===false){if(force)queued=true;return;}
+  force=force||queued;
+  if(!force&&Date.now()<retryAt)return;
   if(pending){if(force)queued=true;return;}
-  pending=true;
+  queued=false;pending=true;
   try{
    const opts={credentials:'same-origin',cache:'no-store'};
    if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(8000);
@@ -61,7 +64,7 @@
    showDatedNotice(update.data,today);
    const v=currentForDate(update.data,today);
    for(const render of readers){try{render(v);}catch{}}
-  }catch{backoff();}finally{pending=false;if(queued){queued=false;refreshProject(true);}}
+  }catch{backoff();}finally{pending=false;if(queued&&!document.hidden)refreshProject(true);}
  }
  window.drWatchProject=render=>{
   if(localMode)return;

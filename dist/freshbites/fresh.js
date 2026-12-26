@@ -196,11 +196,13 @@ if(typeof document!=='undefined')(()=>{
    option.checked=true;
    option.dispatchEvent(new Event('input',{bubbles:true}));
    const target=$('#mix'),title=$('#mix-title');
-   if(location.hash!=='#mix'){
-    try{history.pushState(null,'','#mix');document.dispatchEvent(new Event('dr:section'))}catch{location.hash='mix'}
+   const navigation=new CustomEvent('dr:navigate',{detail:{hash:'#mix',focus:true},cancelable:true});
+   const handled=!document.dispatchEvent(navigation);
+   if(!handled){
+    if(location.hash!=='#mix'){try{history.pushState(null,'','#mix')}catch{location.hash='mix'}}
+    title.setAttribute('tabindex','-1');title.focus({preventScroll:true});
+    target.scrollIntoView({block:'start',behavior:'instant'});
    }
-   title.setAttribute('tabindex','-1');title.focus({preventScroll:true});
-   target.scrollIntoView({block:'start'});
   });
   card.append(button);
  }
@@ -383,7 +385,7 @@ if(typeof document!=='undefined')(()=>{
   lang=next;
   try{localStorage.setItem(ownLanguage,lang)}catch{}
   try{sessionStorage.setItem(galleryLanguage,lang)}catch{}
-  try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u.href);}catch{}
+  try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(history.state,'',u.href);}catch{}
   applyStatic();localizeShared();localizeOffer();updateMenuResults();
   for(const btn of all('[data-choose-style]'))btn.setAttribute('aria-label',t('chooseLabel',{name:btn.dataset.chooseStyle===specialKey?special?.bowl:opt(btn.dataset.chooseStyle)}));
   if(statusKey)say(statusKey);

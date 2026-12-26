@@ -146,9 +146,10 @@ function liveState(moment,key){
  const when=open?t('Laut Plan bis','По расписанию до','Scheduled until'):!next.days?t('Heute ab','Сегодня с','Today from'):next.days===1?t('Morgen','Завтра','Tomorrow'):fmt(next.day)
  return {open,label:when+' '+clock(target),hours:clock(next.start)+'–'+clock(next.end),late:open&&key!=='rhein'&&now.m>=end-60,left:clock(Math.floor(left/60))+':'+String(left%60).padStart(2,'0')}
 }
-let lastHubMinute
-function paintClock(moment=new Date()){
+let lastHubMinute,lastOverviewFacts
+function paintClock(moment=new Date(),forceFacts=true){
  const hub=document.body.dataset.view==='venues'
+ if(!hub&&!visitorClockPolicy(flow?.key,flow?.active||page(),phoneSections.matches).overview)return
  const now=berlin(moment)
  const put=(id,value)=>{const el=$(id);if(el&&el.textContent!==value)el.textContent=value}
  if(hub){
@@ -168,8 +169,9 @@ function paintClock(moment=new Date()){
   }
   return
  }
- const key=document.body.dataset.venue,overviewHours=$('[data-facility-hours]')
- if(overviewHours){
+ const key=document.body.dataset.venue,overviewHours=$('[data-facility-hours]'),factsStamp=key+':'+now.day+':'+language
+ if(overviewHours&&(forceFacts||lastOverviewFacts!==factsStamp)){
+  lastOverviewFacts=factsStamp;
   const schedule=key==='therme'?venues.thermeHours(now.day):key==='rhein'?venues.rheinHours(now.day):schwakSchedule(now.day);
   const hh=schedule[1]>schedule[0]?schedule.map(clock).join('–'):key==='rhein'&&!venues.rheinKnown(now.day)?t('Termin offen','Дата уточняется','Date pending'):t('Geschlossen','Закрыто','Closed');
   if(overviewHours.textContent!==hh)overviewHours.textContent=hh;
@@ -755,7 +757,10 @@ function scrollToFlow(id,smooth){
   stopGlide();app.scrollTop=0;
   if(section.dataset.flowKind==='contact')app.scrollTop=section.getBoundingClientRect().top-app.getBoundingClientRect().top;
   selectFlowTab(id);
-  if(previous&&navTarget(previous)!==navTarget(id))getFlowSection(navTarget(id))?.querySelector('.travel')?.dispatchEvent(new Event('bgk:location'));
+  if(previous&&navTarget(previous)!==navTarget(id)){
+   getFlowSection(navTarget(id))?.querySelector('.travel')?.dispatchEvent(new Event('bgk:location'));
+   refresh(true); // entering Overview paints immediately; leaving switches to minute work.
+  }
   return;
  }
  const top=app.scrollTop+section.getBoundingClientRect().top-app.getBoundingClientRect().top
@@ -930,7 +935,7 @@ window.addEventListener('resize',queueFlowSelection,{passive:true})
 phoneSections.addEventListener('change',()=>{
  if(!flow)return;
  const target=flow.active||page();
- if(getFlowSection(target)){if(target!==page())history.replaceState(null,'','#'+target);scrollToFlow(target,false)}
+ if(getFlowSection(target)){if(target!==page())history.replaceState(null,'','#'+target);scrollToFlow(target,false);refresh()}
 });
 verticalUI().addEventListener('change',()=>{
  const target=flow?.active||page()
@@ -957,7 +962,14 @@ window.addEventListener('hashchange',()=>{
  revealRoute(layer,flow?0:page()==="venues"&&start===0?-1:tabDirection(start,activeTabIndex(),venue===document.body.dataset.venue))
 })
 let ticker,shownDay=berlin().day,lastCompareMinute=''
-function refresh(){
+function visitorClockPolicy(venue,active,phone){
+ // Desktop retains its continuous scroll view; phone only paints mounted
+ // Overview if visible. Minute tasks stay independent of the countdown.
+ const overview=venue?(!phone||active===(venue==='schwak'?'home':venue)):['venues','home','therme','rhein'].includes(active)
+ const second=overview&&(venue?['schwak','therme'].includes(venue):['home','therme'].includes(active))
+ return {overview,interval:second?1000:60000}
+}
+function refresh(forceFacts=false){
  clearTimeout(ticker)
  if(document.hidden)return
  const now=new Date(),local=berlin(now),today=local.day
@@ -968,7 +980,7 @@ function refresh(){
   if((flow&&flow.key!=='schwak')||['therme-route','rhein-route'].includes(page()))cityBus.tick()
  }
  if(sheet.open&&page()==='classes'&&$('#alarm')&&!courseRegistration(programs()[selected],berlin(now)))updateBooking()
- if((page()==='times'||flow?.key==='schwak')&&date===today&&local.m>=hours(today).last&&hours(today).end&&!$('.timetable .nextDate'))render(['times'])
+ if((page()==='times'||flow?.key==='schwak'&&(!phoneSections.matches||flow.active==='times'))&&date===today&&local.m>=hours(today).last&&hours(today).end&&!$('.timetable .nextDate'))render(['times'])
  if($('#compare')?.open){
   const minute=today+':'+local.m
   if(lastCompareMinute!==minute){
@@ -977,9 +989,9 @@ function refresh(){
    $('#tripDate').min=today;$('#tripDate').max=plus(today,365);updateCompare()
   }
  }else lastCompareMinute=''
- if(flow||['venues','home','therme','therme-times'].includes(page()))paintClock(now)
-
- const interval=(flow?['schwak','therme'].includes(flow.key):['home','therme'].includes(page()))?1000:60000
+ const policy=visitorClockPolicy(flow?.key,flow?.active||page(),phoneSections.matches)
+ if(policy.overview)paintClock(now,!!forceFacts)
+ const interval=policy.interval
  ticker=setTimeout(refresh,interval-Date.now()%interval+5)
 }
 document.addEventListener('visibilitychange',refresh)

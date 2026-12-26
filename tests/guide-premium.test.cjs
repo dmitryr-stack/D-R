@@ -32,7 +32,7 @@ test('Entry closure refresh uses Konstanz local time, not Date.m or the bus next
  const today='2026-12-22',calls=[],local={day:today,m:1199},clock={hidden:false},nextDate={visible:false};
  const box=ctx(between('let ticker,shownDay','document.addEventListener(\'visibilitychange\',refresh)'),{
   berlin:()=>local,document:clock,date:today,spaDate:today,riverDate:today,arrival:600,page:()=> 'times',
-  flow:{key:'schwak'},sheet:{open:false},hours:()=>({last:1200,end:1260}),$:(s)=>s==='.timetable .nextDate'&&nextDate.visible?{}:null,
+  flow:{key:'schwak'},phoneSections:{matches:true},sheet:{open:false},hours:()=>({last:1200,end:1260}),$:(s)=>s==='.timetable .nextDate'&&nextDate.visible?{}:null,
   render:ids=>calls.push(ids),refreshVenueSections:()=>calls.push('midnight'),paintClock(){},
   clearTimeout(){},setTimeout(){},
  });
@@ -177,7 +177,7 @@ test('Hidden route does not refresh bus data; route return resumes the mounted s
  let hidden=true,ticks=0;const day='2026-12-22',bus={closest:()=>hidden?{}:null};
  const box=ctx(between('let ticker,shownDay','document.addEventListener(\'visibilitychange\',refresh)'),{
   berlin:()=>({day,m:600}),document:{hidden:false},date:day,spaDate:day,riverDate:day,arrival:null,page:()=> 'price',
-  flow:{key:'schwak'},sheet:{open:false},hours:()=>({last:1200,end:1260}),$:(s)=>s==='#travel-bus:not([hidden])'?bus:null,
+  flow:{key:'schwak'},phoneSections:{matches:true},sheet:{open:false},hours:()=>({last:1200,end:1260}),$:(s)=>s==='#travel-bus:not([hidden])'?bus:null,
   transit:{tick(){ticks++}},cityBus:{tick(){throw Error('wrong bus')}},render(){},refreshVenueSections(){},paintClock(){},clearTimeout(){},setTimeout(){}
  });
  box.refresh();assert.equal(ticks,0);hidden=false;box.refresh();assert.equal(ticks,1);
@@ -267,4 +267,23 @@ test('Hours surfaces remove residual scene image and respect minimum 44px weekda
  assert.match(css,/repeat\(4,minmax\(44px,1fr\)\)/);
  assert.match(css,/min-width:44px;min-height:44px/);
  assert.match(css,/#compareOpen\.overview-compare span\{display:block\}/);
+});
+
+test('Phone clock work is minute-only outside active Overview, re-entry is immediate and rollover preserved',()=>{
+ let now=Date.parse('2026-12-22T10:00:00Z'),timer=null,delay=0,painted=0,midnights=0;
+ const FakeDate=class extends Date{constructor(...a){super(...(a.length?a:[now]))}static now(){return now}};
+ const flow={key:'schwak',active:'price'},phoneSections={matches:true};
+ const berlin=()=>({day:new Date(now).toISOString().slice(0,10),m:600});
+ const box=ctx(between('let ticker,shownDay','document.addEventListener(\'visibilitychange\',refresh)'),{
+  Date:FakeDate,berlin,document:{hidden:false},date:'2026-12-22',spaDate:'2026-12-22',riverDate:'2026-12-22',arrival:null,page:()=>flow.active,
+  flow,phoneSections,sheet:{open:false},hours:()=>({last:1200,end:1260}),$:()=>null,
+  render(){},refreshVenueSections(){midnights++},paintClock(){painted++},clearTimeout(){},setTimeout(fn,ms){timer=fn;delay=ms}
+ });
+ box.refresh();assert.equal(painted,0);assert.ok(delay>=59000);
+ now+=60000;timer();assert.equal(painted,0);assert.ok(delay>=59000);
+ flow.active='home';box.refresh(true);assert.equal(painted,1);assert.ok(delay<=1005);
+ for(let i=0;i<60;i++){now+=1000;timer();}assert.equal(painted,61);
+ flow.active='classes';box.refresh();assert.equal(painted,61);assert.ok(delay>=59000);
+ now=Date.parse('2026-12-23T00:00:00Z');box.refresh();assert.equal(midnights,1);assert.equal(box.date,'2026-12-23');assert.equal(painted,61);
+ phoneSections.matches=false;box.refresh();assert.equal(painted,62);assert.ok(delay<=1005);
 });

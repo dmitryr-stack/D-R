@@ -71,7 +71,7 @@ $('closeStatus').addEventListener('click',closeStatus);$('statusDialog').addEven
 $('statusDetails').addEventListener('click',()=>{if(!quickTarget)return;const x=quickTarget;quickTarget=null;$('statusDialog').close();openEditor(x,x.start,x.end,returnToDay);});
 function bindSlot(b,x,d,m,end=m+60){let timer=null,origin=null,held=false,touch=false;
  const clear=()=>{clearTimeout(timer);timer=null;origin=null;gesturePending=false;b.classList.remove('holding');};
- b.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.pointerType!=='pen'){touch=false;return;}touch=true;held=false;origin={x:e.clientX,y:e.clientY};gesturePending=true;if(x){b.classList.add('holding');timer=setTimeout(()=>{if(!origin)return;held=true;clear();openStatus(x,false);},500);}});
+ b.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.pointerType!=='pen'){touch=false;return;}touch=true;held=false;origin={x:e.clientX,y:e.clientY};gesturePending=true;if(x){b.classList.add('holding');timer=setTimeout(()=>{if(!origin)return;if(!b.isConnected||document.hidden){clear();return;}held=true;clear();openStatus(x,false);},500);}});
  b.addEventListener('pointermove',e=>{if(origin&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>10)clear();});
  for(const type of ['pointerup','pointercancel','pointerleave'])b.addEventListener(type,clear);
  b.addEventListener('contextmenu',e=>{if(touch)e.preventDefault();});
@@ -125,10 +125,13 @@ function drawWeekPicker(){ $('pickerYear').textContent=String(pickerYear);const 
 function closeWeek(){$('weekDialog').close();}
 $('today').addEventListener('click',()=>{pickerYear=isoYear(week);drawWeekPicker();$('weekDialog').showModal();$('weekChoices').querySelector('.selected')?.scrollIntoView({block:'nearest'});});
 $('yearPrev').addEventListener('click',()=>{if(pickerYear>1900){pickerYear--;drawWeekPicker();}});$('yearNext').addEventListener('click',()=>{if(pickerYear<2100){pickerYear++;drawWeekPicker();}});$('closeWeek').addEventListener('click',closeWeek);$('currentWeek').addEventListener('click',()=>{week=weekOf(Plan.berlin().date);closeWeek();drawWeek();});
-function enterTab(){window.scrollTo({top:0,behavior:'instant'});}
+const tabPositions=new Map();
+const tabKey=()=>week+':'+(section==='club'?'club':pool);
+function rememberTab(){tabPositions.set(tabKey(),document.scrollingElement?.scrollTop||0);}
+function enterTab(){window.scrollTo({top:tabPositions.get(tabKey())||0,behavior:'instant'});}
 function switchSection(value){section=value;document.body.classList.toggle('sport',section==='club');$('clubTab').setAttribute('aria-pressed',String(section==='club'));$('pageTitle').textContent=section==='club'?tr('Sportvereine'):tr('Schulschwimmen');$('calendar').setAttribute('aria-label',(section==='club'?tr('Sportvereine'):poolNames[pool])+tr(' von Montag bis Freitag'));$('daySubtitle').textContent=section==='club'?tr('VEREINSPLAN · 14–20 UHR'):poolNames[pool].toUpperCase()+tr(' · 08–15 UHR');document.body.classList.toggle('course-pool',section==='school'&&pool==='kurs');$('sport2Pool').setAttribute('aria-pressed',String(section==='school'&&pool==='demo'));$('coursePool').setAttribute('aria-pressed',String(section==='school'&&pool==='kurs'));$('editWholeDay').hidden=false;drawWeek();}
-$('sport2Pool').addEventListener('click',()=>{if(section==='school'&&pool==='demo')return;pool='demo';flashId='';switchSection('school');enterTab()});$('coursePool').addEventListener('click',()=>{if(section==='school'&&pool==='kurs')return;pool='kurs';flashId='';switchSection('school');enterTab()});
-$('clubTab').addEventListener('click',()=>{if(section!=='club'){switchSection('club');enterTab()}});switchSection('school');let lastClock=Plan.berlin(),clockTimer;
+$('sport2Pool').addEventListener('click',()=>{if(section==='school'&&pool==='demo')return;rememberTab();pool='demo';flashId='';switchSection('school');enterTab()});$('coursePool').addEventListener('click',()=>{if(section==='school'&&pool==='kurs')return;rememberTab();pool='kurs';flashId='';switchSection('school');enterTab()});
+$('clubTab').addEventListener('click',()=>{if(section!=='club'){rememberTab();switchSection('club');enterTab()}});switchSection('school');let lastClock=Plan.berlin(),clockTimer;
 function updateClock(){
  const now=Plan.berlin();
  if(now.date!==lastClock.date){

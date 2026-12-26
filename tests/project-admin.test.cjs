@@ -141,10 +141,10 @@ test('Published revision reaches open project views and reset is applied without
  assert.deepEqual(received,[null,{opening:true}]);
  hooks.poll();await flush();assert.equal(received.length,2);
  ctx.document.hidden=true;const activeRequests=requests.length;
- hooks.poll();await flush();assert.equal(requests.length,activeRequests);
+ hooks.poll();hooks.storage({key:'dr-project-saved:plan'});hooks.online();await flush();assert.equal(requests.length,activeRequests);
  ctx.document.hidden=false;
  config={revision:2,data:null};hooks.visibilitychange();await flush();
- assert.deepEqual(received,[null,{opening:true},null]);
+ assert.deepEqual(received,[null,{opening:true},null]);assert.equal(requests.length,activeRequests+1);
  assert.ok(requests.every(([url,params])=>url==='/api/project-config/plan'&&params.credentials==='same-origin'&&params.cache==='no-store'));
 });
 test('Standalone and mobile preview modes keep the data feed, but never render a lock or editor',async()=>{
@@ -289,4 +289,15 @@ test('A successful PIN login clears the failed-attempt budget',async()=>{
  for(let i=0;i<4;i++)assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',secret:'1000'}}),e)).status,422);
  assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',secret:'TEST_ONLY_credential-A_73B9cX8k42mQ'}}),e)).status,200);
  assert.equal((await w.fetch(req(path,{actor:real,method:'POST',body:{login:'admin',secret:'1000'}}),e)).status,422);
+});
+
+test('Managed project starts hidden without network and renews queued requests once foregrounded',async()=>{
+ const vm=require('node:vm'),path=require('node:path'),hooks={},requests=[];let finish;
+ const ctx={window:{},navigator:{},location:{search:''},URLSearchParams,document:{hidden:true,currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener:(k,fn)=>hooks[k]=fn},addEventListener:(k,fn)=>hooks[k]=fn,setInterval:()=>{},fetch:()=>{requests.push(1);return new Promise(resolve=>finish=()=>resolve({ok:true,json:async()=>({revision:1,data:null})}))}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../dist/assets/project-admin.js'),'utf8'),ctx);
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ ctx.window.drWatchProject(()=>{});hooks.storage({key:'dr-project-saved:plan'});hooks.online();await flush();assert.equal(requests.length,0);
+ ctx.document.hidden=false;hooks.visibilitychange();await flush();assert.equal(requests.length,1);
+ ctx.document.hidden=true;hooks.storage({key:'dr-project-saved:plan'});finish();await flush();assert.equal(requests.length,1);
+ ctx.document.hidden=false;hooks.visibilitychange();await flush();assert.equal(requests.length,2);finish();await flush();assert.equal(requests.length,2);
 });
