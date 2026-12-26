@@ -197,3 +197,15 @@ html[data-pool-app=true] #home:not([hidden])>.panel>p{font-size:clamp(1.25rem,5.
 html[data-pool-app=true][data-facility=therme] #home:not([hidden])>.panel>p{font-family:Georgia,serif;font-weight:650;letter-spacing:-.025em}
 
 .pool-choice-button::after{content:"▾";margin-left:auto;color:var(--accent);flex:none}
+
+/* Both Start screens retain their original official mast logo and have an
+   independent, readable venue title and date. No duplicated countdown target. */
+html[data-pool-app=true] #home>h1{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:6px 0 12px;color:var(--water-ink);font-size:clamp(1.7rem,8vw,2.7rem);font-weight:770;line-height:1.04;letter-spacing:-.05em}
+html[data-pool-app=true] #home .pool-title-city{font-size:.46em;line-height:1.2;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+html[data-pool-app=true][data-facility=therme] #home>h1{font-family:Georgia,serif;font-weight:650;letter-spacing:-.045em}
+html[data-pool-app=true][data-facility=therme] #home .pool-title-city{font-family:system-ui,sans-serif}
+html[data-pool-app=true] #home .home-date{display:flex;align-items:center;gap:12px;min-width:0;color:var(--water-ink);line-height:1.05}
+.home-date-day{font-size:clamp(2.7rem,11vw,3.8rem);font-weight:750;line-height:.95;letter-spacing:-.065em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.home-date-copy{display:grid;min-width:0;gap:4px;font-size:clamp(.89rem,3.9vw,1.12rem);line-height:1.15}.home-date-copy b{font-size:1.14em}.home-date-copy>span{color:var(--muted)}
+html[data-facility=therme] .home-date-day{font-family:Georgia,serif;font-weight:650;letter-spacing:-.045em}
+@media (min-width:861px), (min-width:568px) and (orientation:landscape){html[data-pool-app=true] #home>h1{font-size:clamp(1.9rem,4vw,2.7rem);margin-block:3px 12px}}

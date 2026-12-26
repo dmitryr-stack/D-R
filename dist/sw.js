@@ -1,5 +1,5 @@
 // Cache only this portfolio. Never cache requests to external services or form data.
-const VERSION='dr-portfolio-188-internal-pickers-48-' + self.registration.scope;
+const VERSION='dr-portfolio-188-pool-start-49-' + self.registration.scope;
 const base=self.registration.scope;
 const planner=new URL('belegungsplan/',base).href;
 const pages=[base,planner];
