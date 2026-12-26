@@ -66,11 +66,11 @@ test('Owner CRUD persists exact cents, keeps rows isolated, protects CSV and rej
  assert.equal((await post(env,{...valid,mode:'delete',id:otherId,revision:'1',confirm:'yes'},{cookie})).status,409);
  r=await read(crm+'/export');assert.equal(r.status,200);assert.match(r.headers.get('content-disposition'),/attachment/);
  const exported=await r.text();assert.match(exported,/"'=SUM\(1;1\)"/);assert.doesNotMatch(exported,/Other private/);
- r=await post(env,{...valid,mode:'update',id,revision:'1',status:'done'},{cookie});assert.equal(r.status,303);
+ r=await post(env,{mode:'status',id,revision:'1',status:'done'},{cookie});assert.equal(r.status,303);
  assert.equal((await post(env,{...valid,mode:'update',id,revision:'1'},{cookie})).status,409);
  assert.equal((await post(env,{mode:'delete',id,revision:'1',confirm:'yes'},{cookie})).status,409);
  row=db.prepare('SELECT * FROM flowdesk_order WHERE id=?').get(id);assert.equal(row.status,'done');assert.equal(row.revision,2);
- r=await read(crm+'?view=clients');html=await r.text();assert.match(html,/Meyer &amp; Co\./);assert.doesNotMatch(html,/Other private/);
+ r=await read(crm+'?view=clients');html=await r.text();assert.match(html,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);assert.doesNotMatch(html,/Other private/);
  assert.equal((await post(env,{mode:'delete',id,revision:'2'},{cookie})).status,422);
  assert.equal((await post(env,{mode:'delete',id,revision:'2',confirm:'yes'},{cookie})).status,303);
  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM flowdesk_order').get().n,1);
@@ -419,4 +419,26 @@ test('Workflow Kunden renders each amount exactly once, plain status pills, and 
  const card=name=>Array.from(html.matchAll(/<article class="client-card" data-client>[\s\S]*?<\/article>/g)).map(x=>x[0]).find(x=>x.includes('data-client-name>'+name+'<'));const single=card('Ein Kunde'),mixed=card('Gemischt');
  assert.match(single,/data-client-name>Ein Kunde<\/strong><strong class="client-value" data-value-status="done"[^>]*>150,00\s*€/);assert.equal((single.match(/class="client-value"/g)||[]).length,1);assert.doesNotMatch(single,/1 Auftrag|status-value|<span>Erledigt<\/span><strong>/);
  assert.match(mixed,/data-client-name>Gemischt<\/strong><ul/);assert.equal((mixed.match(/class="client-value"/g)||[]).length,2);assert.match(mixed,/data-value-status="new"[^>]*>10,00\s*€/);assert.match(mixed,/data-value-status="active"[^>]*>20,00\s*€/);assert.doesNotMatch(mixed,/30,00|3 Aufträge|<button|<a |<select/);db.close();
+});
+
+test('Workflow form is Kunde, Auftrag, Betrag only; default Neu and edits never write status',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ const read=async p=>(await send(env,crm+p,{cookie})).text();
+ const fields=html=>html.match(/<div class="fields">([\s\S]*?)<\/div>/)?.[1];
+ for(const p of ['?new=1']){const f=fields(await read(p));assert.match(f,/Kunde<input[^>]*name="client"[\s\S]*Auftrag<input[^>]*name="title"[\s\S]*Betrag \(€\)<input[^>]*name="amount"/);assert.doesNotMatch(f,/name="status"|autofocus/);}
+ const details={title:'Default order',client:'Demo',amount:'124.00'};
+ assert.equal((await post(env,{mode:'create',...details},{cookie})).status,303);
+ const original=db.prepare('SELECT * FROM flowdesk_order').get();assert.equal(original.status,'new');
+ for(const stage of ['new','active','done']){
+  let row=db.prepare('SELECT * FROM flowdesk_order').get();
+  if(row.status!==stage){assert.equal((await post(env,{mode:'status',id:row.id,revision:String(row.revision),status:stage},{cookie})).status,303);row=db.prepare('SELECT * FROM flowdesk_order').get();}
+  const f=fields(await read('?edit='+row.id));assert.match(f,/name="client"[\s\S]*name="title"[\s\S]*name="amount"/);assert.doesNotMatch(f,/name="status"|autofocus/);
+  assert.equal((await post(env,{mode:'update',id:row.id,revision:String(row.revision),...details,amount:'124.19'},{cookie})).status,303);
+  const updated=db.prepare('SELECT * FROM flowdesk_order').get();assert.equal(updated.status,stage);assert.equal(updated.amount_cents,12419);
+ }
+ const row=db.prepare('SELECT * FROM flowdesk_order').get();
+ assert.equal((await post(env,{mode:'update',id:row.id,revision:String(row.revision),...details,status:'new'},{cookie})).status,422);
+ assert.equal((await post(env,{mode:'status',id:row.id,revision:String(row.revision),status:'active'},{cookie})).status,303);
+ assert.equal((await post(env,{mode:'update',id:row.id,revision:String(row.revision),...details},{cookie})).status,409);
+ assert.equal(db.prepare('SELECT status FROM flowdesk_order').get().status,'active');db.close();
 });
