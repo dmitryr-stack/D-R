@@ -496,3 +496,15 @@ test('Workflow orders and mixed customers follow live priority Neu, In Bearbeitu
  assert.deepEqual(orderNames(await read('orders')),['New order','Old active','Done A','Done C','Old cancel']);
  assert.deepEqual(clientNames(await read('clients')),['B','A','C','D']);db.close();
 });
+
+test('Workflow shows the authentic order number after customer and order name, preserving full search and CSV',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ assert.equal((await post(env,valid,{cookie})).status,303);
+ const row=db.prepare('SELECT * FROM flowdesk_order').get();
+ const page=await (await send(env,crm+'?view=orders&q='+row.id,{cookie})).text();
+ assert.match(page,/1 von 1 Aufträgen/);
+ assert.match(page,new RegExp('<strong class="client">Meyer &amp; Co\\.<\\/strong><h3 class="order-title">Design<\\/h3><span class="order-number" title="'+row.id+'" aria-label="Auftragsnummer: '+row.id+'">'+row.id+'<\\/span>'));
+ assert.match(page,/\.order-number\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis/);
+ const exported=await (await send(env,crm+'/export',{cookie})).text();assert.match(exported,/"Auftragsnummer"/);assert.match(exported,new RegExp('"'+row.id+'"'));
+ db.close();
+});
