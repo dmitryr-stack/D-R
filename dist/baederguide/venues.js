@@ -202,7 +202,7 @@ function contacts(key,t,link){
  links(link(bgk+'impressum','Impressum'),link(bgk+'datenschutz',t('Datenschutz','Защита данных','Data protection'))))
  return '<div class="contact-list">'+venue+office+service+restaurant+legal+'</div>'
 }
-function render(view,{t,clock,link,go,thermalSchedule,riverSchedule,priceForDate=()=>'',openingPanel=()=>'',overviewFacts=()=>'',directionsPanel=key=>'<section class="panel venue-panel busBox cityBusBox" data-citybus="'+key+'"></section>'}){
+function render(view,{t,clock,link,go,thermalSchedule,riverSchedule,priceForDate=()=>'',openingPanel=()=>'',overviewFacts=()=>'',overviewBrief=(status)=>status+overviewFacts(),directionsPanel=key=>'<section class="panel venue-panel busBox cityBusBox" data-citybus="'+key+'"></section>'}){
  const key=kind(view),v=locations[key],hot=key==='therme',part=view.split('-')[1]||'home'
  if(part==='contact')return '<article class="venue-page page scene-page"><header class="scene-title"><p>'+v.name+'</p><h1>'+t('Kontakt','Контакты','Contact')+'</h1></header>'+contacts(key,t,link)+'</article>'
  if(part==='history')return historyPage(key,t,go);
@@ -210,8 +210,7 @@ function render(view,{t,clock,link,go,thermalSchedule,riverSchedule,priceForDate
  let body=''
  if(part==='home'){
   body='<section class="today venue-today pool-entry"><div class="face">'+overviewCopy(key,t)+
-  (hot?openingPanel():riverSchedule?riverSchedule(true):'<div class="deadline venue-deadline season-panel"><div><div class="timerCaption">'+t('Nächste Öffnung','Следующее открытие','Next opening')+'</div><p class="season-summary">'+t('Sommer 2027','Лето 2027','Summer 2027')+'</p></div></div>')+
-  overviewFacts()+'</div></section>'
+  overviewBrief(hot?openingPanel():riverSchedule?riverSchedule(true):'<div class="deadline venue-deadline season-panel"><div><div class="timerCaption">'+t('Nächste Öffnung','Следующее открытие','Next opening')+'</div><p class="season-summary">'+t('Sommer 2027','Лето 2027','Summer 2027')+'</p></div></div>')+'</div></section>'
  }else if(part==='food'){
   body=dining(key,t,link)
  }else if(part==='times'){

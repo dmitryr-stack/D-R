@@ -242,8 +242,29 @@ test('BGK backgrounds are calm opaque gradients and six-column dock retains acce
  assert.match(css,/\.venue-card::before\{display:none;background:none/);
  assert.match(css,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\);gap:0/);
  assert.match(css,/min-width:44px;min-height:56px/);
- assert.match(css,/border-radius:0 0 22px 22px/);
+ assert.match(css,/width:36px;height:36px;border-radius:50%/);
  assert.match(source,/a.setAttribute\('aria-label',label\)/);
  assert.match(source,/function overviewFacts/);
  assert.match(source,/profile-languages/);
+});
+
+test('Overview has one integrated truthful day/status card and one compare entry, not a duplicated price action',()=>{
+ const box=ctx(between('function overviewBrief','function openingPanel'),{t:de=>de,icon:()=>'<svg></svg>'});
+ const html=box.overviewBrief('<div id="next-opening">scheduled opening</div>');
+ assert.match(html,/class="overview-brief"/);
+ assert.match(html,/next-opening.*overview-facts/s);
+ assert.equal((html.match(/id="compareOpen"/g)||[]).length,1);
+ assert.match(html,/data-facility-rate/);assert.match(html,/Bäder vergleichen/);
+ assert.doesNotMatch(between('function flowMarkup','function updateFlowSection'),/price-comparison-entry|id="compareOpen"/);
+})
+
+test('Hours surfaces remove residual scene image and respect minimum 44px weekday targets and labels',()=>{
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/bgk-mobile-guide.css'),'utf8');
+ assert.match(css,/--scene:none;--shell-photo:none;--paper-photo:none/);
+ assert.match(css,/\.spa-calendar,\.timetable,\.season-panel/);
+ assert.match(css,/background:var\(--bgk-paper\);color:var\(--bgk-ink\)/);
+ assert.match(css,/repeat\(7,minmax\(44px,1fr\)\)/);
+ assert.match(css,/repeat\(4,minmax\(44px,1fr\)\)/);
+ assert.match(css,/min-width:44px;min-height:44px/);
+ assert.match(css,/#compareOpen\.overview-compare span\{display:block\}/);
 });

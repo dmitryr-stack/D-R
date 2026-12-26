@@ -13,6 +13,7 @@ const DanceI18n=(()=>{
  ['Preise','Prices','Цены'],
  ['Besuch','Visit','Контакты'],
  ['Probetraining','Trial class','Пробное занятие'],
+ ['Probe','Trial','Пробное'],
  ['Tanzstudio · Petershausen','Dance studio · Petershausen','Танцевальная студия · Петерсхаузен'],
  ['Dein Takt.','Your rhythm.','Твой ритм.'],
  ['Dein Tanz.','Your dance.','Твой танец.'],

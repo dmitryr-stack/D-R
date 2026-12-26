@@ -122,10 +122,13 @@ function openingLabel(opening){
 }
 function home(){
  return '<section class="today pool-entry"><div class="face">'+venues.overviewCopy('schwak',t)+
- openingPanel()+venues.noteMarkup('schwak',berlin().day)+overviewFacts()+'</div></section>'
+ overviewBrief(openingPanel(),venues.noteMarkup('schwak',berlin().day))+'</div></section>'
+}
+function overviewBrief(status,note=''){
+ return '<div class="overview-stack"><section class="overview-brief" aria-label="'+t('Heute im Überblick','Сегодня','Today at a glance')+'">'+status+note+overviewFacts()+'</section><button id="compareOpen" class="overview-compare" type="button" aria-haspopup="dialog">'+icon('price')+'<span>'+t('Bäder vergleichen','Сравнить бассейны','Compare pools')+'</span><span class="overview-arrow" aria-hidden="true">›</span></button></div>'
 }
 function overviewFacts(){
- return '<section class="overview-facts" aria-label="'+t('Heute im Überblick','Сегодня','Today at a glance')+'"><div><span>'+t('Öffnungszeiten heute','Часы работы сегодня','Opening hours today')+'</span><strong data-facility-hours></strong></div><div><span data-facility-rate-label></span><strong data-facility-rate></strong></div></section>'
+ return '<div class="overview-facts"><div><span>'+t('Öffnungszeiten heute','Часы работы сегодня','Opening hours today')+'</span><strong data-facility-hours></strong></div><div><span data-facility-rate-label></span><strong data-facility-rate></strong></div></div>'
 }
 function openingPanel(){
  return '<div class="deadline venue-deadline next-opening" id="next-opening"><div><div class="timerCaption">'+icon('times')+'<span id="next-caption"></span>'+'</div><div id="next-open-target"></div><div id="next-open-hours" hidden></div></div><time id="next-open-remain" aria-live="off"></time></div>'
@@ -761,9 +764,9 @@ function scrollToFlow(id,smooth){
 }
 function flowMarkup(key,id){
  if(id===(key==='schwak'?'profile':key+'-profile'))return profileMarkup(key)
- const content=key==='schwak'?schwakMarkup(id,pageFunctions()):venues.render(id,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate,overviewFacts})
+ const content=key==='schwak'?schwakMarkup(id,pageFunctions()):venues.render(id,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate,overviewFacts,overviewBrief})
  if(id===(key==='schwak'?'contact':key+'-contact'))return '<details class="facility-secondary"><summary>'+t('Weitere Kontakte','Другие контакты','Other contacts')+'</summary>'+content+'</details>';
- return id===(key==='schwak'?'price':key+'-price')?content+'<div class="price-comparison-entry"><button id="compareOpen" type="button" aria-haspopup="dialog">'+t('Eintrittspreise vergleichen','Сравнить цены','Compare prices')+'</button></div>':content
+ return content
 }
 function updateFlowSection(id){
  const section=getFlowSection(id)
@@ -865,7 +868,7 @@ function render(changed=null){
  }
  if(area||p==='venues'){
   $('nav').innerHTML=area?venues.navigation(area,t,dockItem,p):''
-  app.innerHTML=(area?venues.render(p,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate,overviewFacts}):venues.hub(t,berlin().day))
+  app.innerHTML=(area?venues.render(p,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate,overviewFacts,overviewBrief}):venues.hub(t,berlin().day))
   mountScreenTitle()
   paintClock()
   if(area&&p.endsWith('-route'))mountDirections(area)
