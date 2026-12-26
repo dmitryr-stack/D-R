@@ -27,7 +27,7 @@ test('Flowdesk fails closed for anonymous, project editors, wrong identity, disa
  const {env,db}=setup();let owner=await getCookie(env);const salon=await getCookie(env,'salon');
  for(const r of [crm,crm+'/export',crm+'/ui.js',crm+'/unknown']){
   for(const opts of [{actor:null},{actor:'owner'},{actor:'salon',cookie:salon},{actor:'salon',cookie:owner},{actor:'owner',id:'other-id',cookie:owner}]){
-   const denied=await send(env,r,opts);assert.equal(denied.status,404,r);assert.doesNotMatch(await denied.text(),/Flowdesk/);
+   const denied=await send(env,r,opts);assert.equal(denied.status,404,r);assert.doesNotMatch(await denied.text(),/Workflow/);
   }
  }
  assert.equal((await post(env,valid,{actor:'salon',cookie:salon})).status,404);
@@ -39,8 +39,8 @@ test('Flowdesk fails closed for anonymous, project editors, wrong identity, disa
  env.DR_SITE_ORIGIN=origin;
  let r=await send(env,'/admin/plan',{cookie:owner});const ownerHTML=await r.text();assert.match(ownerHTML,/<main class="editor-main"><a class="flowdesk-entry" href="\/admin\/flowdesk"/);assert.equal((ownerHTML.match(/href="\/admin\/flowdesk"/g)||[]).length,1);
  r=await send(env,'/admin/salon',{cookie:owner});assert.match(await r.text(),/<main class="editor-main"><a class="flowdesk-entry" href="\/admin\/flowdesk"/);
- r=await send(env,'/admin/salon',{actor:'salon',cookie:salon});assert.doesNotMatch(await r.text(),/Flowdesk/);
- delete env.DR_FLOWDESK_ENABLED;r=await send(env,'/admin/plan',{cookie:owner});assert.doesNotMatch(await r.text(),/Flowdesk/);
+ r=await send(env,'/admin/salon',{actor:'salon',cookie:salon});assert.doesNotMatch(await r.text(),/Workflow/);
+ delete env.DR_FLOWDESK_ENABLED;r=await send(env,'/admin/plan',{cookie:owner});assert.doesNotMatch(await r.text(),/Workflow/);
  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM flowdesk_order').get().n,0);
  db.close();
 });
@@ -104,16 +104,19 @@ test('Mobile UI focuses only on explicit fields and supports local search plus s
  const {env,db}=setup();const cookie=await getCookie(env);
  const response=await send(env,crm+'/ui.js',{cookie});assert.equal(response.status,200);
  const script=await response.text();
- const hooks={},search={value:'',addEventListener:(event,fn)=>hooks[event]=fn},filter={value:'',addEventListener:(event,fn)=>hooks[event]=fn};
- const list=[{dataset:{status:'new',id:'1'},querySelector:s=>({textContent:s==='h3'?'Design':'Meyer'}),hidden:false},{dataset:{status:'done',id:'2'},querySelector:s=>({textContent:s==='h3'?'Plan':'Nord'}),hidden:false}],count={},empty={};
+ const hooks={},search={value:'',addEventListener:(event,fn)=>hooks[event]=fn},filter={value:'',addEventListener:(event,fn)=>hooks[event]=fn},client={value:'Meyer'},clientChip={},searchChip={},searchLabel={};
+ const clearClient={addEventListener:(event,fn)=>hooks.clearClient=fn},clearSearch={addEventListener:(event,fn)=>hooks.clearSearch=fn};
+ const list=[{dataset:{status:'new',id:'1'},querySelector:s=>({textContent:s==='h3'?'Design':'Meyer'}),hidden:false},{dataset:{status:'done',id:'2'},querySelector:s=>({textContent:s==='h3'?'Plan':'Nord'}),hidden:false},{dataset:{status:'cancelled',id:'3'},querySelector:s=>({textContent:s==='h3'?'Historic':'Meyer AA'}),hidden:false}],count={},empty={};
  let blurred=0;
- const document={querySelector:s=>({'#search':search,'#filter':filter,'#count':count,'#empty':empty})[s],querySelectorAll:()=>list,addEventListener:(event,fn)=>hooks[event]=fn,activeElement:{matches:()=>true,blur(){blurred++}}};
- vm.runInNewContext(script,{document});
+ const document={querySelector:s=>({'#search':search,'#filter':filter,'#count':count,'#empty':empty,'#clientFilter':client,'#clientChip':clientChip,'#searchChip':searchChip,'#searchLabel':searchLabel,'#clearClient':clearClient,'#clearSearch':clearSearch})[s],querySelectorAll:()=>list,addEventListener:(event,fn)=>hooks[event]=fn,activeElement:{matches:()=>true,blur(){blurred++}}};
+ vm.runInNewContext(script,{document,URLSearchParams});
  hooks.pointerdown({target:{closest:()=>true}});assert.equal(blurred,0);
  hooks.pointerdown({target:{closest:()=>null}});assert.equal(blurred,1);
- search.value='meyer';hooks.input();assert.equal(list[0].hidden,false);assert.equal(list[1].hidden,true);assert.match(count.textContent,/1 von 2/);
+ search.value='design';hooks.input();assert.equal(list[0].hidden,false);assert.equal(list[1].hidden,true);assert.equal(list[2].hidden,true);assert.match(count.textContent,/1 von 3/);assert.equal(clientChip.hidden,false);assert.equal(searchChip.hidden,false);
  filter.value='done';hooks.change();assert.equal(list[0].hidden,true);assert.equal(empty.hidden,false);
- search.value='';hooks.input();assert.equal(list[1].hidden,false);
+ filter.value='';hooks.change();assert.equal(list[0].hidden,false);assert.equal(list[2].hidden,true);assert.equal(client.value,'Meyer');assert.equal(search.value,'design');
+ hooks.clearClient({preventDefault(){}});assert.equal(client.value,'');assert.equal(search.value,'design');assert.equal(clientChip.hidden,true);assert.equal(list[2].hidden,true);
+ hooks.clearSearch({preventDefault(){}});assert.equal(searchChip.hidden,true);assert.equal(list.every(x=>!x.hidden),true);assert.match(count.textContent,/3 von 3/);
  const html=await (await send(env,crm+'?new=1',{cookie})).text();assert.doesNotMatch(html,/autofocus/);assert.match(html,/16px system-ui/);
  db.close();
 });
@@ -206,20 +209,18 @@ test('Legacy PINs cannot configure or authenticate, even without old demo env',a
  db.close();
 });
 
-test('Context actions expose only authenticated owner orders and clients link to individual orders without mutation controls',async()=>{
+test('Direct edits expose only authenticated owner orders and clients link to individual orders without mutation controls',async()=>{
  const {env,db}=setup(),cookie=await getCookie(env),salon=await getCookie(env,'salon');
  await post(env,{...valid,title:'First client order'},{cookie});
  await post(env,{...valid,title:'Second client order'},{cookie});
  const orders=db.prepare('SELECT * FROM flowdesk_order ORDER BY title').all();
  db.prepare('INSERT INTO flowdesk_order VALUES(?,?,?,?,?,?,?,?)').run('v2:'+'f'.repeat(64),crypto.randomUUID(),'OTHER ORDER',valid.client,1,'new',1,'2026-01-01');
  const orderPage=await (await send(env,crm+'?view=orders',{cookie})).text();
- assert.match(orderPage,/data-order data-context-card/);
- assert.match(orderPage,/data-context-trigger aria-haspopup="dialog"/);
- assert.match(orderPage,/id="contextActions"[^>]+aria-labelledby="contextTitle"/);
- assert.match(orderPage,/Bearbeiten \/ Speichern/);
- assert.match(orderPage,/Als erledigt markieren/);
- assert.match(orderPage,/Als neu markieren/);
- assert.match(orderPage,/Auftrag dauerhaft entfernen/);
+ assert.equal((orderPage.match(/class="btn edit"/g)||[]).length,orders.length);
+ for(const o of orders)assert.match(orderPage,new RegExp('href="/admin/flowdesk\\?edit='+o.id+'"'));
+ assert.doesNotMatch(orderPage,/data-context-trigger|id="contextActions"|Als erledigt markieren|Als neu markieren|Auftrag dauerhaft entfernen/);
+ const editPage=await (await send(env,crm+'?edit='+orders[0].id,{cookie})).text();
+ assert.match(editPage,/Auftrag löschen.*name="confirm" value="yes" required/s);
  assert.doesNotMatch(orderPage,/OTHER ORDER|autofocus/);
  const clientPage=await (await send(env,crm+'?view=clients',{cookie})).text();
  assert.equal((clientPage.match(/data-client><summary/g)||[]).length,1);assert.doesNotMatch(clientPage,/data-context-trigger|id="contextActions"/);
@@ -237,53 +238,38 @@ test('Context actions expose only authenticated owner orders and clients link to
  db.close();
 });
 
-test('550 ms contextual gesture cancels on movement, scroll, multi-pointer or release; keyboard opens same dialog and client actions require order selection',async()=>{
+test('Status picker does not submit unchanged value; changing it submits once without context actions',async()=>{
  const {env,db}=setup(),cookie=await getCookie(env);
- const script=await (await send(env,crm+'/ui.js',{cookie})).text();
- const helper=script.slice(1,script.indexOf(')(document,'));
- const install=vm.runInNewContext('('+helper+')');
- const nodes=new Map(),events={},timers=new Map(),calls=[];let serial=0,focused=null;
- function node(id){
-  if(nodes.has(id))return nodes.get(id);
-  const el={value:'',dataset:{},children:[],handlers:{},isConnected:true,addEventListener(k,f){this.handlers[k]=f;},replaceChildren(){this.children=[];},append(x){this.children.push(x);},focus(){focused=id;},click(){this.handlers.click?.();}};
-  nodes.set(id,el);return el;
- }
- const dialog=node('#contextActions');
- dialog.querySelector=node;dialog.showModal=()=>{dialog.open=true;};dialog.close=()=>{dialog.open=false;dialog.handlers.close?.();};
- const doc={querySelector:s=>s==='dialog[open]'?(dialog.open?dialog:null):node(s),createElement:()=>({dataset:{}}),addEventListener:(k,f)=>events[k]=f};
- let selectedCard;
- const card=(client=false)=>{
-  const trigger=node(client?'client-trigger':'order-trigger');
-  const data=[{value:'a',textContent:'A',dataset:{revision:'5',status:'new'}},{value:'b',textContent:'B',dataset:{revision:'7',status:'done'}}];
-  const c={isConnected:true,hasAttribute:()=>client,querySelector:()=>trigger,querySelectorAll:()=>client?data:[data[0]]};
-  trigger.closest=s=>s==='[data-context-trigger]'?trigger:s==='[data-context-card]'?c:trigger;
-  return c;
- };
- const schedule=(f,delay)=>{assert.equal(delay,550);timers.set(++serial,f);return serial;};
- const tick=()=>{for(const [id,f] of [...timers]){timers.delete(id);f();}};
- const press=(c,interactive=false)=>{selectedCard=c;return {button:0,isPrimary:true,pointerId:1,clientX:5,clientY:5,target:{closest:s=>s==='[data-context-card]'?c:interactive?{}:null}};};
- const triggerClick=c=>events.click({target:c.querySelector(),detail:0,preventDefault(){},stopImmediatePropagation(){}});
- install(doc,(action,item)=>calls.push({action,id:item.id,revision:item.revision}),schedule,id=>timers.delete(id));
- const o=card();
- for(const cancel of [
-  ()=>events.pointermove({pointerId:1,clientX:30,clientY:5}),
-  ()=>events.scroll(),()=>events.pointerup(),()=>events.pointercancel(),()=>events.visibilitychange(),
-  ()=>events.pointerdown({...press(o),isPrimary:false,pointerId:2})
- ]){
-  events.pointerdown(press(o));cancel();tick();assert.notEqual(dialog.open,true);
- }
- events.pointerdown(press(o,true));tick();assert.notEqual(dialog.open,true);
- events.pointerdown(press(o));tick();assert.equal(dialog.open,true);assert.equal(focused,'#contextClose');assert.equal(node('#contextChoiceLabel').hidden,true);
- let prevented=0;events.click({target:{closest:()=>null},detail:1,preventDefault(){prevented++},stopImmediatePropagation(){}});assert.equal(prevented,1);
- node('#contextDone').click();assert.equal(dialog.open,false);assert.equal(focused,'order-trigger');assert.deepEqual(calls,[{action:'done',id:'a',revision:'5'}]);
- const c=card(true);triggerClick(c);assert.equal(dialog.open,true);assert.equal(node('#contextChoiceLabel').hidden,false);assert.equal(node('#contextButtons').hidden,true);node('#contextRemove').click();assert.equal(calls.length,1);
- node('#contextChoice').value='b';node('#contextChoice').handlers.change();assert.equal(node('#contextButtons').hidden,false);assert.equal(node('#contextDone').disabled,true);
- node('#contextRemove').click();assert.equal(node('#contextConfirmation').hidden,false);assert.equal(focused,'#contextBack');node('#contextBack').click();assert.equal(node('#contextConfirmation').hidden,true);assert.equal(calls.length,1);
- node('#contextRemove').click();node('#contextConfirmRemove').click();assert.deepEqual(calls[1],{action:'delete',id:'b',revision:'7'});assert.equal(calls.length,2);
+ const script=await (await send(env,crm+'/ui.js',{cookie})).text(),events={};let requests=0;
+ const document={querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(type,fn)=>events[type]=fn};
+ vm.runInNewContext(script,{document,URLSearchParams});
+ const target={matches:s=>s==='[data-quick-status]',value:'new',dataset:{status:'new'},form:{requestSubmit(){requests++}}};
+ events.change({target});assert.equal(requests,0);
+ target.value='active';events.change({target});assert.equal(requests,1);
+ assert.doesNotMatch(script,/contextActions|data-context-trigger|contextmenu/);
  db.close();
 });
 
-test('Integrated context action rejects stale credential epoch and revision, while fresh owner session can act on exactly one selected order',async()=>{
+test('Cancellation is historical only; new orders and active status changes cannot be cancelled',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ assert.equal((await post(env,{...valid,status:'cancelled'},{cookie})).status,422);
+ await post(env,valid,{cookie});const original=db.prepare('SELECT * FROM flowdesk_order').get();
+ assert.equal((await post(env,{mode:'status',id:original.id,revision:'1',status:'cancelled'},{cookie})).status,422);
+ assert.equal((await post(env,{...valid,mode:'update',id:original.id,revision:'1',status:'cancelled'},{cookie})).status,422);
+ let html=await (await send(env,crm+'?new=1',{cookie})).text();
+ assert.doesNotMatch(html,/<option value="cancelled"/);
+ db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE id=?").run(original.id);
+ html=await (await send(env,crm+'?edit='+original.id,{cookie})).text();
+ assert.match(html,/<option value="cancelled" selected>Storniert<\/option>/);
+ assert.equal((await post(env,{...valid,title:'Historical correction',mode:'update',id:original.id,revision:'1',status:'cancelled'},{cookie})).status,303);
+ assert.equal(db.prepare('SELECT status FROM flowdesk_order WHERE id=?').get(original.id).status,'cancelled');
+ const exported=await (await send(env,crm+'/export',{cookie})).text();assert.match(exported,/Storniert/);
+ assert.equal((await post(env,{mode:'status',id:original.id,revision:'2',status:'active'},{cookie})).status,303);
+ assert.equal((await post(env,{mode:'status',id:original.id,revision:'3',status:'cancelled'},{cookie})).status,422);
+ db.close();
+});
+
+test('Integrated status and deletion reject stale credential epoch and revision, while fresh owner session can act on exactly one selected order',async()=>{
  const {env,db}=setup(),old=await getCookie(env);
  await post(env,{...valid,title:'Selected order'},{cookie:old});await post(env,{...valid,title:'Other order'},{cookie:old});
  const selected=db.prepare("SELECT * FROM flowdesk_order WHERE title='Selected order'").get();
@@ -319,7 +305,7 @@ test('Flowdesk overview is read-only, Orders is the unique mutation/export scree
  const order=await get('?view=orders');
  assert.match(order,/href="\/admin\/flowdesk\?view=orders" aria-current="page"/);
  assert.match(order,/Neuer Auftrag|id="exportFilters"/);
- assert.doesNotMatch(order,/class="btn edit"|id="workflowTitle"|data-client><summary/);
+ assert.equal((order.match(/class="btn edit"/g)||[]).length,3);assert.doesNotMatch(order,/id="workflowTitle"|data-client><summary|data-context-trigger/);
  const clients=await get('?view=clients');
  assert.match(clients,/Meyer<\/span><small>2 Aufträge · 1 offen · 1 geschlossen/);
  assert.match(clients,/id="clientSearch"/);
@@ -335,5 +321,31 @@ test('Flowdesk overview is read-only, Orders is the unique mutation/export scree
  const invalid=await post(env,{...valid,title:'keep draft',amount:'not valid'},{cookie});assert.match(await invalid.text(),/view=orders" aria-current="page"/);
  db.close();
 });
-
 test('Owner CRM returns and signs out through retained administrator route after legacy case retirement',()=>{const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../admin-worker/flowdesk.mjs'),'utf8');assert.match(source,/href="\/admin\/plan"/);assert.match(source,/action="\/admin\/plan"/);assert.doesNotMatch(source,/\/admin\/guide/);});
+
+test('Four status stages and explicit filters preserve query scope and export all historical rows when filters clear',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ for(const [title,client,status] of [['First','Meyer','new'],['Second','Meyer','waiting'],['Other','Meyer AA','done'],['Historic','Nord','new']]){
+  assert.equal((await post(env,{...valid,title,client,status},{cookie})).status,303);
+ }
+ db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='Historic'").run();
+ const first=db.prepare("SELECT * FROM flowdesk_order WHERE title='First'").get();
+ const all=await (await send(env,crm+'?view=orders',{cookie})).text();
+ assert.match(all,/4 von 4 Aufträgen/);assert.match(all,/Alle Status/);assert.match(all,/In Bearbeitung/);assert.match(all,/Wartet auf Rückmeldung/);
+ const active=await (await send(env,crm,{cookie})).text();assert.match(active,/<small>Offen<\/small><strong>2<\/strong>/);
+ const clients=await (await send(env,crm+'?view=clients',{cookie})).text();assert.match(clients,/view=orders&amp;client=Meyer"/);
+ const scoped=await (await send(env,crm+'?view=orders&client=Meyer&status=new&q=First',{cookie})).text();
+ assert.match(scoped,/1 von 4 Aufträgen/);assert.match(scoped,/id="clientChip"[^>]*><span>Kunde: <b>Meyer/);assert.match(scoped,/id="searchChip"[^>]*><span>Suche: <b id="searchLabel">First/);
+ assert.match(scoped,/id="clearClient" href="[^"]*view=orders&amp;q=First&amp;status=new"/);
+ const changed=await send(env,crm+'?view=orders&client=Meyer&status=new&q=First',{method:'POST',cookie,body:{mode:'status',id:first.id,revision:'1',status:'waiting'}});
+ assert.equal(changed.status,303);const location=new URL(changed.headers.get('location'),origin);assert.equal(location.searchParams.get('client'),'Meyer');assert.equal(location.searchParams.get('status'),'new');assert.equal(location.searchParams.get('q'),'First');
+ assert.equal(db.prepare('SELECT status FROM flowdesk_order WHERE id=?').get(first.id).status,'waiting');
+ const after=await (await send(env,location.pathname+location.search,{cookie})).text();assert.match(after,/0 von 4 Aufträgen/);
+ const clearStatus=await (await send(env,crm+'?view=orders&client=Meyer',{cookie})).text();assert.match(clearStatus,/2 von 4 Aufträgen/);
+ const csv=async body=>(await (await send(env,crm+'/export',{cookie,method:'POST',body})).text());
+ const clientCSV=await csv({client:'Meyer',q:'',status:''});assert.match(clientCSV,/"First"/);assert.match(clientCSV,/"Second"/);assert.doesNotMatch(clientCSV,/"Other"|"Historic"/);
+ const allCSV=await csv({client:'',q:'',status:''});assert.match(allCSV,/"Historic"/);assert.match(allCSV,/"Storniert"/);
+ db.close();
+});
+
+test('Workflow brand is visible only to the owner, internal compatibility route remains /admin/flowdesk',async()=>{const {env}=setup();const cookie=await getCookie(env);const r=await send(env,'/admin/plan',{cookie});assert.match(await r.text(),/href="\/admin\/flowdesk"[\s\S]*?<strong>Workflow<\/strong>/);const view=await send(env,'/admin/flowdesk',{cookie});assert.match(await view.text(),/<title>Workflow · D \| R<\/title>/);});

@@ -41,7 +41,7 @@ export function normalizeProject(key,input){
  return filter(key,v);
 }
 function ownerFlowdeskCard(enabled){
- return enabled?'<a class="flowdesk-entry" href="/admin/flowdesk"><span><small>PRIVATER ARBEITSBEREICH</small><strong>Flowdesk</strong><span>Aufträge, Kunden und Ergebnisse verwalten.</span></span><b>Öffnen ›</b></a>':'';
+ return enabled?'<a class="flowdesk-entry" href="/admin/flowdesk"><span><small>PRIVATER ARBEITSBEREICH</small><strong>Workflow</strong><span>Aufträge, Kunden und Ergebnisse verwalten.</span></span><b>Öffnen ›</b></a>':'';
 }
 function editorHeader(key,state,back=paths[key]){
  const action='/admin/'+key;
