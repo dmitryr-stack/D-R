@@ -155,11 +155,11 @@ test('Filtered CSV preserves owner isolation, exact UI fields, German decimal fo
  db.close();
 });
 
-test('Quick status is a native touch-friendly choice, authorized and revision-checked without editing other fields',async()=>{
+test('Quick status is an in-app touch-friendly choice, authorized and revision-checked without editing other fields',async()=>{
  const {env,db}=setup(),cookie=await getCookie(env),salon=await getCookie(env,'salon');
  await post(env,valid,{cookie});const original=db.prepare('SELECT * FROM flowdesk_order').get();
  const data={mode:'status',id:original.id,revision:'1',status:'done'};
- const html=await (await send(env,crm+'?view=orders',{cookie})).text();assert.match(html,/<select class="tag" data-quick-status[^>]*aria-label="Status ändern:/);assert.match(html,/data-quick-status[^>]*name="status"/);assert.match(html,/option value="new" selected/);
+ const html=await (await send(env,crm+'?view=orders',{cookie})).text();assert.match(html,/<summary class="tag" data-quick-status[^>]*aria-label="Status ändern:/);assert.match(html,/data-status-choice[^>]*name="status"/);assert.match(html,/value="new" type="button" aria-current="true"/);
  assert.equal((await post(env,data,{actor:'salon',cookie:salon})).status,404);
  assert.equal((await post(env,data,{cookie,source:'https://attacker.example.test'})).status,403);
  assert.equal((await post(env,{...data,status:'invalid'},{cookie})).status,422);
@@ -167,7 +167,7 @@ test('Quick status is a native touch-friendly choice, authorized and revision-ch
  assert.equal((await post(env,data,{cookie})).status,303);
  const edited=db.prepare('SELECT * FROM flowdesk_order').get();assert.equal(edited.status,'done');assert.equal(edited.revision,2);for(const field of ['title','client','amount_cents','id','owner_actor'])assert.equal(edited[field],original[field]);
  assert.equal((await post(env,data,{cookie})).status,409);
- const script=await (await send(env,crm+'/ui.js',{cookie})).text();assert.match(script,/data-quick-status.*requestSubmit/);db.close();
+ const script=await (await send(env,crm+'/ui.js',{cookie})).text();assert.match(script,/data-status-choice.*dataset.pending/);db.close();
 });
 test('Secret rotation rejects all prior sessions including legacy cookies; owner CRM rows survive and cannot be revived by old secret',async()=>{
  const {env,db}=setup(),initial=env.DR_ADMIN_LIVE_SECRET,cookie=await getCookie(env);
@@ -243,9 +243,13 @@ test('Status picker does not submit unchanged value; changing it submits once wi
  const script=await (await send(env,crm+'/ui.js',{cookie})).text(),events={};let requests=0;
  const document={querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(type,fn)=>events[type]=fn};
  vm.runInNewContext(script,{document,URLSearchParams});
- const target={matches:s=>s==='[data-quick-status]',value:'new',dataset:{status:'new'},form:{requestSubmit(){requests++}}};
- events.change({target});assert.equal(requests,0);
- target.value='active';events.change({target});assert.equal(requests,1);
+ const target={matches:s=>s==='.status-form',dataset:{}},choice={matches:s=>s==='[data-status-choice]',hasAttribute:()=>true};let cancelled=0;
+ const attempt=()=>events.submit({target,submitter:choice,preventDefault(){cancelled++}});
+ attempt();assert.equal(cancelled,1);assert.equal(target.dataset.pending,undefined);
+ choice.hasAttribute=()=>false;attempt();assert.equal(cancelled,1);assert.equal(target.dataset.pending,'true');assert.match(target.action,/view=orders/);
+ attempt();assert.equal(cancelled,2);
+ let focused=0;const picker={open:true,querySelector:()=>({focus(){focused++}})};
+ events.keydown({key:'Escape',target:{closest:()=>picker},preventDefault(){}});assert.equal(picker.open,false);assert.equal(focused,1);
  assert.doesNotMatch(script,/contextActions|data-context-trigger|contextmenu/);
  db.close();
 });
@@ -257,10 +261,10 @@ test('Cancellation is historical only; new orders and active status changes cann
  assert.equal((await post(env,{mode:'status',id:original.id,revision:'1',status:'cancelled'},{cookie})).status,422);
  assert.equal((await post(env,{...valid,mode:'update',id:original.id,revision:'1',status:'cancelled'},{cookie})).status,422);
  let html=await (await send(env,crm+'?new=1',{cookie})).text();
- assert.doesNotMatch(html,/<option value="cancelled"/);
+ assert.doesNotMatch(html,/data-status-choice[^>]*value="cancelled"/);
  db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE id=?").run(original.id);
  html=await (await send(env,crm+'?edit='+original.id,{cookie})).text();
- assert.match(html,/<option value="cancelled" selected>Storniert<\/option>/);
+ assert.match(html,/value="cancelled" type="button" aria-current="true">Storniert<\/button>/);
  assert.equal((await post(env,{...valid,title:'Historical correction',mode:'update',id:original.id,revision:'1',status:'cancelled'},{cookie})).status,303);
  assert.equal(db.prepare('SELECT status FROM flowdesk_order WHERE id=?').get(original.id).status,'cancelled');
  const exported=await (await send(env,crm+'/export',{cookie})).text();assert.match(exported,/Storniert/);
@@ -404,7 +408,7 @@ test('Legacy waiting is read only as active everywhere, writes cannot create it 
  const prior=db.prepare("SELECT id,revision FROM flowdesk_order WHERE title='Legacy status'").get();db.prepare("UPDATE flowdesk_order SET status='waiting' WHERE id=?").run(prior.id);
  const get=async(path)=>(await send(env,crm+path,{cookie})).text();
  for(const path of ['', '?view=orders','?view=clients','?new=1','?edit='+prior.id,'?view=orders&status=waiting','?view=orders&status=active']){const page=await get(path);assert.doesNotMatch(page,/Wartet auf Rückmeldung|value="waiting"|data-status="waiting"/);assert.match(page,/In Bearbeitung/);}
- const active=await get('?view=orders&status=active');assert.match(active,/1 von 1 Aufträgen/);assert.match(active,/value="active" selected/);
+ const active=await get('?view=orders&status=active');assert.match(active,/1 von 1 Aufträgen/);assert.match(active,/value="active" type="button" aria-current="true"/);
  const exportOld=await (await send(env,crm+'/export',{cookie,method:'POST',body:{status:'waiting',q:'',client:''}})).text();assert.match(exportOld,/"Legacy status"/);assert.match(exportOld,/"In Bearbeitung"/);assert.doesNotMatch(exportOld,/Wartet/);
  assert.equal((await post(env,{...valid,title:'Rejected waiting',status:'waiting'},{cookie})).status,422);
  assert.equal((await post(env,{mode:'status',id:prior.id,revision:String(prior.revision),status:'waiting'},{cookie})).status,422);
@@ -464,7 +468,7 @@ test('Workflow compact density preserves explicit touch targets and unmodified f
  const page=await (await send(env,crm+'?view=orders',{cookie})).text();
  assert.match(page,/\.row\{gap:7px;padding:8px 0\}/);
  assert.match(page,/\.row \.edit\{grid-column:2;grid-row:2;justify-self:end;min-height:44px\}/);
- assert.match(page,/\.status-form select\.tag\{min-height:44px/);
+ assert.match(page,/\.status-picker>summary\.tag\{[^}]*min-height:44px/);
  assert.match(page,/data-quick-status/);assert.match(page,/Bearbeiten/);assert.match(page,/<div class="order-identity"><strong class="client">Meyer &amp; Co\.<\/strong><h3 class="order-title">Design<\/h3>/);
  assert.doesNotMatch(page,/autofocus/);db.close();
 });

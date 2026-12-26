@@ -73,3 +73,13 @@ html[data-visitor-app][data-compact-case="freshbites"] body .tabs>a[aria-current
 html[data-visitor-app][data-compact-case="the-salon"] body .tabs>a[aria-current]{border-radius:8px;background:#fff0df;color:#392820;box-shadow:inset 0 0 0 1px #b69a7c,inset 0 1px 0 #fff}
 html[data-visitor-app][data-compact-case="dance4you"] body .app-tabs>a[aria-current]{border-radius:4px;background:#4a3031;color:#ffe1c1;box-shadow:inset 0 -3px #f0ad83}
 html[data-visitor-app][data-compact-case="the-salon"] body #leistungen:not([hidden]){min-height:0;grid-template-rows:auto;align-content:start}
+html[data-visitor-app] .dr-picker-source{display:none!important}
+.dr-picker{min-height:44px;width:100%;text-align:left;background:var(--task-paper,#302527);color:var(--task-ink,#ffe1c1);border:1px solid currentColor;border-radius:10px;padding:8px;font:inherit}
+.case-language .dr-picker{min-width:82px;padding-inline:26px 20px;text-align:center;background:none;border:0;color:inherit}
+.dr-picker-dialog{color:var(--task-ink,#ffe1c1);background:var(--task-paper,#302527);border:1px solid currentColor;border-radius:18px;padding:14px;width:min(90vw,360px);max-height:85dvh;overflow:auto}
+.dr-picker-dialog::backdrop{background:#0007}
+.dr-picker-dialog h2{padding-right:44px}.dr-picker-dialog button{min-height:44px;font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:9px}
+.dr-picker-dialog>div{display:grid;gap:6px}.dr-picker-dialog>div button{text-align:left;padding:8px}.dr-picker-dialog [aria-pressed=true]{background:var(--task-accent-soft,#694337);font-weight:750}.dr-picker-close{position:absolute;right:10px;top:10px;width:44px}
+
+.dr-picker{display:flex;align-items:center;justify-content:space-between;gap:4px}.dr-picker::after{content:"⌄"}.case-language .dr-picker{justify-content:center}.case-language .dr-picker::after{content:none}
+.dr-picker:focus-visible,.dr-picker-dialog button:focus-visible{outline:2px solid currentColor;outline-offset:2px}

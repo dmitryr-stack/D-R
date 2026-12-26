@@ -238,3 +238,10 @@ test('Salon managed opening hours retain official verification and clearly label
  window.drDisplayOpening({mon:{open:'09:00',close:'18:00'}});assert.equal(sourceNode.hidden,false);assert.equal(demo.hidden,false);assert.match(demo.textContent,/Demo-Einstellungen/);assert.equal(panel.hidden,false);
  window.drDisplayOpening(null);assert.equal(sourceNode.hidden,false);assert.equal(demo.hidden,true);assert.equal(panel.hidden,true);assert.deepEqual(panel.childNodes,[original]);
 });
+
+test('Official historical Salon catalog preserves all 31 services, dual levels and explicit date without implying confirmed booking',()=>{
+ for(const page of ['index.html','app/index.html']){
+  const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/the-salon',page),'utf8'),catalog=html.match(/<section class="salon-prices"[\s\S]*?Offizielle Preisinformation ↗<\/a><\/section>/)?.[0];
+  assert.ok(catalog);assert.equal((catalog.match(/<th scope="row">/g)||[]).length,31);assert.match(catalog,/Salon-Preisliste · abgeglichen 26\.12\.2026\. Endpreis vor Termin bestätigen/);assert.match(catalog,/<th scope="col">Stylist<\/th><th scope="col">Master<\/th>/);assert.match(catalog,/Balayage<\/th><td>ab 150 €<\/td><td>ab 165 €/);assert.match(catalog,/Flaunt Extensions \/ Verdichtung<\/th><td>auf Anfrage/);assert.match(catalog,/https:\/\/www\.thesalon-kn\.de\/#preise/);assert.match(html,/form-action 'none'/);
+ }
+});

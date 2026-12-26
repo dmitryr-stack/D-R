@@ -21,9 +21,17 @@ const freshMessages={
  "discover":["Karte entdecken","Explore the menu","Посмотреть меню"],
  "caption":["Symbolbild · Designentwurf","Illustrative image · Design demo","Иллюстрация · Дизайн-демо"],
  "discoverStep":["01 · Entdecken","01 · Discover","01 · Выбрать"],
- "menuTitle":["Auf der Karte","On the menu","В меню"],
+ "menuTitle":["Speisekarte","Menu","Меню"],
+ "menuSnapshot":["Veröffentlichte Preise · geprüft am 26.12.2026. Aktuelle Preise und Verfügbarkeit beim Café bestätigen.","Published prices · checked 26 Dec 2026. Confirm current prices and availability with the café.","Опубликованные цены · проверено 26.12.2026. Актуальные цены и наличие уточняйте в кафе."],
+ "hotDrinks":["Hot Drinks","Hot Drinks","Горячие напитки"],
+ "smoothies":["Smoothies / Frozen Bowls","Smoothies / Frozen Bowls","Смузи / замороженные боулы"],
+ "quickbites":["Quickbites","Quickbites","Перекусы"],
+ "recup":["Recup / Deckel","Recup / lids","Recup / крышки"],
+ "menuAddons":["Weitere Menüpositionen (optional)","Additional menu items (optional)","Дополнительные позиции меню (необязательно)"],
+ "publishedTotal":["Richtsumme laut Menüstand (ohne Demo-Zutaten)","Published menu estimate (excludes demo ingredients)","Сумма по опубликованному меню (без демо-ингредиентов)"],
+ "officialMenu":["Offizielle Speisekarte ↗","Official menu ↗","Официальное меню ↗"],
+ "mixYourBowl":["Mix Your Bowl","Mix Your Bowl","Mix Your Bowl"],
  "menuLead":["Eine kurze Übersicht. Preise, Zutaten, Allergene und Verfügbarkeit bitte direkt beim Café prüfen.","A quick overview. Confirm prices, ingredients, allergens and availability directly with the café.","Краткий обзор. Цены, состав, аллергены и наличие уточняйте в кафе."],
- "menuResults":["Auswahl: {count}","Selection: {count}","Позиций в подборке: {count}"],
  "categories":["Kategorien","Categories","Категории"],
  "all":["Alles","All","Все"],
  "bowls":["Bowls","Bowls","Боулы"],
@@ -128,6 +136,12 @@ const freshMessages={
  "outOfStock":["Ausverkauft","Sold out","Распродано"],
  "notice":["Hinweis","Notice","Примечание"]
 };
+// Published ordering menu checked on 26.12.2026; no availability or live-price guarantee.
+const menuItems=[["bowls","veggy","Veggy",1290,"Veggy"],["bowls","chicken","Chicken",1590,"Chicken"],["bowls","pulled-beef","Pulled Beef",1690,"Pulled Beef"],["bowls","mix-your-bowl","Mix Your Bowl",1390,"Mix Your Bowl"],["bowls","small-salad","Kleine Salatbowl",490],["bowls","large-salad","Große Salatbowl",690],["hotDrinks","espresso","Espresso einfach",250],["hotDrinks","espresso-double","Espresso Doppel",350],["hotDrinks","milk-coffee","Milchkaffee",450],["hotDrinks","latte","Latte Macchiato",390],["hotDrinks","chai","Chai Latte",390],["hotDrinks","moccachino","Moccachino",490],["drinks","water-naturelle","Mineralwasser Naturelle 0.5l",420],["drinks","water-classic","Mineralwasser Classic 0.5l",420],["drinks","iced-peach","Eistee Wild Peach 0.4l",450],["drinks","grape-spritz","fritz-spritz bio-traubenschorle",390],["drinks","mischmasch","mischmasch fritz-kola mit orange",390],["drinks","fritz-kola","fritz-kola",390],["drinks","fritz-orange","fritz-limo orange",390],["smoothies","pink-punch","Pink Punch Smoothie 0.3l",590],["smoothies","green-cleanse","Green Cleanse Smoothie 0.3l",590],["smoothies","yellow-dream","Yellow Dream Smoothie 0.3l",590],["smoothies","tripple-berry","Tripple Berry Bowl",990],["smoothies","tropical-mango","Tropical Mango Bowl",990],["brunch","croissant-cheese","Croissant Käse",430],["brunch","croissant-poultry","Croissant Geflügel",450],["quickbites","fruit-vegetarian","Früchtebecher Vegetarisch",520],["quickbites","fruit-vegan","Früchtebecher Vegan",550],["quickbites","banana-muffin","Bananabread-Muffin",290],["quickbites","apple-muffin","Apfel-Streusel Muffin",290],["quickbites","croissant","Croissant",220],["recup","rebowl","Rebowl",500],["recup","recup-lid","Recup Deckel",150],["recup","recup","Recup",100]].map(([group,id,name,cents,protein])=>({group,id,name,cents,protein}));
+const menuAddOns=menuItems.filter(item=>!item.protein);
+const menuIndex=new Map(menuItems.map(item=>[item.id,item]));
+const validAddOns=ids=>Array.isArray(ids)?[...new Set(ids.filter(id=>menuAddOns.some(item=>item.id===id)))]:[];
+const publishedSubtotal=(protein,ids)=> (menuItems.find(item=>item.protein===protein)?.cents||0)+validAddOns(ids).reduce((sum,id)=>sum+menuIndex.get(id).cents,0);
 const freshLanguages=['de','en','ru'];
 const freshText=(lang,key,params={})=>(freshMessages[key]?.[Math.max(0,freshLanguages.indexOf(lang))]||key).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(params,k)?params[k]:m);
 const freshOptionKeys={Basmatireis:'rice',Quinoa:'quinoa',Süßkartoffel:'sweetPotato',Veggy:'veggy',Chicken:'chicken','Pulled Beef':'pulledBeef',Gurke:'cucumber',Kichererbsen:'chickpeas',Karotte:'carrot',Avocado:'avocado','Zitronen-Tahini':'lemon',Balsamico:'balsamic','Ohne Dressing':'noDress'};
@@ -136,12 +150,12 @@ const freshOption=(lang,value)=>freshOptionKeys[value]?freshText(lang,freshOptio
 // match its saved identity before selection is restored.
 const freshDrafts=(()=>{
  const specialKey='__dr_special_bowl',extraKey='__dr_special_extra';
- const bases=['Basmatireis','Quinoa','Süßkartoffel'], proteins=['Veggy','Chicken','Pulled Beef',specialKey];
+ const bases=['Basmatireis','Quinoa','Süßkartoffel'], proteins=['Veggy','Chicken','Pulled Beef','Mix Your Bowl',specialKey];
  const extras=['Gurke','Kichererbsen','Karotte','Avocado',extraKey],dressings=['Zitronen-Tahini','Balsamico','Ohne Dressing'];
  const snapshot=d=>d&&typeof d.bowl==='string'&&d.bowl.trim()&&typeof d.extra==='string'&&d.extra.trim()&&Number.isFinite(d.base)&&d.base>=0&&Number.isFinite(d.extraPrice)&&d.extraPrice>=0?{bowl:d.bowl,extra:d.extra,base:d.base,extraPrice:d.extraPrice}:null;
  const sameOffer=(a,b)=>Boolean(a&&b&&a.bowl===b.bowl);
  const sameExtra=(a,b)=>Boolean(sameOffer(a,b)&&a.extra===b.extra);
- const makeDraft=(v,offer)=>({base:v.base,protein:v.protein,extras:[...v.extras],dressing:v.dressing,...(v.protein===specialKey?{offer:snapshot(offer)}:{})});
+ const makeDraft=(v,offer)=>({base:v.base,protein:v.protein,extras:[...v.extras],dressing:v.dressing,...(validAddOns(v.addOns).length?{addOns:validAddOns(v.addOns)}:{}),...(v.protein===specialKey?{offer:snapshot(offer)}:{})});
  function parse(raw){
   try{
    const v=JSON.parse(raw);
@@ -150,7 +164,7 @@ const freshDrafts=(()=>{
    return makeDraft({...v,extras:picks},v.offer);
   }catch{return null;}
  }
- return {specialKey,extraKey,snapshot,sameOffer,sameExtra,makeDraft,parse,messages:freshMessages,text:freshText,option:freshOption};
+ return {menuItems,menuAddOns,publishedSubtotal,validAddOns,specialKey,extraKey,snapshot,sameOffer,sameExtra,makeDraft,parse,messages:freshMessages,text:freshText,option:freshOption};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=freshDrafts;
 if(typeof document!=='undefined')(()=>{
@@ -178,9 +192,8 @@ if(typeof document!=='undefined')(()=>{
  applyStatic();
  try{sessionStorage.setItem(galleryLanguage,lang)}catch{}
 
- const extras=all('[name=extras]'), filters=all('[data-filter]');
+ const extras=all('[name=extras]'),addOns=[];
  let restoring=false,savedDraft=null,special=null,specialExtra=null,pendingSpecial=null,copyTurn=0;
- const independentApp=document.documentElement.dataset.compactCase==='freshbites';
  const {specialKey,extraKey,snapshot,sameOffer,sameExtra,makeDraft,parse}=freshDrafts;
  const saveButton=form.querySelector('button[type=submit]');
  const formats=new Map();
@@ -188,7 +201,7 @@ if(typeof document!=='undefined')(()=>{
  const price=v=>special&&v.protein===specialKey?euro.format(special.base+(v.extras.includes(extraKey)?special.extraPrice:0)):null;
  const bowlName=v=>v.protein===specialKey?special?.bowl:v.protein?opt(v.protein):t('pleaseChoose');
  const extraNames=v=>v.extras.map(x=>x===extraKey?special?.extra:opt(x)).filter(Boolean).join(', ')||'—';
- const selected=()=>({base:form.elements.base.value||null,protein:form.elements.protein.value||null,extras:extras.filter(x=>x.checked).map(x=>x.value),dressing:form.elements.dressing.value});
+ const selected=()=>({base:form.elements.base.value||null,protein:form.elements.protein.value||null,extras:extras.filter(x=>x.checked).map(x=>x.value),dressing:form.elements.dressing.value,addOns:addOns.filter(x=>x.checked).map(x=>x.value)});
  // A menu choice edits the current bowl without discarding the other ingredients.
  function connectBowl(card,style,label){
   const button=document.createElement('button');
@@ -199,26 +212,32 @@ if(typeof document!=='undefined')(()=>{
    if(!option||option.disabled)return;
    option.checked=true;
    option.dispatchEvent(new Event('input',{bubbles:true}));
-   if(independentApp)return;
-   const target=$('#mix'),title=$('#mix-title');
-   const navigation=new CustomEvent('dr:navigate',{detail:{hash:'#mix',focus:true},cancelable:true});
-   const handled=!document.dispatchEvent(navigation);
-   if(!handled){
-    if(location.hash!=='#mix'){try{history.pushState(null,'','#mix')}catch{location.hash='mix'}}
-    title.setAttribute('tabindex','-1');title.focus({preventScroll:true});
-    target.scrollIntoView({block:'start',behavior:'instant'});
-   }
+
   });
   card.append(button);
  }
- for(const title of all('[data-bowl-style]'))connectBowl(title.closest('article'),title.dataset.bowlStyle,title.textContent);
+ for(const item of menuItems){
+  const host=$('[data-menu-group="'+item.group+'"]');if(!host)continue;
+  const card=document.createElement('article');card.className='menu-card';card.dataset.category=item.group;
+  const title=document.createElement('h3'),amount=document.createElement('strong');title.textContent=item.name;amount.className='menu-price';amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);card.append(title,amount);host.append(card);
+  if(item.protein)connectBowl(card,item.protein,item.name);
+ }
+ const addonHost=$('#menu-addons');if(addonHost)for(const group of [...new Set(menuAddOns.map(item=>item.group))]){
+  const details=document.createElement('details'),heading=document.createElement('summary');heading.dataset.i18n=group;heading.textContent=t(group);details.append(heading);
+  for(const item of menuAddOns.filter(x=>x.group===group)){
+   const label=document.createElement('label'),input=document.createElement('input'),name=document.createElement('span'),amount=document.createElement('strong');input.type='checkbox';input.name='menu-addon';input.value=item.id;name.textContent=item.name;amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);label.append(input,name,amount);details.append(label);addOns.push(input);
+  }addonHost.append(details);
+ }
+ const addOnText=v=>validAddOns(v.addOns).map(id=>menuIndex.get(id).name+' '+euro.format(menuIndex.get(id).cents/100)).join(', ')||'—';
+ const officialTotal=v=>euro.format(publishedSubtotal(v.protein,v.addOns)/100);
+
  const copyButton=$('#copy-bowl'),copyText=$('#copy-bowl-text'),copyStatus=$('#copy-bowl-status');
  const sayCopy=key=>{copyStatus.textContent=key?t(key):'';};
  const clearCopy=()=>{copyTurn++;copyText.hidden=true;copyText.value='';sayCopy('')};
  copyButton.hidden=false;
  copyButton.addEventListener('click',async()=>{
   const v=selected();if(!v.protein)return;
-  const turn=++copyTurn,text=[t('myBowl'),t('base')+': '+opt(v.base),t('style')+': '+bowlName(v),t('extras')+': '+extraNames(v),t('dress')+': '+opt(v.dressing),...(price(v)?[t('offerPrice')+': '+price(v)+' ('+t('unpriced')+')']:[])].join('\n');
+  const turn=++copyTurn,text=[t('myBowl'),t('base')+': '+opt(v.base),t('style')+': '+bowlName(v),t('extras')+': '+extraNames(v),t('dress')+': '+opt(v.dressing),t('menuAddons')+': '+addOnText(v),t('publishedTotal')+': '+officialTotal(v),...(price(v)?[t('offerPrice')+': '+price(v)+' ('+t('unpriced')+')']:[])].join('\n');
   try{await navigator.clipboard.writeText(text);if(turn!==copyTurn)return;clearCopy();sayCopy('copied')}
   catch{if(turn!==copyTurn)return;copyText.value=text;copyText.hidden=false;copyText.focus();copyText.select();sayCopy('copyFallback')}
  });
@@ -230,7 +249,7 @@ if(typeof document!=='undefined')(()=>{
   // A restored special can arrive after the visitor has edited the local draft.
   for(const x of extras.filter(x=>x.checked).slice(3))x.checked=false;
   const v=selected();
-  if(independentApp){
+  {
    for(const button of all('[data-choose-style]')){const active=button.dataset.chooseStyle===v.protein;button.setAttribute('aria-pressed',String(active));button.textContent=t(active?'chosen':'choose');}
    const selection=$('#menu-selection');if(selection){selection.hidden=!v.protein;selection.textContent=v.protein?t('menuChoice',{name:bowlName(v)}):'';}
   }
@@ -241,7 +260,7 @@ if(typeof document!=='undefined')(()=>{
   saveButton.disabled=copyButton.disabled=!v.protein;
   const priceNote=$('#bowl-price-note');priceNote.hidden=!price(v);
   $('#extra-duplicate-note').hidden=!duplicates.length;
-  const items=[[t('base'),opt(v.base)],[t('style'),bowlName(v)],[t('extras'),extraNames(v)],[t('dress'),opt(v.dressing)],...(price(v)?[[t('offerPrice'),price(v)]]:[])];
+  const items=[[t('base'),opt(v.base)],[t('style'),bowlName(v)],[t('extras'),extraNames(v)],[t('dress'),opt(v.dressing)],[t('menuAddons'),addOnText(v)],[t('publishedTotal'),officialTotal(v)],...(price(v)?[[t('offerPrice'),price(v)]]:[])];
   summary.replaceChildren(...items.map(([a,b])=>{let div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;div.append(dt,dd);return div;}));
   return v;
  }
@@ -251,7 +270,7 @@ if(typeof document!=='undefined')(()=>{
   if(savedDraft){
    const v=savedDraft;
    ['base','protein'].forEach(key=>all('input[name="'+key+'"]').forEach(x=>{x.checked=x.value===v[key];}));
-   extras.forEach(x=>x.checked=v.extras.includes(x.value));
+   extras.forEach(x=>x.checked=v.extras.includes(x.value));addOns.forEach(x=>x.checked=(v.addOns||[]).includes(x.value));
    form.elements.dressing.value=v.dressing;
    if(v.protein===specialKey){
     pendingSpecial=v;
@@ -301,14 +320,6 @@ if(typeof document!=='undefined')(()=>{
    say('resetDone');
   });
  });
- function updateMenuResults(){
-  const result=$('#menu-results');if(!result)return;
-  const current=filters.find(btn=>btn.getAttribute('aria-pressed')==='true')?.dataset.filter||'all';
-  const cards=all('[data-category]');
-  for(const card of cards)card.hidden=current!=='all'&&card.dataset.category!==current;
-  result.textContent=t('menuResults',{count:cards.filter(card=>!card.hidden).length});result.hidden=false;
- }
- filters.forEach(btn=>btn.addEventListener('click',()=>{filters.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));updateMenuResults();}));
  if(document.documentElement.dataset.layout==='app'){
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/freshbites/app/sw.js').catch(()=>{});
  }
@@ -337,8 +348,6 @@ if(typeof document!=='undefined')(()=>{
    special=data;
    const card=element('article','menu-card');
    card.dataset.category='bowls';card.dataset.drPilotBowl='';
-   const current=filters.find(btn=>btn.getAttribute('aria-pressed')==='true');
-   card.hidden=Boolean(current&&!['all','bowls'].includes(current.dataset.filter));
    const availability=element('p','kicker');availability.dataset.offerAvailability='';
    const cost=element('p','');cost.dataset.offerCost='';
    card.append(availability,element('h3','',data.bowl),cost);
@@ -369,7 +378,7 @@ if(typeof document!=='undefined')(()=>{
     }
    }
    if(!(wasSpecial||pending)||!sameOffer(wasSpecial?previous:pending?.offer,next))render();
-  }catch{/* Original menu and local draft remain usable offline. */}finally{updateMenuResults();}
+  }catch{/* Original menu and local draft remain usable offline. */}
  }
  function localizeOffer(){
   if(!special)return;
@@ -395,7 +404,7 @@ if(typeof document!=='undefined')(()=>{
   try{localStorage.setItem(ownLanguage,lang)}catch{}
   try{sessionStorage.setItem(galleryLanguage,lang)}catch{}
   try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(history.state,'',u.href);}catch{}
-  applyStatic();localizeShared();localizeOffer();updateMenuResults();
+  applyStatic();localizeShared();localizeOffer();for(const n of all('[data-menu-cents]'))n.textContent=euro.format(Number(n.dataset.menuCents)/100);
   for(const btn of all('[data-choose-style]'))btn.setAttribute('aria-label',t('chooseLabel',{name:btn.dataset.chooseStyle===specialKey?special?.bowl:opt(btn.dataset.chooseStyle)}));
   if(statusKey)say(statusKey);
   clearCopy();render();
@@ -403,6 +412,6 @@ if(typeof document!=='undefined')(()=>{
  }
  languageSelect?.addEventListener('change',()=>updateLanguage(languageSelect.value));
  all('[data-js-disabled]').forEach(n=>n.disabled=false);
- updateMenuResults();render();
+ render();
  document.addEventListener('DOMContentLoaded',()=>window.drWatchProject?.(loadSpecial),{once:true});
 })();

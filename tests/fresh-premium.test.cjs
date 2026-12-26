@@ -31,7 +31,7 @@ function run(saved,initialLanguage='de'){
  const inputs=[],cards=[],filters=[],nodes=new Map(),storage=new Map();
  const hooks={},formHooks={},callbacks={},session=new Map(),history=[],events=[],copies=[],window={drWatchProject(fn){callbacks.live=fn}};
  const node=(name='',tag='div')=>({name,tag,children:[],dataset:{},hidden:false,disabled:false,checked:false,textContent:'',events:{},attrs:{},classList:{toggle(){}},
-  append(...x){for(const c of x){c.parent=this;this.children.push(c);}},prepend(c){c.parent=this;this.children.unshift(c);cards.unshift(c)},
+  append(...x){for(const c of x){c.parent=this;this.children.push(c);if(c.dataset?.category)cards.push(c);}},prepend(c){c.parent=this;this.children.unshift(c);cards.unshift(c)},
   replaceChildren(...x){this.children=[];this.append(...x)},addEventListener(k,v){this.events[k]=v},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},closest(q){return q==='label'?this.parent:q==='.choices'?this.parent.parent:this.parent},
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);if(this.tag==='label')for(const c of this.children){const i=inputs.indexOf(c);if(i!==-1)inputs.splice(i,1)}if(this.dataset.drPilotBowl!==undefined)cards.splice(cards.indexOf(this),1)},focus(){},select(){},scrollIntoView(){},dispatchEvent(e){formHooks[e.type]?.({target:this,preventDefault(){}})},
   querySelector(q){if(q==='button[type=submit]')return nodes.get('#submit');const m=q.match(/input\[value="(.*)"\]/);return m?inputs.find(x=>x.value===m[1]):null},
@@ -39,10 +39,10 @@ function run(saved,initialLanguage='de'){
  const radio=(name,value,checked,host)=>{const label=node('','label'),i=node(name,'input');i.type='radio';i.value=value;i.checked=checked;label.append(i);host.append(label);inputs.push(i);return i};
  const defaultBase=node(),defaultProtein=node(),extrasHost=node();
  for(const a of ['Basmatireis','Quinoa','Süßkartoffel'])radio('base',a,a==='Süßkartoffel',defaultBase);
- for(const a of ['Veggy','Chicken','Pulled Beef'])radio('protein',a,a==='Veggy',defaultProtein);
+ for(const a of ['Veggy','Chicken','Pulled Beef','Mix Your Bowl'])radio('protein',a,a==='Veggy',defaultProtein);
  for(const a of ['Gurke','Kichererbsen','Karotte','Avocado']){const i=radio('extras',a,a==='Gurke',extrasHost);i.type='checkbox'}
- for(const k of ['#bowl-summary','#bowl-status','#submit','#copy-bowl','#copy-bowl-text','#copy-bowl-status','#extra-count','#mix','#mix-title','#bowl-price-note','#extra-duplicate-note','#fresh-language','#menu-results','.menu-grid'])nodes.set(k,node());
- for(const category of ['bowls','brunch','drinks']){const card=node();card.dataset.category=category;cards.push(card)}
+ for(const k of ['#bowl-summary','#bowl-status','#submit','#copy-bowl','#copy-bowl-text','#copy-bowl-status','#extra-count','#mix','#mix-title','#bowl-price-note','#extra-duplicate-note','#fresh-language','#menu-selection','#menu-addons','.menu-grid'])nodes.set(k,node());
+ for(const category of ['bowls','hotDrinks','drinks','smoothies','brunch','quickbites','recup'])nodes.set('[data-menu-group="'+category+'"]',node());
  for(const category of ['all','bowls','brunch','drinks']){const filter=node();filter.dataset.filter=category;filter.setAttribute('aria-pressed',String(category==='all'));filters.push(filter)}
  nodes.set('#extras',extrasHost);
  const form=node();form.addEventListener=(k,v)=>formHooks[k]=v;
@@ -60,7 +60,7 @@ function run(saved,initialLanguage='de'){
   let check=false;Object.defineProperty(el,'checked',{get:()=>check,set(v){if(v&&el.type==='radio')for(const i of inputs)if(i!==el&&i.name===el.name)i.checked=false;check=v}});
   inputs.push(el);
  }return el};
- const context={window,document:{querySelector:select,querySelectorAll(q){const m=q.match(/(?:input)?\[name="?([^"\]]+)"?\]/);if(m)return inputs.filter(x=>x.name===m[1]);if(q==='[data-filter]')return filters;if(q==='[data-category]')return cards;return []},createElement,addEventListener(k,v){hooks[k]=v},documentElement:{dataset:{layout:'web'}},dispatchEvent(e){events.push(e)}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},navigator:{clipboard:{writeText:async text=>{copies.push(text)}}},location:{hash:'',href:'https://example.test/freshbites/?view=web&lang='+initialLanguage+'#mix',search:'?view=web&lang='+initialLanguage},sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v)},history:{replaceState:(state,title,url)=>history.push(url)},URL,URLSearchParams,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail}},Event:class{constructor(type){this.type=type}},queueMicrotask,Intl};
+ const context={window,document:{querySelector:select,querySelectorAll(q){const m=q.match(/(?:input)?\[name="?([^"\]]+)"?\]/);if(m)return inputs.filter(x=>x.name===m[1]);if(q==='[data-filter]')return filters;if(q==='[data-category]')return cards;if(q==='[data-choose-style]')return cards.flatMap(c=>c.children.filter(n=>n.dataset.chooseStyle));return []},createElement,addEventListener(k,v){hooks[k]=v},documentElement:{dataset:{layout:'web'}},dispatchEvent(e){events.push(e)}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},navigator:{clipboard:{writeText:async text=>{copies.push(text)}}},location:{hash:'',href:'https://example.test/freshbites/?view=web&lang='+initialLanguage+'#mix',search:'?view=web&lang='+initialLanguage},sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v)},history:{replaceState:(state,title,url)=>history.push(url)},URL,URLSearchParams,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail}},Event:class{constructor(type){this.type=type}},queueMicrotask,Intl};
  vm.runInNewContext(fs.readFileSync(path.join(root,'fresh.js'),'utf8'),context);
  hooks.DOMContentLoaded();
  return {update:callbacks.live,form,inputs,nodes,filters,cards,storage,session,history,events,copies,lang:()=>context.document.documentElement.lang,language(value){const select=nodes.get('#fresh-language');select.value=value;select.events.change()},find:(name,value)=>inputs.find(x=>x.name===name&&x.value===value),choose(name,value){const i=inputs.find(x=>x.name===name&&x.value===value);if(i.type==='radio')inputs.filter(x=>x.name===name).forEach(x=>x.checked=false);i.checked=true;i.dispatchEvent({type:'input'});return i},save:()=>formHooks.submit({preventDefault(){}})};
@@ -104,9 +104,9 @@ test('Special extra does not duplicate a generic extra; a live rename requires a
 test('Web and app consistently disclose demo-only pricing and pin assets to the cache revision',()=>{
  for(const page of ['index.html','app/index.html']){
   const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
-  for(const a of ['fresh.css?v=17','fresh.js?v=17']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
+  for(const a of ['fresh.css?v=18','fresh.js?v=19']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
   assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
-  assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/Stand 2023/);
+  assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/26\.12\.2026/);assert.match(html,/mylightspeed\.app\/IGHWGYIR\/C-ordering\/menu/);
  }
 });
 
@@ -136,14 +136,24 @@ test('Every static language key used by both pages has three non-empty labels an
  assert.equal(drafts.option('ru','Gurke'),'Огурец');assert.equal(drafts.text('en','count',{n:2}),'2 of 3');
 });
 
-test('Fresh menu provides no-JS disclosure, inactive filters and form submit, and complementary tablet navigation',()=>{
- for(const page of ['index.html','app/index.html']){const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/freshbites',page),'utf8');assert.match(html,/<noscript>[^<]*<p>Die Menüfilter/);assert.match(html,/data-filter="all"[^>]*disabled data-js-disabled/);assert.match(html,/type="submit"[^>]*disabled data-js-disabled/);}
+test('Fresh menu provides no-JS disclosure, continuous categories and form submit, and complementary tablet navigation',()=>{
+ for(const page of ['index.html','app/index.html']){const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/freshbites',page),'utf8');assert.match(html,/<noscript>[^<]*<p>Der Bowl-Konfigurator/);assert.doesNotMatch(html,/data-filter=|id="menu-results"/);for(const key of ['bowls','hotDrinks','drinks','smoothies','brunch','quickbites','recup'])assert.match(html,new RegExp('class="menu-group" aria-labelledby="menu-'+key+'"'));assert.match(html,/type="submit"[^>]*disabled data-js-disabled/);}
  const css=fs.readFileSync(require('node:path').join(__dirname,'../dist/freshbites/fresh.css'),'utf8');assert.match(css,/@media\(max-width:900px\)\{\.actions.narrow-links\{display:flex\}\}/);
 });
 
-test('Menu result feedback tracks filters, demo offer insertion/removal and locale',()=>{
- const app=run(null);const count=()=>app.nodes.get('#menu-results').textContent;
- assert.match(count(),/3/);app.filters[1].events.click();assert.match(count(),/1/);
- app.update(live);assert.match(count(),/2/);app.language('ru');assert.match(count(),/Позиций.*2/);
- app.update(null);assert.match(count(),/1/);app.filters[0].events.click();assert.match(count(),/3/);
+test('Continuous menu keeps every category visible and inserts/removes the demo bowl without resetting selection or hiding other cards',()=>{
+ const app=run(null);assert.ok(app.cards.every(c=>!c.hidden));
+ app.update(live);assert.equal(app.cards.filter(c=>c.dataset.drPilotBowl!==undefined).length,1);assert.ok(app.cards.every(c=>!c.hidden));
+ app.language('ru');assert.ok(app.cards.every(c=>!c.hidden));
+ app.update(null);assert.equal(app.cards.filter(c=>c.dataset.drPilotBowl!==undefined).length,0);assert.ok(app.cards.every(c=>!c.hidden));
+});
+
+test('Verified menu catalog has 34 unique positions and exact published cents; optional positions survive local draft without pricing demo extras',()=>{
+ const {menuItems,menuAddOns,publishedSubtotal,validAddOns}=drafts;assert.equal(menuItems.length,34);assert.equal(new Set(menuItems.map(x=>x.id)).size,34);assert.equal(menuAddOns.length,30);
+ assert.deepEqual(menuItems.filter(x=>x.protein).map(x=>[x.name,x.cents]),[['Veggy',1290],['Chicken',1590],['Pulled Beef',1690],['Mix Your Bowl',1390]]);
+ assert.equal(menuItems.find(x=>x.id==='espresso').cents,250);assert.equal(menuItems.find(x=>x.id==='rebowl').cents,500);assert.deepEqual(validAddOns(['espresso','espresso','veggy','fake']),['espresso']);assert.equal(publishedSubtotal('Veggy',['espresso','rebowl']),2040);assert.equal(publishedSubtotal(specialKey,['espresso']),250);
+ const start={base:'Basmatireis',protein:'Veggy',extras:['Gurke'],dressing:'Balsamico',addOns:['espresso','rebowl']};
+ const app=run(start);assert.equal(app.cards.length,34);assert.equal(app.find('menu-addon','espresso').checked,true);assert.equal(app.find('menu-addon','rebowl').checked,true);
+ app.save();const saved=JSON.parse(app.storage.get('freshbites-demo-bowl-v1'));assert.deepEqual(saved.addOns,['espresso','rebowl']);assert.equal(drafts.publishedSubtotal(saved.protein,saved.addOns),2040);
+ for(const page of ['index.html','app/index.html']){const html=fs.readFileSync(path.join(root,page),'utf8');assert.equal((html.match(/data-menu-group=/g)||[]).length,7);assert.match(html,/<details class="build-group">/);assert.match(html,/id="menu-addons"/);assert.doesNotMatch(html,/data-filter=|Stand 2023/);}
 });

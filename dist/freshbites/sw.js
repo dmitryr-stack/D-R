@@ -1,18 +1,18 @@
 'use strict';
 // Only public static files. No API responses, accounts or submitted forms.
-const prefix='dr-freshbites-public-', version=prefix+'188-dock-47';
+const prefix='dr-freshbites-public-', version=prefix+'188-menu-48b';
 const pages=["/freshbites/"];
 const files=[
   "/assets/app-scale.css?v=3",
   "/assets/app-scale.js?v=3",
   "/assets/task-ui.css?v=2","/assets/project-admin.css?v=13",
   "/assets/project-admin.js?v=23",
-  "/assets/return-swipe.js?v=5","/assets/visitor-shell.css?v=3",
+  "/assets/return-swipe.js?v=5","/assets/visitor-freshbites.css?v=1","/assets/visitor-picker.js?v=1",
   "/freshbites/assets/hero.webp",
   "/freshbites/assets/icon-192.png",
   "/freshbites/assets/mark.svg",
-  "/freshbites/fresh.css?v=17",
-  "/freshbites/fresh.js?v=17"
+  "/freshbites/fresh.css?v=18",
+  "/freshbites/fresh.js?v=19"
 ];
 self.addEventListener('install',event=>event.waitUntil(
  caches.open(version).then(cache=>cache.addAll([...pages,...files])).then(()=>self.skipWaiting())

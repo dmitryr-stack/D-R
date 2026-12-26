@@ -31,10 +31,10 @@ test('Web/no-JS sections stay visible, and web navigation reflects vertical scro
  root.scrollTop=1800;events.scroll();frames.shift()();assert.deepEqual(selected(),['#visit']);
 });
 
-test('Day planner retains controls and its scrollable dialog',()=>{
+test('Day planner retains controls and its inline day expansion',()=>{
  const plan=read('belegungsplan/style.css');
  assert.match(plan,/body>main>\.tabs\{\s*position:sticky/);
- assert.match(plan,/#dayDialog\{max-height:min\(86dvh,840px\);overflow-y:auto/);
+ assert.match(plan,/#dayDialog\{position:static;inset:auto;width:100%;max-width:none;max-height:none;overflow:visible/);
 });
 
 test('Plain section shortcuts are not repeated inside mobile screens',()=>{
@@ -46,7 +46,7 @@ test('Plain section shortcuts are not repeated inside mobile screens',()=>{
  const fresh=read('freshbites/app/index.html');
  for(const id of ['karte','besuch'])assert.equal((fresh.match(new RegExp('href="#'+id+'"','g'))||[]).length,1);
  assert.equal((fresh.match(/href="#mix"/g)||[]).length,1);assert.doesNotMatch(fresh,/task-home-action[^>]*><a[^>]*href="#mix"/);
- assert.equal((fresh.match(/href="https:\/\/mylightspeed\.app\//g)||[]).length,1);
+ const menu=fresh.slice(fresh.indexOf('<section id="karte"'),fresh.indexOf('<section id="mix"')),builder=fresh.slice(fresh.indexOf('<section id="mix"'),fresh.indexOf('<section id="besuch"'));assert.equal((menu.match(/href="https:\/\/mylightspeed\.app\//g)||[]).length,1);assert.equal((builder.match(/href="https:\/\/mylightspeed\.app\//g)||[]).length,1);
 });
 
 

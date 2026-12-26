@@ -192,3 +192,10 @@ html.salon-app body .dr-case-header-salon>.dr-case-return{margin-inline-start:0}
 html:not(.salon-app) .mast .salon-lang{margin-inline-start:auto}
 @media(min-width:881px){html:not(.salon-app) .mast .salon-lang{margin-inline-start:0}}
 @media(max-width:350px){html body .salon-lang{width:44px;font-size:.69rem;padding:2px 0}}
+
+.salon-prices{grid-column:1/-1;min-width:0;color:var(--ink);margin:14px 0}
+.salon-prices h2{margin:0 0 8px}.salon-prices h3{margin:14px 0 5px}
+.salon-prices p{font-size:.875rem;line-height:1.4}.salon-prices table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.88rem;text-align:left;background:#fffaf0;color:#281d18}
+.salon-prices th,.salon-prices td{padding:8px 6px;border-bottom:1px solid #e4d7cb;vertical-align:top}
+.salon-prices th[scope=row]{font-weight:550;overflow-wrap:anywhere}.salon-prices td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.salon-prices a{display:inline-flex;align-items:center;min-height:44px}
