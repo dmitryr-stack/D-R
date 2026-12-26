@@ -349,3 +349,20 @@ test('Four status stages and explicit filters preserve query scope and export al
 });
 
 test('Workflow brand is visible only to the owner, internal compatibility route remains /admin/flowdesk',async()=>{const {env}=setup();const cookie=await getCookie(env);const r=await send(env,'/admin/plan',{cookie});assert.match(await r.text(),/href="\/admin\/flowdesk"[\s\S]*?<strong>Workflow<\/strong>/);const view=await send(env,'/admin/flowdesk',{cookie});assert.match(await view.text(),/<title>Workflow · D \| R<\/title>/);});
+
+// The directory summarizes exact mixed orders without recreating the Orders screen.
+test('Workflow Kunden groups mixed statuses and refreshes after owner status change without order controls',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ for(const [title,client,status] of [['Neu A','Meyer','new'],['Aktiv A','Meyer','active'],['Wartet A','Meyer','waiting'],['Fertig A','Meyer','done'],['Alt A','Meyer','new'],['Neu B','Nord','new']]){assert.equal((await post(env,{...valid,title,client,status},{cookie})).status,303)}
+ db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='Alt A'").run();
+ const get=async()=>(await send(env,crm+'?view=clients',{cookie})).text();
+ const cards=page=>Array.from(page.matchAll(/<article class="client-card" data-client>[\s\S]*?<\/article>/g)).map(x=>x[0]);
+ const card=(page,name)=>cards(page).find(x=>x.includes('data-client-name>'+name+'<'));
+ const count=(c,key)=>Number(c.match(new RegExp('data-client-status="'+key+'"[^>]*>[\\s\\S]*?<strong>(\\d+)<\\/strong>'))?.[1]||0);
+ const first=await get(),a=card(first,'Meyer'),b=card(first,'Nord');
+ assert.match(a,/5 Aufträge/);assert.match(b,/1 Auftrag/);for(const key of ['new','active','waiting','done','cancelled'])assert.equal(count(a,key),1);assert.equal(count(b,'new'),1);assert.equal(count(b,'done'),0);
+ assert.match(a,/aria-hidden="true">N<\/span><span>Neu/);assert.match(a,/aria-hidden="true">✓<\/span><span>Erledigt/);assert.doesNotMatch(a,/<a |<button |<form |<select |Neu A|Aktiv A|Wartet A|Fertig A|Alt A/);
+ const update=db.prepare("SELECT id,revision FROM flowdesk_order WHERE title='Neu A'").get();
+ assert.equal((await post(env,{mode:'status',id:update.id,revision:String(update.revision),status:'done'},{cookie})).status,303);
+ const next=card(await get(),'Meyer');assert.match(next,/5 Aufträge/);assert.equal(count(next,'new'),0);assert.equal(count(next,'done'),2);assert.equal(count(next,'cancelled'),1);assert.match(await get(),/id="clientSearch"/);db.close();
+});

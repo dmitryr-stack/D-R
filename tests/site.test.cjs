@@ -325,16 +325,23 @@ test('Two pool cards have distinct imagery, correctly identified as illustration
 
 test('The restrained hero lockup shares a horizontal row at every viewport',()=>{
  assert.match(css,/#profil \.composition\.hero-composition\{[\s\S]*?grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.15fr\) minmax\(0,1fr\)/);
+ assert.match(css,/html #profil \.intro\.hero-brand #name\{margin:0;font-size:clamp\(2\.4rem,10\.6vw,11rem\)/);
+ assert.match(css,/html #profil \.intro\.hero-brand #name\{font-size:clamp\(2\.45rem,11\.3vw,4\.8rem\)/);
  assert.match(css,/#profil \.intro\.hero-brand\{grid-area:1 \/ 1;justify-self:start/);
  assert.match(css,/#profil \.hero-purpose\{display:block;grid-area:1 \/ 2;[^}]*background:none[^}]*box-shadow:none/);
+ assert.match(css,/#profil #name \.dr-letters\{text-shadow:/);
+ assert.match(css,/min-width:761px\)\{#profil \.dr-statement\{justify-self:center/);
  assert.match(css,/#profil \.dr-statement\{grid-area:1 \/ 3;justify-self:end[^}]*text-align:right/);
  assert.match(css,/max-width:760px[\s\S]*?grid-template-columns:minmax\(0,\.92fr\) minmax\(0,1\.15fr\) minmax\(0,\.92fr\)/);
- assert.match(html,/class="dr-statement__underline"[^>]*aria-hidden="true"[\s\S]*?id="dr-caption-ink"/);
+ assert.match(html,/class="dr-statement__underline"[^>]*aria-hidden="true"[\s\S]*?fill="#b3694c"/);
  assert.match(html,/<span class="dr-statement__you">you<\/span>/);
+ assert.match(css,/\.dr-statement__intro\{font:italic 650[^}]*Georgia[^}]*color:#eee5df/);
+ assert.doesNotMatch(css,/#profil \.dr-statement\{[^}]*transform:rotate/);
+ assert.doesNotMatch(css,/\.dr-statement__intro\{[^}]*transform:rotate/);
+ assert.match(css,/\.dr-statement__underline\{[^}]*transform:rotate\(-9deg\)/);
  assert.match(css,/\.dr-statement__you\{[^}]*font:italic 700[^}]*Georgia[^}]*rotate\(-4\.5deg\)/);
- assert.match(css,/\.dr-statement__intro\{font:italic 650[^}]*Georgia/);
  assert.match(css,/\.dr-statement__you\{background:linear-gradient\(150deg,[^}]*background-clip:text;color:transparent/);
- assert.match(css,/\.dr-statement__you\{font-size:clamp\(2rem,9\.1vw,3\.4rem\)/);
+ assert.match(css,/\.dr-statement__you\{font-size:clamp\(2\.25rem,10vw,3\.8rem\)/);
 });
 
 test('Six cards have no QR/share/copy dialogs and preserve a common visual control radius',()=>{
