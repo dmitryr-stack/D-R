@@ -209,7 +209,7 @@ test('Legacy PINs cannot configure or authenticate, even without old demo env',a
  db.close();
 });
 
-test('Direct edits expose only authenticated owner orders and clients link to individual orders without mutation controls',async()=>{
+test('Direct edits expose only authenticated owner orders and clients expose only a deduplicated owner directory',async()=>{
  const {env,db}=setup(),cookie=await getCookie(env),salon=await getCookie(env,'salon');
  await post(env,{...valid,title:'First client order'},{cookie});
  await post(env,{...valid,title:'Second client order'},{cookie});
@@ -223,8 +223,8 @@ test('Direct edits expose only authenticated owner orders and clients link to in
  assert.match(editPage,/Auftrag löschen.*name="confirm" value="yes" required/s);
  assert.doesNotMatch(orderPage,/OTHER ORDER|autofocus/);
  const clientPage=await (await send(env,crm+'?view=clients',{cookie})).text();
- assert.equal((clientPage.match(/data-client><summary/g)||[]).length,1);assert.doesNotMatch(clientPage,/data-context-trigger|id="contextActions"/);
- for(const o of orders)assert.match(clientPage,new RegExp('view=orders&amp;q='+o.id));
+ assert.equal((clientPage.match(/data-client><strong/g)||[]).length,1);assert.doesNotMatch(clientPage,/data-context-trigger|id="contextActions"/);
+ assert.match(clientPage,/data-client-name/);assert.doesNotMatch(clientPage,/First client order|Second client order|view=orders&amp;|Alle Aufträge dieses Kunden/);
  assert.doesNotMatch(clientPage,/OTHER ORDER/);
  assert.equal((await send(env,crm+'?view=clients',{actor:'salon',cookie:salon})).status,404);
  const [first,second]=orders;
@@ -281,7 +281,7 @@ test('Integrated status and deletion reject stale credential epoch and revision,
  assert.equal((await send(env,crm+'?view=clients',{cookie:old})).status,404);
  const response=await send(env,'/api/admin/plan',{method:'POST',body:{login:'Admin',secret:env.DR_ADMIN_LIVE_SECRET}});assert.equal(response.status,200);
  const fresh=response.headers.get('set-cookie').split(';')[0];
- const page=await (await send(env,crm+'?view=clients',{cookie:fresh})).text();assert.match(page,/data-client><summary/);assert.match(page,new RegExp(selected.id));assert.match(page,new RegExp(other.id));
+ const page=await (await send(env,crm+'?view=clients',{cookie:fresh})).text();assert.match(page,/data-client><strong/);assert.doesNotMatch(page,new RegExp(selected.id+'|'+other.id));const freshOrders=await (await send(env,crm+'?view=orders',{cookie:fresh})).text();assert.match(freshOrders,new RegExp(selected.id));assert.match(freshOrders,new RegExp(other.id));
  assert.equal((await post(env,statusAction,{cookie:fresh})).status,303);
  assert.equal((await post(env,statusAction,{cookie:fresh})).status,409);
  assert.equal((await post(env,{mode:'delete',id:selected.id,revision:'2'},{cookie:fresh})).status,422);
@@ -290,7 +290,7 @@ test('Integrated status and deletion reject stale credential epoch and revision,
  db.close();
 });
 
-test('Flowdesk overview is read-only, Orders is the unique mutation/export screen and client drilldown prefilters exact order',async()=>{
+test('Flowdesk overview is read-only, Orders is the unique mutation/export screen and clients directory does not duplicate orders; direct query remains compatible',async()=>{
  const {env,db}=setup(),cookie=await getCookie(env);
  await post(env,{...valid,title:'One private order',client:'Meyer',status:'new'},{cookie});
  await post(env,{...valid,title:'Second private order',client:'Meyer',status:'done'},{cookie});
@@ -300,18 +300,18 @@ test('Flowdesk overview is read-only, Orders is the unique mutation/export scree
  assert.match(overview,/<small>Offen<\/small><strong>2<\/strong>/);
  assert.match(overview,/<small>Erledigt<\/small><strong>1<\/strong>/);
  assert.match(overview,/id="workflowTitle"/);
- assert.doesNotMatch(overview,/One private order|Neuer Auftrag|id="rows"|id="contextActions"|data-quick-status|id="exportFilters"|data-client><summary/);
+ assert.doesNotMatch(overview,/One private order|Neuer Auftrag|id="rows"|id="contextActions"|data-quick-status|id="exportFilters"|data-client><strong/);
  assert.match(overview,/href="\/admin\/flowdesk" aria-current="page"/);
  const order=await get('?view=orders');
  assert.match(order,/href="\/admin\/flowdesk\?view=orders" aria-current="page"/);
  assert.match(order,/Neuer Auftrag|id="exportFilters"/);
- assert.equal((order.match(/class="btn edit"/g)||[]).length,3);assert.doesNotMatch(order,/id="workflowTitle"|data-client><summary|data-context-trigger/);
+ assert.equal((order.match(/class="btn edit"/g)||[]).length,3);assert.doesNotMatch(order,/id="workflowTitle"|data-client><strong|data-context-trigger/);
  const clients=await get('?view=clients');
- assert.match(clients,/Meyer<\/span><small>2 Aufträge · 1 offen · 1 geschlossen/);
+ assert.equal((clients.match(/data-client><strong/g)||[]).length,2);assert.match(clients,/data-client-name>Meyer<\/strong>/);assert.match(clients,/data-client-name>Nord<\/strong>/);assert.doesNotMatch(clients,/One private order|Second private order|Third private order|Alle Aufträge dieses Kunden/);
  assert.match(clients,/id="clientSearch"/);
  assert.doesNotMatch(clients,/Neuer Auftrag|id="exportFilters"|id="contextActions"|data-quick-status|id="workflowTitle"/);
  const selected=db.prepare("SELECT id FROM flowdesk_order WHERE title='One private order'").get().id;
- assert.match(clients,new RegExp('view=orders&amp;q='+selected));
+ assert.doesNotMatch(clients,/view=orders&amp;q=/);
  const deep=await get('?view=orders&q='+selected);
  assert.match(deep,new RegExp('id="search" name="q" value="'+selected+'"'));
  assert.match(deep,/1 von 3 Aufträgen/);
@@ -333,7 +333,7 @@ test('Four status stages and explicit filters preserve query scope and export al
  const all=await (await send(env,crm+'?view=orders',{cookie})).text();
  assert.match(all,/4 von 4 Aufträgen/);assert.match(all,/Alle Status/);assert.match(all,/In Bearbeitung/);assert.match(all,/Wartet auf Rückmeldung/);
  const active=await (await send(env,crm,{cookie})).text();assert.match(active,/<small>Offen<\/small><strong>2<\/strong>/);
- const clients=await (await send(env,crm+'?view=clients',{cookie})).text();assert.match(clients,/view=orders&amp;client=Meyer"/);
+ const clients=await (await send(env,crm+'?view=clients',{cookie})).text();assert.match(clients,/data-client-name>Meyer<\/strong>/);assert.doesNotMatch(clients,/view=orders&amp;client=/);
  const scoped=await (await send(env,crm+'?view=orders&client=Meyer&status=new&q=First',{cookie})).text();
  assert.match(scoped,/1 von 4 Aufträgen/);assert.match(scoped,/id="clientChip"[^>]*><span>Kunde: <b>Meyer/);assert.match(scoped,/id="searchChip"[^>]*><span>Suche: <b id="searchLabel">First/);
  assert.match(scoped,/id="clearClient" href="[^"]*view=orders&amp;q=First&amp;status=new"/);

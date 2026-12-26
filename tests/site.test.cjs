@@ -153,20 +153,21 @@ test('Backdrop requires pointer-down and click outside; touch navigation restore
  assert.ok(js.includes("$('#hamburger').focus({preventScroll:true});menus();"));
 });
 
-test('The hero keeps the D | R wordmark separate from the Built around you aside',()=>{
+test('The hero keeps three concise distinct elements',()=>{
  const hero=html.match(/<section id="profil"[^>]*>([\s\S]*?)<\/section>/)[1];
  assert.match(hero,/<div class="hero-lockup">\s*<h1 id="name" aria-label="D \| R">.*<\/h1>\s*<\/div>\s*<\/div>\s*<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Mobile Apps<\/p>\s*<p class="dr-statement" lang="en">/);
- assert.match(hero,/<span class="dr-statement__intro">Built around<\/span>\s*<span class="dr-statement__front"><svg class="dr-statement__underline"[^>]*aria-hidden="true"[\s\S]*?<\/svg>\s*<span class="dr-statement__you">you<\/span>/);
+ assert.match(hero,/<p class="dr-statement" lang="en">Built Around You<\/p>/);
  assert.doesNotMatch(hero,/Reframe|dr-statement__step/);
 });
 
-test('Indigo page, scrolled header and installed app share the same 18/52/30 diagonal',()=>{
- assert.match(css, /--indigo-axis:linear-gradient\(var\(--indigo-direction\),[\s\S]*? 18%,[\s\S]*? 70%,[\s\S]*? 100%\);/);
+test('Indigo page, scrolled header and installed app share the same cream 30 / smoky 50 / turquoise 20 diagonal',()=>{
+ assert.match(css, /--indigo-axis:linear-gradient\(var\(--indigo-direction\),[\s\S]*? 30%,[\s\S]*? 80%,[\s\S]*? 100%\);/);
  assert.match(css, /#bar::before\{[\s\S]*?background-image:var\(--indigo-canvas\);[^\n]*\n\s*background-size:100% var\(--indigo-canvas-height,200vh\);/);
  assert.match(css, /footer\.site-footer\{\s*background:none;border:0;border-radius:0;box-shadow:none;/);
  assert.match(js, /setProperty\('--indigo-canvas-height',height\)/);
- assert.match(css, /--indigo-direction:150deg/);
- assert.match(css, /--indigo-direction:155deg/);
+ assert.match(css, /--indigo-direction:to bottom right/);
+ assert.match(css, /--indigo-canvas:var\(--indigo-axis\)/);
+ assert.doesNotMatch(css, /#profil::before\{/);
  const worker=read('sw.js');
  for(const url of html.matchAll(/(?:href|src)="((?:assets\/studio\.css|portfolio\.js)\?v=[^"]+)"/g))assert.ok(worker.includes(url[1]));
  assert.match(html, /M3 6h18M3 12h18M3 18h18/);
@@ -322,28 +323,13 @@ test('Two pool cards have distinct imagery, correctly identified as illustration
 });
 
 
-test('The reference slogan uses an ivory italic caption and a copper foreground',()=>{
- assert.match(css,/#profil \.composition\.hero-composition\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
- assert.match(css,/\.dr-statement__intro\{[^}]*font:italic 650[^}]*Georgia/);
- assert.match(css,/\.dr-statement__you\{[^}]*font:italic 700[^}]*Georgia[^}]*color:#b27652/);
- assert.match(css,/forced-colors:none[\s\S]*?linear-gradient\(150deg,#b3694c 6%,#cb8961 23%,#edb68f 31%,#ca885d 43%,#aa6044 68%,#974b37 100%\)[\s\S]*?background-clip:text;color:transparent/);
- assert.match(css,/translateZ\(202px\) rotateY\(-9deg\) rotateZ\(-6deg\)/);
- assert.match(css,/\.dr-statement__you\{\s*transform:translateY\(var\(--dr-you-offset,-\.12em\)\) rotate\(-4\.5deg\);/);
- assert.match(css,/\.dr-statement__intro\{transform:translateZ\(12px\)\}/);
- assert.match(css,/\.dr-statement__intro\{transform:translateZ\(6px\)\}/);
- assert.match(css,/\.dr-statement__front\{transform:translateZ\(100px\) rotateY\(-5deg\) rotateZ\(-4deg\)\}/);
- assert.match(html,/class="dr-statement__front"[^>]*>\s*<svg[\s\S]*?dr-statement__underline[\s\S]*?<\/svg>\s*<span class="dr-statement__you">you<\/span>/);
- assert.match(html,/id="dr-caption-ink"/);
- const taper=html.match(/d="M4 (\d+) C52 ([\d.]+) 121 ([\d.]+) 178 12\.4 C121 ([\d.]+) 52 ([\d.]+) 4 (\d+)/);
- assert.ok(taper,'single arc must have paired cubic control points');
- const [,start,left,right,r2,l2,end]=taper.map(Number);
- const pressure=[end-start,l2-left,r2-right,0];
- assert.ok(pressure[0]>=7 && pressure.every((p,i)=>!i||pressure[i-1]>p));
- for(let i=1;i<pressure.length;i++)assert.ok(Math.abs((pressure[i-1]-pressure[i])-pressure[0]/3)<.02);
-
- assert.match(css,/\.dr-statement__underline\{[^}]*inline-size:8\.1em;max-inline-size:100%[^}]*pointer-events:none/);
- assert.match(css,/\.dr-statement__underline\{transform:translateX\(\.42em\) rotate\(5\.5deg\);filter:drop-shadow/);
- assert.doesNotMatch(html,/dr-you-ink|dr-statement__arc|dr-statement__depth|dr-statement__exclaim/);
+test('The restrained hero lockup shares a horizontal row at every viewport',()=>{
+ assert.match(css,/#profil \.composition\.hero-composition\{[\s\S]*?grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.15fr\) minmax\(0,1fr\)/);
+ assert.match(css,/#profil \.intro\.hero-brand\{grid-area:1 \/ 1;justify-self:start/);
+ assert.match(css,/#profil \.hero-purpose\{display:block;grid-area:1 \/ 2;[^}]*background:none[^}]*box-shadow:none/);
+ assert.match(css,/#profil \.dr-statement\{grid-area:1 \/ 3;justify-self:end[^}]*text-align:right/);
+ assert.match(css,/max-width:760px[\s\S]*?grid-template-columns:minmax\(0,\.92fr\) minmax\(0,1\.15fr\) minmax\(0,\.92fr\)/);
+ assert.doesNotMatch(html,/dr-statement__underline|dr-statement__you/);
 });
 
 test('Six cards have no QR/share/copy dialogs and preserve a common visual control radius',()=>{
@@ -582,7 +568,7 @@ test('The gallery hierarchy is concise and mobile service cards retain the unifi
  assert.match(top,/id="name"[\s\S]*?<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Mobile Apps<\/p>[\s\S]*?class="dr-statement"/);
  assert.doesNotMatch(top,/galleryPrompt|heroBenefit|Privat(?:e)?[- ]Testversion/);
  assert.equal((html.match(/data-t="heroPurpose"/g)||[]).length,1);
- assert.match(css,/\.hero-purpose::before\{[^}]*linear-gradient/);
+ assert.doesNotMatch(css,/\.hero-purpose::before\{/);
  assert.match(css,/dr-tech-copy>div\{[^}]*border-radius/);
  assert.match(css,/footer\.site-footer\.dr-footer-shell:has\(#install\[hidden\]\)\{display:none\}/);
 });
@@ -597,5 +583,5 @@ test('Every case retains its header return without any duplicate footer badge',(
 
 test('Hero offer stays visible and responsive under every theme without deprecated width cap',()=>{
  assert.doesNotMatch(css,/\.hero-purpose\{display:none|\.hero-purpose\{max-width:min\(26ch,55vw\)/);
- assert.match(css,/#profil \.hero-purpose\{display:block;grid-area:2 \/ 1;[^}]*max-inline-size:100%/);
+ assert.match(css,/#profil \.hero-purpose\{display:block;grid-area:1 \/ 2;[^}]*max-inline-size:100%/);
 });

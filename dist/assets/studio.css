@@ -1377,17 +1377,14 @@ html[data-tone="indigo"]{
 }
 
 
-/* Shared Indigo canvas: 18% cream · 52% smoky blue · 30% turquoise.
-   One diagonal runs from the upper left down to the footer. The header samples its top. */
+/* Shared Indigo canvas: 30% warm cream, 50% smoky slate-blue, 20% muted turquoise.
+   The same diagonal belongs to every part of the portfolio, including the header. */
 @media screen{
  html[data-style="reference"][data-tone="indigo"]{
-  --indigo-direction:150deg;
-  --indigo-axis:linear-gradient(var(--indigo-direction),#fff3e1 0%,#f0e5d7 13%,#d1d8e2 18%,
-   #b2c2d5 29%,#687f9b 45%,#425e7b 61%,#356b7b 70%,#286e7b 83%,#195966 100%);
-  --indigo-ivory:radial-gradient(ellipse 66% 700px at 1% 86px,#faf0e2 0%,#eee5d9ec 32%,#c9c4bd93 67%,transparent 100%);
-  --indigo-shadow:radial-gradient(ellipse 89% 1030px at 106% -52px,#142432 22%,#213240f5 46%,#344652a8 72%,transparent 100%);
-  --indigo-aqua:radial-gradient(ellipse 51% 300px at 111% 550px,#28878e 0%,#1d677681 50%,transparent 92%);
-  --indigo-canvas:var(--indigo-ivory),var(--indigo-aqua),var(--indigo-shadow),var(--indigo-axis);
+  --indigo-direction:to bottom right;
+  --indigo-axis:linear-gradient(var(--indigo-direction),#fff5e3 0%,#f3e8d8 22%,#dddcd6 30%,
+   #b7c0c6 44%,#96a5b0 60%,#668894 75%,#4b7f88 80%,#2c7480 90%,#195966 100%);
+  --indigo-canvas:var(--indigo-axis);
   --glass-light:radial-gradient(ellipse at 8% 0%,#fff5e6ae,transparent 69%),
    linear-gradient(117deg,#f2e7d9f5 0%,#e7e1d9f2 20%,#d2d7d9ef 54%,#b7c8cbf2 80%,#a7bfc3f2 100%);
   --glass-dark:linear-gradient(116deg,#3b4d66 0%,#29445e 66%,#19525b 100%);
@@ -1428,7 +1425,7 @@ html[data-tone="indigo"]{
  html[data-style="reference"][data-tone="indigo"] #bar #links a[aria-current]{font-weight:750}
  html[data-style="reference"][data-tone="indigo"] #bar .brand .dr-letters{color:#182128}
  html[data-style="reference"][data-tone="indigo"] #bar :is(#links a,#lang,#hamburger){
-  color:#fbf9f4;text-shadow:0 1px 3px #1424348a;
+  color:#182d39;text-shadow:none;
  }
  html[data-style="reference"][data-tone="indigo"] #bar :is(#lang,#hamburger){background:none;border-color:transparent;box-shadow:none}
  html[data-style="reference"][data-tone="indigo"] #bar :is(a,button):focus-visible{
@@ -1452,12 +1449,12 @@ html[data-tone="indigo"]{
 }
 @media screen and (max-width:760px){
  html[data-style="reference"][data-tone="indigo"]{
-  --bar:44px;--indigo-direction:155deg;
+  --bar:44px;
   --indigo-ivory:radial-gradient(ellipse 102% 405px at -14% 90px,#fbf0e2 0%,#eee4d6f0 39%,#c9c7c388 70%,transparent 100%);
   --indigo-shadow:radial-gradient(ellipse 139% 720px at 114% -46px,#142432 19%,#233647ef 54%,#33485586 80%,transparent 100%);
   --indigo-aqua:radial-gradient(ellipse 91% 275px at 116% 368px,#297e86 0%,#25687676 49%,transparent 88%);
  }
- html[data-style="reference"][data-tone="indigo"] #bar :is(#lang,#hamburger){color:#fbf9f4}
+ html[data-style="reference"][data-tone="indigo"] #bar :is(#lang,#hamburger){color:#182d39}
  /* Keep the notch and control row painted. Below them, the menu itself is the only glass layer. */
  html[data-style="reference"][data-tone="indigo"] #bar.open::before{
   --glass-edge:calc(var(--status-area) + var(--bar));
@@ -2060,105 +2057,25 @@ html[data-tone="indigo"]{
 }
 @media print{.pilot-entry{display:none}}
 
-/* Keep the warm logo pocket; cool only the opening canvas, not the case palettes. */
-@media screen and (forced-colors:none){
- html[data-style="reference"][data-tone="indigo"] #profil::before{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  --dr-cream-arc:ellipse clamp(300px,38vw,580px) 114% at 1% 5%;
-  background:radial-gradient(var(--dr-cream-arc),#fff8e9f5 0%,#fff2dcf0 46%,#f7e8d2da 60%,
-    #fff4e1ae 69%,#e0dbd391 74%,#b9c5cb52 83%,#8ca1ab24 93%,transparent 100%),
-   linear-gradient(151deg,transparent 0 21%,#b0b9c15c 34%,#73818c9c 48%,
-    #4f626f8c 63%,#35545b6e 78%,#2b68705c 91%,#22515b29 100%);
-  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 70%,transparent);
-  mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 70%,transparent);
- }
-}
-@media screen and (max-width:760px) and (forced-colors:none){
- html[data-style="reference"][data-tone="indigo"] #profil::before{
-  --dr-cream-arc:ellipse clamp(220px,70vw,450px) 79% at -4% 2%;
- }
-}
-
-/* Reference finish: ivory serif caption and a floating copper word, separate from the D | R mark. */
+/* Brand, offer and promise share one horizontal axis, on the single DR canvas. */
 #profil .composition.hero-composition{
- display:grid;grid-template-columns:minmax(0,1fr);
- align-items:center;justify-items:center;row-gap:clamp(14px,3vw,28px);
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);
+ align-items:center;justify-items:center;column-gap:clamp(12px,3vw,48px);
 }
-#profil .intro.hero-brand{
- grid-area:1 / 1;justify-self:center;max-inline-size:100%;
-}
-#profil .hero-brand #name{margin-bottom:0}
-#profil .dr-statement{
- display:grid;justify-items:center;align-content:center;row-gap:clamp(6px,.78vw,11px);
- grid-area:3 / 1;justify-self:center;min-inline-size:0;max-inline-size:100%;
- margin:0;
- perspective:820px;perspective-origin:50% 42%;
- --dr-caption-size:clamp(1.17rem,2.24vw,2rem);
-}
-.dr-statement__intro{
- position:relative;
- font:italic 650 var(--dr-caption-size)/1.18 Georgia,'Times New Roman',serif;
- letter-spacing:-.025em;text-align:center;
-}
-.dr-statement__front{
- display:grid;justify-items:center;row-gap:inherit;min-inline-size:0;max-inline-size:100%;
-}
-.dr-statement__underline{
- display:block;font-size:var(--dr-caption-size);inline-size:8.1em;max-inline-size:100%;
- block-size:clamp(13px,1.4vw,20px);pointer-events:none;opacity:.95;
-}
-@media (forced-colors:active){.dr-statement__underline{display:none}}
-.dr-statement__you{
- display:inline-block;max-inline-size:100%;padding:.02em .21em .15em;
- font:italic 700 clamp(3.2rem,7.6vw,7.8rem)/.97 Georgia,'Times New Roman',serif;
- letter-spacing:-.043em;color:#b27652;
-}
-html[data-style="reference"]:not([data-tone="indigo"]):not([data-tone="night"]) .dr-statement__you{color:#8e422d}
+#profil .intro.hero-brand{grid-area:1 / 1;justify-self:start;min-inline-size:0;max-inline-size:100%}
+html #profil .intro.hero-brand #name{margin:0;font-size:clamp(2.15rem,8vw,8.5rem);line-height:1;text-wrap:nowrap}
+#profil .dr-statement{grid-area:1 / 3;justify-self:end;min-inline-size:0;max-inline-size:100%;margin:0;color:#1e3441;font:italic 400 clamp(.95rem,2.1vw,1.85rem)/1.22 Georgia,'Times New Roman',serif;letter-spacing:-.025em;text-align:right;text-wrap:balance;text-shadow:none}
 @media screen and (forced-colors:none){
- @supports ((background-clip:text) or (-webkit-background-clip:text)){
-  html[data-style="reference"]:is([data-tone="indigo"],[data-tone="night"]) .dr-statement__you{
-   background:linear-gradient(150deg,#b3694c 6%,#cb8961 23%,#edb68f 31%,#ca885d 43%,#aa6044 68%,#974b37 100%);
-   -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
- }
-}
-@media screen{
- html[data-style="reference"][data-tone="indigo"] #profil .dr-statement__intro{
-  color:#eee5df;
-  text-shadow:0 1px 1px #fff5e63d,1px 3px 4px #0f202df0,0 5px 9px #0f202d80;
- }
+ html[data-style="reference"][data-tone="indigo"] #profil .composition.hero-composition{padding-block:calc(var(--bar) + clamp(32px,5vw,76px) + env(safe-area-inset-top,0px)) clamp(45px,6vw,88px)}
 }
 @media screen and (max-width:760px){
- #profil .composition.hero-composition{column-gap:clamp(14px,5vw,42px)}
- #profil .intro.hero-brand #name{font-size:clamp(3.55rem,15.2vw,7.25rem)}
- .dr-statement__you{font-size:clamp(2.6rem,10vw,4.75rem)}
+ html[data-style="reference"][data-tone="indigo"] #profil .composition.hero-composition{padding-block:calc(var(--bar) + env(safe-area-inset-top,0px) + 22px) 28px}
+ #profil .composition.hero-composition{grid-template-columns:minmax(0,.92fr) minmax(0,1.15fr) minmax(0,.92fr);column-gap:clamp(7px,2.8vw,16px)}
+ html #profil .intro.hero-brand #name{font-size:clamp(1.95rem,8.7vw,3.8rem)}
+ #profil .dr-statement{font-size:clamp(.84rem,3.45vw,1.3rem)}
 }
-@media screen and (max-width:560px){
- #profil .composition.hero-composition{grid-template-columns:minmax(0,1fr);row-gap:clamp(17px,5vw,28px)}
- #profil .dr-statement{grid-area:3 / 1;margin:0}
-}
-@media screen and (forced-colors:none){
- .dr-statement__intro{transform:translateZ(12px)}
- .dr-statement__front{
-  transform-origin:55% 62%;
-  transform:translateZ(202px) rotateY(-9deg) rotateZ(-6deg);
- }
- .dr-statement__underline{transform:translateX(.42em) rotate(5.5deg);filter:drop-shadow(2px 5px 5px #0a121db0)}
- .dr-statement__you{
-  transform:translateY(var(--dr-you-offset,-.12em)) rotate(-4.5deg);
-  filter:drop-shadow(1px 2px 0 #572d2494) drop-shadow(5px 22px 17px #080f1acd);
- }
-}
-@media screen and (max-width:760px) and (forced-colors:none){
- .dr-statement__intro{transform:translateZ(6px)}
- .dr-statement__front{transform:translateZ(100px) rotateY(-5deg) rotateZ(-4deg)}
- .dr-statement__underline{transform:translateX(.42em) rotate(4deg)}
-}
-@media print{
- #profil .composition.hero-composition{column-gap:25pt}
- .dr-statement__intro{font-size:11pt}
- .dr-statement__you{font-size:20pt;color:#8e422d!important}
-}
+@media(forced-colors:active){#profil .dr-statement{color:CanvasText;text-shadow:none}}
+@media print{#profil .composition.hero-composition{column-gap:15pt}#profil .dr-statement{color:#263747;text-shadow:none;font-size:12pt}html #profil .intro.hero-brand #name{font-size:30pt}}
 
 /* Only the portfolio cards borrow color from the canvas; demo screens are untouched. */
 @media screen and (forced-colors:none){
@@ -2512,10 +2429,10 @@ html.returning{scroll-behavior:auto}
 }
 
 
-/* A quiet three-level lockup: brand, offer, original caption. */
-#profil .hero-purpose{display:block;grid-area:2 / 1;position:relative;inline-size:fit-content;max-inline-size:100%;margin:0;padding:.36em .8em;color:#20394b;background:linear-gradient(130deg,#f8eedee8,#e0eceee3);border-radius:10px;font:580 clamp(1.08rem,4.2vw,1.8rem)/1.3 M,system-ui,sans-serif;letter-spacing:-.045em;text-align:center;overflow-wrap:anywhere;box-shadow:inset 0 1px 0 #fff9,0 4px 15px #1c344b1a}
-#profil .hero-purpose::before{content:"";position:absolute;inset:5px auto 5px 0;width:3px;border-radius:4px;background:linear-gradient(170deg,#d9a06a,#9b7da5 39%,#4e738f 68%,#197f83)}
-@media (forced-colors:active){#profil .hero-purpose{color:CanvasText;background:Canvas;border:1px solid CanvasText;box-shadow:none}#profil .hero-purpose::before{background:CanvasText}#prozess .dr-tech,#prozess .dr-services .v187-services article{border:1px solid CanvasText;box-shadow:none}}
+/* The offer belongs to the centre of the quiet three-part lockup, not a call-to-action. */
+#profil .hero-purpose{display:block;grid-area:1 / 2;inline-size:100%;max-inline-size:100%;min-inline-size:0;margin:0;padding:0;color:#273d48;background:none;border:0;border-radius:0;font:500 clamp(.95rem,1.65vw,1.45rem)/1.3 M,system-ui,sans-serif;letter-spacing:-.02em;text-align:center;text-wrap:balance;overflow-wrap:normal;box-shadow:none}
+@media(max-width:760px){#profil .hero-purpose{font-size:clamp(.76rem,3.1vw,1.05rem);line-height:1.28}}
+@media (forced-colors:active){#profil .hero-purpose{color:CanvasText}#prozess .dr-tech,#prozess .dr-services .v187-services article{border:1px solid CanvasText;box-shadow:none}}
 
 .native-sample-note{grid-column:1/-1;min-width:0;margin:0;padding:.3rem .6rem;border-radius:8px;font-size:.78rem;color:#253b56;background:#fff5e3de}
 
