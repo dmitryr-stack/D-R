@@ -297,8 +297,10 @@ test('Flowdesk overview is read-only, Orders is the unique mutation/export scree
  await post(env,{...valid,title:'Third private order',client:'Nord',status:'new'},{cookie});
  const get=async(path)=>(await send(env,crm+path,{cookie})).text();
  const overview=await get('');
- assert.match(overview,/<small>Offen<\/small><strong>2<\/strong>/);
- assert.match(overview,/<small>Erledigt<\/small><strong>1<\/strong>/);
+ assert.doesNotMatch(overview,/<small>(Offen|Erledigt)<\/small>/);
+ assert.match(overview,/<small>Auftragswert gesamt<\/small>/);
+ assert.match(overview,/data-status="new"><span>Neu<\/span>[\s\S]*?<progress[^>]*value="2"/);
+ assert.match(overview,/data-status="done"><span>Erledigt<\/span>[\s\S]*?<progress[^>]*value="1"/);
  assert.match(overview,/id="workflowTitle"/);
  assert.doesNotMatch(overview,/One private order|Neuer Auftrag|id="rows"|id="contextActions"|data-quick-status|id="exportFilters"|data-client><strong/);
  assert.match(overview,/href="\/admin\/flowdesk" aria-current="page"/);
@@ -323,23 +325,23 @@ test('Flowdesk overview is read-only, Orders is the unique mutation/export scree
 });
 test('Owner CRM returns and signs out through retained administrator route after legacy case retirement',()=>{const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../admin-worker/flowdesk.mjs'),'utf8');assert.match(source,/href="\/admin\/plan"/);assert.match(source,/action="\/admin\/plan"/);assert.doesNotMatch(source,/\/admin\/guide/);});
 
-test('Four status stages and explicit filters preserve query scope and export all historical rows when filters clear',async()=>{
+test('Three current status stages and explicit filters preserve query scope and export all historical rows when filters clear',async()=>{
  const {env,db}=setup(),cookie=await getCookie(env);
- for(const [title,client,status] of [['First','Meyer','new'],['Second','Meyer','waiting'],['Other','Meyer AA','done'],['Historic','Nord','new']]){
+ for(const [title,client,status] of [['First','Meyer','new'],['Second','Meyer','active'],['Other','Meyer AA','done'],['Historic','Nord','new']]){
   assert.equal((await post(env,{...valid,title,client,status},{cookie})).status,303);
  }
- db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='Historic'").run();
+ db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='Historic'").run();db.prepare("UPDATE flowdesk_order SET status='waiting' WHERE title='Second'").run();
  const first=db.prepare("SELECT * FROM flowdesk_order WHERE title='First'").get();
  const all=await (await send(env,crm+'?view=orders',{cookie})).text();
- assert.match(all,/4 von 4 Aufträgen/);assert.match(all,/Alle Status/);assert.match(all,/In Bearbeitung/);assert.match(all,/Wartet auf Rückmeldung/);
- const active=await (await send(env,crm,{cookie})).text();assert.match(active,/<small>Offen<\/small><strong>2<\/strong>/);
+ assert.match(all,/4 von 4 Aufträgen/);assert.match(all,/Alle Status/);assert.match(all,/In Bearbeitung/);assert.doesNotMatch(all,/Wartet auf Rückmeldung|value="waiting"|data-status="waiting"/);
+ const active=await (await send(env,crm,{cookie})).text();assert.doesNotMatch(active,/<small>(Offen|Erledigt)<\/small>/);assert.match(active,/<small>Auftragswert gesamt<\/small>/);assert.match(active,/data-status="active"><span>In Bearbeitung<\/span>[\s\S]*?<progress[^>]*value="1"/);assert.doesNotMatch(active,/Wartet auf Rückmeldung/);
  const clients=await (await send(env,crm+'?view=clients',{cookie})).text();assert.match(clients,/data-client-name>Meyer<\/strong>/);assert.doesNotMatch(clients,/view=orders&amp;client=/);
  const scoped=await (await send(env,crm+'?view=orders&client=Meyer&status=new&q=First',{cookie})).text();
  assert.match(scoped,/1 von 4 Aufträgen/);assert.match(scoped,/id="clientChip"[^>]*><span>Kunde: <b>Meyer/);assert.match(scoped,/id="searchChip"[^>]*><span>Suche: <b id="searchLabel">First/);
  assert.match(scoped,/id="clearClient" href="[^"]*view=orders&amp;q=First&amp;status=new"/);
- const changed=await send(env,crm+'?view=orders&client=Meyer&status=new&q=First',{method:'POST',cookie,body:{mode:'status',id:first.id,revision:'1',status:'waiting'}});
+ const changed=await send(env,crm+'?view=orders&client=Meyer&status=new&q=First',{method:'POST',cookie,body:{mode:'status',id:first.id,revision:'1',status:'active'}});
  assert.equal(changed.status,303);const location=new URL(changed.headers.get('location'),origin);assert.equal(location.searchParams.get('client'),'Meyer');assert.equal(location.searchParams.get('status'),'new');assert.equal(location.searchParams.get('q'),'First');
- assert.equal(db.prepare('SELECT status FROM flowdesk_order WHERE id=?').get(first.id).status,'waiting');
+ assert.equal(db.prepare('SELECT status FROM flowdesk_order WHERE id=?').get(first.id).status,'active');
  const after=await (await send(env,location.pathname+location.search,{cookie})).text();assert.match(after,/0 von 4 Aufträgen/);
  const clearStatus=await (await send(env,crm+'?view=orders&client=Meyer',{cookie})).text();assert.match(clearStatus,/2 von 4 Aufträgen/);
  const csv=async body=>(await (await send(env,crm+'/export',{cookie,method:'POST',body})).text());
@@ -353,14 +355,14 @@ test('Workflow brand is visible only to the owner, internal compatibility route 
 // The directory summarizes exact mixed orders without recreating the Orders screen.
 test('Workflow Kunden groups mixed statuses and refreshes after owner status change without order controls',async()=>{
  const {env,db}=setup(),cookie=await getCookie(env);
- for(const [title,client,status] of [['Neu A','Meyer','new'],['Aktiv A','Meyer','active'],['Wartet A','Meyer','waiting'],['Fertig A','Meyer','done'],['Alt A','Meyer','new'],['Neu B','Nord','new']]){assert.equal((await post(env,{...valid,title,client,status},{cookie})).status,303)}
- db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='Alt A'").run();
+ for(const [title,client,status] of [['Neu A','Meyer','new'],['Aktiv A','Meyer','active'],['Wartet A','Meyer','active'],['Fertig A','Meyer','done'],['Alt A','Meyer','new'],['Neu B','Nord','new']]){assert.equal((await post(env,{...valid,title,client,status},{cookie})).status,303)}
+ db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='Alt A'").run();db.prepare("UPDATE flowdesk_order SET status='waiting' WHERE title='Wartet A'").run();
  const get=async()=>(await send(env,crm+'?view=clients',{cookie})).text();
  const cards=page=>Array.from(page.matchAll(/<article class="client-card" data-client>[\s\S]*?<\/article>/g)).map(x=>x[0]);
  const card=(page,name)=>cards(page).find(x=>x.includes('data-client-name>'+name+'<'));
  const count=(c,key)=>Number(c.match(new RegExp('data-client-status="'+key+'"[^>]*>[\\s\\S]*?<strong>(\\d+)<\\/strong>'))?.[1]||0);
  const first=await get(),a=card(first,'Meyer'),b=card(first,'Nord');
- assert.match(a,/5 Aufträge/);assert.match(b,/1 Auftrag/);for(const key of ['new','active','waiting','done','cancelled'])assert.equal(count(a,key),1);assert.equal(count(b,'new'),1);assert.equal(count(b,'done'),0);
+ assert.match(a,/5 Aufträge/);assert.match(b,/1 Auftrag/);for(const key of ['new','done','cancelled'])assert.equal(count(a,key),1);assert.equal(count(a,'active'),2);assert.equal(count(a,'waiting'),0);assert.equal(count(b,'new'),1);assert.equal(count(b,'done'),0);
  assert.match(a,/aria-hidden="true">N<\/span><span>Neu/);assert.match(a,/aria-hidden="true">✓<\/span><span>Erledigt/);assert.doesNotMatch(a,/<a |<button |<form |<select |Neu A|Aktiv A|Wartet A|Fertig A|Alt A/);
  const update=db.prepare("SELECT id,revision FROM flowdesk_order WHERE title='Neu A'").get();
  assert.equal((await post(env,{mode:'status',id:update.id,revision:String(update.revision),status:'done'},{cookie})).status,303);
@@ -381,4 +383,30 @@ test('Workflow Kunden displays exact EUR order value per client, excludes histor
  const changed=await post(env,{mode:'update',id:o.id,revision:String(o.revision),title:o.title,client:o.client,amount:'12.35',status:o.status},{cookie});assert.equal(changed.status,303);
  assert.match(card(await get(),'Meyer'),/class="client-value"[^>]*>1\.012,36\s*€/);
  assert.equal((await send(env,crm+'?view=clients')).status,404);db.close();
+});
+
+test('Workflow has a single top value and exclusive customer status values that move with status',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ for(const [title,status,amount] of [['N','new','10.01'],['I','active','20.02'],['W','active','30.03'],['D','done','40.04'],['C','new','999.99']])assert.equal((await post(env,{...valid,title,client:'Meyer',status,amount},{cookie})).status,303);
+ db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='C'").run();db.prepare("UPDATE flowdesk_order SET status='waiting' WHERE title='W'").run();
+ const get=async(path)=>(await send(env,crm+path,{cookie})).text();
+ const value=(html,status)=>html.match(new RegExp('data-client-status="'+status+'"[^>]*>[\\s\\S]*?<\\/li>'))?.[0]||'';
+ const overview=await get(''),metric=overview.match(/<section class="metrics"[^>]*>[\s\S]*?<\/section>/)[0];assert.equal((metric.match(/class="metric"/g)||[]).length,1);assert.match(metric,/Auftragswert gesamt<\/small><strong>100,10\s*€/);assert.doesNotMatch(metric,/Offen|Erledigt|Wartet/);
+ const page=await get('?view=clients');for(const [status,total] of [['new','10,01'],['active','50,05'],['done','40,04']])assert.match(value(page,status),new RegExp('class="status-value"[^>]*>'+total+'\\s*€'));assert.doesNotMatch(value(page,'cancelled'),/status-value|999,99/);assert.equal(value(page,'waiting'),'');
+ const o=db.prepare("SELECT id,revision FROM flowdesk_order WHERE title='N'").get();assert.equal((await post(env,{mode:'status',id:o.id,revision:String(o.revision),status:'done'},{cookie})).status,303);
+ const next=await get('?view=clients');assert.equal(value(next,'new'),'');assert.match(value(next,'done'),/class="status-value"[^>]*>50,05\s*€/);assert.match(await get(''),/Auftragswert gesamt<\/small><strong>100,10\s*€/);db.close();
+});
+
+test('Legacy waiting is read only as active everywhere, writes cannot create it and old filters remain safe',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ assert.equal((await post(env,{...valid,title:'Legacy status',status:'active',amount:'42.17'},{cookie})).status,303);
+ const prior=db.prepare("SELECT id,revision FROM flowdesk_order WHERE title='Legacy status'").get();db.prepare("UPDATE flowdesk_order SET status='waiting' WHERE id=?").run(prior.id);
+ const get=async(path)=>(await send(env,crm+path,{cookie})).text();
+ for(const path of ['', '?view=orders','?view=clients','?new=1','?edit='+prior.id,'?view=orders&status=waiting','?view=orders&status=active']){const page=await get(path);assert.doesNotMatch(page,/Wartet auf Rückmeldung|value="waiting"|data-status="waiting"/);assert.match(page,/In Bearbeitung/);}
+ const active=await get('?view=orders&status=active');assert.match(active,/1 von 1 Aufträgen/);assert.match(active,/value="active" selected/);
+ const exportOld=await (await send(env,crm+'/export',{cookie,method:'POST',body:{status:'waiting',q:'',client:''}})).text();assert.match(exportOld,/"Legacy status"/);assert.match(exportOld,/"In Bearbeitung"/);assert.doesNotMatch(exportOld,/Wartet/);
+ assert.equal((await post(env,{...valid,title:'Rejected waiting',status:'waiting'},{cookie})).status,422);
+ assert.equal((await post(env,{mode:'status',id:prior.id,revision:String(prior.revision),status:'waiting'},{cookie})).status,422);
+ const original=db.prepare('SELECT status,revision,amount_cents FROM flowdesk_order WHERE id=?').get(prior.id);assert.equal(original.status,'waiting');assert.equal(original.revision,prior.revision);assert.equal(original.amount_cents,4217);
+ assert.equal((await post(env,{mode:'status',id:prior.id,revision:String(prior.revision),status:'done'},{cookie})).status,303);assert.equal(db.prepare('SELECT status FROM flowdesk_order WHERE id=?').get(prior.id).status,'done');db.close();
 });
