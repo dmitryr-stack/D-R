@@ -2514,3 +2514,10 @@ html.returning{scroll-behavior:auto}
 #profil #name .dr-letters .hero-letter:first-child{justify-self:end}
 #profil #name .dr-letters .hero-letter:last-child{justify-self:start}
 @media(min-width:761px){#profil #name .dr-letters{column-gap:.18em}}
+
+/* Card QR handoff: fixed quiet-zone dimensions, lazy-loaded and no separate action. */
+.case-qr{display:flex;align-items:center;gap:12px;min-width:0;margin:10px 0 0;padding:0}
+.case-qr img{display:block;width:98px;height:98px;flex:0 0 98px;max-width:none;image-rendering:pixelated;background:#fff}
+.case-qr figcaption{font-size:.77rem;line-height:1.3;color:#243b4b;overflow-wrap:anywhere;max-width:16ch}
+@media (min-width:761px){.case-qr img{width:147px;height:147px;flex-basis:147px}.case-qr{gap:14px}}
+@media print{.case-qr{break-inside:avoid}}
