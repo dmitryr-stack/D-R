@@ -5,10 +5,10 @@ const path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8');
 const cases=[
  ['baederguide/bgk-mobile-guide.css','aria-current','56','baederguide/index.html','bgk-mobile-guide.css?v=10','baederguide/sw.js'],
- ['belegungsplan/style.css','aria-pressed=true','56','belegungsplan/index.html','style.css?v=waterlight-9','sw.js'],
+ ['belegungsplan/style.css','aria-pressed=true','56','belegungsplan/index.html','style.css?v=waterlight-10','sw.js'],
  ['the-salon/app/app.css','aria-current=location','52','the-salon/app/index.html','app.css?v=menu-5','the-salon/sw.js'],
  ['freshbites/fresh.css','aria-current=location','52','freshbites/app/index.html','fresh.css?v=17','freshbites/app/sw.js'],
- ['dance4you/dance.css','aria-current=location','52','dance4you/app/index.html','dance.css?v=10','dance4you/sw.js']
+ ['dance4you/dance.css','aria-current=location','52','dance4you/app/index.html','dance.css?v=11','dance4you/sw.js']
 ];
 for(const [file,aria,size,html,asset,sw] of cases)test('Signature dock retains a semantic, reduced-motion-aware crest: '+file,()=>{
  const raw=read(file),css=raw.slice(raw.indexOf('/* DR signature:'));

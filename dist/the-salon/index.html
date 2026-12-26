@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head>
+<html lang="de" class="salon-task"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="/assets/app-scale.css?v=3"><script defer src="/assets/app-scale.js?v=3"></script>
 <title>THE SALON Konstanz | Friseur, Balayage & Barber</title>
 <meta name="description" content="Schnitt, Farbe, Balayage & Barber in Konstanz-Petershausen. Leistungen entdecken und einen Termin anfragen.">
@@ -7,8 +7,8 @@
 <link rel="icon" href="/the-salon/media/mark.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="/the-salon/salon.css?v=single-nav-2"><link rel="stylesheet" href="/the-salon/media/monochrome.css?v=5"><script defer src="/the-salon/locale.js?v=2"></script><script defer src="/the-salon/salon.js?v=pilot-4"></script>
-<link rel="stylesheet" href="/the-salon/dr-return.css?v=6"><link rel="stylesheet" href="/the-salon/media/editorial.css?v=10"><link rel="stylesheet" href="/assets/project-admin.css?v=13"><script defer src="/assets/project-admin.js?v=22" data-project="salon"></script><script defer src="/assets/return-swipe.js?v=3"></script></head>
+<link rel="stylesheet" href="/the-salon/salon.css?v=single-nav-2"><link rel="stylesheet" href="/the-salon/media/monochrome.css?v=5"><script defer src="/the-salon/locale.js?v=3"></script><script defer src="/the-salon/salon.js?v=pilot-4"></script>
+<link rel="stylesheet" href="/the-salon/dr-return.css?v=6"><link rel="stylesheet" href="/the-salon/media/editorial.css?v=10"><link rel="stylesheet" href="/assets/project-admin.css?v=13"><script defer src="/assets/project-admin.js?v=22" data-project="salon"></script><script defer src="/assets/return-swipe.js?v=3"></script><link rel="stylesheet" href="/assets/task-ui.css?v=2"></head>
 <body>
 <a class="skip" href="#start">Zum Inhalt</a>
 <header class="mast" data-case-mast="salon">
@@ -54,8 +54,8 @@
    <div class="section-heading"><p class="eyebrow">Dein Besuch</p><h2 id="book-title">Termin anfragen</h2><p>D | R · Unabhängige Demo. Bitte nur Beispieldaten verwenden. Es wird kein Termin gebucht und nichts versendet.</p></div>
    <form id="request" method="post" autocomplete="off">
     <div class="field-pair"><label>Name<input name="name" autocomplete="off" required maxlength="90"></label><label>Telefon<input name="phone" type="tel" inputmode="tel" autocomplete="off" required maxlength="34"></label></div>
-    <div class="field-pair"><div class="service-field"><label>Leistung<select name="service" required><option value="" selected disabled>Leistung auswählen</option><option value="Schnitt &amp; Styling">Schnitt &amp; Styling</option><option value="Farbe &amp; Balayage">Farbe &amp; Balayage</option><option value="Barber &amp; Bart">Barber &amp; Bart</option><option value="Beratung">Beratung</option></select></label><p id="price-hint" class="form-note" hidden>Die Anfrage enthält auch eine Frage zum Preis.</p></div><label>Wunschzeit <span class="optional">(optional)</span><input name="when" autocomplete="off" placeholder="z. B. Fr. ab 15 Uhr" maxlength="100"></label></div>
-    <label>Nachricht <span class="optional">(optional)</span><textarea name="note" rows="3" maxlength="600"></textarea></label>
+    <div class="field-pair"><div class="service-field"><label>Leistung<select name="service" required><option value="" selected disabled>Leistung auswählen</option><option value="Schnitt &amp; Styling">Schnitt &amp; Styling</option><option value="Farbe &amp; Balayage">Farbe &amp; Balayage</option><option value="Barber &amp; Bart">Barber &amp; Bart</option><option value="Beratung">Beratung</option></select></label><p id="price-hint" class="form-note" hidden>Die Anfrage enthält auch eine Frage zum Preis.</p></div></div>
+    <details class="task-optional"><summary>Weitere Angaben (optional)</summary><label>Wunschzeit <span class="optional">(optional)</span><input name="when" autocomplete="off" placeholder="z. B. Fr. ab 15 Uhr" maxlength="100"></label><label>Nachricht <span class="optional">(optional)</span><textarea name="note" rows="3" maxlength="600"></textarea></label></details>
 <div class="actions"><button type="button" class="pill light" data-example>Beispieldaten einsetzen</button><button type="reset" class="pill light">Neu beginnen</button></div>
     <button class="pill dark" type="submit" id="prepare" disabled>Entwurf anzeigen</button>
     <p class="form-note" id="status" role="status">Ein Entwurf wird nur hier im Browser angezeigt.</p>

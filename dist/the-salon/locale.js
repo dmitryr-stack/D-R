@@ -7,6 +7,8 @@
  ["Leistungen, Kontakt und lokaler Termin-Entwurf für THE SALON Konstanz.","Services, contact and a local appointment draft for THE SALON Konstanz.","Услуги, контакты и локальный черновик записи в THE SALON Konstanz."],
  ["Zum Inhalt","Skip to content","К содержанию"],
  ["Hauptnavigation","Main navigation","Главная навигация"],
+ ["Start","Home","Главная"],
+ ["Weitere Angaben (optional)","More details (optional)","Дополнительно (необязательно)"],
  ["Leistungen","Services","Услуги"],
  ["LEISTUNGEN","SERVICES","УСЛУГИ"],
  ["Team","Team","Команда"],

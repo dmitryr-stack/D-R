@@ -342,3 +342,13 @@ header::before{background:linear-gradient(118deg,#113a59,#125b79)}
 
 /* Short viewports: the complete week picker remains scrollable, including the final action. */
 #weekDialog{max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+
+@media(max-width:650px) and (orientation:portrait){
+ .plan-screen .calendar-views button{min-height:58px;background:transparent;color:#275662;padding:3px 1px;border-radius:10px;transition:none}
+ .plan-screen .calendar-views button>span{display:grid;grid-template-rows:33px auto;gap:0;justify-items:center;align-content:center;line-height:1.1}
+ .plan-screen .calendar-views button>span>span{display:block;font-size:clamp(.65rem,2.75vw,.8rem);white-space:nowrap;line-height:1.1}
+ .plan-screen .calendar-views button svg{display:block!important;width:24px;height:24px;position:relative;z-index:1}
+ .plan-screen .calendar-views button::before{display:none}
+ .plan-screen .calendar-views button[aria-pressed=true]{background:none;color:#145565}
+ .plan-screen .calendar-views button[aria-pressed=true]::after{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#c9e8e4;pointer-events:none}
+}

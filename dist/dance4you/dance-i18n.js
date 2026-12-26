@@ -9,6 +9,7 @@ const DanceI18n=(()=>{
  ['Wochentag filtern','Filter by weekday','Фильтр по дням недели'],
  ['Zur D | R Startseite','Back to D | R','На главную D | R'],
  ['Sprache','Language','Язык'],
+ ['Start','Home','Главная'],
  ['Kurse','Classes','Занятия'],
  ['Preise','Prices','Цены'],
  ['Besuch','Visit','Контакты'],

@@ -5,6 +5,7 @@ const freshMessages={
  "appNav":["App-Navigation","App navigation","Навигация приложения"],
  "homeLabel":["Freshbites & Coffee — Start","Freshbites & Coffee — Home","Freshbites & Coffee — Главная"],
  "returnLabel":["Zur D | R Startseite","Back to D | R","На главную D | R"],
+ "home":["Start","Home","Главная"],
  "menu":["Karte","Menu","Меню"],
  "bowl":["Bowl","Bowl","Боул"],
  "visit":["Besuch","Visit","Как найти"],

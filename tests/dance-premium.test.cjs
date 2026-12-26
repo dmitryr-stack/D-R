@@ -25,10 +25,10 @@ test('Both entry points load the locale before the app and support offline asset
  for(const page of ['index.html','app/index.html']){
   const html=read(page);
   assert.match(html,/id="dance-language"[^>]*>\s*<option value="de">DE<\/option><option value="en">EN<\/option><option value="ru">RU<\/option>/);
-  assert.ok(html.indexOf('dance-i18n.js?v=3')<html.indexOf('dance.js?v=10'));
+  assert.ok(html.indexOf('dance-i18n.js?v=4')<html.indexOf('dance.js?v=10'));
   assert.match(html,/id="trial-next"[^>]*aria-live="polite"/);
  }
- assert.match(read('sw.js'),/dance-i18n\.js\?v=3/);
+ assert.match(read('sw.js'),/dance-i18n\.js\?v=4/);
  assert.equal(I.tr('en','Probetraining'),'Trial class');
  assert.equal(I.tr('ru','Probetraining'),'Пробное занятие');
  assert.equal(I.count('ru',1),'1 занятие');
@@ -108,12 +108,12 @@ test('Dance language gives explicit query precedence and restores gallery or per
 
 test('Mobile bottom navigation includes direct prices, in document order and all languages',()=>{
  const html=read('app/index.html'),nav=html.match(/<nav class="app-tabs"[^>]*>(.*?)<\/nav>/s)[1];
- assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(x=>x[1]),['kurse','probe','preise','besuch']);
+ assert.deepEqual([...nav.matchAll(/href="#([^"]+)"/g)].map(x=>x[1]),['start','kurse','probe','preise','besuch']);
  assert.equal(I.tr('en','Preise'),'Prices');assert.equal(I.tr('ru','Preise'),'Цены');
 });
 
 test('Compact mobile trial destination keeps original accessible description in all three languages',()=>{
- for(const page of ['index.html','app/index.html'])assert.match(read(page),/<a href="#probe" aria-label="Probetraining">Probe<\/a>/);
+ assert.match(read('index.html'),/<a href="#probe" aria-label="Probetraining">Probe<\/a>/);assert.match(read('app/index.html'),/<a href="#probe" aria-label="Probetraining">[\s\S]*?<span>Probe<\/span><\/a>/);
  assert.equal(I.tr('de','Probe'),'Probe');assert.equal(I.tr('en','Probe'),'Trial');assert.equal(I.tr('ru','Probe'),'Пробное');
  assert.equal(I.tr('ru','Probetraining'),'Пробное занятие');
 });

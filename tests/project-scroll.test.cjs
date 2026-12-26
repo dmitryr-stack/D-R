@@ -9,7 +9,7 @@ test('Desktop/no-JS sections stay visible, and desktop navigation reflects verti
  for(const page of ['the-salon/app/index.html','freshbites/app/index.html']){
   const html=read(page);
   assert.match(html,/data-project-tabs/);
-  assert.match(html,/\/project-scroll\.js\?v=7/);
+  assert.match(html,/\/project-scroll\.js\?v=9/);
   assert.equal((html.match(/<section[^>]*data-screen/g)||[]).length,4);
   assert.doesNotMatch(html,/<section[^>]*data-screen[^>]*\bhidden\b/);
  }
@@ -49,7 +49,8 @@ test('Plain section shortcuts are not repeated inside mobile screens',()=>{
  assert.equal((salon.match(/google\.com\/maps\/dir\//g)||[]).length,1);
  assert.match(salon,/id="kontakt"/);
  const fresh=read('freshbites/app/index.html');
- for(const id of ['karte','mix','besuch'])assert.equal((fresh.match(new RegExp('href="#'+id+'"','g'))||[]).length,1);
+ for(const id of ['karte','besuch'])assert.equal((fresh.match(new RegExp('href="#'+id+'"','g'))||[]).length,1);
+ assert.equal((fresh.match(/href="#mix"/g)||[]).length,2);assert.match(fresh,/task-home-action[^>]*><a[^>]*href="#mix"/);
  assert.equal((fresh.match(/href="https:\/\/mylightspeed\.app\//g)||[]).length,1);
 });
 
@@ -118,4 +119,16 @@ test('Shared mobile screen lifecycle does not reset BFCache or active reselect, 
  const evt={detail:{hash:'#preise',focus:false},preventDefault(){this.defaultPrevented=true}};
  docEvents['dr:navigate'](evt);assert.equal(evt.defaultPrevented,true);assert.deepEqual(visible(),['preise']);assert.equal(root.scrollTop,0);
  const count=entries.length;docEvents['dr:navigate'](evt);assert.equal(entries.length,count);
+});
+
+test('Native Home is an explicit current destination, active reselect keeps the initial URL',()=>{
+ const events={},docEvents={},scrolls=[];const home={hidden:false};const root={scrollHeight:2400,clientHeight:600,scrollTop:0};
+ const link=hash=>({hash,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}});const homeLink=link('#start'),task=link('#booking');const links=[homeLink,task],panel={hidden:false,contains(){return false},querySelector(){return null}};
+ const nav={querySelectorAll:()=>links,querySelector:()=>homeLink,contains:l=>links.includes(l),offsetHeight:64};const location={hash:''};let pushes=0,state=null;const history={get state(){return state},replaceState(s){state=s},pushState(s,_title,hash){state=s;location.hash=hash;pushes++}};
+ const document={querySelector:()=>nav,querySelectorAll:()=>[home],getElementById:id=>id==='booking'?panel:home,scrollingElement:root,documentElement:{},addEventListener:(k,cb)=>docEvents[k]=cb};
+ vm.runInNewContext(read('project-scroll.js'),{document,window:{scrollTo:o=>{scrolls.push(o.top);root.scrollTop=o.top}},history,location,matchMedia:()=>({matches:true,addEventListener(){}}),getComputedStyle:()=>({scrollPaddingTop:'70px'}),innerHeight:600,addEventListener:(k,cb)=>(events[k]??=[]).push(cb),requestAnimationFrame:()=>{}});
+ const click=link=>docEvents.click({button:0,target:{closest:()=>link},preventDefault(){this.defaultPrevented=true}});
+ assert.equal(home.hidden,false);assert.equal(panel.hidden,true);assert.equal(homeLink['aria-current'],'location');root.scrollTop=122;click(homeLink);assert.equal(pushes,0);assert.equal(root.scrollTop,122);
+ click(task);assert.equal(pushes,1);assert.equal(task['aria-current'],'location');assert.equal(home.hidden,true);assert.equal(panel.hidden,false);assert.equal(homeLink['aria-current'],undefined);
+ click(homeLink);assert.equal(pushes,2);assert.equal(home.hidden,false);assert.equal(panel.hidden,true);assert.equal(homeLink['aria-current'],'location');
 });

@@ -92,3 +92,27 @@ html[data-layout=app]{scroll-padding-bottom:calc(68px + env(safe-area-inset-bott
 [data-mobile-home][hidden], [data-screen][hidden], main>section[hidden]{display:none!important}
 
 @media (max-width:860px) and (orientation:portrait){html[data-layout=app]{scroll-behavior:auto}}
+
+/* Task navigation: visible current destination, same action across screen sizes. */
+@media (max-width:860px) and (orientation:portrait){
+ html[data-layout=app] .app-tabs{grid-template-columns:repeat(5,minmax(0,1fr));min-height:64px;gap:2px;background:#282127;border-top:1px solid #6a4e47;box-shadow:none;padding:5px 5px max(5px,env(safe-area-inset-bottom))}
+ html[data-layout=app] .app-tabs a{position:relative;display:grid;grid-template-rows:33px auto;align-content:center;justify-items:center;gap:0;min-height:54px;padding:2px 0;font-size:clamp(.65rem,2.7vw,.75rem);border-radius:8px;line-height:1.15;background:none;color:#f5ddcc;transition:none}
+ html[data-layout=app] .app-tabs a svg{position:relative;z-index:1;width:24px;height:24px;align-self:center;fill:none}
+ html[data-layout=app] .app-tabs a::before{display:none}
+ html[data-layout=app] .app-tabs a[aria-current=location]{background:none;color:#ffddbe}
+ html[data-layout=app] .app-tabs a[aria-current=location]::after{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#784d42;pointer-events:none}
+ html[data-layout=app] .task-notice:has(aside[hidden]){display:none}
+ html[data-layout=app] .hero{padding-block:12px 15px;gap:12px}
+ html[data-layout=app] .hero h1{font-size:clamp(2rem,10vw,3rem)}
+ html[data-layout=app] .poster{max-height:140px;border-radius:15px;aspect-ratio:auto}
+ html[data-layout=app] .poster img{height:140px;object-fit:cover}
+ html[data-layout=app] main{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ html[data-layout=app]{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+
+@media (max-width:860px) and (orientation:portrait){
+ html[data-layout=app] .hero .actions{display:flex;margin-top:8px}
+ html[data-layout=app] .hero .actions .outline{display:none}
+ html[data-layout=app] .hero .actions .primary{min-height:44px;width:100%;border-radius:11px;justify-content:center}
+ html[data-layout=app] body .hero .poster img{height:140px;aspect-ratio:auto;max-height:140px}
+}

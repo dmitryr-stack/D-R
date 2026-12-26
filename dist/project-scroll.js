@@ -3,7 +3,8 @@
 (()=>{
  const nav=document.querySelector('[data-project-tabs]');
  if(!nav)return;
- const entries=[...nav.querySelectorAll('a[href^="#"]')].map(link=>({link,panel:document.getElementById(link.hash.slice(1))})).filter(x=>x.panel);
+ const homeLink=nav.querySelector?.('[data-home-tab]')||null;
+ const entries=[...nav.querySelectorAll('a[href^="#"]')].filter(link=>link!==homeLink).map(link=>({link,panel:document.getElementById(link.hash.slice(1))})).filter(x=>x.panel);
  if(!entries.length)return;
  let active,frame=0;
  const homeNodes=typeof document.querySelectorAll==='function'?[...document.querySelectorAll('[data-mobile-home]')]:[];
@@ -11,6 +12,7 @@
  const mobile=()=>!!phone?.matches;
  function paint(next){
   active=next;
+  if(homeLink){if(!next)homeLink.setAttribute('aria-current','location');else homeLink.removeAttribute('aria-current');}
   for(const {link} of entries)if(link===active?.link)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
  }
  function mobileEntry(){
@@ -76,7 +78,7 @@
  function validHash(hash){return hash==='#start'||entries.some(x=>x.link.hash===hash)}
  function navigateMobile(hash,focusContent=false){
   if(!mobile()||!validHash(hash))return false;
-  if(location.hash===hash)return true; // Active tab remains idempotent.
+  if(location.hash===hash||(hash==='#start'&&!location.hash))return true; // Active home also remains idempotent.
   remember();
   try{history.pushState({[entryField]:freshKey()},'',hash)}
   catch{location.hash=hash}
