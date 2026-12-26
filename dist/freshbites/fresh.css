@@ -188,3 +188,12 @@ html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price){display:grid;
 html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price):last-child{border-bottom:0}
 html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price)>h3{grid-column:1!important;grid-row:1;min-width:0;margin:0;font:700 1rem/1.25 system-ui;letter-spacing:-.01em;overflow-wrap:anywhere;color:#29422d}
 html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price)>.menu-price{grid-column:2;grid-row:1;margin:0;white-space:nowrap;justify-self:end;font:730 1rem/1.25 system-ui;font-variant-numeric:tabular-nums;color:#29422d}
+
+/* A visibly active accordion header in the Bowl builder; no change to the
+   bottom navigation or native details expansion/selection semantics. */
+html .builder .build-group>summary,html .builder #menu-addons details>summary{min-height:44px;padding:8px 10px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;line-height:1.2}
+html .builder #menu-addons details>summary::-webkit-details-marker{display:none}html .builder #menu-addons details>summary::after{content:"⌄";flex:none}html .builder #menu-addons details[open]>summary::after{content:"⌃"}
+html .builder .build-group[open]>summary,html .builder #menu-addons details[open]>summary{background:#245438;color:#fff;box-shadow:inset 4px 0 #9ed0a4;font-weight:780}
+html .builder .build-group[open]>summary>small{color:#fff;background:#ffffff20;border-radius:6px;padding:3px 5px}
+html .builder .build-group>summary:focus-visible,html .builder #menu-addons details>summary:focus-visible{outline:2px solid #285838;outline-offset:2px}
+@media(forced-colors:active){html .builder .build-group[open]>summary,html .builder #menu-addons details[open]>summary{background:Highlight;color:HighlightText;outline:1px solid Highlight;box-shadow:none}}

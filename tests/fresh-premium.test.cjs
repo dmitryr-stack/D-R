@@ -104,7 +104,7 @@ test('Special extra does not duplicate a generic extra; a live rename requires a
 test('Web and app consistently disclose demo-only pricing and pin assets to the cache revision',()=>{
  for(const page of ['index.html','app/index.html']){
   const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
-  for(const a of ['fresh.css?v=20','fresh.js?v=21']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
+  for(const a of ['fresh.css?v=21','fresh.js?v=21']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
   assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
   assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/26\.12\.2026/);assert.match(html,/mylightspeed\.app\/IGHWGYIR\/C-ordering\/menu/);
  }
@@ -163,3 +163,6 @@ test('all four upper bowl sections use single compact native rows, preserve chec
 
 
 test('all 34 official Karte entries are read-only name/price rows, and changing Bowl has no menu selection state',()=>{const app=run(null);assert.equal(app.cards.length,34);for(const card of app.cards){assert.deepEqual(card.children.map(n=>n.tag),['h3','strong']);assert.equal(Object.keys(card.events).length,0);assert.equal(card.children[1].dataset.menuCents>0,true);}assert.equal(app.form.elements.protein.value,'Veggy');app.choose('protein','Chicken');assert.equal(app.form.elements.protein.value,'Chicken');for(const card of app.cards)assert.deepEqual(card.children.map(n=>n.tag),['h3','strong']);app.update(live);assert.equal(app.cards.find(c=>c.dataset.drPilotBowl!==undefined).children.some(n=>n.tag==='button'),false);const css=fs.readFileSync(path.join(root,'fresh.css'),'utf8');assert.match(css,/#karte \.menu-grid \.menu-card:has\(\.menu-price\)\{display:grid;grid-template-columns:minmax\(0,1fr\) max-content;grid-template-rows:auto/);});
+
+
+test('expanded Bowl and optional menu details have a strong distinct header while native summary semantics and choices remain',()=>{const css=fs.readFileSync(path.join(root,'fresh.css'),'utf8');assert.match(css,/build-group\[open\]>summary,html \.builder #menu-addons details\[open\]>summary\{background:#245438;color:#fff/);assert.match(css,/build-group>summary,html \.builder #menu-addons details>summary\{min-height:44px/);assert.match(css,/details\[open\]>summary::after/);assert.match(css,/summary:focus-visible/);assert.match(css,/forced-colors:active.*color:HighlightText/);for(const entry of ['index.html','app/index.html']){const html=fs.readFileSync(path.join(root,entry),'utf8');assert.equal((html.match(/<details class="build-group"/g)||[]).length,4);assert.match(html,/<details class="build-group" open><summary id="fresh-group-bowlStyle"/);assert.doesNotMatch(html,/aria-expanded="(?:true|false)"[^>]*id="fresh-group-/)}});
