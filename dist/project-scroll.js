@@ -16,18 +16,29 @@
  function mobileEntry(){
   const hash=location.hash;
   if(!hash||hash==='#start')return null;
-  if(hash==='#screen'||hash==='#main')return active||null;
+  // Legacy skip fragments stay meaningful on reload without using mutable state.
+  if(hash==='#screen'||hash==='#main')return null;
   const exact=entries.find(x=>x.link.hash===hash);if(exact)return exact;
   const destination=document.getElementById(hash.slice(1));
   if(destination)return entries.find(x=>x.panel.contains(destination))||null;
   return null;
  }
- function showMobile(reset=true){
+ function focusPanel(entry,scroll=false){
+  const panel=entry?.panel||homeNodes.find(node=>node.querySelector?.('h1,h2'));
+  const heading=panel?.querySelector?.('h1,h2')||panel;
+  if(!heading)return;
+  heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});
+  if(scroll)heading.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ function showMobile(reset=true,focusContent=false){
   if(!mobile())return false;
-  const next=mobileEntry();
+  const next=mobileEntry(),previousFocus=document.activeElement;
+  if(next===active&&!reset)return true;
   for(const node of homeNodes)node.hidden=!!next;
   for(const entry of entries)entry.panel.hidden=entry!==next;
-  if(next!==active||reset){paint(next);if(reset)window.scrollTo({top:0,behavior:'instant'})}
+  paint(next);
+  if(reset)window.scrollTo({top:0,behavior:'instant'});
+  if(focusContent||previousFocus?.closest?.('[hidden]'))focusPanel(next);
   return true;
  }
  if(phone){
@@ -45,10 +56,16 @@
   document.addEventListener('click',event=>{
    if(!mobile()||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
    const link=event.target.closest('a[href^="#"]');
-   if(!link||(!entries.some(x=>x.link.hash===link.hash)&&link.hash!=='#start'))return;
+   if(!link)return;
+   // Skip is a focus affordance, not a destination in the browser's history.
+   if(link.matches?.('.skip,.dr-skip-link')&&['#screen','#main'].includes(link.hash)){
+    event.preventDefault();focusPanel(active,true);return;
+   }
+   if(!entries.some(x=>x.link.hash===link.hash)&&link.hash!=='#start')return;
    event.preventDefault();
-   if(location.hash!==link.hash)history.pushState(null,'',link.hash);
-   showMobile();
+   if(location.hash===link.hash)return; // Re-tapping the active task preserves scroll/work.
+   try{history.pushState(null,'',link.hash)}catch{location.hash=link.hash}
+   showMobile(true,!nav.contains?.(link)&&link.hash!=='#start');
   });
  }
 
@@ -63,7 +80,7 @@
   if(next===active)return;
   paint(next);
  }
- function queue(){if(!frame)frame=requestAnimationFrame(sync);}
+ function queue(){if(!mobile()&&!frame)frame=requestAnimationFrame(sync);}
  addEventListener('scroll',queue,{passive:true});
  addEventListener('resize',queue,{passive:true});
  addEventListener('hashchange',queue);

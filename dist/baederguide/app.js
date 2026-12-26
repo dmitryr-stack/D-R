@@ -349,6 +349,7 @@ const programs=()=>[
 const favs=read('wishes')||{}
 for(const p of programs())if(!p.slots.includes(favs[p.id]))delete favs[p.id]
 let selected=0,slot=''
+const courseChoices=new Map();
 const sheet=$('#registration')
 const fullDate=s=>'2027-'+s.slice(0,2)+'-'+s.slice(2,4)
 const timeOf=s=>s.slice(5,7)+':'+s.slice(7)
@@ -369,14 +370,21 @@ function classes(){
  const tabs='<div class="seg course-seg">'+filters.map(([id,label])=>'<button type="button" data-group="'+id+'" class="'+(id===group?'chosen':'')+'" aria-pressed="'+(id===group)+'">'+label+'</button>').join('')+'</div>'
  const rows=list.map(p=>{
   const reg=favs[p.id]&&!spring(favs[p.id])?t('Archiv · Termin prüfen','Архив · уточни дату','Archive · check date'):courseRegistration(p,now)
-  return '<button type="button" aria-haspopup="dialog" class="course" data-course="'+p.id+'"><img srcset="course-photos/thumb-'+p.img+'.webp 160w, course-photos/'+p.img+'.webp 800w" sizes="(max-width:640px) 95px, 200px" src="course-photos/'+p.img+'.webp" width="800" height="394" loading="lazy" decoding="async" alt=""><span class="course-text"><b>'+p.name+'</b><small>'+(favs[p.id]?slotText(favs[p.id]):p.about)+'</small>'+(reg?'<small class="course-register">'+reg+'</small>':'')+'</span><strong class="course-book">'+t('Buchen','Записаться','Book')+'</strong></button>'
+  return '<button type="button" aria-haspopup="dialog" class="course" data-course="'+p.id+'"><img srcset="course-photos/thumb-'+p.img+'.webp 160w, course-photos/'+p.img+'.webp 800w" sizes="(max-width:640px) 95px, 200px" src="course-photos/'+p.img+'.webp" width="800" height="394" loading="lazy" decoding="async" alt=""><span class="course-text"><b>'+p.name+'</b><small>'+(favs[p.id]?slotText(favs[p.id]):p.about)+'</small>'+(reg?'<small class="course-register">'+reg+'</small>':'')+'</span><strong class="course-book">'+t('Details','Подробнее','Details')+' · '+p.fee+' €</strong></button>'
  }).join('')
- return '<div class="line intro"><span>'+t('Kurse 2027','Курсы 2027',"Courses 2027")+'</span><button type="button" data-group="'+(group===4?lastCourseGroup:4)+'" class="link">'+(group===4?t('Zurück zu den Kursen','К списку курсов','Back to courses'):t('Gemerkt','Мои курсы',"Saved")+' ('+mine.length+')')+'</button></div>'+tabs+(rows?'<div class="programs">'+rows+'</div>':'<p class="notice">'+t('Wähle einen Kurs und merke dir deinen Starttermin.','Выбери курс и сохрани подходящую дату.',"Choose a course and save a start date.")+'</p>')+'<p class="hint">'+link(official+'kurse',t('Termine beim Betreiber','Расписание бассейна',"Official schedule"))+' · '+link(courses,t('Kurs-Shop','Магазин курсов',"Course shop"))+'</p>'
+ return '<div class="line intro"><span>'+t('Kurse 2027','Курсы 2027',"Courses 2027")+'</span><button type="button" data-group="'+(group===4?lastCourseGroup:4)+'" class="link">'+(group===4?t('Zurück zu den Kursen','К списку курсов','Back to courses'):t('Gemerkt','Мои курсы',"Saved")+' ('+mine.length+')')+'</button></div>'+tabs+(rows?'<div class="programs">'+rows+'</div>':'<p class="notice">'+t('Wähle einen Kurs und merke dir deinen Starttermin.','Выбери курс и сохрани подходящую дату.',"Choose a course and save a start date.")+'</p>')+'<p class="hint">'+t('Preise und Termine beim Betreiber prüfen.','Цены и даты уточняйте у бассейна.','Confirm prices and dates with the operator.')+' '+link(official+'kurse',t('Termine beim Betreiber','Расписание бассейна',"Official schedule"))+' · '+link(courses,t('Kurs-Shop','Магазин курсов',"Course shop"))+'</p>'
+}
+function refreshCourses(focusGroup=null){
+ const panel=app.querySelector('.page.classes');
+ if(!panel){render();return;}
+ panel.innerHTML=classes();
+ if(focusGroup!==null)panel.querySelector('[data-group="'+focusGroup+'"]')?.focus({preventScroll:true});
 }
 function showCourse(id){
  const p=programs()[id];selected=id
  const options=p.slots.filter(s=>spring(s)||s===favs[id])
- slot=favs[id]||options.find(s=>!unknown(s)&&fullDate(s)>=berlin().day)||options.at(-1)
+ const remembered=courseChoices.get(id);
+ slot=options.includes(remembered)?remembered:favs[id]||options.find(s=>!unknown(s)&&fullDate(s)>=berlin().day)||options.at(-1)
  sheet.innerHTML='<div class="banner"><img src="course-photos/'+p.img+'.webp" alt=""><button id="close" aria-label="'+t('Schließen','Закрыть',"Close")+'">×</button></div><div class="inside"><div class="line"><h2 id="courseName">'+p.name+'</h2><b>'+p.fee+' €</b></div><p>'+p.about+'</p><p class="muted">10 × 45 '+t('Min.','мин.',"min")+' · '+(p.cat===1?t('90 Min. Eintritt inkl.','90 мин. входа включены',"90 min admission included"):t('Eintritt extra','Вход отдельно',"Admission extra"))+'</p><label class="picker">'+t('Starttermin 2027','Начало курса в 2027',"Start date in 2027")+'<select id="slot">'+[true,false].filter(flag=>options.some(s=>spring(s)===flag)).map(flag=>'<optgroup label="'+(flag?t('Frühjahr & Sommer','Весна и лето',"Spring & summer"):t('Winter','Зима',"Winter"))+'">'+options.filter(s=>spring(s)===flag).map(s=>'<option value="'+s+'" '+(slot===s?'selected':'')+'>'+slotText(s)+'</option>').join('')+'</optgroup>').join('')+'</select></label><div id="state" aria-live="polite"></div></div>'
  updateBooking()
  if(!sheet.open)sheet.showModal()
@@ -416,11 +424,12 @@ sheet.addEventListener('click',ev=>{
  const removed=favs[selected]===slot
  if(removed)delete favs[selected];else favs[selected]=slot
  const written=save('wishes',favs)
- render();updateBooking()
+ refreshCourses();updateBooking();$('#wish')?.focus({preventScroll:true});
  $('#feedback').textContent=!written?t('Nur für diese Sitzung.','Только для текущего сеанса.',"For this session only."):removed?t('Termin entfernt.','Дата удалена.',"Date removed."):t('Unter „Gemerkt“ gespeichert.','Сохранено в «Мои курсы».',"Added to Saved.")
  }
 })
-sheet.addEventListener('change',ev=>{if(ev.target.id==='slot'){slot=ev.target.value;updateBooking();ev.stopPropagation()}})
+sheet.addEventListener('change',ev=>{if(ev.target.id==='slot'){slot=ev.target.value;courseChoices.set(selected,slot);updateBooking();ev.stopPropagation()}})
+sheet.addEventListener('close',()=>{if(page()!=='classes')return;const target=app.querySelector('[data-course="'+selected+'"]')||app.querySelector('[data-group="'+(group===4?lastCourseGroup:group)+'"]');target?.focus({preventScroll:true});});
 window.addEventListener('hashchange',()=>sheet.close())
 function pool(){
  const list=[
@@ -682,7 +691,7 @@ function updateFlowSelection(){
  selectFlowTab(visible)
 }
 function queueFlowSelection(){
- if(flow&&!flowFrame)flowFrame=requestAnimationFrame(()=>{flowFrame=0;updateFlowSelection()})
+ if(flow&&!phoneSections.matches&&!flowFrame)flowFrame=requestAnimationFrame(()=>{flowFrame=0;updateFlowSelection()})
 }
 let glideFrame=0
 function stopGlide(){
@@ -709,12 +718,16 @@ function scrollToFlow(id,smooth){
  const section=getFlowSection(id)
  if(!section)return
  if(section.dataset.flowKind==='contact')section.querySelector('.facility-secondary')?.setAttribute('open','');
+ const previous=flow.active;
+ if(phoneSections.matches&&previous&&navTarget(previous)!==navTarget(id)&&getFlowSection(navTarget(previous))?.querySelector('.travel'))directions.cancelPending(app.querySelector('.travel'));
  // Keep the DOM and state, but remove other tasks from visual/accessibility layout.
  for(const [key,node] of flow.sections)node.hidden=phoneSections.matches&&!flowPageVisible(key,id);
  if(phoneSections.matches){
   stopGlide();app.scrollTop=0;
   if(section.dataset.flowKind==='contact')app.scrollTop=section.getBoundingClientRect().top-app.getBoundingClientRect().top;
-  selectFlowTab(id);return;
+  selectFlowTab(id);
+  if(previous&&navTarget(previous)!==navTarget(id))getFlowSection(navTarget(id))?.querySelector('.travel')?.dispatchEvent(new Event('bgk:location'));
+  return;
  }
  const top=app.scrollTop+section.getBoundingClientRect().top-app.getBoundingClientRect().top
  glideTo(top,smooth)
@@ -854,7 +867,7 @@ document.addEventListener('click',ev=>{
  else if(o.date){date=o.date;arrival=null;if(!flow)resetScreenScroll()}
  else if(o.key){if(o.key==='adult')adults+=+o.step;else discount+=+o.step;if(!discount||adults>2||!adults)family=false}
  else if(o.duration!==undefined)duration=+o.duration
- else if(o.group!==undefined){group=+o.group;if(group!==4)lastCourseGroup=group}
+ else if(o.group!==undefined){const next=+o.group;if(group===next)return;group=next;if(group!==4)lastCourseGroup=group;if(page()==='classes'){refreshCourses(group===4?lastCourseGroup:group);return;}}
  else if(b.id==='fam'){adults=2;discount=1;family=true;duration=1;location.hash='price';return}
  else if(b.id==='kids'){group=1;location.hash='classes';return}
  else if(b.id==='ics'){exportPlan();return}
@@ -899,7 +912,8 @@ document.addEventListener('click',e=>{
  const id=a?.hash.slice(1)
  if(!getFlowSection(id))return
  e.preventDefault()
- if(a.hash!==location.hash)history.pushState(null,'',a.hash)
+ if(a.hash===location.hash)return;
+ try{history.pushState(null,'',a.hash)}catch{location.hash=a.hash;return;}
  scrollToFlow(id,true)
 })
 window.addEventListener('hashchange',()=>{
@@ -917,7 +931,8 @@ function refresh(){
  if(document.hidden)return
  const now=new Date(),local=berlin(now),today=local.day
  if(today!==shownDay){shownDay=today;if(date<today){date=today;arrival=null}if(spaDate<today)spaDate=today;if(riverDate<today)riverDate=today;refreshVenueSections()}
- if($('#travel-bus:not([hidden])')){
+ const visibleBus=$('#travel-bus:not([hidden])');
+ if(visibleBus&&!visibleBus.closest('[hidden]')){
   if((flow?.key==='schwak')||page()==='route')transit.tick()
   if((flow&&flow.key!=='schwak')||['therme-route','rhein-route'].includes(page()))cityBus.tick()
  }

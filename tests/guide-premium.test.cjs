@@ -163,3 +163,29 @@ test('BGK portrait shows one task, groups contact with route, and changes immedi
  const css=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/bgk-mobile-guide.css'),'utf8');
  assert.match(css,/\.flow-section\[hidden\]\{display:none!important\}/);assert.match(css,/height:100vh;height:100dvh;min-height:0;padding-bottom:0!important/);assert.match(css,/position:relative;inset:auto;flex:0 0 auto/);assert.match(css,/min-height:48px/);
 });
+
+test('Hidden route does not refresh bus data; route return resumes the mounted state',()=>{
+ let hidden=true,ticks=0;const day='2026-12-22',bus={closest:()=>hidden?{}:null};
+ const box=ctx(between('let ticker,shownDay','document.addEventListener(\'visibilitychange\',refresh)'),{
+  berlin:()=>({day,m:600}),document:{hidden:false},date:day,spaDate:day,riverDate:day,arrival:null,page:()=> 'price',
+  flow:{key:'schwak'},sheet:{open:false},hours:()=>({last:1200,end:1260}),$:(s)=>s==='#travel-bus:not([hidden])'?bus:null,
+  transit:{tick(){ticks++}},cityBus:{tick(){throw Error('wrong bus')}},render(){},refreshVenueSections(){},paintClock(){},clearTimeout(){},setTimeout(){}
+ });
+ box.refresh();assert.equal(ticks,0);hidden=false;box.refresh();assert.equal(ticks,1);
+ assert.ok(source.includes("directions.cancelPending(app.querySelector('.travel'))"));
+ assert.ok(source.includes("getFlowSection(navTarget(id))?.querySelector('.travel')?.dispatchEvent(new Event('bgk:location'))"));
+});
+
+test('Course cards advertise details rather than booking and use the existing price and operator link',()=>{
+ const p={id:0,cat:1,name:'Sample course',about:'Sample details',img:'baby',fee:100,slots:['0423-1600','0424-1000']};
+ const box=ctx(between('function classes()','function refreshCourses'),{programs:()=>[p],favs:{},berlin:()=>({day:'2026-12-26'}),t:de=>de,group:1,lastCourseGroup:1,courseRegistration:()=> 'Anmeldung ab März',slotText:s=>s,link:(url,label)=>'<a href="'+url+'">'+label+'</a>',official:'https://example.test/',courses:'https://example.test/shop'});
+ const html=box.classes();assert.ok(html.includes('Details · 100 €'));assert.ok(html.includes('aria-haspopup="dialog"'));assert.ok(html.includes('Preise und Termine beim Betreiber prüfen.'));assert.ok(html.includes('https://example.test/shop'));assert.ok(!html.includes('>Buchen<'));
+});
+test('Course opening restores the selected valid date and category update keeps navigation mounted',()=>{
+ const p={id:0,cat:1,name:'Sample course',about:'Sample',img:'baby',fee:100,slots:['0423-1600','0424-1000']};
+ const choice=new Map([[0,'0424-1000']]);const sheet={open:false,showModal(){this.open=true},scrollTop:99};
+ const box=ctx(between('function showCourse','function updateBooking'),{programs:()=>[p],selected:null,slot:'',favs:{},courseChoices:choice,spring:()=>true,unknown:()=>false,fullDate:()=> '2027-04-23',berlin:()=>({day:'2026-12-26'}),sheet,t:de=>de,slotText:s=>s,updateBooking(){}});
+ box.showCourse(0);assert.equal(box.slot,'0424-1000');assert.ok(sheet.innerHTML.includes('value="0424-1000" selected'));assert.equal(sheet.scrollTop,0);
+ const focus=[];const panel={querySelector:s=>({focus:()=>focus.push(s)})};let fallback=0;const b=ctx(between('function refreshCourses','function showCourse'),{app:{querySelector:()=>panel},classes:()=>'<button>Updated</button>',render:()=>fallback++});b.refreshCourses(2);assert.equal(panel.innerHTML,'<button>Updated</button>');assert.deepEqual(focus,['[data-group="2"]']);assert.equal(fallback,0);
+ assert.ok(source.includes("courseChoices.set(selected,slot)"));assert.ok(source.includes("sheet.addEventListener('close'"));
+});

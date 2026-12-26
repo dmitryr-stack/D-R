@@ -9,7 +9,7 @@ test('Desktop/no-JS sections stay visible, and desktop navigation reflects verti
  for(const page of ['the-salon/app/index.html','freshbites/app/index.html']){
   const html=read(page);
   assert.match(html,/data-project-tabs/);
-  assert.match(html,/\/project-scroll\.js\?v=4/);
+  assert.match(html,/\/project-scroll\.js\?v=5/);
   assert.equal((html.match(/<section[^>]*data-screen/g)||[]).length,4);
   assert.doesNotMatch(html,/<section[^>]*data-screen[^>]*\bhidden\b/);
  }
@@ -68,10 +68,11 @@ test('Initial deep links repair top-of-page restoration without overriding manua
 test('Phone task panels switch synchronously with a single history entry and native desktop fallback',()=>{
  const events={},docEvents={},frames=[],scrolls=[],historyCalls=[];const ids=['menu','edit','visit'];
  const links=ids.map(id=>({hash:'#'+id,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}}));
- const panels=Object.fromEntries(ids.map(id=>[id,{id,hidden:false,contains:x=>x?.parent===id,scrollIntoView:o=>scrolls.push(o),getBoundingClientRect:()=>({top:500})}]));
+ const heads=Object.fromEntries(ids.map(id=>[id,{id:id+'-heading',setAttribute(k,v){this[k]=v},focus(){document.activeElement=this},scrollIntoView:o=>scrolls.push(o)}]));
+ const panels=Object.fromEntries(ids.map(id=>[id,{id,hidden:false,contains:x=>x?.parent===id,querySelector:()=>heads[id],scrollIntoView:o=>scrolls.push(o),getBoundingClientRect:()=>({top:500})}]));
  const homes=[{hidden:false},{hidden:false}];const location={hash:'#edit'};
  const phone={matches:true,addEventListener:(k,cb)=>phone.change=cb};
- const nav={querySelectorAll:()=>links,offsetHeight:64};
+ const nav={querySelectorAll:()=>links,contains:link=>links.includes(link),offsetHeight:64};
  const window={scrollTo:o=>scrolls.push(o)};
  const document={querySelector:()=>nav,querySelectorAll:()=>homes,getElementById:id=>panels[id],documentElement:{},scrollingElement:{scrollHeight:2400,clientHeight:600,scrollTop:0},addEventListener:(k,cb)=>docEvents[k]=cb};
  const history={pushState:(state,title,hash)=>{historyCalls.push(hash);location.hash=hash}};
@@ -81,7 +82,10 @@ test('Phone task panels switch synchronously with a single history entry and nat
  assert.deepEqual(visible(),['edit']);assert.deepEqual(selected(),['#edit']);assert.ok(homes.every(x=>x.hidden));
  const click=link=>docEvents.click({button:0,target:{closest:()=>link},preventDefault(){this.defaultPrevented=true}});
  click(links[2]);assert.deepEqual(visible(),['visit']);assert.deepEqual(selected(),['#visit']);assert.deepEqual(historyCalls,['#visit']);assert.equal(scrolls.at(-1).behavior,'instant');
- click(links[2]);assert.deepEqual(historyCalls,['#visit']);
+ const scrollCount=scrolls.length;click(links[2]);assert.deepEqual(historyCalls,['#visit']);assert.equal(scrolls.length,scrollCount);
+ const skip={hash:'#main',matches:()=>true};click(skip);assert.equal(location.hash,'#visit');assert.deepEqual(historyCalls,['#visit']);assert.equal(document.activeElement.id,'visit-heading');
+ const internal={hash:'#edit'};click(internal);assert.equal(document.activeElement.id,'edit-heading');assert.deepEqual(visible(),['edit']);assert.deepEqual(historyCalls,['#visit','#edit']);
+ location.hash='#visit';events.hashchange.forEach(fn=>fn());assert.deepEqual(visible(),['visit']);
  location.hash='#start';events.hashchange.forEach(fn=>fn());assert.deepEqual(visible(),[]);assert.ok(homes.every(x=>!x.hidden));assert.deepEqual(selected(),[]);
  location.hash='#menu';docEvents['dr:section']();assert.deepEqual(visible(),['menu']);assert.deepEqual(selected(),['#menu']);
  phone.matches=false;phone.change();assert.deepEqual(visible(),ids);assert.ok(homes.every(x=>!x.hidden));assert.equal(scrolls.at(-1).behavior,'instant');

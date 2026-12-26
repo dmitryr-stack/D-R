@@ -26,6 +26,8 @@ const directions=(()=>{
  }
  let selected='',from='',status='idle',serial=0;
  function reset(){selected='';from='';status='idle';serial++;}
+ // Leaving a task must never launch Maps from a late geolocation callback.
+ function cancelPending(root){if(status!=='pending')return false;reset();root?.dispatchEvent(new Event('bgk:location'));return true;}
  function render(t,icon,v,bus,parking=''){
   const option=(mode,i,label,caption)=>'<button type="button" class="travel-choice" data-travel="'+mode+'" aria-controls="travel-'+mode+'" aria-expanded="false">'+icon(i)+'<span><b>'+label+'</b><small>'+caption+'</small></span></button>';
   return '<section class="travel" aria-label="'+t('Verkehrsmittel','Транспорт','Travel mode')+'"><div class="travel-destination panel"><strong>'+v.address+'</strong>'+(v.phone?'<a class="travel-phone" href="tel:'+v.phone+'">'+t('Telefon','Телефон','Phone')+' · '+v.phone+'</a>':'')+(parking?'<small>'+parking+'</small>':'')+'<div class="travel-direct"><a class="btn" href="'+mapURL('google',v.address,'',false).replace(/&/g,'&amp;')+'">Google Maps</a><a class="btn light" href="'+mapURL('apple',v.address,'',false).replace(/&/g,'&amp;')+'">Apple Maps</a></div></div><div class="travel-options">'+
@@ -76,6 +78,7 @@ const directions=(()=>{
     if(root.isConnected){
      paint();
      if(next==='ready'){
+      if(root.closest?.('[hidden]')){status='handoff';paint();return;}
       try{navigate(mapURL(providerFor(device),v.address,value));}
       catch{status='handoff';paint();}
      }
@@ -97,6 +100,6 @@ const directions=(()=>{
   });
   paint();
  }
- return {mapURL,providerFor,locate,render,mount,reset};
+ return {mapURL,providerFor,locate,render,mount,reset,cancelPending};
 })();
 if(typeof module==='object'&&module.exports)module.exports=directions;
