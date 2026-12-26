@@ -26,7 +26,7 @@
 <link rel="preload" href="assets/space-latin.0640890476.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(/^#(guide|plan|salon|fresh|dance)Project$/.test(location.hash))document.documentElement.classList.add('returning');
 const palette=new URLSearchParams(location.search).get("style");if(["graphite","silver","navy","original","reference"].includes(palette)){document.documentElement.dataset.style=palette;delete document.documentElement.dataset.tone;}else if(["reference-graphite","reference-steel","reference-night","reference-tricolor","reference-indigo","reference-aqua"].includes(palette)){document.documentElement.dataset.style="reference";document.documentElement.dataset.tone=palette.slice("reference-".length);}</script>
-<link rel="stylesheet" href="assets/studio.css?v=188-case-qr-64">
+<link rel="stylesheet" href="assets/studio.css?v=189-project-index">
 <link rel="manifest" href="manifest.webmanifest?v=dr-icon5">
 <meta name="apple-mobile-web-app-title" content="D | R">
 <meta name="mobile-web-app-capable" content="yes">
@@ -112,9 +112,17 @@ SOFTWARE.
  </div>
 </section>
 <section id="projekt" class="section" data-label="project">
+ <nav class="project-index" data-label="project" aria-label="Projekte">
+  <a href="#schwakProject">Schwaketenbad</a>
+  <a href="#thermeProject">Bodensee-Therme</a>
+  <a href="#planProject" data-t="bpWeek">Wochenplan</a>
+  <a href="#salonProject">THE SALON</a>
+  <a href="#freshProject">Freshbites</a>
+  <a href="#danceProject">DANCE4YOU</a>
+ </nav>
 
 
- <article id="schwakProject" data-project="schwak" aria-labelledby="title-schwak">
+ <article id="schwakProject" tabindex="-1" data-project="schwak" aria-labelledby="title-schwak">
   <div class="wrap show">
    <h2 id="title-schwak">Schwaketenbad Konstanz</h2>
    <div class="product project-media pool-project-media">
@@ -133,7 +141,7 @@ SOFTWARE.
    <details class="case-proof"><summary><span data-t="caseTitle">Was umgesetzt wurde</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg></summary><div class="case-proof-copy"><ul><li data-t="schwakProofOne">Öffnungszeiten, Richtpreise und Kurse an einem Ort.</li><li data-t="schwakProofTwo">Merkliste lokal, keine Kursbuchung.</li></ul></div></details>
   </div>
  </article>
- <article id="thermeProject" data-project="therme" aria-labelledby="title-therme">
+ <article id="thermeProject" tabindex="-1" data-project="therme" aria-labelledby="title-therme">
   <div class="wrap show">
    <h2 id="title-therme">Bodensee-Therme Konstanz</h2>
    <div class="product project-media pool-project-media">
@@ -152,7 +160,7 @@ SOFTWARE.
    <details class="case-proof"><summary><span data-t="caseTitle">Was umgesetzt wurde</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg></summary><div class="case-proof-copy"><ul><li data-t="thermeProofOne">Thermen- und Saunatarife sowie Wellness-Angebote.</li><li data-t="thermeProofTwo">Richtpreise, offizielle Hinweise und Anfahrt; keine Reservierung.</li></ul></div></details>
   </div>
  </article>
- <article id="planProject" data-project="plan" aria-labelledby="titlePlan">
+ <article id="planProject" tabindex="-1" data-project="plan" aria-labelledby="titlePlan">
   <div class="wrap show">
  <span id="belegungsplan" aria-hidden="true"></span><h2 id="titlePlan">Belegungsplan</h2>
    <div class="product project-media device-pair">
@@ -186,7 +194,7 @@ SOFTWARE.
    </details>
   </div>
    </article>
- <article id="salonProject" data-project="salon" aria-labelledby="titleSalon">
+ <article id="salonProject" tabindex="-1" data-project="salon" aria-labelledby="titleSalon">
   <div class="wrap show">
    <h2 id="titleSalon">THE SALON Konstanz</h2>
    <div class="product project-media salon-devices">
@@ -220,7 +228,7 @@ SOFTWARE.
    </details>
   </div>
  </article>
- <article id="freshProject" data-project="fresh" aria-labelledby="titleFresh">
+ <article id="freshProject" tabindex="-1" data-project="fresh" aria-labelledby="titleFresh">
   <div class="wrap show">
    <h2 id="titleFresh">Freshbites &amp; Coffee</h2>
    <div class="product project-media fresh-devices">
@@ -253,7 +261,7 @@ SOFTWARE.
    </details>
   </div>
  </article>
- <article id="danceProject" data-project="dance" aria-labelledby="titleDance">
+ <article id="danceProject" tabindex="-1" data-project="dance" aria-labelledby="titleDance">
   <div class="wrap show">
    <h2 id="titleDance">DANCE4YOU Konstanz</h2>
    <div class="product project-media fresh-devices dance-devices">

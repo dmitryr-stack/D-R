@@ -415,3 +415,14 @@ html[data-compact-case=plan][data-plan-app=true] body #dayDialog{max-width:100%;
  html[data-plan-app=true] .plan-screen .calendar-views button{min-height:44px;padding:1px 3px}
  html[data-plan-app=true] .plan-screen .calendar-views button>span{grid-template-rows:27px auto}
 }
+
+/* Narrow portrait header: preserve the centered language control and the complete case name.
+   Avoid clipping or hiding overflow; allow the label to wrap if localization needs more space. */
+@media(max-width:650px) and (orientation:portrait){
+ html[data-compact-case="plan"] body .plan-screen>header.dr-case-header.dr-case-header-plan>.brand strong{
+  font-size:clamp(.65rem,3.2vw,.9rem);line-height:1.04;white-space:normal;overflow-wrap:anywhere;hyphens:auto;
+ }
+ html[data-compact-case="plan"] body .plan-screen>header.dr-case-header.dr-case-header-plan>.brand small{
+  white-space:normal;overflow-wrap:anywhere;line-height:1.1;
+ }
+}
