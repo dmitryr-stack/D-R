@@ -509,3 +509,13 @@ test('Workflow shows the authentic order number after customer and order name, p
  const exported=await (await send(env,crm+'/export',{cookie})).text();assert.match(exported,/"Auftragsnummer"/);assert.match(exported,new RegExp('"'+row.id+'"'));
  db.close();
 });
+
+test('Workflow customer active amounts use saturated gold with readable contrast and other status colors unchanged',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ const page=await (await send(env,crm+'?view=clients',{cookie})).text();
+ assert.match(page,/\.client-value\[data-value-status=active\]\{color:#926900\}/);
+ assert.match(page,/\.client-value\[data-value-status=done\]\{color:#147b43\}/);
+ const l=hex=>{const [r,g,b]=hex.match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
+ assert.ok((l('fff3ef')+.05)/(l('926900')+.05)>=4.5);
+ db.close();
+});
