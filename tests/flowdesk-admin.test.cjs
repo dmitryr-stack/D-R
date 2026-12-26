@@ -467,3 +467,32 @@ test('Workflow compact density preserves explicit touch targets and unmodified f
  assert.match(page,/data-quick-status/);assert.match(page,/Bearbeiten/);assert.match(page,/<div class="order-identity"><strong class="client">Meyer &amp; Co\.<\/strong><h3 class="order-title">Design<\/h3>/);
  assert.doesNotMatch(page,/autofocus/);db.close();
 });
+
+test('Workflow owner header sticks above scrolling content without altering routes and controls',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ const page=await (await send(env,crm+'?view=clients',{cookie})).text();
+ assert.match(page,/header\{position:sticky;top:env\(safe-area-inset-top,0px\);z-index:4/);
+ assert.match(page,/scroll-padding-top:calc\(154px \+ env\(safe-area-inset-top,0px\)\)/);
+ assert.match(page,/href="\/admin\/plan"/);assert.match(page,/id="clientSearch"/);db.close();
+});
+
+test('Workflow orders and mixed customers follow live priority Neu, In Bearbeitung, Erledigt, historical cancelled',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ for(const [title,client,status,date] of [['Old active','A','active','2026-01-03'],['New order','B','new','2026-01-01'],['Done A','A','done','2026-01-04'],['Done C','C','done','2026-01-02'],['Old cancel','D','new','2026-01-05']]){
+  assert.equal((await post(env,{...valid,title,client,status},{cookie})).status,303);
+  db.prepare('UPDATE flowdesk_order SET updated_at=? WHERE title=?').run(date,title);
+ }
+ db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='Old cancel'").run();
+ const read=async v=>(await send(env,crm+'?view='+v,{cookie})).text();
+ const orderNames=html=>Array.from(html.matchAll(/<h3 class="order-title">([^<]+)<\/h3>/g),x=>x[1]);
+ const clientNames=html=>Array.from(html.matchAll(/data-client-name>([^<]+)<\/strong>/g),x=>x[1]);
+ assert.deepEqual(orderNames(await read('orders')),['New order','Old active','Done A','Done C','Old cancel']);
+ assert.deepEqual(clientNames(await read('clients')),['B','A','C','D']);
+ const row=db.prepare("SELECT id,revision FROM flowdesk_order WHERE title='Old active'").get();
+ assert.equal((await post(env,{mode:'status',id:row.id,revision:String(row.revision),status:'new'},{cookie})).status,303);
+ assert.deepEqual(orderNames(await read('orders')),['Old active','New order','Done A','Done C','Old cancel']);
+ assert.deepEqual(clientNames(await read('clients')),['A','B','C','D']);
+ assert.equal((await post(env,{mode:'status',id:row.id,revision:String(row.revision+1),status:'done'},{cookie})).status,303);
+ assert.deepEqual(orderNames(await read('orders')),['New order','Old active','Done A','Done C','Old cancel']);
+ assert.deepEqual(clientNames(await read('clients')),['B','A','C','D']);db.close();
+});
