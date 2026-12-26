@@ -1,5 +1,5 @@
 // Cache only this portfolio. Never cache requests to external services or form data.
-const VERSION='dr-portfolio-188-fresh-accordion-order-55-' + self.registration.scope;
+const VERSION='dr-portfolio-188-pool-visual-identities-56-' + self.registration.scope;
 const base=self.registration.scope;
 const planner=new URL('belegungsplan/',base).href;
 const pages=[base,planner];

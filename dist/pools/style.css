@@ -217,3 +217,48 @@ html[data-pool-app=true] #home .home-date{display:flex;align-items:center;gap:12
 .home-date-copy{display:grid;min-width:0;gap:4px;font-size:clamp(.89rem,3.9vw,1.12rem);line-height:1.15}.home-date-copy b{font-size:1.14em}.home-date-copy>span{color:var(--muted)}
 html[data-facility=therme] .home-date-day{font-family:Georgia,serif;font-weight:650;letter-spacing:-.045em}
 @media (min-width:861px), (min-width:568px) and (orientation:landscape){html[data-pool-app=true] #home>h1{font-size:clamp(1.9rem,4vw,2.7rem);margin-block:3px 12px}}
+
+/* v56 — two individual visual identities, one unchanged interaction model.
+   Static vector-like gradients: no texture downloads, paint loops or motion. */
+html[data-pool-app=true][data-facility=schwak]{--pool-canvas:radial-gradient(ellipse at 113% 18%,transparent 0 29%,#ffffffa8 29.3% 29.7%,transparent 30% 35%,#ffffff70 35.3% 35.7%,transparent 36% 42%,#ffffff52 42.3% 42.7%,transparent 43%),radial-gradient(ellipse at 6% 96%,#85cde2a8,transparent 58%),linear-gradient(151deg,#d9f1f8 0%,#f5fcfd 48%,#b4dce9 100%);--pool-hero:radial-gradient(ellipse at 110% -10%,#b0e3ef 0%,transparent 52%),linear-gradient(140deg,#f9feff 0%,#e0f2f8 61%,#d1ebf3);--surface-ink:#124e66;--surface-line:#abd3e0;--surface-warm:#d8f1f7;--surface-glass:linear-gradient(143deg,#faffff,#eaf6fa 72%,#d8edf4);--surface-shadow:#14577221;--surface-radius:19px;--dark-glass:linear-gradient(135deg,#123f5c,#09677d);--accent-line:linear-gradient(90deg,#0f6985,#6abbce,transparent)}
+html[data-pool-app=true][data-facility=therme]{--pool-canvas:radial-gradient(ellipse at 4% 0%,#fff3d4d9 0%,transparent 56%),radial-gradient(ellipse at 100% 92%,#87b6a48c,transparent 65%),linear-gradient(150deg,#f5eddf,#f9faf3 48%,#c9e2d4);--pool-hero:radial-gradient(ellipse at 110% 0%,#ebd4a970,transparent 63%),linear-gradient(140deg,#fffdf5,#f0f5e9 59%,#deeee3);--surface-ink:#285344;--surface-line:#d5c9b3;--surface-warm:#e8dbbd;--surface-glass:linear-gradient(144deg,#fffdf8,#f3f6eb 70%,#e4f0e5);--surface-shadow:#4d665426;--surface-radius:25px;--dark-glass:linear-gradient(136deg,#244c42,#316655);--accent-line:linear-gradient(90deg,#96734e,#c9ad84,transparent)}
+html[data-pool-app=true] .screen:not(#home)>h1{color:var(--surface-ink);margin:4px 0 15px;line-height:1.12}
+html[data-pool-app=true] .screen:not(#home)>h1::after{content:"";display:block;width:clamp(56px,23vw,94px);height:3px;margin-top:8px;border-radius:4px;background:var(--accent-line);pointer-events:none}
+html[data-pool-app=true][data-facility=therme] .screen:not(#home)>h1{font-family:Georgia,serif;font-weight:650;letter-spacing:-.04em}
+html[data-pool-app=true] .panel{background:var(--surface-glass);border:1px solid var(--surface-line);border-radius:var(--surface-radius);box-shadow:inset 0 1px 0 #ffffffda,0 6px 21px var(--surface-shadow)}
+html[data-pool-app=true] .panel>h2{color:var(--surface-ink);font-weight:770;letter-spacing:-.015em}
+html[data-pool-app=true][data-facility=therme] .panel>h2{font-family:Georgia,serif;font-size:1.24rem;font-weight:650}
+/* Start: the official title and date remain; the timer is the visual anchor. */
+html[data-pool-app=true] #home>.panel{background:var(--pool-hero);border-color:#ffffffd9;border-radius:calc(var(--surface-radius) + 4px);box-shadow:inset 0 1px 0 #fff,0 10px 24px var(--surface-shadow)}
+html[data-pool-app=true] #home .home-date{padding-block:3px 8px;border-bottom:1px solid var(--surface-line)}
+html[data-pool-app=true] #home .clock-now{border-color:var(--surface-line);background:#fffaf0a0}
+html[data-pool-app=true][data-facility=schwak] #home .clock-now{background:linear-gradient(145deg,#fff,#e2f5fa)}
+html[data-pool-app=true] #home .visit-clock .clock-count{background:var(--dark-glass);border-color:#ffffff52;color:#fff;box-shadow:0 6px 16px var(--surface-shadow)}
+html[data-pool-app=true] #home .visit-clock .clock-count :is(span,strong){color:#fff}
+html[data-pool-app=true] #home .visit-clock .clock-count .clock-state{font-size:.68rem;color:#e3f7f5}
+html[data-pool-app=true] #home .visit-clock[data-open=true] .clock-count .clock-state{color:#d1f6c9}
+html[data-pool-app=true] #home>.panel>.facts>div{border:1px solid var(--surface-line);background:#ffffffb8;box-shadow:inset 3px 0 0 var(--water-depth);border-radius:calc(var(--surface-radius) - 5px)}
+html[data-pool-app=true][data-facility=therme] #home>.panel>.facts>div{background:linear-gradient(150deg,#fffdf6,#edf3e6);box-shadow:inset 0 2px 0 #d9c6a1}
+/* Opening hours: calendar is crisp; regular days only get the local accent. */
+html[data-pool-app=true] #times .timecard[data-schedule=regular]{padding:10px 12px;border:1px solid var(--surface-line);border-radius:calc(var(--surface-radius) - 5px);background:#ffffffa8}
+html[data-pool-app=true] #times .timecard[data-schedule=regular] strong{color:var(--surface-ink)}
+html[data-pool-app=true] #times .week .day[data-schedule=regular]:not([aria-pressed=true]){background:#ffffffc9;border-color:var(--surface-line)}
+/* Price calculator: exact price stays readable in a dedicated dark glass surface. */
+html[data-pool-app=true] #prices .quantity{background:linear-gradient(145deg,#fffdf9,#ffffff90);border-color:var(--surface-line)}
+html[data-pool-app=true] #prices .estimate{background:var(--dark-glass);color:#fff;border-color:#ffffff70;box-shadow:0 6px 18px var(--surface-shadow);font-variant-numeric:tabular-nums}
+html[data-pool-app=true] :is(#prices,#times) .visit-date-button,html[data-pool-app=true] .pool-choice-button{background:#fffdf5d9;border-color:var(--surface-line)}
+html[data-pool-app=true] :is(.visit-calendar,.pool-choice){background:var(--surface-glass);border-color:var(--surface-line)}
+/* The two unique experience tabs have separate compositions, not a copied card. */
+html[data-pool-app=true][data-facility=schwak] #courses>.panel{background:linear-gradient(138deg,#fff 0%,#e5f5f9 73%,#d6ecf3);border-inline-start:4px solid #65b4c6}
+html[data-pool-app=true][data-facility=schwak] #courses>.panel .price{color:#0f5267;background:#d9eef4;padding:4px 9px;border-radius:9px;font-weight:780}
+html[data-pool-app=true][data-facility=therme] #offers>.panel{background:radial-gradient(ellipse at 100% 0%,#e9d8b49e,transparent 60%),linear-gradient(138deg,#fffdf6,#eef4e8 65%,#e2efe5);border-radius:29px}
+html[data-pool-app=true][data-facility=therme] #offers>.panel:nth-of-type(2){background:linear-gradient(145deg,#fff8eb,#f2e7d4 70%,#e3e7d7)}
+html[data-pool-app=true][data-facility=therme] #offers>.panel:nth-of-type(3){background:linear-gradient(145deg,#fffdf5,#e6f0e8 70%,#d7e9dd)}
+/* Getting there: clear white contact controls; structured transport details. */
+html[data-pool-app=true] #route .arrival-list>div{background:#fffdf7b8;border:1px solid var(--surface-line);border-radius:calc(var(--surface-radius) - 7px)}
+html[data-pool-app=true] #route .contact-methods a{color:var(--surface-ink);text-underline-offset:3px}
+html[data-pool-app=true] #settings>.panel{background:#fffff4c9;border-color:var(--surface-line);box-shadow:0 4px 13px var(--surface-shadow)}
+html[data-pool-app=true] .dock{border-top:1px solid #ffffffc0;box-shadow:0 -4px 22px var(--surface-shadow)}
+@media (min-width:861px),(min-width:568px) and (orientation:landscape){html[data-pool-app=true] .dock{border-top:0;border-inline-end:1px solid #ffffffd0;box-shadow:3px 0 18px var(--surface-shadow)}html[data-pool-app=true] #home .home-date{padding-block:2px 7px}}
+@media(prefers-reduced-transparency:reduce){html[data-pool-app=true] .panel,html[data-pool-app=true] #home>.panel,html[data-pool-app=true] .dock{background:var(--water-light);box-shadow:none}html[data-pool-app=true] #home .visit-clock .clock-count,html[data-pool-app=true] #prices .estimate{background:var(--surface-ink);color:#fff}}
+@media(forced-colors:active){html[data-pool-app=true] .panel,html[data-pool-app=true] #home>.panel,html[data-pool-app=true] .dock{background:Canvas;border:1px solid CanvasText;box-shadow:none}html[data-pool-app=true] #home .visit-clock .clock-count,html[data-pool-app=true] #prices .estimate{background:Canvas;color:CanvasText;border:1px solid CanvasText}html[data-pool-app=true] #home .visit-clock .clock-count :is(span,strong){color:CanvasText}}
