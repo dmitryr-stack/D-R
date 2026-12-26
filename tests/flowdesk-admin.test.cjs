@@ -456,3 +456,14 @@ test('Workflow compact views retain headings, controls and screen-reader custome
  }
  db.close();
 });
+
+test('Workflow compact density preserves explicit touch targets and unmodified form/status controls',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ await post(env,valid,{cookie});
+ const page=await (await send(env,crm+'?view=orders',{cookie})).text();
+ assert.match(page,/\.row\{gap:7px;padding:8px 0\}/);
+ assert.match(page,/\.row \.edit\{grid-column:2;grid-row:3;justify-self:end;min-height:44px\}/);
+ assert.match(page,/\.status-form select\.tag\{min-height:44px/);
+ assert.match(page,/data-quick-status/);assert.match(page,/Bearbeiten/);
+ assert.doesNotMatch(page,/autofocus/);db.close();
+});
