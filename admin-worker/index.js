@@ -183,40 +183,56 @@ const now=()=>Math.floor(Date.now()/1000);
 const extractCookie=req=>req.headers.get('Cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith(cookie+'='))?.slice(cookie.length+1)||'';
 const realOrigin=(req,env)=>!!env.DR_SITE_ORIGIN&&new URL(req.url).origin===env.DR_SITE_ORIGIN&&req.headers.get('Origin')===env.DR_SITE_ORIGIN;
 const tokenHash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('');
-// Live authentication never accepts the former demo credential.
-const livePinConfigured=env=>typeof env.DR_ADMIN_LIVE_PIN==='string'&&/^[0-9]{4}$/.test(env.DR_ADMIN_LIVE_PIN)&&env.DR_ADMIN_LIVE_PIN!==env.DR_PILOT_DEMO_PIN;
-const pinOK=(b,env)=>livePinConfigured(env)&&typeof b.login==='string'&&b.login.trim().toLowerCase()==='admin'&&b.pin===env.DR_ADMIN_LIVE_PIN;
+// A new high-entropy secret is mandatory; the legacy PIN is never accepted.
+const liveSecretConfigured=env=>typeof env.DR_ADMIN_LIVE_SECRET==='string'&&/^[A-Za-z0-9_-]{24,128}$/.test(env.DR_ADMIN_LIVE_SECRET)&&new Set(env.DR_ADMIN_LIVE_SECRET).size>=12&&env.DR_ADMIN_LIVE_SECRET!==env.DR_PILOT_DEMO_PIN;
+async function secretOK(b,env){
+ if(!liveSecretConfigured(env)||typeof b.login!=='string'||b.login.trim().toLowerCase()!=='admin'||typeof b.secret!=='string'||b.secret.length>128)return false;
+ const a=await tokenHash(b.secret),c=await tokenHash(env.DR_ADMIN_LIVE_SECRET);let mismatch=0;
+ for(let i=0;i<a.length;i++)mismatch|=a.charCodeAt(i)^c.charCodeAt(i);return mismatch===0;
+}
+// Record a fresh unpredictable generation on each observed credential change.
+// Keep owner identity hashing unchanged; this epoch applies only to sessions.
+async function credentialEpoch(env){
+ const enabled=liveSecretConfigured(env);
+ const fingerprint=await tokenHash(enabled?'DR/admin/credential/v1:'+env.DR_ADMIN_LIVE_SECRET:'DR/admin/credential/disabled');
+ const existing=await env.DB.prepare('SELECT fingerprint,generation FROM pilot_admin_credential_epoch WHERE id=1').bind().first();
+ if(existing?.fingerprint===fingerprint)return enabled?existing.generation:null;
+ const generation=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+ await env.DB.prepare('INSERT INTO pilot_admin_credential_epoch(id,fingerprint,generation) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET fingerprint=excluded.fingerprint,generation=excluded.generation WHERE fingerprint<>excluded.fingerprint').bind(fingerprint,generation).run();
+ const current=await env.DB.prepare('SELECT generation FROM pilot_admin_credential_epoch WHERE id=1 AND fingerprint=?').bind(fingerprint).first();
+ return enabled?current?.generation??null:null;
+}
 // Key the budget to the normalized, allowlisted email rather than a header ID.
 // Version session scope to reject credentials issued by the earlier auth path.
 const attemptActor=async who=>'v2:'+await tokenHash(who.who);
 const sessionActor=async who=>'v2:'+await tokenHash(JSON.stringify([who.who,who.id]));
-const pinWindow=10*60;
-// Reserve an attempt atomically before checking the PIN; both login routes use
+const credentialWindow=10*60;
+// Reserve an attempt atomically before checking the credential; both login routes use
 // the same durable identity budget, so switching projects cannot reset it.
-async function reservePinAttempt(env,who){
+async function reserveCredentialAttempt(env,who){
  const time=now();
  const row=await env.DB.prepare(`INSERT INTO pilot_admin_login_attempt(actor,attempts,expires) VALUES(?,1,?)
  ON CONFLICT(actor) DO UPDATE SET
  attempts=CASE WHEN expires<=? THEN 1 ELSE attempts+1 END,
  expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END
- WHERE expires<=? OR attempts<5 RETURNING attempts`).bind(await attemptActor(who),time+pinWindow,time,time,time).first();
+ WHERE expires<=? OR attempts<5 RETURNING attempts`).bind(await attemptActor(who),time+credentialWindow,time,time,time).first();
  return !!row;
 }
-async function clearPinAttempts(env,who){
+async function clearCredentialAttempts(env,who){
  await env.DB.prepare('DELETE FROM pilot_admin_login_attempt WHERE actor=? OR expires<=?').bind(await attemptActor(who),now()).run();
 }
-function limitedPin(key,api){
+function limitedCredential(key,api){
  const response=api?json({error:'rate_limited'},429):ui('Pilot-Anmeldung · '+names[key],'<p role="status" class="note error">Zu viele Anmeldeversuche. Bitte warte 10 Minuten.</p><p><a href="/admin/'+key+'">Zurück zur Anmeldung</a></p>',429);
- response.headers.set('Retry-After',String(pinWindow));return response;
+ response.headers.set('Retry-After',String(credentialWindow));return response;
 }
 const go=(path,token='',age=0)=>new Response(null,{status:303,headers:{...secure,Location:path,'Set-Cookie':cookieValue(token,age)}});
 const error=(name,status)=>({error:json({error:name},status)});
-function pinView(key,wrong=false){
+function credentialView(key,wrong=false){
  return ui('Pilot-Anmeldung · '+names[key],`
- ${wrong?'<p role="status" class="note error">Benutzer oder PIN stimmen nicht.</p>':''}
+ ${wrong?'<p role="status" class="note error">Benutzer oder Zugangsschlüssel stimmen nicht.</p>':''}
  <form action="/admin/${key}" method="post" autocomplete="off"><input type="hidden" name="mode" value="login">
  <div class="field"><label>Benutzername<input name="login" maxlength="24" autocomplete="off" required></label>
- <label>PIN<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label></div>
+ <label>Zugangsschlüssel<input name="secret" type="password" minlength="24" maxlength="128" autocomplete="current-password" required></label></div>
  <div class="actions"><button type="submit">Anmelden</button></div></form>`,wrong?401:200);
 }
 async function formBody(req,env){
@@ -231,14 +247,17 @@ async function formBody(req,env){
  return {body};
 }
 async function hasSession(req,env,who){
+ const generation=await credentialEpoch(env);
+ if(!generation)return false;
  const tok=extractCookie(req);
  if(!/^[a-f0-9]{64}$/.test(tok))return false;
- return !!await env.DB.prepare('SELECT 1 FROM pilot_admin_session WHERE token_hash=? AND actor=? AND expires>?').bind(await tokenHash(tok),await sessionActor(who),now()).first();
+ return !!await env.DB.prepare('SELECT 1 FROM pilot_admin_session WHERE token_hash=? AND actor=? AND expires>? AND credential_epoch=? AND credential_epoch=(SELECT generation FROM pilot_admin_credential_epoch WHERE id=1)').bind(await tokenHash(tok),await sessionActor(who),now(),generation).first();
 }
 async function openSession(env,who){
+ const generation=await credentialEpoch(env);if(!generation)throw Error('Authentication unavailable');
  const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
  await env.DB.prepare('DELETE FROM pilot_admin_session WHERE expires<=?').bind(now()).run();
- await env.DB.prepare('INSERT INTO pilot_admin_session(token_hash,actor,expires) VALUES(?,?,?)').bind(await tokenHash(token),await sessionActor(who),now()+sessionTTL).run();
+ await env.DB.prepare('INSERT INTO pilot_admin_session(token_hash,actor,expires,credential_epoch) VALUES(?,?,?,?)').bind(await tokenHash(token),await sessionActor(who),now()+sessionTTL,generation).run();
  return token;
 }
 
@@ -249,7 +268,7 @@ export default {async fetch(req,env){
  if(p==='/admin/flowdesk'||p.startsWith('/admin/flowdesk/')){
   try{
    const who=identity(req,env);
-   if(!flowdeskAllowed(who,env)||!livePinConfigured(env)||!await hasSession(req,env,who))return notFound();
+   if(!flowdeskAllowed(who,env)||!await hasSession(req,env,who))return notFound();
    return await flowdeskRoute(req,env,await sessionActor(who),formBody);
   }catch{return new Response('Der interne Arbeitsbereich ist vorübergehend nicht verfügbar.',{status:503,headers:secure});}
  }
@@ -273,36 +292,42 @@ export default {async fetch(req,env){
    return Response.json({data:row?.data?JSON.parse(row.data):null,revision},{headers});
   }
   if(access){
-   if(req.method==='GET')return mayEdit(who,key,env)?(livePinConfigured(env)?json({canEdit:true}):json({canEdit:false},503)):json({canEdit:false},who?403:401);
+   if(req.method==='GET')return mayEdit(who,key,env)?(await credentialEpoch(env)?json({canEdit:true}):json({canEdit:false},503)):json({canEdit:false},who?403:401);
    if(req.method!=='POST')return json({error:'method'},405);
    const parsed=await formBody(req,env);if(parsed.error)return parsed.error;
    if(!who)return json({error:'signin_required'},401);
    if(!mayEdit(who,key,env))return json({error:'project_access'},403);
-   if(!livePinConfigured(env))return json({error:'temporarily_unavailable'},503);
-   if(!await reservePinAttempt(env,who))return limitedPin(key,true);
-   if(!pinOK(parsed.body,env))return json({error:'pin'},422);
-   await clearPinAttempts(env,who);
+   if(!await credentialEpoch(env))return json({error:'temporarily_unavailable'},503);
+   if(!await reserveCredentialAttempt(env,who))return limitedCredential(key,true);
+   if(!await secretOK(parsed.body,env))return json({error:'credential'},422);
+   await clearCredentialAttempts(env,who);
    const token=await openSession(env,who);
    return Response.json({ok:true},{headers:{...secure,'Set-Cookie':cookieValue(token,sessionTTL)}});
   }
   if(!who&&req.method==='GET')return ui('Administration',`<p>Nur für freigeschaltete Projektverantwortliche.</p><p><a target="_top" href="${signin(p)}">Mit ChatGPT anmelden</a></p>`,401);
   if(!mayEdit(who,key,env))return ui('Kein Zugriff','<p>Für dieses Projekt ist kein Bearbeitungsrecht hinterlegt.</p>',403);
-  if(!livePinConfigured(env))return ui('Administration','<p>Die Anmeldung ist derzeit nicht verfügbar.</p>',503);
-   if(req.method==='GET'&&!await hasSession(req,env,who))return pinView(key);
+  if(req.method==='GET'){
+   if(!await credentialEpoch(env))return ui('Administration','<p>Die Anmeldung ist derzeit nicht verfügbar.</p>',503);
+   if(!await hasSession(req,env,who))return credentialView(key);
+  }
   if(req.method==='POST'){
    const parsed=await formBody(req,env);if(parsed.error)return parsed.error;
    const body=parsed.body;
-   if(body.mode==='login'){
-    if(!await reservePinAttempt(env,who))return limitedPin(key,false);
-    if(!pinOK(body,env))return pinView(key,true);
-    await clearPinAttempts(env,who);
-    return go(p,await openSession(env,who),sessionTTL);
-   }
-   if(!await hasSession(req,env,who))return pinView(key,true);
    if(body.mode==='logout'){
-    await env.DB.prepare('DELETE FROM pilot_admin_session WHERE token_hash=? AND actor=?').bind(await tokenHash(extractCookie(req)),await sessionActor(who)).run();
+    const token=extractCookie(req);
+    if(/^[a-f0-9]{64}$/.test(token))await env.DB.prepare('DELETE FROM pilot_admin_session WHERE token_hash=? AND actor=?').bind(await tokenHash(token),await sessionActor(who)).run();
+    // Observe disabled/rotated credential even on a logout request.
+    try{await credentialEpoch(env)}catch{/* Token already revoked; clear cookie even if epoch migration is unavailable. */}
     return go(p);
    }
+   if(!await credentialEpoch(env))return ui('Administration','<p>Die Anmeldung ist derzeit nicht verfügbar.</p>',503);
+   if(body.mode==='login'){
+    if(!await reserveCredentialAttempt(env,who))return limitedCredential(key,false);
+    if(!await secretOK(body,env))return credentialView(key,true);
+    await clearCredentialAttempts(env,who);
+    return go(p,await openSession(env,who),sessionTTL);
+   }
+   if(!await hasSession(req,env,who))return credentialView(key,true);
    const state=await read(env,key);
    if(body.mode==='restore-version'){
     const bad=async(message,status)=>showHistory(env,key,await read(env,key),null,false,message,status);

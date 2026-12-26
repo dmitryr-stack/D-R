@@ -5,7 +5,7 @@ const path=require('node:path');
 const {DatabaseSync}=require('node:sqlite');
 test('D1 migration order, tracked repeat and upgrade preserve config and history',()=>{
  const dir=path.join(__dirname,'../drizzle'),names=fs.readdirSync(dir).filter(n=>n.endsWith('.sql')).sort();
- assert.deepEqual(names.map(n=>n.slice(0,4)),['0000','0001','0002','0003','0004']);
+ assert.deepEqual(names.map(n=>n.slice(0,4)),['0000','0001','0002','0003','0004','0005']);
  assert.equal(new Set(names.map(n=>n.split('_')[0])).size,names.length);
  const db=new DatabaseSync(':memory:');
  // Simulate the documented D1 migration ledger, which applies only unapplied files.
@@ -24,12 +24,12 @@ test('D1 migration order, tracked repeat and upgrade preserve config and history
  db.close();
 });
 
-test('Generated Wrangler configuration points to all five source migrations',()=>{
+test('Generated Wrangler configuration points to all six source migrations',()=>{
  const configPath=path.join(__dirname,'../dist/server/wrangler.json');
  const config=JSON.parse(fs.readFileSync(configPath,'utf8'));
  const dir=path.resolve(path.dirname(configPath),config.d1_databases[0].migrations_dir);
  assert.equal(dir,path.join(__dirname,'../dist/drizzle'));
- const files=fs.readdirSync(dir).filter(n=>n.endsWith('.sql')).sort();assert.equal(files.length,5);
+ const files=fs.readdirSync(dir).filter(n=>n.endsWith('.sql')).sort();assert.equal(files.length,6);
  for(const name of files)assert.deepEqual(fs.readFileSync(path.join(dir,name)),fs.readFileSync(path.join(__dirname,'../drizzle',name)));
  assert.equal(fs.existsSync(path.join(__dirname,'../dist/client/drizzle')),false);
 });
