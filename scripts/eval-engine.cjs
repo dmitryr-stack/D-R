@@ -55,7 +55,7 @@ function steps(root) {
   if (!tests.length) throw new Error('No regression tests found');
   return [
     ['build-admin', node, ['scripts/build-admin.mjs']],
-    ['regression-tests', node, ['--test', ...tests]],
+    ['regression-tests', node, ['--test', '--test-reporter=tap', ...tests]],
     ['project-paths', python, ['tests/check-project-paths.py']],
     ['size-budgets', node, ['scripts/check-budgets.mjs']],
     ['build-preview', node, ['scripts/build-preview.mjs']],
@@ -72,6 +72,7 @@ function commandCheck(step, directory, root) {
   const log = path.join(directory, id + '.log');
   const output = (result.stdout || '') + '\n' + (result.stderr || '');
   fs.writeFileSync(log, output + (result.error ? '\n' + result.error.message : ''), { mode: 0o600 });
+  if (process.env.GITHUB_ACTIONS === 'true') console.log('\n=== ' + id + ' ===\n' + output);
   const count = key => {
     const matches = [...output.matchAll(new RegExp('^# ' + key + ' (\\d+)\\s*$', 'gm'))];
     return matches.length ? Number(matches.at(-1)[1]) : null;
@@ -126,6 +127,8 @@ function main() {
     ...checks.map(c => '| ' + c.id + ' | ' + c.status + ' | ' + (c.durationMs == null ? '—' : c.durationMs + ' ms') + ' |'),
     '', 'Automatic checks: ' + (summary.automaticGate ? 'PASS' : 'FAIL'),
     'Release gate (includes reviewer-declared checks): ' + (summary.releaseGate && clean && revision ? 'PASS' : 'BLOCKED'),
+    'Regression tests: ' + (checks.find(c => c.id === 'regression-tests')?.tests ?? 'unknown'),
+    'Automatic duration: ' + report.metrics.automaticDurationMs + ' ms',
     'Report: ' + reportPath];
   console.log(lines.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
