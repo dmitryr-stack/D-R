@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8');
 const cases=[
- ['belegungsplan/style.css','aria-pressed=true','56','belegungsplan/index.html','style.css?v=waterlight-50','sw.js'],
+ ['belegungsplan/style.css','aria-pressed=true','56','belegungsplan/index.html','style.css?v=waterlight-51','sw.js'],
  ['the-salon/app/app.css','aria-current=location','52','the-salon/app/index.html','app.css?v=menu-5','the-salon/sw.js'],
  ['freshbites/fresh.css','aria-current=location','52','freshbites/app/index.html','fresh.css?v=18','freshbites/app/sw.js'],
  ['dance4you/dance.css','aria-current=location','52','dance4you/app/index.html','dance.css?v=11','dance4you/sw.js']

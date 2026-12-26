@@ -5,7 +5,9 @@ import {resolve,dirname,extname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
-export const budgets=Object.freeze({'/':140,'/schwaketenbad/':35,'/bodensee-therme/':35,'/belegungsplan/':50,'/the-salon/':45,'/the-salon/app/':45,'/freshbites/':45,'/freshbites/app/':45,'/dance4you/':45,'/dance4you/app/':45});
+// The planner now includes a single anchored attendance/day action and two
+// accessible, scroll-snap time wheels (v51: ~52.2 KiB estimated gzip).
+export const budgets=Object.freeze({'/':140,'/schwaketenbad/':35,'/bodensee-therme/':35,'/belegungsplan/':53,'/the-salon/':45,'/the-salon/app/':45,'/freshbites/':45,'/freshbites/app/':45,'/dance4you/':45,'/dance4you/app/':45});
 export function routeAssets(html,route){
  const files=new Set([resolve(root,'.'+route,'index.html')]);
  for(const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)){

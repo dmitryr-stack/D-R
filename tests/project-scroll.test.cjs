@@ -31,10 +31,10 @@ test('Web/no-JS sections stay visible, and web navigation reflects vertical scro
  root.scrollTop=1800;events.scroll();frames.shift()();assert.deepEqual(selected(),['#visit']);
 });
 
-test('Day planner retains controls and its inline day expansion',()=>{
+test('Day planner retains controls and contextual dialog without inline expansion',()=>{
  const plan=read('belegungsplan/style.css');
  assert.match(plan,/body>main>\.tabs\{\s*position:sticky/);
- assert.match(plan,/#dayDialog\{position:static;inset:auto;width:100%;max-width:none;max-height:none;overflow:visible/);
+ assert.match(plan,/#dayContext\.plan-context,#statusDialog\.plan-context\{position:fixed;inset:auto;left:var\(--context-x/);
 });
 
 test('Plain section shortcuts are not repeated inside mobile screens',()=>{
