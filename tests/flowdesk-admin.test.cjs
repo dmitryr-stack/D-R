@@ -442,3 +442,17 @@ test('Workflow form is Kunde, Auftrag, Betrag only; default Neu and edits never 
  assert.equal((await post(env,{mode:'update',id:row.id,revision:String(row.revision),...details},{cookie})).status,409);
  assert.equal(db.prepare('SELECT status FROM flowdesk_order').get().status,'active');db.close();
 });
+
+test('Workflow compact views retain headings, controls and screen-reader customer counts without a visible introduction',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ await post(env,valid,{cookie});
+ for(const view of ['overview','orders','clients']){
+  const html=await (await send(env,crm+'?view='+view,{cookie})).text();
+  assert.doesNotMatch(html,/<section class="hero"|INTERNER ARBEITSBEREICH|Alles im Blick\.|Deine Aufträge\.|Deine Kunden\./);
+  assert.match(html,/<h1 class="sr-only">(?:Übersicht|Aufträge|Kunden)<\/h1>/);
+  if(view==='overview')assert.match(html,/Auftragswert gesamt<\/small>/);
+  if(view==='orders'){assert.match(html,/<h2 id="ordersTitle">Aufträge<\/h2><a class="btn primary"[^>]*>＋ Neuer Auftrag/);assert.match(html,/id="count" aria-live="polite"/);}
+  if(view==='clients'){assert.match(html,/<p class="sr-only" id="clientCount" aria-live="polite">/);assert.match(html,/<p class="sr-only">Auftragswert ohne stornierte Aufträge/);assert.match(html,/id="clientSearch"/);}
+ }
+ db.close();
+});
