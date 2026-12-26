@@ -317,7 +317,7 @@ test('Flowdesk overview is read-only, Orders is the unique mutation/export scree
  const deep=await get('?view=orders&q='+selected);
  assert.match(deep,new RegExp('id="search" name="q" value="'+selected+'"'));
  assert.match(deep,/1 von 3 Aufträgen/);
- assert.equal((deep.match(/data-status="(?:new|done)" hidden><h3/g)||[]).length,2);
+ assert.equal((deep.match(/data-status="(?:new|done)" hidden><div class="order-identity">/g)||[]).length,2);
  const edit=await get('?edit='+selected);assert.match(edit,/href="\/admin\/flowdesk\?view=orders" aria-current="page"/);
  const add=await get('?new=1');assert.match(add,/href="\/admin\/flowdesk\?view=orders" aria-current="page"/);
  const invalid=await post(env,{...valid,title:'keep draft',amount:'not valid'},{cookie});assert.match(await invalid.text(),/view=orders" aria-current="page"/);
@@ -462,8 +462,8 @@ test('Workflow compact density preserves explicit touch targets and unmodified f
  await post(env,valid,{cookie});
  const page=await (await send(env,crm+'?view=orders',{cookie})).text();
  assert.match(page,/\.row\{gap:7px;padding:8px 0\}/);
- assert.match(page,/\.row \.edit\{grid-column:2;grid-row:3;justify-self:end;min-height:44px\}/);
+ assert.match(page,/\.row \.edit\{grid-column:2;grid-row:2;justify-self:end;min-height:44px\}/);
  assert.match(page,/\.status-form select\.tag\{min-height:44px/);
- assert.match(page,/data-quick-status/);assert.match(page,/Bearbeiten/);
+ assert.match(page,/data-quick-status/);assert.match(page,/Bearbeiten/);assert.match(page,/<div class="order-identity"><strong class="client">Meyer &amp; Co\.<\/strong><h3 class="order-title">Design<\/h3>/);
  assert.doesNotMatch(page,/autofocus/);db.close();
 });
