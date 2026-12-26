@@ -366,3 +366,19 @@ test('Workflow Kunden groups mixed statuses and refreshes after owner status cha
  assert.equal((await post(env,{mode:'status',id:update.id,revision:String(update.revision),status:'done'},{cookie})).status,303);
  const next=card(await get(),'Meyer');assert.match(next,/5 Aufträge/);assert.equal(count(next,'new'),0);assert.equal(count(next,'done'),2);assert.equal(count(next,'cancelled'),1);assert.match(await get(),/id="clientSearch"/);db.close();
 });
+
+test('Workflow Kunden displays exact EUR order value per client, excludes historic cancellation and updates after edit',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ for(const [title,client,status,amount] of [['Web','Meyer','new','12.34'],['App','Meyer','done','1000.01'],['Alt','Meyer','new','9876.54'],['Zero','Nord','new','0'],['Nur Alt','Süd','new','200.00']]){assert.equal((await post(env,{...valid,title,client,status,amount},{cookie})).status,303)}
+ db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title IN ('Alt','Nur Alt')").run();
+ const get=async()=>(await send(env,crm+'?view=clients',{cookie})).text();
+ const card=(page,name)=>Array.from(page.matchAll(/<article class="client-card" data-client>[\s\S]*?<\/article>/g)).map(x=>x[0]).find(x=>x.includes('data-client-name>'+name+'<'));
+ const page=await get();assert.match(page,/Auftragswert ohne stornierte Aufträge/);assert.match(page,/keine Zahlungsübersicht/);
+ assert.match(card(page,'Meyer'),/3 Aufträge[\s\S]*?class="client-value"[^>]*>1\.012,35\s*€/);
+ assert.match(card(page,'Nord'),/class="client-value"[^>]*>0,00\s*€/);assert.match(card(page,'Süd'),/class="client-value"[^>]*>0,00\s*€/);
+ assert.doesNotMatch(card(page,'Meyer'),/10\.888,89|9\.876,54|class="btn edit"|<form|<button/);
+ const o=db.prepare("SELECT * FROM flowdesk_order WHERE title='Web'").get();
+ const changed=await post(env,{mode:'update',id:o.id,revision:String(o.revision),title:o.title,client:o.client,amount:'12.35',status:o.status},{cookie});assert.equal(changed.status,303);
+ assert.match(card(await get(),'Meyer'),/class="client-value"[^>]*>1\.012,36\s*€/);
+ assert.equal((await send(env,crm+'?view=clients')).status,404);db.close();
+});
