@@ -34,7 +34,7 @@ function regressions(previous, current) {
 
 function manualChecks(input, revision, clean) {
   if (input && (!revision || !clean || input.revision !== revision))
-    throw new Error('Manual evidence requires a clean tracked worktree and exact git revision');
+    throw new Error('Manual evidence requires a clean worktree and exact git revision');
   const values = input?.checks || {};
   for (const id of Object.keys(values))
     if (!MANUAL.some(([known]) => id === known)) throw new Error('Unknown manual check: ' + id);
@@ -66,7 +66,9 @@ function steps(root) {
 function commandCheck(step, directory, root) {
   const [id, executable, args] = step;
   const start = performance.now();
-  const result = spawnSync(executable, args, { cwd: root, encoding: 'utf8',
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT; // A standalone TAP run must not inherit Node's nested test-worker state.
+  const result = spawnSync(executable, args, { cwd: root, env, encoding: 'utf8',
     timeout: 10 * 60 * 1000, maxBuffer: 32 * 1024 * 1024, windowsHide: true });
   const durationMs = Math.round(performance.now() - start);
   const log = path.join(directory, id + '.log');
@@ -74,13 +76,17 @@ function commandCheck(step, directory, root) {
   fs.writeFileSync(log, output + (result.error ? '\n' + result.error.message : ''), { mode: 0o600 });
   if (process.env.GITHUB_ACTIONS === 'true') console.log('\n=== ' + id + ' ===\n' + output);
   const count = key => {
-    const matches = [...output.matchAll(new RegExp('^# ' + key + ' (\\d+)\\s*$', 'gm'))];
+    const matches = [...(result.stdout || '').matchAll(new RegExp('^# ' + key + ' (\\d+)\\s*$', 'gm'))];
     return matches.length ? Number(matches.at(-1)[1]) : null;
   };
-  return { id, kind: 'automatic', required: true, status: result.status === 0 && !result.error ? 'PASS' : 'FAIL',
+  const testCounts = id === 'regression-tests' ? { tests: count('tests'), testPass: count('pass'),
+    testFail: count('fail'), testSkipped: count('skipped'), testTodo: count('todo'), testCancelled: count('cancelled') } : null;
+  const completeTests = !testCounts || (testCounts.tests > 0 && testCounts.testPass === testCounts.tests &&
+    testCounts.testFail === 0 && testCounts.testSkipped === 0 && testCounts.testTodo === 0 && testCounts.testCancelled === 0);
+  return { id, kind: 'automatic', required: true, status: result.status === 0 && !result.error && completeTests ? 'PASS' : 'FAIL',
     durationMs, exitCode: result.status, signal: result.signal || null,
-    error: result.error?.code || null, evidence: path.basename(log),
-    ...(id === 'regression-tests' ? { tests: count('tests'), testPass: count('pass'), testFail: count('fail') } : {}) };
+    error: result.error?.code || (!completeTests ? 'INCOMPLETE_TEST_EVIDENCE' : null), evidence: path.basename(log),
+    ...(testCounts || {}) };
 }
 
 function git(args) {
@@ -105,7 +111,7 @@ function main() {
   const options = readOptions(process.argv.slice(2));
   const readJson = p => JSON.parse(fs.readFileSync(p, 'utf8'));
   const revision = git(['rev-parse', 'HEAD']);
-  const clean = git(['status', '--porcelain', '--untracked-files=no']) === '';
+  const clean = git(['status', '--porcelain', '--untracked-files=all']) === '';
   const manual = manualChecks(options.manual ? readJson(options.manual) : null, revision, clean);
   const baseline = options.baseline ? readJson(options.baseline) : null;
   if (baseline && (baseline.schemaVersion !== 1 || !Array.isArray(baseline.checks)))
@@ -114,8 +120,11 @@ function main() {
   const startedAt = new Date().toISOString();
   const automatic = steps(ROOT).map(step => commandCheck(step, directory, ROOT));
   const checks = [...automatic, ...manual];
+  const cleanAfter = git(['status', '--porcelain', '--untracked-files=all']) === '';
+  const revisionStable = Boolean(revision) && git(['rev-parse', 'HEAD']) === revision;
   const summary = summarize(checks);
-  const report = { schemaVersion: 1, revision, cleanTrackedBeforeRun: clean, startedAt,
+  summary.releaseGate = summary.releaseGate && clean && cleanAfter && revisionStable;
+  const report = { schemaVersion: 1, revision, cleanWorktreeBeforeRun: clean, cleanWorktreeAfterRun: cleanAfter, revisionStable, startedAt,
     finishedAt: new Date().toISOString(), checks, summary,
     metrics: { automaticDurationMs: automatic.reduce((sum,c) => sum + c.durationMs, 0),
       regressions: regressions(baseline?.checks, checks), baselineRevision: baseline?.revision || null,
@@ -126,14 +135,14 @@ function main() {
     '| Check | Result | Duration |', '|---|---|---:|',
     ...checks.map(c => '| ' + c.id + ' | ' + c.status + ' | ' + (c.durationMs == null ? '—' : c.durationMs + ' ms') + ' |'),
     '', 'Automatic checks: ' + (summary.automaticGate ? 'PASS' : 'FAIL'),
-    'Release gate (includes reviewer-declared checks): ' + (summary.releaseGate && clean && revision ? 'PASS' : 'BLOCKED'),
+    'Release gate (includes reviewer-declared checks): ' + (summary.releaseGate ? 'PASS' : 'BLOCKED'),
     'Regression tests: ' + (checks.find(c => c.id === 'regression-tests')?.tests ?? 'unknown'),
     'Automatic duration: ' + report.metrics.automaticDurationMs + ' ms',
     'Report: ' + reportPath];
   console.log(lines.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
   if (!summary.automaticGate) return 1;
-  if (options.release && (!summary.releaseGate || !clean || !revision)) return 2;
+  if (options.release && !summary.releaseGate) return 2;
   return 0;
 }
 

@@ -11,12 +11,12 @@ node scripts/eval-engine.cjs --release --manual /path/to/reviewer-evidence.json
 ```
 On Windows set PYTHON to the executable if needed. No new dependencies, API keys, paid model calls, network calls or production configuration are required by the runner. Existing project checks may build local artifacts.
 
-The runner runs the six existing CI checks, measures elapsed time and writes a JSON report plus per-command logs in a temporary directory, printed at the end. Save the report outside the source tree to compare later runs. Automatic failure returns exit 1. Release mode also returns exit 2 when manual evidence is missing or the tracked worktree / revision cannot be verified. Default CI checks automation only; a green check is not release approval. Reviewer evidence is a declaration, not independently verified by the engine.
+The runner runs the six existing CI checks, measures elapsed time and writes a JSON report plus per-command logs in a temporary directory, printed at the end. Save the report and reviewer evidence outside the source tree to compare later runs. Ignored build output is not treated as source evidence. Automatic failure returns exit 1. Release mode also returns exit 2 when manual evidence is missing or the worktree / revision cannot be verified before and after the run (including untracked non-ignored inputs). Default CI checks automation only; a green check is not release approval. Reviewer evidence is a declaration, not independently verified by the engine.
 
 | Gate | Expected result |
 |---|---|
 | Admin build | Exit 0 |
-| Regression suite | Exit 0, report actual TAP totals |
+| Regression suite | Exit 0, positive TAP count, every test passed, zero skipped/todo/cancelled; missing totals block |
 | Project path isolation | Exit 0 |
 | Asset budgets | Exit 0 (source size estimates, not Lighthouse) |
 | Preview build | Exit 0 |
