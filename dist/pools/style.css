@@ -405,3 +405,12 @@ html #prices .price-quote>.estimate[data-quote-kind=amount]{font-size:clamp(1.35
 @media (min-height:760px) and (max-width:860px) and (orientation:portrait){html[data-pool-app=true] #prices .price-quote{min-height:clamp(68px,9dvh,76px);padding:10px 12px;border-radius:16px}html[data-pool-app=true] #prices>.panel:first-of-type{padding:10px}html[data-pool-app=true] #prices .price-facts-grid{gap:4px 10px}}
 
 html[data-facility=schwak] #times .facts{grid-template-columns:minmax(0,1fr)}
+
+/* Tall portrait calculators: use confirmed spare room for the single amount.
+   At shorter heights the previous compact layout still applies. */
+@media (min-height:820px) and (min-width:365px) and (max-width:860px) and (orientation:portrait){
+ html[data-pool-app=true] body:has(#prices:not([hidden])) main{padding-top:clamp(20px,3dvh,26px)}
+ html[data-pool-app=true] #prices .price-quote{min-height:clamp(88px,11dvh,98px);padding:12px 14px;border-radius:20px}
+ html[data-pool-app=true] #prices .price-quote>.estimate[data-quote-kind=amount]{font-size:clamp(1.7rem,7.6vw,2.4rem)}
+ html[data-pool-app=true] #prices :is(.price-field,.visit-date-control,.quantity,.check,.price-field>button,.visit-date-button,.quantity input){scroll-margin-top:calc(var(--head) + env(safe-area-inset-top,0px) + 108px)}
+}
