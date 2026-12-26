@@ -360,13 +360,13 @@ test('Workflow Kunden groups mixed statuses and refreshes after owner status cha
  const get=async()=>(await send(env,crm+'?view=clients',{cookie})).text();
  const cards=page=>Array.from(page.matchAll(/<article class="client-card" data-client>[\s\S]*?<\/article>/g)).map(x=>x[0]);
  const card=(page,name)=>cards(page).find(x=>x.includes('data-client-name>'+name+'<'));
- const count=(c,key)=>Number(c.match(new RegExp('data-client-status="'+key+'"[^>]*>[\\s\\S]*?<strong>(\\d+)<\\/strong>'))?.[1]||0);
+ const count=(c,key)=>Number(c.match(new RegExp('data-status-count="(\\d+)"><span class="client-status" data-client-status="'+key+'"'))?.[1]||0);
  const first=await get(),a=card(first,'Meyer'),b=card(first,'Nord');
- assert.match(a,/5 Aufträge/);assert.match(b,/1 Auftrag/);for(const key of ['new','done','cancelled'])assert.equal(count(a,key),1);assert.equal(count(a,'active'),2);assert.equal(count(a,'waiting'),0);assert.equal(count(b,'new'),1);assert.equal(count(b,'done'),0);
+ assert.doesNotMatch(a,/5 Aufträge/);assert.doesNotMatch(b,/1 Auftrag/);for(const key of ['new','done','cancelled'])assert.equal(count(a,key),1);assert.equal(count(a,'active'),2);assert.equal(count(a,'waiting'),0);assert.equal(count(b,'new'),1);assert.equal(count(b,'done'),0);
  assert.match(a,/aria-hidden="true">N<\/span><span>Neu/);assert.match(a,/aria-hidden="true">✓<\/span><span>Erledigt/);assert.doesNotMatch(a,/<a |<button |<form |<select |Neu A|Aktiv A|Wartet A|Fertig A|Alt A/);
  const update=db.prepare("SELECT id,revision FROM flowdesk_order WHERE title='Neu A'").get();
  assert.equal((await post(env,{mode:'status',id:update.id,revision:String(update.revision),status:'done'},{cookie})).status,303);
- const next=card(await get(),'Meyer');assert.match(next,/5 Aufträge/);assert.equal(count(next,'new'),0);assert.equal(count(next,'done'),2);assert.equal(count(next,'cancelled'),1);assert.match(await get(),/id="clientSearch"/);db.close();
+ const next=card(await get(),'Meyer');assert.doesNotMatch(next,/5 Aufträge/);assert.equal(count(next,'new'),0);assert.equal(count(next,'done'),2);assert.equal(count(next,'cancelled'),1);assert.match(await get(),/id="clientSearch"/);db.close();
 });
 
 test('Workflow Kunden displays exact EUR order value per client, excludes historic cancellation and updates after edit',async()=>{
@@ -376,25 +376,25 @@ test('Workflow Kunden displays exact EUR order value per client, excludes histor
  const get=async()=>(await send(env,crm+'?view=clients',{cookie})).text();
  const card=(page,name)=>Array.from(page.matchAll(/<article class="client-card" data-client>[\s\S]*?<\/article>/g)).map(x=>x[0]).find(x=>x.includes('data-client-name>'+name+'<'));
  const page=await get();assert.match(page,/Auftragswert ohne stornierte Aufträge/);assert.match(page,/keine Zahlungsübersicht/);
- assert.match(card(page,'Meyer'),/3 Aufträge[\s\S]*?class="client-value"[^>]*>1\.012,35\s*€/);
- assert.match(card(page,'Nord'),/class="client-value"[^>]*>0,00\s*€/);assert.match(card(page,'Süd'),/class="client-value"[^>]*>0,00\s*€/);
+ assert.match(card(page,'Meyer'),/data-value-status="new"[^>]*>12,34\s*€/);assert.match(card(page,'Meyer'),/data-value-status="done"[^>]*>1\.000,01\s*€/);assert.doesNotMatch(card(page,'Meyer'),/1\.012,35|3 Aufträge/);
+ assert.match(card(page,'Nord'),/class="client-value"[^>]*>0,00\s*€/);assert.doesNotMatch(card(page,'Süd'),/class="client-value"|200,00/);assert.match(card(page,'Süd'),/data-client-status="cancelled"/);
  assert.doesNotMatch(card(page,'Meyer'),/10\.888,89|9\.876,54|class="btn edit"|<form|<button/);
  const o=db.prepare("SELECT * FROM flowdesk_order WHERE title='Web'").get();
  const changed=await post(env,{mode:'update',id:o.id,revision:String(o.revision),title:o.title,client:o.client,amount:'12.35',status:o.status},{cookie});assert.equal(changed.status,303);
- assert.match(card(await get(),'Meyer'),/class="client-value"[^>]*>1\.012,36\s*€/);
+ assert.match(card(await get(),'Meyer'),/data-value-status="new"[^>]*>12,35\s*€/);
  assert.equal((await send(env,crm+'?view=clients')).status,404);db.close();
 });
 
-test('Workflow has a single top value and exclusive customer status values that move with status',async()=>{
+test('Workflow has one top value card with three exclusive subtotals synchronized with Kunden',async()=>{
  const {env,db}=setup(),cookie=await getCookie(env);
  for(const [title,status,amount] of [['N','new','10.01'],['I','active','20.02'],['W','active','30.03'],['D','done','40.04'],['C','new','999.99']])assert.equal((await post(env,{...valid,title,client:'Meyer',status,amount},{cookie})).status,303);
  db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='C'").run();db.prepare("UPDATE flowdesk_order SET status='waiting' WHERE title='W'").run();
  const get=async(path)=>(await send(env,crm+path,{cookie})).text();
  const value=(html,status)=>html.match(new RegExp('data-client-status="'+status+'"[^>]*>[\\s\\S]*?<\\/li>'))?.[0]||'';
- const overview=await get(''),metric=overview.match(/<section class="metrics"[^>]*>[\s\S]*?<\/section>/)[0];assert.equal((metric.match(/class="metric"/g)||[]).length,1);assert.match(metric,/Auftragswert gesamt<\/small><strong>100,10\s*€/);assert.doesNotMatch(metric,/Offen|Erledigt|Wartet/);
- const page=await get('?view=clients');for(const [status,total] of [['new','10,01'],['active','50,05'],['done','40,04']])assert.match(value(page,status),new RegExp('class="status-value"[^>]*>'+total+'\\s*€'));assert.doesNotMatch(value(page,'cancelled'),/status-value|999,99/);assert.equal(value(page,'waiting'),'');
+ const overview=await get(''),metric=overview.match(/<section class="metrics"[^>]*>[\s\S]*?<\/section>/)[0];assert.equal((metric.match(/class="metric"/g)||[]).length,1);assert.match(metric,/Auftragswert gesamt<\/small><strong>100,10\s*€/);assert.doesNotMatch(metric,/Offen|Wartet|<small>Ohne stornierte Aufträge/);assert.match(metric,/data-metric-status="new"><span>Neu<\/span><strong>10,01\s*€/);assert.match(metric,/data-metric-status="active"><span>In Bearbeitung<\/span><strong>50,05\s*€/);assert.match(metric,/data-metric-status="done"><span>Erledigt<\/span><strong>40,04\s*€/);
+ const page=await get('?view=clients');for(const [status,total] of [['new','10,01'],['active','50,05'],['done','40,04']])assert.match(value(page,status),new RegExp('class="client-value"[^>]*>'+total+'\\s*€'));assert.doesNotMatch(value(page,'cancelled'),/client-value|999,99/);assert.equal(value(page,'waiting'),'');
  const o=db.prepare("SELECT id,revision FROM flowdesk_order WHERE title='N'").get();assert.equal((await post(env,{mode:'status',id:o.id,revision:String(o.revision),status:'done'},{cookie})).status,303);
- const next=await get('?view=clients');assert.equal(value(next,'new'),'');assert.match(value(next,'done'),/class="status-value"[^>]*>50,05\s*€/);assert.match(await get(''),/Auftragswert gesamt<\/small><strong>100,10\s*€/);db.close();
+ const next=await get('?view=clients');assert.equal(value(next,'new'),'');assert.match(value(next,'done'),/class="client-value"[^>]*>50,05\s*€/);const updatedOverview=await get('');assert.match(updatedOverview,/Auftragswert gesamt<\/small><strong>100,10\s*€/);assert.match(updatedOverview,/data-metric-status="new"><span>Neu<\/span><strong>0,00\s*€/);assert.match(updatedOverview,/data-metric-status="done"><span>Erledigt<\/span><strong>50,05\s*€/);const edited=db.prepare('SELECT * FROM flowdesk_order WHERE id=?').get(o.id);assert.equal((await post(env,{mode:'update',id:edited.id,revision:String(edited.revision),title:edited.title,client:edited.client,status:'done',amount:'10.20'},{cookie})).status,303);const afterEdit=await get('');assert.match(afterEdit,/Auftragswert gesamt<\/small><strong>100,29\s*€/);assert.match(afterEdit,/data-metric-status="done"><span>Erledigt<\/span><strong>50,24\s*€/);assert.match(value(await get('?view=clients'),'done'),/50,24\s*€/);db.close();
 });
 
 test('Legacy waiting is read only as active everywhere, writes cannot create it and old filters remain safe',async()=>{
@@ -409,4 +409,14 @@ test('Legacy waiting is read only as active everywhere, writes cannot create it 
  assert.equal((await post(env,{mode:'status',id:prior.id,revision:String(prior.revision),status:'waiting'},{cookie})).status,422);
  const original=db.prepare('SELECT status,revision,amount_cents FROM flowdesk_order WHERE id=?').get(prior.id);assert.equal(original.status,'waiting');assert.equal(original.revision,prior.revision);assert.equal(original.amount_cents,4217);
  assert.equal((await post(env,{mode:'status',id:prior.id,revision:String(prior.revision),status:'done'},{cookie})).status,303);assert.equal(db.prepare('SELECT status FROM flowdesk_order WHERE id=?').get(prior.id).status,'done');db.close();
+});
+
+test('Workflow Kunden renders each amount exactly once, plain status pills, and no repeated totals for mixed clients',async()=>{
+ const {env,db}=setup(),cookie=await getCookie(env);
+ for(const [title,client,status,amount] of [['Änderung','Ein Kunde','done','150.00'],['Zwei A','Gemischt','new','10.00'],['Zwei B','Gemischt','active','20.00'],['Alt','Gemischt','new','30.00']])assert.equal((await post(env,{...valid,title,client,status,amount},{cookie})).status,303);
+ db.prepare("UPDATE flowdesk_order SET status='cancelled' WHERE title='Alt'").run();
+ const html=await (await send(env,crm+'?view=clients',{cookie})).text();
+ const card=name=>Array.from(html.matchAll(/<article class="client-card" data-client>[\s\S]*?<\/article>/g)).map(x=>x[0]).find(x=>x.includes('data-client-name>'+name+'<'));const single=card('Ein Kunde'),mixed=card('Gemischt');
+ assert.match(single,/data-client-name>Ein Kunde<\/strong><strong class="client-value" data-value-status="done"[^>]*>150,00\s*€/);assert.equal((single.match(/class="client-value"/g)||[]).length,1);assert.doesNotMatch(single,/1 Auftrag|status-value|<span>Erledigt<\/span><strong>/);
+ assert.match(mixed,/data-client-name>Gemischt<\/strong><ul/);assert.equal((mixed.match(/class="client-value"/g)||[]).length,2);assert.match(mixed,/data-value-status="new"[^>]*>10,00\s*€/);assert.match(mixed,/data-value-status="active"[^>]*>20,00\s*€/);assert.doesNotMatch(mixed,/30,00|3 Aufträge|<button|<a |<select/);db.close();
 });
