@@ -25,9 +25,10 @@ Object.assign(paths,{
  dockTimes:'M4 6q0-2 2-2h12q2 0 2 2v13q0 2-2 2H6q-2 0-2-2zm4-4v4m8-4v4M4 9h16m-12 5h2m4 0h2m-8 3h2',
  dockPrice:'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zm11 0v2m0 2v2m0 2v2',
  dockClasses:'M3 16q2 1.5 4 0t4 0 4 0 4 0 3 0M3 20q2 1.5 4 0t4 0 4 0 4 0 3 0M6 13l4-4 5 3m-5-3-2-2m10-1a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+ dockProfile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m-8 9v-1a8 8 0 0 1 16 0v1z',
  dockRoute:'M5 19h8a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h5M5 21a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm13-6s-3-4-3-6a3 3 0 1 1 6 0c0 2-3 6-3 6zm0-6h.01'
 })
-const dockItem=(venue,tab,label)=>'<span class="dock-icon">'+icon(tab==='home'?({schwak:'dockSchwak',therme:'dockTherme',rhein:'dockRhein'})[venue]:({times:'dockTimes',price:'dockPrice',classes:'dockClasses',route:'dockRoute',contact:'phone'})[tab])+'</span><span class="dock-label">'+label+'</span>'
+const dockItem=(venue,tab,label)=>'<span class="dock-icon">'+icon(tab==='home'?({schwak:'dockSchwak',therme:'dockTherme',rhein:'dockRhein'})[venue]:({times:'dockTimes',price:'dockPrice',classes:'dockClasses',route:'dockRoute',profile:'dockProfile',contact:'phone'})[tab])+'</span><span class="dock-label">'+label+'</span>'
 const official='https://www.schwaketenbad.de/',shop='https://shop.konstanzer-baeder.de/de/',tickets=shop+'online-tickets-2',courses=shop+'kurse-und-events-schwaketenbad'
 const read=k=>{try{return JSON.parse(localStorage.getItem('swk.'+k))}catch{return null}}
 const save=(k,v)=>{try{localStorage.setItem('swk.'+k,JSON.stringify(v));return true}catch{return false}}
@@ -74,9 +75,10 @@ function hours(day){
 }
 const range=h=>h.end?clock(h.open)+' – '+clock(h.end):t('Geschlossen','Закрыто',"Closed")
 const cutoffs=h=>h.end?t('Letzter Einlass ','Вход до ',"Last entry ")+clock(h.last)+'<i></i>'+t('Badeschluss ','В воде до ',"Leave the water by ")+clock(h.water):t('Heute kein Badebetrieb','Сегодня бассейн закрыт',"Closed today")
-const navData=()=>({home:t('Übersicht','Обзор',"Overview"),times:t('Zeiten','Часы',"Hours"),price:t('Preise','Цены',"Prices"),route:t('Anfahrt','Проезд',"Directions"),contact:t("Kontakt","Контакты","Contact")})
+const navData=()=>({home:t('Übersicht','Обзор',"Overview"),times:t('Zeiten','Часы',"Hours"),price:t('Preise','Цены',"Prices"),classes:t('Kurse','Курсы','Courses'),route:t('Anfahrt','Проезд',"Directions"),profile:t('Profil','Профиль','Profile'),contact:t("Kontakt","Контакты","Contact")})
 const mainNav=()=>Object.entries(navData()).filter(([k])=>k!=='contact')
-const navTarget=p=>p==='contact'?'route':p?.replace(/-contact$/,'-route')
+const navTarget=p=>p==='contact'?'route':p==='plan'||p==='wallet'?'profile':p==='pass'?'price':['family','pool','food','history'].includes(p)?'home':p?.replace(/-contact$/,'-route').replace(/^(therme|rhein)-(?:food|history)$/,'$1')
+const dockShort=(id,label)=>['home','therme','rhein'].includes(id)?t('Start','Обзор','Home'):id==='route'||id.endsWith('-route')?t('Anfahrt','Путь','Route'):label
 const specialLabel=()=>t('Sonderöffnungszeiten','Особые часы работы','Special opening hours')
 const closedLabel=()=>t('Geschlossen','Закрыто','Closed')
 const dateButton=(d,selected,status,attr)=>{
@@ -85,7 +87,7 @@ const dateButton=(d,selected,status,attr)=>{
  return '<button '+attr+'="'+d+'" data-hours-status="'+status+'" aria-label="'+label+'" aria-pressed="'+(d===selected)+'"><small>'+weekday+'</small><b>'+d.slice(-2)+'</b></button>'
 }
 const hoursLegend=states=>states.some(s=>s!=='regular')?'<p class="hours-legend">'+(states.includes('special')?'<span data-hours-status="special">'+specialLabel()+'</span>':'')+(states.includes('closed')?'<span data-hours-status="closed">'+closedLabel()+'</span>':'')+'</p>':''
-const titles=()=>({contact:navData().contact,food:venues.foodTitle(t),times:t('Öffnungszeiten','Часы работы',"Opening hours"),price:t('Preisrechner','Расчёт цены',"Ticket calculator"),classes:t('Kurse & Anmeldung','Запись на курсы',"Courses & booking"),plan:t('Besuch planen','План визита',"Plan a visit"),pool:t('Das Bad entdecken','Что есть в бассейне',"Explore the pools"),family:t('Für Familien','С детьми',"For families"),route:t('Anfahrt','Как добраться',"Directions"),wallet:t('Tickets','Билеты',"Tickets"),pass:t('Familienbäderpass','Семейный абонемент',"Family season pass")})
+const titles=()=>({profile:navData().profile,contact:navData().contact,food:venues.foodTitle(t),times:t('Öffnungszeiten','Часы работы',"Opening hours"),price:t('Preisrechner','Расчёт цены',"Ticket calculator"),classes:t('Kurse & Anmeldung','Запись на курсы',"Courses & booking"),plan:t('Besuch planen','План визита',"Plan a visit"),pool:t('Das Bad entdecken','Что есть в бассейне',"Explore the pools"),family:t('Für Familien','С детьми',"For families"),route:t('Anfahrt','Как добраться',"Directions"),wallet:t('Tickets','Билеты',"Tickets"),pass:t('Familienbäderpass','Семейный абонемент',"Family season pass")})
 const page=()=>(location.hash==='#compare'||location.hash.startsWith('#compare/'))?'venues':location.hash.slice(1)||'venues'
 function dailyClock(moment){
  const now=berlin(moment),today=hours(now.day)
@@ -120,8 +122,10 @@ function openingLabel(opening){
 }
 function home(){
  return '<section class="today pool-entry"><div class="face">'+venues.overviewCopy('schwak',t)+
- openingPanel()+venues.noteMarkup('schwak',berlin().day)+
- '<div class="facility-course">'+go('classes',icon('classes')+t('Kurse & Anmeldung','Запись на курсы','Courses & booking'),'btn ice course-tile')+'</div>'+venues.moreLinks('schwak',t,go)+'</div></section>'
+ openingPanel()+venues.noteMarkup('schwak',berlin().day)+overviewFacts()+'</div></section>'
+}
+function overviewFacts(){
+ return '<section class="overview-facts" aria-label="'+t('Heute im Überblick','Сегодня','Today at a glance')+'"><div><span>'+t('Öffnungszeiten heute','Часы работы сегодня','Opening hours today')+'</span><strong data-facility-hours></strong></div><div><span data-facility-rate-label></span><strong data-facility-rate></strong></div></section>'
 }
 function openingPanel(){
  return '<div class="deadline venue-deadline next-opening" id="next-opening"><div><div class="timerCaption">'+icon('times')+'<span id="next-caption"></span>'+'</div><div id="next-open-target"></div><div id="next-open-hours" hidden></div></div><time id="next-open-remain" aria-live="off"></time></div>'
@@ -160,6 +164,17 @@ function paintClock(moment=new Date()){
 
   }
   return
+ }
+ const key=document.body.dataset.venue,overviewHours=$('[data-facility-hours]')
+ if(overviewHours){
+  const schedule=key==='therme'?venues.thermeHours(now.day):key==='rhein'?venues.rheinHours(now.day):schwakSchedule(now.day);
+  const hh=schedule[1]>schedule[0]?schedule.map(clock).join('–'):key==='rhein'&&!venues.rheinKnown(now.day)?t('Termin offen','Дата уточняется','Date pending'):t('Geschlossen','Закрыто','Closed');
+  if(overviewHours.textContent!==hh)overviewHours.textContent=hh;
+  const rate=$('[data-facility-rate]'),label=$('[data-facility-rate-label]');
+  const [adult]=venues.rates(key,hours(now.day).weekend,false,now.day),value=euro(adult);
+  if(rate.textContent!==value)rate.textContent=value;
+  const rateLabel=(venues.hasRates(key)||venues.changes(key,now.day)?.prices?t('Demo-Richtpreis Erw.','Демо-цена, взрослый','Demo indicative adult price'):t('Richtpreis Erw.','Ориентир, взрослый','Indicative adult price'))+' · '+(key==='rhein'?t('Tag','День','Day'):t('3 Std.','3 часа','3 h'));
+  if(label.textContent!==rateLabel)label.textContent=rateLabel;
  }
  if(!$('#next-opening'))return
  const state=liveState(moment,document.body.dataset.venue)
@@ -363,7 +378,7 @@ function courseRegistration(course,now=berlin()){
  const day=registrationDay(course)
  return now.day<day||now.day===day&&now.m<750?t('Anmeldung ab ','Запись с ',"Booking opens ")+fmt(day)+' · 12:30':''
 }
-function classes(){
+function courseContent(){
  const all=programs(),mine=all.filter(p=>favs[p.id]),now=berlin()
  const filters=[[1,t('Kinder','Детям',"Kids")],[2,t('Erwachsene','Взрослым',"Adults")],[3,'Aqua']]
  const list=group===4?mine:all.filter(p=>p.cat===group)
@@ -374,10 +389,11 @@ function classes(){
  }).join('')
  return '<div class="line intro"><span>'+t('Kurse 2027','Курсы 2027',"Courses 2027")+'</span><button type="button" data-group="'+(group===4?lastCourseGroup:4)+'" class="link">'+(group===4?t('Zurück zu den Kursen','К списку курсов','Back to courses'):t('Gemerkt','Мои курсы',"Saved")+' ('+mine.length+')')+'</button></div>'+tabs+(rows?'<div class="programs">'+rows+'</div>':'<p class="notice">'+t('Wähle einen Kurs und merke dir deinen Starttermin.','Выбери курс и сохрани подходящую дату.',"Choose a course and save a start date.")+'</p>')+'<p class="hint">'+t('Preise und Termine beim Betreiber prüfen.','Цены и даты уточняйте у бассейна.','Confirm prices and dates with the operator.')+' '+link(official+'kurse',t('Termine beim Betreiber','Расписание бассейна',"Official schedule"))+' · '+link(courses,t('Kurs-Shop','Магазин курсов',"Course shop"))+'</p>'
 }
+function classes(){return '<div data-course-content>'+courseContent()+'</div>'}
 function refreshCourses(focusGroup=null){
- const panel=app.querySelector('.page.classes');
+ const panel=app.querySelector('[data-course-content]');
  if(!panel){render();return;}
- panel.innerHTML=classes();
+ panel.innerHTML=courseContent();
  if(focusGroup!==null)panel.querySelector('[data-group="'+focusGroup+'"]')?.focus({preventScroll:true});
 }
 function showCourse(id){
@@ -562,7 +578,8 @@ function mountRail(){
   a.href=href
   a.innerHTML=graphic
   const span=document.createElement('span')
-  span.textContent=label
+  span.textContent=dockShort(href.slice(1),label)
+  a.setAttribute('aria-label',label)
   a.append(span)
   if(active)a.setAttribute('aria-current','page')
   group.append(a)
@@ -592,22 +609,22 @@ document.addEventListener('keydown',ev=>{
  if(picker){ev.preventDefault();closeLanguagePicker(picker,true)}
 })
 document.addEventListener('click',ev=>{
- const picker=ev.target.closest('.language-picker')
+ const picker=ev.target.closest('.language-picker'),profilePicker=ev.target.closest('.profile-languages')
  for(const open of document.querySelectorAll('.language-picker[open]')){
   if(open!==picker)closeLanguagePicker(open)
  }
  const choice=ev.target.closest('button[data-choice-language]')
- if(!picker||!choice||!supportedLanguage(choice.dataset.choiceLanguage))return
- const container=picker.parentElement.id==='languages'?'#languages':'#screen-title .quick-tools'
+ if((!picker&&!profilePicker)||!choice||!supportedLanguage(choice.dataset.choiceLanguage))return
+ const container=picker?.parentElement.id==='languages'?'#languages':'#screen-title .quick-tools'
  const next=choice.dataset.choiceLanguage
- closeLanguagePicker(picker)
+ if(picker)closeLanguagePicker(picker)
  if(language!==next){
   language=next
   save('language',language)
   if(linkLang){const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u)}
   render()
  }
- document.querySelector(container+' .language-picker summary')?.focus({preventScroll:true})
+ if(profilePicker)document.querySelector('.profile-languages [data-choice-language="'+next+'"]')?.focus({preventScroll:true});else document.querySelector(container+' .language-picker summary')?.focus({preventScroll:true})
 })
 function mountScreenTitle(){
  mountRail()
@@ -656,12 +673,21 @@ function revealRoute(layer,direction){
   fade.finished.then(()=>layer.remove(),()=>layer.remove())
  }
 }
-function pageFunctions(){return {home,times,contact:()=>venues.contacts("schwak",t,link),history:()=>venues.historyPage('schwak',t,go),food:()=>venues.dining('schwak',t,link),price:()=>calculator(false),wallet:guide.walletPage,pass:()=>guide.passes(adultPassOffer(berlin().day)),plan:()=>visit()+'<div class="plan-links">'+go('pool',titles().pool)+go('family',titles().family)+'</div>',classes,pool,family:families,route}}
-function schwakMarkup(p,pages){return p==='home'?home():p==='history'?pages.history():'<div class="page '+p+'"><header class="scene-title schwak-section-title"><p>'+venues.locations.schwak.name+'</p><h1>'+(p==='price'?navData().price:titles()[p])+'</h1></header>'+pages[p]()+'</div>'}
-const flowTabs=['home','times','price','route','contact'];
+function profileMarkup(key){
+ const prefix=key==='schwak'?'':key+'-',languageLabel=t('Sprache','Язык','Language')
+ const settingRows=languageOptions.map(([code,name])=>'<button type="button" data-choice-language="'+code+'" lang="'+code+'" aria-pressed="'+(code===language)+'">'+name+'</button>').join('');
+ const rows=(entries)=>entries.map(([path,label,detail])=>'<a class="profile-row" href="#'+path+'"><span>'+label+(detail?'<small>'+detail+'</small>':'')+'</span><span aria-hidden="true">›</span></a>').join('')
+ const setting='<section class="profile-group"><h2>'+t('Einstellungen','Настройки','Settings')+'</h2><p>'+languageLabel+'</p><div class="profile-languages" role="group" aria-label="'+languageLabel+'">'+settingRows+'</div></section>';
+ const saved='<section class="profile-group"><h2>'+t('Meine Besuche','Мои визиты','My visits')+'</h2>'+rows([['plan',t('Besuch planen','План визита','Plan a visit'),'Schwaketenbad'],['wallet',t('Meine Tickets','Мои билеты','My tickets'),t('Lokale Dateien','Локальные файлы','Local files')]])+'<button type="button" class="profile-row" data-profile-saved><span>'+t('Gemerkte Kurse','Сохранённые курсы','Saved courses')+'<small>Schwaketenbad</small></span><span aria-hidden="true">›</span></button>'+rows([['pass',t('Familienbäderpass','Семейный абонемент','Family season pass'),'']])+'<p class="profile-note">'+t('Einträge bleiben auf diesem Gerät. Kein Konto, keine Reservierung.','Данные остаются на устройстве. Нет аккаунта или бронирования.','Entries stay on this device. No account or reservation.')+'</p></section>';
+ const help='<section class="profile-group"><h2>'+t('Hilfe & Informationen','Помощь и информация','Help & information')+'</h2>'+rows([[prefix+'contact',t('Weitere Kontakte','Другие контакты','Other contacts'),venues.locations[key].name]])+'<button type="button" id="rocketOpen" class="profile-row" aria-haspopup="dialog"><span>'+t('Fragen zu den Bädern','Вопросы о бассейнах','Questions about pools')+'</span><span aria-hidden="true">›</span></button>'+rows([['venues',t('Alle Bäder','Все бассейны','All pools'),'']])+'<p class="profile-note">'+t('Unabhängiger BäderGuide · Planzeiten und Richtpreise, keine Live-Auslastung.','Независимый путеводитель · расписание и ориентировочные цены, нет данных о загрузке.','Independent pool guide · scheduled hours and indicative prices, no live occupancy.')+'</p></section>';
+ return '<article class="profile-screen"><header class="scene-title"><h1>'+navData().profile+'</h1></header>'+setting+saved+venues.moreLinks(key,t,go)+help+'</article>'
+}
+function pageFunctions(){return {home,times,profile:()=>profileMarkup('schwak'),contact:()=>venues.contacts("schwak",t,link),history:()=>venues.historyPage('schwak',t,go),food:()=>venues.dining('schwak',t,link),price:()=>calculator(false),wallet:guide.walletPage,pass:()=>guide.passes(adultPassOffer(berlin().day)),plan:()=>visit()+'<div class="plan-links">'+go('pool',titles().pool)+go('family',titles().family)+'</div>',classes,pool,family:families,route}}
+function schwakMarkup(p,pages){return p==='home'?home():p==='profile'?profileMarkup('schwak'):p==='history'?pages.history():'<div class="page '+p+'"><header class="scene-title schwak-section-title"><p>'+venues.locations.schwak.name+'</p><h1>'+(p==='price'?navData().price:titles()[p])+'</h1></header>'+pages[p]()+'</div>'}
+const flowTabs=['home','times','price','classes','route','contact','profile'];
 const phoneSections=matchMedia('(max-width:860px) and (orientation:portrait)');
 const flowPageVisible=(id,target)=>navTarget(id)===navTarget(target);
-const venueFor=p=>flowTabs.includes(p)?'schwak':/^(therme|rhein)(?:-(?:times|price|route|contact))?$/.exec(p)?.[1];
+const venueFor=p=>flowTabs.includes(p)?'schwak':/^(therme|rhein)(?:-(?:times|price|classes|route|contact|profile))?$/.exec(p)?.[1];
 const flowPaths=key=>key==='schwak'?flowTabs:flowTabs.map(x=>x==='home'?key:key+'-'+x);
 const visibleTab=(bounds,top,bottom,current)=>{
  // A short overview still owns the reading position at the top. Do not select
@@ -734,7 +760,8 @@ function scrollToFlow(id,smooth){
  queueFlowSelection()
 }
 function flowMarkup(key,id){
- const content=key==='schwak'?schwakMarkup(id,pageFunctions()):venues.render(id,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate})
+ if(id===(key==='schwak'?'profile':key+'-profile'))return profileMarkup(key)
+ const content=key==='schwak'?schwakMarkup(id,pageFunctions()):venues.render(id,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate,overviewFacts})
  if(id===(key==='schwak'?'contact':key+'-contact'))return '<details class="facility-secondary"><summary>'+t('Weitere Kontakte','Другие контакты','Other contacts')+'</summary>'+content+'</details>';
  return id===(key==='schwak'?'price':key+'-price')?content+'<div class="price-comparison-entry"><button id="compareOpen" type="button" aria-haspopup="dialog">'+t('Eintrittspreise vergleichen','Сравнить цены','Compare prices')+'</button></div>':content
 }
@@ -838,13 +865,13 @@ function render(changed=null){
  }
  if(area||p==='venues'){
   $('nav').innerHTML=area?venues.navigation(area,t,dockItem,p):''
-  app.innerHTML=(area?venues.render(p,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate}):venues.hub(t,berlin().day))
+  app.innerHTML=(area?venues.render(p,{t,clock,berlin,link,go,icon,openingPanel,directionsPanel,thermalSchedule,riverSchedule,priceForDate,overviewFacts}):venues.hub(t,berlin().day))
   mountScreenTitle()
   paintClock()
   if(area&&p.endsWith('-route'))mountDirections(area)
   return
  }
- $('nav').innerHTML=mainNav().map(([k,v])=>go(k,dockItem('schwak',k,v),(((['family','plan','pool','food','classes','history'].includes(p)?'home':['pass','wallet'].includes(p)?'price':navTarget(p)))===k)?'active':'')).join('')
+ $('nav').innerHTML=mainNav().map(([k,v])=>go(k,dockItem('schwak',k,v),(navTarget(p)===k)?'active':'')).join('')
  app.innerHTML=schwakMarkup(p,pages)
  mountScreenTitle()
  if(p==='home')paintClock()
@@ -857,6 +884,7 @@ document.addEventListener('click',ev=>{
  let b=ev.target.closest('button');if(!b)return
  let o=b.dataset
  if(page()==='plan')notice=''
+ if(o.profileSaved!==undefined){group=4;if(flow?.key==='schwak')refreshCourses();location.hash='classes';return}
  if(o.course!==undefined){showCourse(+o.course);return}
  else if(b.id==='copyDeal'){
  if(!navigator.clipboard){prompt(t('Code kopieren','Скопируй код','Copy code'),'WEIHNACHTEN26');return}

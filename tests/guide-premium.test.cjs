@@ -108,14 +108,23 @@ test('Visitor hub presents exactly three single-link choices with schedule, indi
  assert.match(source,/data-hub-hours/);assert.match(source,/data-hub-price/);assert.match(source,/Saisonöffnung noch offen/);assert.match(source,/Demo-Richtpreis Erw\./);
 });
 
-test('Facility overview keeps secondary routes in disclosure, primary rail stays four anchors, and contact hash still opens the details',()=>{
+test('Secondary routes are grouped in profile; six distinct destination links and contact alias remain available',()=>{
  const venueSource=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/venues.js'),'utf8');
  const v=vm.runInNewContext(venueSource+';venues'),t=(de)=>de,go=(path,label)=>'<a href="#'+path+'">'+label+'</a>';
  const more=v.moreLinks('schwak',t,go);
- for(const key of ['pool','family','plan','pass','wallet','history','food','contact'])assert.match(more,new RegExp('href="#'+key+'"'));
- assert.match(more,/<details class="facility-more">/);
- for(const key of ['therme','rhein']){const links=v.moreLinks(key,t,go);for(const route of ['classes','history','food','contact'])assert.match(links,new RegExp('#'+key+'-'+route));assert.equal((v.navigation(key,t,(_k,_i,label)=>label,key).match(/<a/g)||[]).length,4);}
+ for(const key of ['pool','family','history','food'])assert.match(more,new RegExp('href="#'+key+'"'));
+ assert.match(more,/<section class="profile-group">/);
+ for(const key of ['therme','rhein']){
+  const links=v.moreLinks(key,t,go);for(const route of ['history','food'])assert.match(links,new RegExp('#'+key+'-'+route));
+  const nav=v.navigation(key,t,(_k,_i,label)=>label,key+'-profile');assert.equal((nav.match(/<a/g)||[]).length,6);
+  for(const route of ['times','price','classes','route','profile'])assert.match(nav,new RegExp('href="#'+key+'-'+route+'"'));
+  assert.match(nav,new RegExp(key+'-profile" class="active" aria-current="page"'));
+ }
  assert.match(source,/section.dataset.flowKind==='contact'.*facility-secondary/);assert.match(source,/story.hidden=true/);assert.doesNotMatch(source,/extras.className='railExtras'/);
+ assert.match(source,/const flowTabs=\['home','times','price','classes','route','contact','profile'\]/);
+ assert.match(source,/function profileMarkup/);assert.match(source,/profile-languages/);
+ assert.match(source,/Einträge bleiben auf diesem Gerät. Kein Konto, keine Reservierung./);
+ assert.match(source,/data-course-content/);
 });
 
 test('One visit date per pool is changed in hours, thermal tariff opens by default and compare preserves all advanced fields',()=>{
@@ -178,7 +187,7 @@ test('Hidden route does not refresh bus data; route return resumes the mounted s
 
 test('Course cards advertise details rather than booking and use the existing price and operator link',()=>{
  const p={id:0,cat:1,name:'Sample course',about:'Sample details',img:'baby',fee:100,slots:['0423-1600','0424-1000']};
- const box=ctx(between('function classes()','function refreshCourses'),{programs:()=>[p],favs:{},berlin:()=>({day:'2026-12-26'}),t:de=>de,group:1,lastCourseGroup:1,courseRegistration:()=> 'Anmeldung ab März',slotText:s=>s,link:(url,label)=>'<a href="'+url+'">'+label+'</a>',official:'https://example.test/',courses:'https://example.test/shop'});
+ const box=ctx(between('function courseContent()','function refreshCourses'),{programs:()=>[p],favs:{},berlin:()=>({day:'2026-12-26'}),t:de=>de,group:1,lastCourseGroup:1,courseRegistration:()=> 'Anmeldung ab März',slotText:s=>s,link:(url,label)=>'<a href="'+url+'">'+label+'</a>',official:'https://example.test/',courses:'https://example.test/shop'});
  const html=box.classes();assert.ok(html.includes('Details · 100 €'));assert.ok(html.includes('aria-haspopup="dialog"'));assert.ok(html.includes('Preise und Termine beim Betreiber prüfen.'));assert.ok(html.includes('https://example.test/shop'));assert.ok(!html.includes('>Buchen<'));
 });
 test('Course opening restores the selected valid date and category update keeps navigation mounted',()=>{
@@ -186,7 +195,7 @@ test('Course opening restores the selected valid date and category update keeps 
  const choice=new Map([[0,'0424-1000']]);const sheet={open:false,showModal(){this.open=true},scrollTop:99};
  const box=ctx(between('function showCourse','function updateBooking'),{programs:()=>[p],selected:null,slot:'',favs:{},courseChoices:choice,spring:()=>true,unknown:()=>false,fullDate:()=> '2027-04-23',berlin:()=>({day:'2026-12-26'}),sheet,t:de=>de,slotText:s=>s,updateBooking(){}});
  box.showCourse(0);assert.equal(box.slot,'0424-1000');assert.ok(sheet.innerHTML.includes('value="0424-1000" selected'));assert.equal(sheet.scrollTop,0);
- const focus=[];const panel={querySelector:s=>({focus:()=>focus.push(s)})};let fallback=0;const b=ctx(between('function refreshCourses','function showCourse'),{app:{querySelector:()=>panel},classes:()=>'<button>Updated</button>',render:()=>fallback++});b.refreshCourses(2);assert.equal(panel.innerHTML,'<button>Updated</button>');assert.deepEqual(focus,['[data-group="2"]']);assert.equal(fallback,0);
+ const focus=[];const panel={querySelector:s=>({focus:()=>focus.push(s)})};let fallback=0;const b=ctx(between('function refreshCourses','function showCourse'),{app:{querySelector:()=>panel},courseContent:()=>'<button>Updated</button>',render:()=>fallback++});b.refreshCourses(2);assert.equal(panel.innerHTML,'<button>Updated</button>');assert.deepEqual(focus,['[data-group="2"]']);assert.equal(fallback,0);
  assert.ok(source.includes("courseChoices.set(selected,slot)"));assert.ok(source.includes("sheet.addEventListener('close'"));
 });
 
@@ -212,4 +221,29 @@ test('Compare mobile layout cancels legacy specificity and has one compact fixed
  assert.match(css,/#compare #dismiss\{width:44px;min-width:44px;height:44px/);
  assert.match(css,/dialog#compare\{position:fixed;inset:env\(safe-area-inset-top\) 0 0/);
  assert.match(css,/padding:0 12px max\(12px,env\(safe-area-inset-bottom\)\)/);
+});
+
+test('Six mounted visitor destinations for each venue keep legacy deep links and contact group',()=>{
+ const box=ctx(between('const navTarget=','const specialLabel=')+between('const flowTabs=','const visibleTab=')+';this.paths=flowPaths;this.venue=venueFor;this.visible=flowPageVisible;this.target=navTarget;', {matchMedia:()=>({matches:true}),t:de=>de});
+ for(const venue of ['schwak','therme','rhein']){
+  const paths=Array.from(box.paths(venue)),prefix=venue==='schwak'?'':venue+'-';
+  assert.deepEqual(paths,[venue==='schwak'?'home':venue,prefix+'times',prefix+'price',prefix+'classes',prefix+'route',prefix+'contact',prefix+'profile']);
+  assert.ok(paths.every(x=>box.venue(x)===venue));
+  assert.equal(box.visible(prefix+'contact',prefix+'route'),true);
+  assert.equal(box.visible(prefix+'classes',prefix+'profile'),false);
+ }
+ assert.equal(box.target('plan'),'profile');assert.equal(box.target('wallet'),'profile');assert.equal(box.target('pass'),'price');
+ assert.equal(box.target('therme-history'),'therme');assert.equal(box.target('rhein-food'),'rhein');
+});
+test('BGK backgrounds are calm opaque gradients and six-column dock retains accessible controls',()=>{
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../dist/baederguide/bgk-mobile-guide.css'),'utf8');
+ assert.match(css,/--bgk-ground:linear-gradient/);
+ assert.match(css,/body\[data-view=venues\]\[data-venue=hub\]::after\{display:none;background:none/);
+ assert.match(css,/\.venue-card::before\{display:none;background:none/);
+ assert.match(css,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\);gap:0/);
+ assert.match(css,/min-width:44px;min-height:56px/);
+ assert.match(css,/border-radius:0 0 22px 22px/);
+ assert.match(source,/a.setAttribute\('aria-label',label\)/);
+ assert.match(source,/function overviewFacts/);
+ assert.match(source,/profile-languages/);
 });

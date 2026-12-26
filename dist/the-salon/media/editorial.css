@@ -138,7 +138,7 @@ html.salon-app #leistungen .service.pane{background:linear-gradient(155deg,#fffd
 html:not(.salon-app) #leistungen{scroll-margin-top:10px}
 
 /* Continuous project light: no abrupt background stops. */
-html body{background:radial-gradient(ellipse 86% 37rem at 88% 11%,#e0a37a9c 0%,#e9b79b55 47%,#e9b79b00 100%),radial-gradient(ellipse 92% 40% at 0% 62%,#e9d8cbb5,#e9d8cb00),linear-gradient(155deg,#fffcf6 0%,#f7ecdf 28%,#ecdacb 56%,#e3c9b8 81%,#d1af9c 100%)}
+html body{background:linear-gradient(155deg,#fffcf6,#ead9ca)}
 @media not (prefers-reduced-transparency:reduce){
  html body .mast::before,html.salon-app body .mast::before{background:linear-gradient(114deg,#fff9eff1,#f0e2d4eb 52%,#ead4c4e6);inset-block-end:-12px;-webkit-mask-image:linear-gradient(#000 58%,#000c 73%,#0005 89%,transparent);mask-image:linear-gradient(#000 58%,#000c 73%,#0005 89%,transparent)}
 }

@@ -126,9 +126,9 @@ main{padding-top:17px}
 .sport .club-day.today .dayhead{background:#28577c;color:#fff}
 @media(min-width:651px){.day{grid-template-columns:minmax(124px,.9fr) repeat(7,minmax(0,1fr))}}
 @media(max-width:650px){header{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}.dayhead{min-height:38px;justify-content:flex-start;gap:9px;padding:6px 10px}.dayhead b{font-size:.91rem}.dayhead small{font-size:.77rem;margin-left:auto;margin-right:18px}.day-chevron{font-size:1.25rem;right:10px}.club-day .dayhead{min-height:38px}}
-/* Schwaketenbad: authentic water texture from the guide, quiet under content. */
-body,body.sport,body.course-pool{background:linear-gradient(180deg,rgba(226,246,250,.87) 0%,rgba(244,251,253,.97) 46%,rgba(224,243,247,.92) 100%),url("water.webp") center top/cover fixed;min-height:100dvh}
-header,body.sport header{background:linear-gradient(105deg,rgba(10,48,75,.94),rgba(7,93,121,.82)),url("water.webp") center 35%/cover;color:#fff;border-bottom:1px solid #6cc5ce;box-shadow:0 6px 18px #13587722}
+/* Schwaketenbad: restrained water-inspired canvas. */
+body,body.sport,body.course-pool{background:linear-gradient(155deg,#eef7f8,#dcecf0);min-height:100dvh}
+header,body.sport header{background:linear-gradient(105deg,#113a59,#125b79);color:#fff;border-bottom:1px solid #6cc5ce;box-shadow:0 6px 18px #13587722}
 .mark{background:#ffffff16;border-color:#99dce5;box-shadow:inset 0 1px 0 #ffffff35}
 .tabs{background:#e5f4f6df;border-color:#c1dfe7;box-shadow:0 3px 8px #1c65790c}
 .tabs button{align-items:center;text-align:center;min-height:46px;padding:8px 10px}
@@ -209,7 +209,7 @@ header,body.sport header,body.course-pool header{
 }
 header::before{
  content:"";position:absolute;inset:0 0 -29px;z-index:-1;pointer-events:none;
- background:linear-gradient(105deg,rgba(10,48,75,.96),rgba(7,93,121,.90)),url("water.webp") center 35%/cover;
+ background:linear-gradient(105deg,#113a59,#125b79);
  -webkit-mask-image:linear-gradient(#000 calc(100% - 29px),#0008 calc(100% - 16px),transparent);
  mask-image:linear-gradient(#000 calc(100% - 29px),#0008 calc(100% - 16px),transparent);
 }
@@ -286,9 +286,9 @@ body,body.sport,body.course-pool{background-attachment:scroll}
 
 
 /* Cool reflections, with pale calendar surfaces for high contrast. */
-body,body.sport,body.course-pool{background:radial-gradient(ellipse at 93% 2%,#9fcbd668,transparent 34rem),linear-gradient(155deg,#e1f3f5ef,#f3fafcf2 45%,#bedde4e8 100%),url("water.webp") center top/cover no-repeat scroll}
-body.course-pool{background-color:#d6e8df}
-body.sport{background-color:#d0dfed}
+body,body.sport,body.course-pool{background:linear-gradient(155deg,#eef7f8,#dcecf0)}
+body.course-pool{background:linear-gradient(155deg,#f0f7f3,#dcebe1)}
+body.sport{background:linear-gradient(155deg,#edf2f8,#dce6f1)}
 #calendar{background:linear-gradient(157deg,#f9fdfef7,#e9f4f7f2)}
 
 .toast:not([hidden]),.day-undo-strip:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.28}
@@ -296,10 +296,10 @@ body.sport{background-color:#d0dfed}
 .undo-status{min-height:44px;padding:4px 10px;background:#effcfa;color:#103d49;flex:none}
 
 /* Continuous project light: no abrupt background stops. */
-body,body.sport,body.course-pool{background:radial-gradient(ellipse 88% 36rem at 91% 3%,#69b8cb85,#91cbd34d 47%,#91cbd300),linear-gradient(158deg,#daf2f5ee,#eff9fbef 37%,#d1ecf2e8 68%,#aad3dfee),url("water.webp") center top/cover no-repeat}
-body.course-pool{background-color:#d6e8df}
-body.sport{background-color:#d0dfed}
-header::before{background:linear-gradient(118deg,#113a59f5,#125b79eb 54%,#146d7fec),url("water.webp") center 35%/cover}
+body,body.sport,body.course-pool{background:linear-gradient(155deg,#eef7f8,#dcecf0)}
+body.course-pool{background:linear-gradient(155deg,#f0f7f3,#dcebe1)}
+body.sport{background:linear-gradient(155deg,#edf2f8,#dce6f1)}
+header::before{background:linear-gradient(118deg,#113a59,#125b79)}
 
 #calendar .dayhead .today-tag{display:inline-block;margin-inline-start:8px;font-size:.72rem;line-height:1.25;color:#093e48;background:#baf3e7;padding:3px 7px;border-radius:6px;vertical-align:middle}
 #calendar .dayhead[aria-current=date]{background:linear-gradient(112deg,#08546b,#00685e);box-shadow:inset 3px 0 0 #91f3d9}

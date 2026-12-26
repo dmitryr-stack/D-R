@@ -34,7 +34,7 @@ html[data-layout=app] .app-tabs a[aria-current=location]{background:linear-gradi
 @media(max-width:390px){.week-board{padding-inline:7px}.week-board .course{grid-template-columns:2.9rem minmax(0,1fr) auto}.week-board .small-action{padding-inline:3px}}
 
 /* Continuous project light: no abrupt background stops. */
-body{background:radial-gradient(ellipse 75% clamp(25rem,80vh,58rem) at 90% 4%,#9c563bb5 0%,#753f3559 42%,#753f3500 100%),radial-gradient(ellipse 82% 55% at 0% 60%,#634237a8 0%,#63423700 100%),linear-gradient(151deg,#131315 0%,#282427 36%,#362728 62%,#292123 83%,#171719 100%)}
+body{background:linear-gradient(151deg,#171719,#302529)}
 .bar{background:linear-gradient(180deg,#161416fa 0%,#1d191bf2 54%,#221b1d9e 78%,#221b1d00 100%)}
 .week-board{background:linear-gradient(148deg,#322a2bf8,#271f22f8 55%,#211d20fa)}
 .trial{background:radial-gradient(ellipse at 92% 18%,#f2c6a9 0%,#f2c6a900 77%),linear-gradient(140deg,#fff7ed,#efdbca 52%,#dab39b)}

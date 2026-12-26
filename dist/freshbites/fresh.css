@@ -89,7 +89,7 @@ html body .menu-card{background:linear-gradient(150deg,#fffdf5,#f4f4e3)}
 html body .receipt{background:linear-gradient(145deg,#30543b,#193422)}
 
 /* Continuous project light: no abrupt background stops. */
-html body{background:radial-gradient(ellipse 80% 34rem at 89% 4%,#f6df82b8,#f5e89b63 43%,#f5e89b00 100%),radial-gradient(ellipse 82% 42% at 0% 56%,#b4cf93a3,#d0dfab52 55%,#d0dfab00),linear-gradient(153deg,#fffaf0 0%,#f5f2d8 34%,#e8edd4 59%,#dae8ce 80%,#c4dab9 100%)}
+html body{background:linear-gradient(153deg,#fffaf0,#edf2e4)}
 @media not (prefers-reduced-transparency:reduce){
  .mast{background:linear-gradient(#fff8e9f4 0%,#faf2dcef 55%,#faf2dc95 76%,#faf2dc00 100%);-webkit-mask-image:linear-gradient(#000 62%,#000b 82%,transparent);mask-image:linear-gradient(#000 62%,#000b 82%,transparent)}
 }

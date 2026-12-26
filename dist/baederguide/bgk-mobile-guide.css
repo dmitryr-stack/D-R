@@ -129,3 +129,66 @@ body[data-venue=hub] #app .hub-extra{margin:0;gap:8px}
  html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a[aria-current]::before{top:0;left:calc(50% - 17px);width:34px;height:5px;border-radius:50% 50% 12px 12px / 100% 100% 12px 12px;background:linear-gradient(90deg,#d2faf3,#72c7e4)}
  html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a[aria-current]{background:linear-gradient(155deg,#376d85,#30516b);color:#fff}
 }
+
+/* Quiet BGK working surfaces. Photos belong to actual content, not a page or control backdrop. */
+html body[data-view][data-venue]{--bgk-ground:linear-gradient(155deg,#1d4357,#142d41);--bgk-surface:linear-gradient(150deg,#244c60,#1d3b4e)}
+html body[data-view][data-venue=therme]{--bgk-ground:linear-gradient(155deg,#315653,#203b41);--bgk-surface:linear-gradient(150deg,#355b57,#29474a)}
+html body[data-view][data-venue=rhein]{--bgk-ground:linear-gradient(155deg,#36584e,#243d3c);--bgk-surface:linear-gradient(150deg,#3b5f53,#2a4740)}
+html body[data-view][data-venue]:not([data-venue=hub])::before,
+html body[data-view=venues][data-venue=hub]::before{background:var(--bgk-ground);inset:0;height:100%}
+html body[data-view=venues][data-venue=hub]::after{display:none;background:none}
+html body[data-view][data-venue]>header::before,
+html body[data-view=venues][data-venue=hub]>header::before{background:var(--bgk-ground);backdrop-filter:none;-webkit-backdrop-filter:none}
+html body[data-view=venues][data-venue=hub] #app .venue-grid>.venue-card{background:linear-gradient(150deg,#285568,#204455);padding:11px 14px;min-height:0}
+html body[data-view=venues][data-venue=hub] #app .venue-grid>.venue-card.venue-therme{background:linear-gradient(150deg,#345c59,#294b4e)}
+html body[data-view=venues][data-venue=hub] #app .venue-grid>.venue-card.venue-rhein{background:linear-gradient(150deg,#3b6052,#2c4d43)}
+html body[data-view=venues][data-venue=hub] #app .venue-grid>.venue-card::before{display:none;background:none}
+html body[data-view][data-venue] #app :is(.travel-choice,.contact-block>summary,.family-pass-tile,.special-hours>summary,.folds details>summary,.busBox details>summary,.menu-links .btn,.tariff-shop .btn,.btn[href*="tickets"],.btn[href*="einzeleintritt"],.btn:has([data-symbol=price],[data-symbol=plan],[data-symbol=pin]),.travel-card .btn,a.btn[href="#family"],a.btn[href="#pool"],.history-timeline~.actions .btn,a.btn[href$="salzraum"],a.btn[href$="contact"],a.btn[href="#therme-route"],.busBox a.btn,.tariff-card>summary,.travel-choice[aria-expanded=true],.contact-block[open]>summary,.tariff-card[open]>summary),
+html body[data-view][data-venue] dialog :is(.enroll,.btn:has([data-symbol=plan])){background-image:var(--bgk-surface)}
+html body[data-view][data-venue] #app :is(.travel-choice,.contact-block>summary,.tariff-card>summary,.special-hours>summary,.folds details>summary,.busBox details>summary){text-shadow:none}
+html body[data-view][data-venue][data-mobile-view=detail] #app :is(.panel:not(.tariff-card,.adult-pass-offer,.special-hours:not([open])),.programs,.contact-body,.tariff-body,.history-timeline li,.scene-highlight,.history-hero,.busBox){background-image:none}
+html body[data-view][data-venue] #app .panel:not(.tariff-card,.special-hours:not([open])),html body[data-view][data-venue] #app .programs{border-color:#b4d7de42}
+html body[data-view][data-flow] #app>.flow-section[data-flow-kind=home]{min-height:0;padding:12px 0;justify-content:flex-start}
+html body[data-view][data-flow] #app .pool-entry,html body[data-view][data-flow] #app .pool-entry .face{height:auto!important;min-height:0!important;justify-content:flex-start!important;gap:12px}
+html body[data-view][data-flow] #app .pool-entry .overview-copy h1{font-size:clamp(23px,6.6vw,32px)!important;margin:0 0 4px!important;line-height:1.12!important}
+html body[data-view][data-flow] #app .pool-entry .overview-copy .pool-slogan{font:500 clamp(14px,4vw,16px)/1.4 system-ui!important;color:#e3eff2;text-shadow:none}
+html body[data-view][data-flow] #app .pool-entry .deadline{width:100%;margin:0;min-height:0;box-sizing:border-box}
+.overview-facts{width:100%;border:1px solid #b7d9de49;border-radius:14px;background:var(--bgk-surface);padding:6px 12px;color:#f8fbfc;text-align:start}
+.overview-facts>div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font:550 .9rem/1.35 system-ui}
+.overview-facts>div+div{border-top:1px solid #c1e1e52e}
+.overview-facts strong{text-align:end;font-weight:780;white-space:nowrap}
+.overview-facts span{min-width:0;overflow-wrap:anywhere}
+
+/* Actual app settings and linked visitor functions. Local data only, no account. */
+#app .profile-screen{display:grid;min-width:0;max-width:680px;gap:10px;color:#f8fbfc}
+#app .profile-screen .scene-title{padding:0;margin:0}
+#app .profile-screen .scene-title h1{font:750 clamp(23px,6.6vw,32px)/1.15 system-ui;margin:0}
+#app .profile-group{min-width:0;border:1px solid #b7d9de49;background:var(--bgk-surface);border-radius:14px;padding:12px;text-align:start}
+#app .profile-group h2{color:#fff;font:750 1rem/1.3 system-ui;margin:0 0 6px}
+#app .profile-group p{margin:5px 0;color:#e1edf0;font:500 .85rem/1.4 system-ui}
+#app .profile-languages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border-radius:10px;background:#172e3c}
+#app .profile-languages button{min-width:0;min-height:44px;padding:4px 2px;border:1px solid transparent;border-radius:7px;background:none;color:#eef8fa;font:650 .83rem/1.2 system-ui}
+#app .profile-languages button[aria-pressed=true]{background:#e8f4f3;color:#193e4c;border-color:#accfcb}
+#app .profile-row{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 0;margin:0;border:0;border-bottom:1px solid #d6f1f029;border-radius:0;background:none;color:#f9fbfc;text-decoration:none;text-align:start;font:650 .95rem/1.3 system-ui;cursor:pointer}
+#app .profile-row:last-child{border-bottom:0}
+#app .profile-row span:first-child{min-width:0;overflow-wrap:anywhere}
+#app .profile-row small{display:block;color:#d1e4e6;font:500 .78rem/1.3 system-ui;margin-top:3px}
+#app .profile-row>span:last-child{font-size:1.2rem;color:#cde7e8}
+#app .profile-row:focus-visible,#app .profile-languages button:focus-visible{outline:2px solid #e1fbfa;outline-offset:2px}
+#app .profile-group .profile-note{font-size:.77rem;margin-top:10px}
+@media (max-width:860px) and (orientation:portrait){
+ html body[data-flow] #screen-title .quick-tools .language-picker{display:none}
+ html body[data-view]:not([data-view=venues]) #sideMenu{padding-inline:max(4px,env(safe-area-inset-left,0px)) max(4px,env(safe-area-inset-right,0px));background:#182f3f}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:2px 0;background:none;box-shadow:none}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a{min-width:44px;min-height:56px;padding:6px 0 3px;gap:5px;font:600 clamp(.7rem,2.85vw,.8rem)/1.1 system-ui;border-radius:0;background:transparent;box-shadow:none;color:#deebee;filter:none}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a svg{position:relative;z-index:1;width:22px;height:22px;color:inherit;filter:none}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a span{position:relative;z-index:1;filter:none;white-space:nowrap;letter-spacing:-.025em}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a::before{top:0;left:calc(50% - 19px);width:38px;height:33px;border-radius:0 0 22px 22px;background:#d7eeeb;transition:none}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a[aria-current]::before{top:0;left:calc(50% - 19px);width:38px;height:33px;border-radius:0 0 22px 22px;background:#d7eeeb;opacity:1;transform:scaleX(1)}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a[aria-current]{background:none;color:#fff;box-shadow:none;font-weight:750}
+ html body[data-view]:not([data-view=venues]) #sideMenu .railTabs a[aria-current] svg{color:#193d4c}
+}
+@media(max-width:860px) and (orientation:landscape){
+ #sideMenu .railTabs{max-height:100%;overflow-y:auto}
+ #sideMenu .railTabs a{min-height:44px}
+}
