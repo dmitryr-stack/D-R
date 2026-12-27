@@ -2670,9 +2670,9 @@ html.returning{scroll-behavior:auto}
 
 /* Signature hub: real graphite-and-silver editorial hierarchy, not another theme picker. */
 @media screen and (forced-colors:none){
-html[data-focus-theme=light]{--focus-ink:#162334;--focus-meta:#455569;--focus-card:#fdfdff;--focus-edge:#222e4622;--focus-accent:#155b75;--focus-soft:#def1f7;--focus-on:#fff;--focus-line:#ffffffa8}
-html[data-focus-theme=light] body main{background:linear-gradient(145deg,#eef3f8,#ced8e2)!important}
-html[data-focus-theme=light] #bar{background:#f8fafde8!important;box-shadow:none!important}
+html[data-focus-theme=light]{background:#dce5ef!important;scrollbar-color:#a6b9c9 #dce5ef;--focus-ink:#162334;--focus-meta:#455569;--focus-card:#fdfdff;--focus-edge:#222e4622;--focus-accent:#155b75;--focus-soft:#def1f7;--focus-on:#fff;--focus-line:#ffffffa8}
+html[data-focus-theme=light] body,html[data-focus-theme=light] body main{background:linear-gradient(145deg,#eef3f8,#ced8e2)!important}
+html[data-focus-theme=light] #bar{background:#f8fafd!important;box-shadow:none!important}
 html[data-focus-theme=light] #bar:before{background:none!important}
 html[data-focus-theme] #projekt>.focus-summary{background:linear-gradient(132deg,#182b42,#304c65);color:#fff;border:1px solid #ffffff33;border-radius:20px;box-shadow:0 9px 24px -15px #101e34}
 html[data-focus-theme] #projekt>.focus-summary :is(small,svg){color:#c1e8f4}

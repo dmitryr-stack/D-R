@@ -9,7 +9,21 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://1
  const context=async(width,height)=>{const device=devices['iPhone 13']||{isMobile:true,hasTouch:true,deviceScaleFactor:3};const ctx=await browser.newContext({...device,viewport:{width,height},screen:{width,height},locale:'de-DE',reducedMotion:'reduce'});await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());return ctx;};
  const page=async(ctx,url)=>{const p=await ctx.newPage();p.setDefaultTimeout(5000);await p.clock.setFixedTime(new Date('2026-12-28T10:00:00Z'));const errors=[];p.on('pageerror',e=>errors.push(String(e)));const res=await p.goto(origin+url,{waitUntil:'load'});assert.equal(res.status(),200);return {p,errors};};
  const geometry=async(p,nav)=>{const g=await p.evaluate(sel=>({screen:innerWidth,layout:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,visual:Math.round(visualViewport.width),nav:[...document.querySelectorAll(sel)].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),Math.round(r.left),Math.round(r.right),Math.round(r.top),Math.round(r.bottom)]})}),nav);assert.ok(g.scroll<=g.screen+2&&Math.abs(g.visual-g.screen)<=2,JSON.stringify(g));assert.ok(g.nav.every(([w,h,left,right,top,bottom])=>w>=44&&h>=44&&left>=0&&right<=g.screen+1&&top>=0),JSON.stringify(g));return g;};
- const tapTab=async(p,nav,hash)=>{await p.locator(nav+' a[href="'+hash+'"]').tap();await p.waitForFunction(({nav,hash})=>document.querySelector(nav+' a[href="'+hash+'"]')?.getAttribute('aria-current')==='location',{nav,hash});};
+ const tapTab=async(p,nav,hash)=>{
+  const tab=p.locator(nav+' a[href="'+hash+'"]');await tab.waitFor({state:'visible'});
+  const target=await tab.evaluate(async el=>{
+    let prev=null,stable=0,last=null;
+    for(let i=0;i<120;i++){
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y);
+      last={x,y,w:r.width,h:r.height,hit:hit?.tagName||null};
+      const valid=x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&r.width>=44&&r.height>=44&&el.contains(hit);
+      const same=prev&&['x','y','w','h'].every(k=>Math.abs(last[k]-prev[k])<=0.5);
+      stable=valid&&same?stable+1:0;prev=last;if(stable>=3)return last;
+    }throw Error('tab touch target not stable and hit-testable: '+JSON.stringify(last));
+  });await p.touchscreen.tap(target.x,target.y);
+  await p.waitForFunction(({nav,hash})=>document.querySelector(nav+' a[href="'+hash+'"]')?.getAttribute('aria-current')==='location',{nav,hash});
+ };
  try{
  for(const [w,h] of [[375,667],[390,844],[430,932]])await check('project index '+w,async()=>{const ctx=await context(w,h);try{const {p,errors}=await page(ctx,'/?lang=de');assert.equal(await p.locator('.project-index a').count(),6);await p.evaluate(()=>document.fonts.ready);await p.locator('.focus-list .focus-row').first().waitFor({state:'visible'});const planLink=p.locator('.project-index a[href="#planProject"]');const touch=await planLink.evaluate(async el=>{
   el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
