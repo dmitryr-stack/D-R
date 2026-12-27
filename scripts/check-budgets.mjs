@@ -15,7 +15,8 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
 // Internal interactions: 3.5 KiB gzip, planner loads shared sheet script; no external assets, root unchanged.
 // Neo-minimal tokens: ~1.2 KiB gzip, two offline Inter subsets (~39 KiB transferred only in case apps), root HTML/CSS/JS unchanged.
 // Six author art directions + real weekly summary: ~4 KiB gzip, existing assets reused and desktop/root budgets unchanged.
-export const budgets=Object.freeze({'/':140,'/schwaketenbad/':52,'/bodensee-therme/':52,'/belegungsplan/':72,'/the-salon/':45,'/the-salon/app/':65,'/freshbites/':45,'/freshbites/app/':63,'/dance4you/':45,'/dance4you/app/':61});
+// V190 AQUA full contrast redesign and responsive hero capsule: measured 52.2 KiB, cap 53 KiB.
+export const budgets=Object.freeze({'/':140,'/schwaketenbad/':53,'/bodensee-therme/':52,'/belegungsplan/':72,'/the-salon/':45,'/the-salon/app/':65,'/freshbites/':45,'/freshbites/app/':63,'/dance4you/':45,'/dance4you/app/':61});
 export function routeAssets(html,route){
  const files=new Set([resolve(root,'.'+route,'index.html')]);
  for(const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)){
