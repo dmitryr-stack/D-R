@@ -1,0 +1,25 @@
+name: D | R Gemini Free Tier check
+on:
+  push:
+    branches: [dot/openrouter-check]
+    paths:
+      - 'scripts/gemini_check.py'
+      - '.github/workflows/gemini-free-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dr-gemini-free-check
+  cancel-in-progress: false
+jobs:
+  gemini:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test Gemini Free Tier using one fictional input
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/gemini_check.py
