@@ -403,3 +403,9 @@ html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #rout
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body .dock{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
 }
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .water-view{height:clamp(128px,17.4dvh,155px)!important}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home>.panel{padding:12px!important}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home>.panel :is(.clock-now,.clock-count,.facts>div){padding:8px!important}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard strong{font:800 clamp(1.02rem,4.75vw,1.32rem)/1.22 "DR Inter",system-ui!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+}

@@ -491,3 +491,8 @@ html[data-dr-finish=fresh][data-visitor-app] body header.mast[data-case-mast],
 html[data-dr-finish=fresh][data-visitor-app] body header.mast[data-case-mast]>.bar{background:#fff!important;color:#17231b!important;border-bottom-color:#dbe4dd!important}
 html[data-dr-finish=fresh][data-visitor-app] body header.mast[data-case-mast] :is(.wordmark b,.wordmark small,.case-language,.dr-case-return,.dr-case-return .dr-letters){color:#17231b!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
 }
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+html[data-dr-finish=fresh][data-visitor-app] body::before{background:linear-gradient(180deg,#fff,#f6f7f8)!important}
+html[data-dr-finish=fresh][data-visitor-app] body .tabs[data-project-tabs]>a[href="#mix"] svg{width:24px!important;height:24px!important;padding:0!important;transform:none!important;border-radius:0!important;background:none!important;color:inherit!important;box-shadow:none!important}
+html[data-dr-finish=fresh][data-visitor-app] body .tabs[data-project-tabs]>a{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:3px!important;padding:5px 3px!important}
+}

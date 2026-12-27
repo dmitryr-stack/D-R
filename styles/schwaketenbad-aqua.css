@@ -178,3 +178,8 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body .screen:not(#home)>.source-note{color:#545d62!important}
  @media(prefers-reduced-transparency:reduce){html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body :is(.mast,.dock){background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 }
+
+/* V191 verified-image polish: readable inherited text on white, no hero edge collisions. */
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+ html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel{color:#151719!important}
+}
