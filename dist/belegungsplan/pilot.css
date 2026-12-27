@@ -404,3 +404,18 @@ html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:nth-child(
 html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:nth-child(3){border-bottom-color:#bb5351}
 html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:nth-child(4){border-bottom-color:#ad731f}
 }
+
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference){
+@keyframes dr-aqua-fade-slide{from{opacity:.82;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dr-aqua-ripple{from{box-shadow:0 0 0 0 currentColor}to{box-shadow:0 0 0 7px transparent}}
+@keyframes dr-therme-sweep{from{transform:translateX(-110%);opacity:.28}to{transform:translateX(110%);opacity:0}}
+html[data-dr-finish=plan][data-plan-app=true] .calendar-views{--dr-active-index:0}
+html[data-dr-finish=plan][data-plan-app=true] .calendar-views:has(>button:nth-child(2)[aria-pressed=true]){--dr-active-index:1}
+html[data-dr-finish=plan][data-plan-app=true] .calendar-views:has(>button:nth-child(3)[aria-pressed=true]){--dr-active-index:2}
+html[data-dr-finish=plan][data-plan-app=true] .calendar-views::after{content:'';position:absolute;bottom:2px;left:0;width:33.333%;height:2px;background:linear-gradient(90deg,transparent 42%,#9a9ba1 42% 58%,transparent 58%);pointer-events:none;transform:translateX(calc(var(--dr-active-index)*100%));transition:transform 200ms cubic-bezier(.2,.8,.2,1)}
+html[data-dr-finish=plan][data-plan-app=true] #calendar .lesson-slot{transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease}
+html[data-dr-finish=plan][data-plan-app=true] #calendar .lesson-slot:focus-visible{outline-offset:1px;transition:outline-offset 130ms ease}
+@keyframes dr-salon-expand{from{clip-path:inset(0 0 8% 0);opacity:.82}to{clip-path:inset(0);opacity:1}}
+@keyframes dr-salon-lift{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dr-dance-stagger{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+}

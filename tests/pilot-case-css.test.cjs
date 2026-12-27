@@ -12,7 +12,7 @@ test('five pilot assets are deterministic, case-scoped, smaller than the shared 
   for(const other of ['schwak',...Object.keys(cases)].filter(x=>x!==identity)){
     assert.doesNotMatch(css,new RegExp('^\\s*html(?:\\[[^\\]]+\\])*\\[data-dr-finish='+other+'\\]','m'),identity+' inherited '+other);
   }
-  for(const f of refs[identity])assert.ok(read('dist/'+f).includes(dir+'/pilot.css?v=6'),f);
+  for(const f of refs[identity])assert.ok(read('dist/'+f).includes(dir+'/pilot.css?v=7'),f);
  }
  assert.doesNotMatch(read('dist/index.html'),/pilot\.css/);
  assert.doesNotMatch(read('dist/schwaketenbad/index.html'),/pilot\.css/);

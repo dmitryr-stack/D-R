@@ -7,8 +7,8 @@ const root=new URL('../',import.meta.url);
 export const cases=Object.freeze({therme:'bodensee-therme',plan:'belegungsplan',salon:'the-salon',fresh:'freshbites',dance:'dance4you'});
 export async function buildCase(identity){
  if(!Object.hasOwn(cases,identity))throw Error('Unknown pilot case');
- const [shared,theme]=await Promise.all(['dist/assets/dr-case-immersive.css','styles/pilot-case-themes.css'].map(p=>readFile(new URL(p,root),'utf8')));
- return '/* Generated pilot case CSS; edit styles/pilot-case-themes.css. */\n'+prune(shared,identity)+'\n'+prune(theme,identity);
+ const [shared,theme,motion]=await Promise.all(['dist/assets/dr-case-immersive.css','styles/pilot-case-themes.css','styles/pilot-motion.css'].map(p=>readFile(new URL(p,root),'utf8')));
+ return '/* Generated pilot case CSS; edit styles/pilot-case-themes.css. */\n'+prune(shared,identity)+'\n'+prune(theme,identity)+'\n'+prune(motion,identity);
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  for(const [identity,dir] of Object.entries(cases)){

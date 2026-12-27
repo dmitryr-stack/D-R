@@ -453,3 +453,18 @@ html[data-dr-finish=dance][data-visitor-app] body main#start>section.hero.wrap[d
 html[data-dr-finish=dance][data-visitor-app] body main#start>section.hero.wrap[data-mobile-home] .poster{height:clamp(160px,24dvh,210px)!important}
 html[data-dr-finish=dance][data-visitor-app] body main#start>section.hero.wrap[data-mobile-home] .lead{max-width:none!important;line-height:1.45!important}
 }
+
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference){
+@keyframes dr-aqua-fade-slide{from{opacity:.82;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dr-aqua-ripple{from{box-shadow:0 0 0 0 currentColor}to{box-shadow:0 0 0 7px transparent}}
+@keyframes dr-therme-sweep{from{transform:translateX(-110%);opacity:.28}to{transform:translateX(110%);opacity:0}}
+@keyframes dr-salon-expand{from{clip-path:inset(0 0 8% 0);opacity:.82}to{clip-path:inset(0);opacity:1}}
+@keyframes dr-salon-lift{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dr-dance-stagger{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+html[data-dr-finish=dance][data-visitor-app] section[data-mobile-home] .case-immersive-actions a>span{animation:dr-dance-stagger 180ms ease-out}
+html[data-dr-finish=dance][data-visitor-app] section[data-mobile-home] .case-immersive-actions a:nth-of-type(2)>span{animation-delay:35ms}
+html[data-dr-finish=dance][data-visitor-app] section[data-mobile-home] .case-immersive-actions a:nth-of-type(3)>span{animation-delay:70ms}
+html[data-dr-finish=dance][data-visitor-app] #evening{position:relative;padding-inline-start:32px!important}
+html[data-dr-finish=dance][data-visitor-app] #evening::before{content:'';position:absolute;left:10px;top:calc(50% - 4px);border:1px solid currentColor;width:8px;height:8px;border-radius:50%;background:transparent;transition:transform 170ms ease,background-color 170ms ease;pointer-events:none}
+html[data-dr-finish=dance][data-visitor-app] #evening[aria-pressed=true]::before{transform:translateX(4px);background:currentColor}
+}

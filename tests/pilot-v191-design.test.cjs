@@ -3,12 +3,12 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 test('fintech-inspired six mobile cases keep the case-local assets and real task controls',()=>{
  const expected=[
- ['schwaketenbad/app.css','--sw-ink:#151719','schwaketenbad/index.html','app.css?v=aqua-6'],
- ['bodensee-therme/pilot.css','--therme-ink:#19232f','bodensee-therme/index.html','pilot.css?v=6'],
- ['belegungsplan/pilot.css','--author-paper:#fff','belegungsplan/index.html','pilot.css?v=6'],
- ['the-salon/pilot.css','background:#161616!important','the-salon/app/index.html','pilot.css?v=6'],
- ['freshbites/pilot.css','--market-green:#14754f','freshbites/app/index.html','pilot.css?v=6'],
- ['dance4you/pilot.css','--stage-panel:#212228','dance4you/app/index.html','pilot.css?v=6']];
+ ['schwaketenbad/app.css','--sw-ink:#151719','schwaketenbad/index.html','app.css?v=aqua-7'],
+ ['bodensee-therme/pilot.css','--therme-ink:#19232f','bodensee-therme/index.html','pilot.css?v=7'],
+ ['belegungsplan/pilot.css','--author-paper:#fff','belegungsplan/index.html','pilot.css?v=7'],
+ ['the-salon/pilot.css','background:#161616!important','the-salon/app/index.html','pilot.css?v=7'],
+ ['freshbites/pilot.css','--market-green:#14754f','freshbites/app/index.html','pilot.css?v=7'],
+ ['dance4you/pilot.css','--stage-panel:#212228','dance4you/app/index.html','pilot.css?v=7']];
  for(const [css,marker,html,ref] of expected){assert.ok(read('dist/'+css).includes(marker),css);assert.ok(read('dist/'+html).includes(ref),html)}
  assert.doesNotMatch(read('dist/index.html'),/pilot\.css|schwaketenbad\/app\.css/);
  assert.doesNotMatch(read('styles/pilot-case-themes.css'),/@import|url\(/);

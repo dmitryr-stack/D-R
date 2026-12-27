@@ -18,5 +18,5 @@ export function prune(css,identity="schwak"){
  }return result}
  return rules(css)
 }
-export async function build(){return '/* Generated: scripts/compile-schwaketenbad-css.mjs; edit styles/schwaketenbad-aqua.css. */\n'+prune(await readFile(shared,'utf8'))+'\n'+await readFile(theme,'utf8')}
+export async function build(){return '/* Generated: scripts/compile-schwaketenbad-css.mjs; edit styles/schwaketenbad-aqua.css. */\n'+prune(await readFile(shared,'utf8'))+'\n'+await readFile(theme,'utf8')+'\n'+prune(await readFile(new URL('styles/pilot-motion.css',base),'utf8'),'schwak')}
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const result=await build();if(process.argv.includes('--check')){if(result!==await readFile(output,'utf8'))throw Error('Aqua CSS is stale; regenerate')}else await writeFile(output,result)}
