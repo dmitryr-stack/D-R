@@ -123,10 +123,12 @@ function datedEditor(key,state,date,p,input){
  const active=editing?input.apply==='yes':Boolean(slot?.settings);
  const fieldsForDate=fields(key).filter(f=>!['date',...(key==='dance'?['day']:[])].includes(f.name));
  const note=editing?input.note:slot?.note;
- const marks=Object.keys(overrides).sort().slice(-14).map(d=>`<a href="?date=${d}#termin" ${d===date?'aria-current="page"':''}>${d.split('-').reverse().join('.')}</a>`).join('');
+ const dates=Object.keys(overrides).sort(),upcoming=dates.filter(d=>d>=day()),recent=upcoming.length?upcoming.slice(0,14):dates.slice(-14);
+ const shown=slot&&!recent.includes(date)?[date,...recent.slice(0,13)]:recent;
+ const marks=shown.map(d=>`<a href="?date=${d}#termin" ${d===date?'aria-current="page"':''}>${d.split('-').reverse().join('.')}</a>`).join('');
  return `<section class="guide-section" id="termin"><h2>Änderungen für ein Datum</h2>
   <form method="get" action="${p}#termin" class="guide-date compact-date"><label>Datum<input type="date" name="date" value="${date}" min="2000-01-01" max="2099-12-31" required></label><button class="secondary">Datum öffnen</button></form>
-  ${marks?`<details class="saved-days"><summary>Gespeicherte Tage</summary><div class="guide-tabs">${marks}</div></details>`:''}
+  ${marks?`<details class="saved-days"><summary>Gespeicherte Tage (${dates.length})</summary><p class="statusline">${upcoming.length} aktuelle oder zukünftige Termine. Weitere gespeicherte Tage über das Datum öffnen.</p><div class="guide-tabs">${marks}</div></details>`:''}
   <form method="post" action="${p}"><input type="hidden" name="revision" value="${state.revision}"><input type="hidden" name="date" value="${date}">
    <label>Öffentlicher Hinweis<textarea name="note" rows="2" maxlength="350" aria-describedby="public-note-help">${esc(note??'')}</textarea></label><small id="public-note-help">Für alle Besucher sichtbar. Keine Namen, Kontaktdaten oder internen Informationen eintragen.</small>
    <details class="day-settings"${active?' open':''}><summary>${sectionNames[key]}</summary><label class="day-apply"><input type="checkbox" name="apply" value="yes"${active?' checked':''}>Für dieses Datum übernehmen</label>
@@ -142,12 +144,15 @@ function editView(key,state,message='',error=false,input=null,status=200,selecte
  ${datedEditor(key,state,date,p,input)}
  <details class="guide-section compact-panel" id="stamm"${input?.mode==='publish'?' open':''}><summary>${label} · Standard</summary><form method="post" action="${p}"><input type="hidden" name="revision" value="${state.revision}"><div class="field">${editFields(fields(key),v)}</div><div class="actions"><button type="submit" name="mode" value="publish">Speichern</button></div></form></details>${editOpening(key,state,input?.mode==='save-opening'?input:null)}`,status,message==='Gespeichert.'?key:undefined,editorHeader(key,state));
 }
-function datedChange(key,base,body){
+const MAX_UPCOMING_DATES=200,MAX_CONFIG_BYTES=512*1024;
+const configBytes=value=>new TextEncoder().encode(JSON.stringify(value??null)).length;
+// Keep explicit historical records: the planner also reads past dates.
+export function datedChange(key,base,body,today=day()){
  if(!validDate(body.date))return {error:true};
  const all={...base?.dated};
  if(body.mode==='dated-reset')delete all[body.date];
  else{
-  const note=typeof body.note==='string'?body.note.trim():null;
+  const note=typeof body.note==='string'?body.note.replace(/\r\n?/g,'\n').trim():null;
   if(note===null||note.length>350)return {error:true};
   let settings=null;
   if(body.apply==='yes'){
@@ -157,12 +162,14 @@ function datedChange(key,base,body){
    if(!settings)return {error:true};
   }
   if(note||settings){
-   if(!Object.hasOwn(all,body.date)&&Object.keys(all).length>=200)return {error:true};
+   if(!Object.hasOwn(all,body.date)&&body.date>=today&&Object.keys(all).filter(d=>d>=today).length>=MAX_UPCOMING_DATES)return {error:'date-limit'};
    all[body.date]={note,...(settings?{settings}:{})};
   }else delete all[body.date];
  }
  const output={...base};if(Object.keys(all).length)output.dated=all;else delete output.dated;
- return {data:Object.keys(output).length?output:null};
+ const data=Object.keys(output).length?output:null;
+ if(configBytes(data)>MAX_CONFIG_BYTES&&configBytes(data)>configBytes(base))return {error:'storage-limit'};
+ return {data};
 }
 const notFound=()=>new Response('Nicht gefunden.',{status:404,headers:secure});
 const cookie='__Host-dr-pilot-admin';
@@ -347,7 +354,10 @@ async function saveEdit(env,key,p,state,body){
   if(!/^(?:0|[1-9]\d{0,8})$/.test(body.revision||'')||rev!==state.revision)return editView(key,state,'Eine neuere Version wurde gespeichert. Bitte prüfen und erneut veröffentlichen.',true,null,409);
   if(['dated-save','dated-reset'].includes(body.mode)){
    const result=datedChange(key,state.data,body);
-   if(result.error)return editView(key,state,'Bitte Datum, Hinweis und Werte prüfen.',true,body,422,body.date);
+   if(result.error){
+     const message=result.error==='date-limit'?'Maximal 200 aktuelle oder zukünftige Tage. Bestehende Tage können bearbeitet oder einzeln zurückgesetzt werden.':result.error==='storage-limit'?'Speichergrenze erreicht. Bestehende Daten bleiben erhalten; bitte einzelne nicht mehr benötigte Einträge nach Prüfung zurücksetzen.':'Bitte Datum, Hinweis und Werte prüfen.';
+     return editView(key,state,message,true,body,422,body.date);
+    }
    if(!await write(env,key,result.data,rev))return editView(key,await read(env,key),'Neuere Version. Bitte prüfen.',true,null,409,body.date);
    return new Response(null,{status:303,headers:{...secure,Location:p+'?date='+body.date+'&saved=1#termin'}});
   }

@@ -1,6 +1,7 @@
 /dist/client/
 /dist/server/
 /dist/.openai/
+/dist/drizzle/
 /mobile/www/
 /mobile/node_modules/
 
