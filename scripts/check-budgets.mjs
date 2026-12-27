@@ -13,7 +13,8 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
 // Immersive v2: glass icon and navigation-state observer add 0.4 KiB to pool apps.
 // Reference mockup translation: ~1.6 KiB gzip, existing photographs reused; root and desktop budgets unchanged.
 // Internal interactions: 3.5 KiB gzip, planner loads shared sheet script; no external assets, root unchanged.
-export const budgets=Object.freeze({'/':140,'/schwaketenbad/':47,'/bodensee-therme/':47,'/belegungsplan/':65,'/the-salon/':45,'/the-salon/app/':60,'/freshbites/':45,'/freshbites/app/':58,'/dance4you/':45,'/dance4you/app/':56});
+// Neo-minimal tokens: ~1.2 KiB gzip, two offline Inter subsets (~39 KiB transferred only in case apps), root HTML/CSS/JS unchanged.
+export const budgets=Object.freeze({'/':140,'/schwaketenbad/':48,'/bodensee-therme/':48,'/belegungsplan/':67,'/the-salon/':45,'/the-salon/app/':61,'/freshbites/':45,'/freshbites/app/':59,'/dance4you/':45,'/dance4you/app/':57});
 export function routeAssets(html,route){
  const files=new Set([resolve(root,'.'+route,'index.html')]);
  for(const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)){
