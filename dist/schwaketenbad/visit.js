@@ -30,12 +30,12 @@
  function text(node,value){if(node&&node.textContent!==value)node.textContent=value}
  function el(name,cls){const node=document.createElement(name);if(cls)node.className=cls;return node}
  function summary(parent,kind){
-  let card=parent.querySelector(':scope > .sw-visit-summary');if(card)return card;
+  let card=parent.querySelector('.sw-visit-summary');if(card)return card;
   card=el('a','sw-visit-summary');card.href='#prices';card.dataset.swSummary=kind;
   const left=el('span','sw-visit-details'),label=el('small','sw-visit-label'),date=el('strong','sw-visit-date');left.append(label,date);
   const right=el('span','sw-visit-total'),caption=el('small','sw-visit-caption'),amount=el('strong','sw-visit-amount');right.append(caption,amount);
   const arrow=el('span','sw-arrow');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');card.append(left,right,arrow);
-  if(kind==='home'){const panel=parent.querySelector(':scope > .panel');panel?.after(card)}else parent.append(card);return card;
+  if(kind==='home'){const panel=parent.querySelector(':scope > .panel');panel?.after(card)}else{const panel=parent.querySelector(':scope > .panel');panel?.querySelector('h2')?.after(card)}return card;
  }
  function render(){
   if(!app())return;const w=copy(),quote=q('.estimate'),date=q('.visit-date-button span'),draft=get();if(!quote||!date||!draft)return;
@@ -51,7 +51,7 @@
  // The engine replaces panel content after date/language changes. Observe only
  // its small price subtree; no timer, app-wide observer or extra price formula.
  new MutationObserver(schedule).observe(prices,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-quote-kind']});
- for(const pane of [home,settings])new MutationObserver(()=>{if(app()&&!pane.querySelector(':scope > .sw-visit-summary'))schedule()}).observe(pane,{childList:true});
+ for(const pane of [home,settings])new MutationObserver(()=>{if(app()&&!pane.querySelector('.sw-visit-summary'))schedule()}).observe(pane,{childList:true});
  new MutationObserver(()=>{start();schedule()}).observe(html,{attributes:true,attributeFilter:['lang','data-pool-app']});
  prices.addEventListener('input',schedule);prices.addEventListener('change',schedule);prices.addEventListener('pointerup',schedule);
  addEventListener('online',render);addEventListener('offline',render);addEventListener('pageshow',start);addEventListener('pagehide',commit);
