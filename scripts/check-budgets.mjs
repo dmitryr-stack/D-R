@@ -10,7 +10,8 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
 // Salon app v66: full multilingual price catalogue adds ~1.4 KiB gzip (46.4/47).
 // The shared offline glass foundation adds less than 1 KiB gzip per case.
 // Immersive mobile case CSS + local task shortcuts add about 5.6 KiB gzip; no new photo downloads.
-export const budgets=Object.freeze({'/':140,'/schwaketenbad/':41,'/bodensee-therme/':41,'/belegungsplan/':58,'/the-salon/':45,'/the-salon/app/':54,'/freshbites/':45,'/freshbites/app/':52,'/dance4you/':45,'/dance4you/app/':50});
+// Immersive v2: glass icon and navigation-state observer add 0.4 KiB to pool apps.
+export const budgets=Object.freeze({'/':140,'/schwaketenbad/':42,'/bodensee-therme/':42,'/belegungsplan/':58,'/the-salon/':45,'/the-salon/app/':54,'/freshbites/':45,'/freshbites/app/':52,'/dance4you/':45,'/dance4you/app/':50});
 export function routeAssets(html,route){
  const files=new Set([resolve(root,'.'+route,'index.html')]);
  for(const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)){

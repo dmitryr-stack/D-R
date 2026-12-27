@@ -26,10 +26,15 @@
  function mount(force=false){const home=document.querySelector(cfg.home);if(!home)return;
   if(home!==observed){homeObserver?.disconnect();observed=home;homeObserver=new MutationObserver(()=>{if(!home.querySelector(':scope > .case-immersive-actions'))mount()});homeObserver.observe(home,{childList:true})}
   const old=home.querySelector(':scope > .case-immersive-actions');
-  if(!mobile()){old?.remove();return}if(old&&!force)return;
+  if(!mobile()){old?.remove();home.querySelector('.case-hero-orb')?.remove();return}
+  const photo=home.querySelector('.water-view,.task-editorial,.hero-media,.poster');
+  if(photo&&!photo.querySelector('.case-hero-orb')){const icon=iconFor(cfg.primary);if(icon){const orb=document.createElement('span');orb.className='case-hero-orb';orb.setAttribute('aria-hidden','true');orb.append(icon);photo.append(orb)}}
+  if(old&&!force)return;
   const panel=build();if(old){old.replaceWith(panel);return}const target=key==='salon'?home.querySelector('.task-editorial'):key==='fresh'?home.querySelector('.hero-media'):key==='dance'?home.querySelector('.poster'):null;
   if(target)target.after(panel);else home.append(panel);
  }
  remember();mount();addEventListener('hashchange',()=>{remember();mount(true)});addEventListener('popstate',()=>{remember();mount(true)});addEventListener('pageshow',()=>mount(true));
+ const nav=document.querySelector('#dock,.dock,[data-project-tabs]');
+ if(nav)new MutationObserver(()=>{remember();mount(true)}).observe(nav,{attributes:true,attributeFilter:['aria-current'],childList:true,subtree:true});
  new MutationObserver(()=>mount(true)).observe(root,{attributes:true,attributeFilter:['lang','data-pool-app']});
 })();
