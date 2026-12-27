@@ -29,3 +29,19 @@ test('Disabled, localized, reset, invalid, stale-option and gesture behavior sta
  a.selectedIndex=1;f.handlers.reset();assert.equal(a.trigger.textContent,'Neu');a.options[1].textContent='New';f.observers[0]();assert.equal(a.trigger.textContent,'New');
  a.selectedIndex=0;let prevented=false;a.handlers.invalid({preventDefault(){prevented=true}});assert.equal(prevented,true);assert.equal(dialog.open,true);assert.equal(a.trigger.attrs['data-no-swipe'],'');dialog.close();
 });
+
+test('Picker keyboard movement skips disabled options and wraps without changing a selection',()=>{
+ const f=fixture(),{a}=f,dialog=f.body.children[0],choices=dialog.children[2];
+ assert.equal(a.trigger.attrs['aria-controls'],'dr-visitor-picker');
+ assert.equal(choices.attrs.role,'group');
+ a.trigger.onclick();let prevented=0;
+ function press(key){dialog.handlers.keydown({key,target:f.focus,preventDefault(){prevented++}})}
+ assert.equal(f.focus,choices.children[1]);
+ press('ArrowDown');assert.equal(f.focus,choices.children[2]);
+ press('ArrowDown');assert.equal(f.focus,choices.children[1]);
+ press('End');assert.equal(f.focus,choices.children[2]);
+ press('Home');assert.equal(f.focus,choices.children[1]);
+ press('ArrowUp');assert.equal(f.focus,choices.children[2]);
+ assert.equal(prevented,5);assert.equal(a.selectedIndex,0);assert.deepEqual(f.events,[]);
+ choices.children[2].onclick();assert.equal(a.selectedIndex,2);assert.equal(f.focus,a.trigger);
+});
