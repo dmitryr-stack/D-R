@@ -1022,7 +1022,7 @@ function setupFocus(){
    emptyRecent:'Öffne eine App oder Website. Die zuletzt geöffneten Projekte erscheinen hier.',
    search:'Projekte suchen',clearSearch:'Suche löschen',noMatches:'Keine passenden Projekte. Versuche eine andere Suche.',results:'Projekte in der Auswahl',
    device:'Auf diesem Gerät',session:'Nur für diese Sitzung',appearance:'Darstellung',themes:['Hell','Dunkel','System'],close:'Schließen',
-   categories:['Schwimmbad','Thermalbad','Belegung','Friseursalon','Café','Tanzkurse'],
+   categories:['Schwimmbad','Thermalbad','Belegung','Friseursalon','Café','Tanzkurse'],featured:'Entdecken',resume:'Weiter zu deiner App',workspace:'Deine Apps',details:'Projekt ansehen',launch:'App öffnen',
    clear:'Verlauf löschen',confirm:'Verlauf löschen? Merkliste und Darstellung bleiben erhalten.',cleared:'Verlauf gelöscht'
   },
   en:{
@@ -1031,7 +1031,7 @@ function setupFocus(){
    emptyRecent:'Open an app or website to see your most recent projects here.',
    search:'Search projects',clearSearch:'Clear search',noMatches:'No matching projects. Try a different search.',results:'Projects in this view',
    device:'On this device',session:'This session only',appearance:'Appearance',themes:['Light','Dark','System'],close:'Close',
-   categories:['Swimming','Thermal baths','Schedule','Hair studio','Café','Dance classes'],
+   categories:['Swimming','Thermal baths','Schedule','Hair studio','Café','Dance classes'],featured:'Discover',resume:'Continue to your app',workspace:'Your apps',details:'View project',launch:'Open app',
    clear:'Clear history',confirm:'Clear your project history? Your bookmarks and appearance will stay the same.',cleared:'History cleared'
   },
   ru:{
@@ -1040,7 +1040,7 @@ function setupFocus(){
    emptyRecent:'Открой приложение или сайт. Здесь появятся последние просмотренные проекты.',
    search:'Поиск проектов',clearSearch:'Очистить поиск',noMatches:'Нет подходящих проектов. Попробуй другой запрос.',results:'Проекты в списке',
    device:'На этом устройстве',session:'Только на время сеанса',appearance:'Оформление',themes:['Светлое','Тёмное','Системное'],close:'Закрыть',
-   categories:['Бассейн','Термы','Расписание','Салон','Кафе','Танцы'],
+   categories:['Бассейн','Термы','Расписание','Салон','Кафе','Танцы'],featured:'Откройте для себя',resume:'Вернуться в приложение',workspace:'Ваши приложения',details:'О проекте',launch:'Открыть',
    clear:'Очистить историю',confirm:'Очистить историю проектов? Закладки и оформление сохранятся.',cleared:'История очищена'
   }
  };
@@ -1048,10 +1048,14 @@ function setupFocus(){
  const storeKey='dr.portfolio.v1',returnKey='dr.quick.return',media=matchMedia('(prefers-color-scheme:dark)');
  const filters=['projects','saved','recent'];
  let theme=2,filter='projects',persistent=true,seen=[],saved=new Set();
+ const featured=document.createElement('section'),heading=document.createElement('div');
  const summary=document.createElement('div'),menu=document.createElement('div'),profile=document.createElement('dialog'),empty=document.createElement('p'),searchBox=document.createElement('div');
  searchBox.className='focus-search';searchBox.setAttribute('role','search');
  searchBox.innerHTML=icon('search')+'<input type="search" id="focus-query" autocomplete="off" spellcheck="false" maxlength="120"><span class="focus-result-count" role="status"></span><button type="button" class="focus-search-clear" hidden>'+icon('close')+'</button>';
  const searchInput=searchBox.querySelector('input'),searchCount=searchBox.querySelector('.focus-result-count'),searchClear=searchBox.querySelector('button');
+ featured.className='focus-feature';featured.innerHTML='<img alt="" width="320" height="180" decoding="async"><div class="focus-feature-copy"><p></p><h2></h2><button type="button" class="focus-feature-open"></button></div>';
+ heading.className='focus-heading';heading.innerHTML='<h2></h2><span></span>';
+ const featureImage=featured.querySelector('img'),featureTitle=featured.querySelector('h2'),featureLabel=featured.querySelector('p'),featureButton=featured.querySelector('button');
  summary.className='focus-summary';
  summary.innerHTML=['projects','recent','saved'].map(key=>'<div>'+icon(key)+'<b></b><small></small></div>').join('')+'<div class="focus-meter" aria-hidden="true"></div>';
  menu.className='focus-menu';menu.setAttribute('role','group');
@@ -1064,7 +1068,7 @@ function setupFocus(){
  const rows=[...index.querySelectorAll('a')].map((a,i)=>{
   const card=document.querySelector(a.hash),id=card.dataset.project;
   const row=document.createElement('div');
-  row.className='focus-row';a.before(row);
+  row.className='focus-row';row.dataset.case=id;a.before(row);
   const title=document.createElement('div');
   title.append(a);
   row.innerHTML='<img alt=""><button type="button" class="focus-save">'+icon('saved')+'</button><button type="button" class="focus-open">App '+icon('arrow')+'</button>';
@@ -1089,6 +1093,8 @@ function setupFocus(){
   return {row,id,a,sub,saveButton,openButton};
  });
  const byId=new Map(rows.map(r=>[r.id,r]));
+ featured.setAttribute('aria-labelledby','focus-feature-title');featureTitle.id='focus-feature-title';
+ featureButton.onclick=()=>{const current=byId.get(featured.dataset.case);if(current)current.openButton.click()};
  const meter=summary.querySelector('.focus-meter');
  meter.innerHTML='<i></i>'.repeat(rows.length);
  function read(){
@@ -1116,6 +1122,13 @@ function setupFocus(){
   });
   [...meter.children].forEach((el,i)=>el.classList.toggle('filled',i<seen.length));
   profile.querySelector('.focus-stats').replaceChildren(summary.cloneNode(true));
+  const current=byId.get(seen[0])||rows[0];
+  featured.dataset.case=current.id;featureLabel.textContent=seen.length?labels.resume:labels.featured;
+  featureTitle.textContent=current.a.textContent;featureImage.src=images[rows.indexOf(current)];
+  featureButton.textContent=labels.launch;featureButton.setAttribute('aria-label',labels.launch+' · '+current.a.textContent);
+  featured.hidden=filter!=='projects'||!!focusSearchText(searchInput.value);
+  heading.querySelector('h2').textContent=filter==='projects'?labels.workspace:labels[filter];
+  heading.querySelector('span').textContent=String(filter==='saved'?saved.size:filter==='recent'?seen.length:rows.length);
   profile.querySelector('form button').setAttribute('aria-label',labels.close);
   profile.querySelector('h2').textContent=labels.profile;
   profile.querySelector('p').textContent=labels[persistent?'device':'session'];
@@ -1176,7 +1189,8 @@ function setupFocus(){
  }
  tabs.slice(0,filters.length).forEach(b=>b.onclick=()=>{
   setFilter(b.dataset.focus);
-  if(summary.getBoundingClientRect().top<$('#bar').getBoundingClientRect().bottom)summary.scrollIntoView({block:'start',behavior:'instant'});
+  const target=featured.hidden?heading:featured;
+  if(target.getBoundingClientRect().top<$('#bar').getBoundingClientRect().bottom||target.getBoundingClientRect().top>innerHeight*.45)target.scrollIntoView({block:'start',behavior:'instant'});
  });
  searchInput.addEventListener('input',render);
  function clearQuery(){searchInput.value='';render();searchInput.focus({preventScroll:true});}
@@ -1190,7 +1204,8 @@ function setupFocus(){
    e.preventDefault();searchBox.scrollIntoView({block:'center',behavior:'instant'});searchInput.focus({preventScroll:true});
   }
  });
- index.classList.add('focus-list');index.before(summary,searchBox);index.after(empty,menu);
+ index.classList.add('focus-list');index.before(featured,heading,searchBox);index.after(empty,menu);
+ root.classList.add('native-hub');
  document.body.append(profile);
  media.addEventListener('change',render);
  addEventListener('storage',e=>{if(!e.key||e.key===storeKey){read();render()}});
