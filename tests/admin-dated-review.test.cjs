@@ -3,12 +3,12 @@ const {test,before,after}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
-let dir,datedChange;
+let dir,datedChange,datedPickerPages;
 const root=path.join(__dirname,'..');
 before(async()=>{
  dir=await fs.mkdtemp(path.join(os.tmpdir(),'dr-dated-qa-'));
  for(const [from,to] of [['admin-worker/index.js','index.mjs'],['admin-worker/history.mjs','history.mjs'],['admin-worker/flowdesk.mjs','flowdesk.mjs'],['dist/assets/pilot-workbench.mjs','pilot-model.mjs']])await fs.copyFile(path.join(root,from),path.join(dir,to));
- ({datedChange}=await import(pathToFileURL(path.join(dir,'index.mjs')).href));
+ ({datedChange,datedPickerPages}=await import(pathToFileURL(path.join(dir,'index.mjs')).href));
 });
 after(async()=>{if(dir)await fs.rm(dir,{recursive:true,force:true})});
 const dateAt=(start,offset)=>{const d=new Date(start+'T12:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)};
@@ -45,4 +45,14 @@ test('Claude: storage guard rejects growth and never deletes historical records'
  const reset=datedChange('salon',base,{mode:'dated-reset',date:'2001-01-01'},'2026-12-27');
  assert.equal(Object.keys(reset.data.dated).length,1599);
  assert.equal(Object.keys(base.dated).length,1600);
+});
+
+test('flagship admin: historical days have a separate, bounded and chronological list',()=>{
+ const base={...records('2025-01-01',200),...records('2026-12-27',20)};
+ const r=datedPickerPages(base,'2025-01-01',null,'2026-12-27');
+ assert.equal(r.total,220);assert.equal(r.upcomingCount,20);assert.equal(r.pastCount,200);assert.equal(r.upcoming.length,14);assert.deepEqual(r.upcoming,[...r.upcoming].sort());
+ assert.equal(r.pages,15);assert.equal(r.page,15);assert.ok(r.openPast);assert.ok(r.past.includes('2025-01-01'));
+ const first=datedPickerPages(base,'2026-12-27','1','2026-12-27');assert.equal(first.page,1);assert.equal(first.past.length,14);assert.deepEqual(first.past,[...first.past].sort().reverse());
+ assert.equal(datedPickerPages(base,'2026-12-27','999999','2026-12-27').page,15);
+ assert.equal(Object.keys(base).length,220);
 });

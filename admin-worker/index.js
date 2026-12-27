@@ -59,7 +59,7 @@ function ui(title,content,status=200,savedKey,editor=''){
  .editor-menu-panel a,.editor-menu-panel button,.editor-reset summary{display:flex;align-items:center;min-height:44px;width:100%;padding:6px 10px;text-align:left;border:0;border-radius:7px}.editor-menu-panel a:hover,.editor-menu-panel button:hover{background:#f3e0da}
  .editor-menu summary:focus-visible,.compact-panel summary:focus-visible,.saved-days summary:focus-visible{outline:2px solid #146478;outline-offset:3px}
  .editor-main{margin-top:0}.editor-main .guide-section{margin:8px 0}.editor-main .guide-section h2{margin-bottom:6px}
- .compact-panel>summary,.saved-days>summary{padding:7px 0;min-height:44px;cursor:pointer;font-weight:700}
+ .compact-panel>summary,.saved-days>summary{padding:7px 0;min-height:44px;cursor:pointer;font-weight:700}.past-pages{align-items:center;justify-content:space-between}.past-pages span{font-size:.875rem;color:#62463f}
  .venue-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#f8e9e5;border-radius:12px;margin:0 0 8px}
  .venue-tabs a{display:grid;place-items:center;min-height:44px;text-align:center;padding:4px 2px;color:#682a24;font-size:clamp(.72rem,3.2vw,.92rem);font-weight:700;line-height:1.12;text-decoration:none;border-radius:8px;overflow-wrap:anywhere}
  .venue-tabs a[aria-current]{background:#87372e;color:#fff}.guide-date.compact-date{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:8px}
@@ -116,19 +116,29 @@ function editFields(list,v,required=true){
   return `<label>${label}${f.options?`<select name="${name}">${f.options.map(x=>`<option value="${esc(x)}"${String(v[f.name])===x?' selected':''}>${esc(f.display?.[x]??x)}</option>`).join('')}</select>`:`<input ${required?'required ':''}type="${type}" name="${name}" value="${value}"${attrs}>`}</label>`;
  }).join('');
 }
-function datedEditor(key,state,date,p,input){
+// Bounded navigation over existing historical entries; reading a page never changes data.
+export function datedPickerPages(overrides,date,requestedPage=null,today=day()){
+ const dates=Object.keys(overrides).filter(validDate).sort(),upcoming=dates.filter(d=>d>=today),past=dates.filter(d=>d<today).reverse(),size=14;
+ const pages=Math.max(1,Math.ceil(past.length/size)),selected=past.indexOf(date),preferred=selected>=0?Math.floor(selected/size)+1:1;
+ const parsed=typeof requestedPage==='string'&&/^[1-9]\d{0,5}$/.test(requestedPage)?Number(requestedPage):preferred, page=Math.max(1,Math.min(pages,parsed));
+ let near=upcoming.slice(0,size);if(upcoming.includes(date)&&!near.includes(date))near=[...near.slice(0,size-1),date].sort();
+ return {total:dates.length,upcomingCount:upcoming.length,pastCount:past.length,upcoming:near,past:past.slice((page-1)*size,page*size),page,pages,openPast:selected>=0||typeof requestedPage==='string'};
+}
+function datedEditor(key,state,date,p,input,pastPage=null){
  const overrides=state.data?.dated??{}, slot=overrides[date];
  const editing=input?.mode==='dated-save';
  const values={...baseline(key),...state.data,...slot?.settings,...(editing?input:null)};
  const active=editing?input.apply==='yes':Boolean(slot?.settings);
  const fieldsForDate=fields(key).filter(f=>!['date',...(key==='dance'?['day']:[])].includes(f.name));
  const note=editing?input.note:slot?.note;
- const dates=Object.keys(overrides).sort(),upcoming=dates.filter(d=>d>=day()),recent=upcoming.length?upcoming.slice(0,14):dates.slice(-14);
- const shown=slot&&!recent.includes(date)?[date,...recent.slice(0,13)]:recent;
- const marks=shown.map(d=>`<a href="?date=${d}#termin" ${d===date?'aria-current="page"':''}>${d.split('-').reverse().join('.')}</a>`).join('');
+ const pages=datedPickerPages(overrides,date,pastPage);
+ const marks=(list)=>list.map(d=>`<a href="?date=${d}#termin" ${d===date?'aria-current="page"':''}>${d.split('-').reverse().join('.')}</a>`).join('');
+ const pageLink=(number,label)=>`<a href="?date=${date}&amp;past_page=${number}#termin">${label}</a>`;
+ const historyNavigation=pages.pages>1?`<nav class="guide-tabs past-pages" aria-label="Vergangene Tage">${pages.page>1?pageLink(pages.page-1,'Zurück'):''}<span>Seite ${pages.page} von ${pages.pages}</span>${pages.page<pages.pages?pageLink(pages.page+1,'Weiter'):''}</nav>`:'';
  return `<section class="guide-section" id="termin"><h2>Änderungen für ein Datum</h2>
   <form method="get" action="${p}#termin" class="guide-date compact-date"><label>Datum<input type="date" name="date" value="${date}" min="2000-01-01" max="2099-12-31" required></label><button class="secondary">Datum öffnen</button></form>
-  ${marks?`<details class="saved-days"><summary>Gespeicherte Tage (${dates.length})</summary><p class="statusline">${upcoming.length} aktuelle oder zukünftige Termine. Weitere gespeicherte Tage über das Datum öffnen.</p><div class="guide-tabs">${marks}</div></details>`:''}
+  ${pages.upcomingCount?`<details class="saved-days"><summary>Aktuelle und zukünftige Tage (${pages.upcomingCount})</summary><p class="statusline">Die nächsten Tage zuerst. Weitere Termine über das Datum öffnen.</p><div class="guide-tabs">${marks(pages.upcoming)}</div></details>`:''}
+  ${pages.pastCount?`<details class="saved-days"${pages.openPast?' open':''}><summary>Vergangene Tage (${pages.pastCount})</summary><div class="guide-tabs">${marks(pages.past)}</div>${historyNavigation}</details>`:''}
   <form method="post" action="${p}"><input type="hidden" name="revision" value="${state.revision}"><input type="hidden" name="date" value="${date}">
    <label>Öffentlicher Hinweis<textarea name="note" rows="2" maxlength="350" aria-describedby="public-note-help">${esc(note??'')}</textarea></label><small id="public-note-help">Für alle Besucher sichtbar. Keine Namen, Kontaktdaten oder internen Informationen eintragen.</small>
    <details class="day-settings"${active?' open':''}><summary>${sectionNames[key]}</summary><label class="day-apply"><input type="checkbox" name="apply" value="yes"${active?' checked':''}>Für dieses Datum übernehmen</label>
@@ -137,11 +147,11 @@ function datedEditor(key,state,date,p,input){
   ${slot?`<form method="post" action="${p}" class="actions"><input type="hidden" name="revision" value="${state.revision}"><input type="hidden" name="date" value="${date}"><button type="submit" class="secondary" name="mode" value="dated-reset">Datum zurücksetzen</button></form>`:''}
  </section>`;
 }
-function editView(key,state,message='',error=false,input=null,status=200,selectedDate=null,flowdesk=false){
+function editView(key,state,message='',error=false,input=null,status=200,selectedDate=null,flowdesk=false,pastPage=null){
  const p='/admin/'+key;const v={...baseline(key),...state.data,...(input?.mode==='publish'?input:null)};
  const label=sectionNames[key],date=validDate(selectedDate)?selectedDate:day();
  return ui('Admin · '+names[key],`${ownerFlowdeskCard(flowdesk)}${message?`<p role="status" class="note ${error?'error':''}">${esc(message)}</p>`:''}
- ${datedEditor(key,state,date,p,input)}
+ ${datedEditor(key,state,date,p,input,pastPage)}
  <details class="guide-section compact-panel" id="stamm"${input?.mode==='publish'?' open':''}><summary>${label} · Standard</summary><form method="post" action="${p}"><input type="hidden" name="revision" value="${state.revision}"><div class="field">${editFields(fields(key),v)}</div><div class="actions"><button type="submit" name="mode" value="publish">Speichern</button></div></form></details>${editOpening(key,state,input?.mode==='save-opening'?input:null)}`,status,message==='Gespeichert.'?key:undefined,editorHeader(key,state));
 }
 const MAX_UPCOMING_DATES=200,MAX_CONFIG_BYTES=512*1024;
@@ -339,7 +349,7 @@ export default {async fetch(req,env){
   if(req.method==='GET'){
    if(url.searchParams.has('verlauf'))return showHistory(env,key,state,url.searchParams.get('version'),url.searchParams.has('saved'));
    const message=url.searchParams.has('saved')?'Gespeichert.':'';
-   return editView(key,state,message,false,null,200,url.searchParams.get('date'),flowdeskAllowed(who,env));
+   return editView(key,state,message,false,null,200,url.searchParams.get('date'),flowdeskAllowed(who,env),url.searchParams.get('past_page'));
   }
   return json({error:'method'},405);
  }catch{return json({error:'temporarily_unavailable'},503);}

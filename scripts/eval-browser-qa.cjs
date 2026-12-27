@@ -67,6 +67,23 @@ async function serve(dir) {
         return '320px order, visually hidden status, localized close name and forced colors in de/en/ru';
       }finally{await ctx.close();}
     });
+    await check('Flagship hub: localized command search, filters, keyboard and narrow geometry',async()=>{
+      const cases=[[320,'ru','кафе','Freshbites'],[390,'de','  CAFE  ','Freshbites'],[1440,'en','hair studio','THE SALON']];const evidence=[];
+      for(const [width,lang,query,expected] of cases){const ctx=await context({width,height:844});try{
+        const p=await ctx.newPage();p.setDefaultTimeout(7500);await p.emulateMedia({reducedMotion:'reduce'});await p.goto(pub.origin+'/?lang='+lang+'#projekt',{waitUntil:'load'});
+        const search=p.locator('#focus-query'),visible=p.locator('.focus-row:not([hidden])');assert.equal(await visible.count(),6);assert.ok(await search.getAttribute('aria-label'));
+        await search.fill(query);assert.equal(await visible.count(),1);assert.match(await visible.first().locator('a').textContent(),new RegExp(expected,'i'));assert.equal(await p.locator('.focus-result-count').textContent(),'1 / 6');
+        await search.press('Enter');assert.ok(await visible.first().locator('a').evaluate(e=>e===document.activeElement));
+        const clear=p.locator('.focus-search-clear');assert.ok((await clear.boundingBox()).width>=44);await clear.click();assert.equal(await visible.count(),6);assert.ok(await search.evaluate(e=>e===document.activeElement));
+        await search.fill('zzzznomatch');assert.equal(await visible.count(),0);assert.ok(await p.locator('.focus-empty').isVisible());await search.press('Escape');assert.equal(await visible.count(),6);
+        await visible.first().locator('.focus-save').click();await p.locator('[data-focus=saved]').click();assert.equal(await visible.count(),1);
+        await search.fill('zzzznomatch');assert.equal(await visible.count(),0);await clear.click();assert.equal(await visible.count(),1);
+        await p.locator('[data-focus=projects]').click();await search.fill('fresh');await p.reload({waitUntil:'load'});assert.equal(await search.inputValue(),'');assert.equal(await visible.count(),6);
+        assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+        if(width===1440){await p.locator('#intro').focus();await p.keyboard.press('Control+k');assert.ok(await search.evaluate(e=>e===document.activeElement));}
+        evidence.push({width,lang,search:'case/category',scope:'saved',empty:true,clear:true,privateQuery:true});
+      }finally{await ctx.close();}}return evidence;
+    });
     await check('Master: multilingual Fresh menu search and clear',async()=>{const ctx=await context({width:390,height:844});try{
      const p=await ctx.newPage();p.setDefaultTimeout(7500);await p.goto(pub.origin+'/freshbites/app/?lang=ru#karte',{waitUntil:'load'});const field=p.locator('#menu-query');await field.waitFor({state:'visible'});const all=await p.locator('.menu-card:not([hidden])').count();assert.ok(all>0);await field.fill('zzzznomatch');assert.equal(await p.locator('.menu-card:not([hidden])').count(),0);await p.locator('#menu-clear').click();assert.equal(await p.locator('.menu-card:not([hidden])').count(),all);return {total:all,empty:0,restored:all};
    }finally{await ctx.close();}});
