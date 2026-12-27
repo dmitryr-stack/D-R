@@ -27,5 +27,5 @@
  /* Dance — contrasting aubergine poster and lavender schedule, times read as beats. */
  html[data-dr-finish=dance][data-visitor-app][data-case-task] #course-list .course time{background:#e8d8f6!important;color:#482863!important;font-variant-numeric:tabular-nums}
  html[data-dr-finish=dance][data-visitor-app][data-case-task] #course-list .course .small-action{min-height:44px;border-radius:4px 14px 4px 14px!important}
- html[data-dr-finish=dance][data-visitor-app][data-case-task] .week-rail .week-day[aria-pressed=true]{background:#52366d!important;color:#fff!important;border-color:#52366d!important}
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] .week-rail .week-day[aria-pressed=true]{background:linear-gradient(135deg,#52366d,#633c77)!important;color:#fff!important;border-color:#52366d!important}
 }

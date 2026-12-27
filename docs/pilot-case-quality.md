@@ -26,3 +26,5 @@ Existing browser CI checks 320 and 390 widths, individual CSS, tabs and error st
 Performance numbers are compressed asset estimates, not measured LCP or INP.
 Pilot release remains gated on exact-head CI and independent review, real
 device, real ingress header stripping, and D1 verification; no release asserted.
+
+Review feedback: first Chromium run 117/118; Dance active-day surface was solid instead of the expected gradient. Corrected to two high-contrast aubergine stops, bumped its scoped asset/cache revision. Recheck required. AGENTS.md now specifies the six identities and exact verification gates.
