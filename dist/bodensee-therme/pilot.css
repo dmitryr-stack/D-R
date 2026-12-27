@@ -305,3 +305,11 @@ html[data-dr-finish=therme][data-pool-app=true] #times .week{grid-template-colum
 html[data-dr-finish=therme][data-pool-app=true] #times .week .day{padding-inline:1px!important;min-height:48px}
 }
 }
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+html[data-dr-finish=therme][data-pool-app=true] #home .visit-clock .clock-state{display:inline-flex;align-items:center;align-self:start;padding:4px 8px;border-radius:20px;background:#d6e8d8;color:#284f37!important;font-weight:750}
+html[data-dr-finish=therme][data-pool-app=true] #home .visit-clock[data-open=false] .clock-state{background:#ffebc5;color:#654315!important}
+html[data-dr-finish=therme][data-pool-app=true] #home .visit-clock :is(time,strong){font-variant-numeric:tabular-nums}
+html[data-dr-finish=therme][data-pool-app=true] #times .timecard h3{letter-spacing:.015em;font-weight:750}
+html[data-dr-finish=therme][data-pool-app=true] #times .timecard strong{font-variant-numeric:tabular-nums}
+html[data-dr-finish=therme][data-pool-app=true] :is(button,a,input):focus-visible{outline:2px solid #387158!important;outline-offset:3px}
+}

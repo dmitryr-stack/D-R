@@ -82,3 +82,13 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body #times .timecard[data-schedule=closed] strong{color:#792f2e!important}
  @media(min-width:380px){html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #times .week{grid-template-columns:repeat(7,minmax(44px,1fr));gap:3px}}
 }
+
+/* Pilot reference pass — Tide Guide data hierarchy; Apple-like native glass depth. */
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+ html[data-dr-finish=schwak][data-pool-app=true] #home .visit-clock .clock-state{display:inline-flex;align-items:center;align-self:start;padding:4px 8px;border-radius:20px;background:#d9f4f3;color:#144a59!important;font-weight:750!important}
+ html[data-dr-finish=schwak][data-pool-app=true] #home .visit-clock[data-open=false] .clock-state{background:#ffdfb6;color:#633f12!important}
+ html[data-dr-finish=schwak][data-pool-app=true] #home .visit-clock :is(time,strong){font-variant-numeric:tabular-nums}
+ html[data-dr-finish=schwak][data-pool-app=true] #prices .price-quote{background:linear-gradient(125deg,#0d3047 0%,#075a78 72%,#157791 100%)!important;box-shadow:inset 0 1px #ffffff38,0 8px 18px #11465d2c!important}
+ html[data-dr-finish=schwak][data-pool-app=true] #prices .estimate{font-variant-numeric:tabular-nums;font-weight:800!important}
+ html[data-dr-finish=schwak][data-pool-app=true] :is(button,a,input):focus-visible{outline:2px solid #158cba!important;outline-offset:3px}
+}

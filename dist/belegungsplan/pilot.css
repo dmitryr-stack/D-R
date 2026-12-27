@@ -291,3 +291,9 @@ html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:nth-child(
 html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview strong{font-size:clamp(1rem,5vw,1.3rem)}
 html[data-dr-finish=plan][data-plan-app=true] #calendar .dayhead{letter-spacing:.015em}
 }
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+html[data-dr-finish=plan][data-plan-app=true] .week-nav #today{box-shadow:inset 0 0 0 1px #6b95a2!important;border-color:#acc4cf!important}
+html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:first-child{background:linear-gradient(130deg,#dceef2,#fff);border-inline-start-color:#277b88}
+html[data-dr-finish=plan][data-plan-app=true] #calendar .dayhead[aria-current=date]{box-shadow:inset 4px 0 #9ae6dd!important}
+html[data-dr-finish=plan][data-plan-app=true] :is(button,a,input):focus-visible{outline:2px solid #166c7b!important;outline-offset:2px}
+}

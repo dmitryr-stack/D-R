@@ -309,3 +309,9 @@ html[data-dr-finish=dance][data-visitor-app][data-case-task] #course-list .cours
 html[data-dr-finish=dance][data-visitor-app][data-case-task] #course-list .course .small-action{min-height:44px;border-radius:4px 14px 4px 14px!important}
 html[data-dr-finish=dance][data-visitor-app][data-case-task] .week-rail .week-day[aria-pressed=true]{background:linear-gradient(135deg,#52366d,#633c77)!important;color:#fff!important;border-color:#52366d!important}
 }
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+html[data-dr-finish=dance][data-visitor-app][data-case-task] .filter-results{padding:4px 8px;background:#f5eef9;border:1px solid #eadcf3;border-radius:8px 20px 8px 20px}
+html[data-dr-finish=dance][data-visitor-app][data-case-task] #course-count{color:#442c60!important;font-variant-numeric:tabular-nums}
+html[data-dr-finish=dance][data-visitor-app][data-case-task] #clear-filters:not([hidden]){color:#43265d!important;min-height:44px;background:#eadcf4;border-radius:4px 14px 4px 14px;padding-inline:12px;text-decoration:none}
+html[data-dr-finish=dance][data-visitor-app] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #8a53b5!important;outline-offset:3px}
+}

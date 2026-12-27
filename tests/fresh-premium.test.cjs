@@ -41,7 +41,7 @@ function run(saved,initialLanguage='de'){
  for(const a of ['Basmatireis','Quinoa','Süßkartoffel'])radio('base',a,a==='Süßkartoffel',defaultBase);
  for(const a of ['Veggy','Chicken','Pulled Beef','Mix Your Bowl'])radio('protein',a,a==='Veggy',defaultProtein);
  for(const a of ['Gurke','Kichererbsen','Karotte','Avocado']){const i=radio('extras',a,a==='Gurke',extrasHost);i.type='checkbox'}
- for(const k of ['#bowl-summary','#bowl-status','#submit','#copy-bowl','#copy-bowl-text','#copy-bowl-status','#extra-count','#mix','#mix-title','#bowl-price-note','#extra-duplicate-note','#fresh-language','#menu-selection','#menu-addons','.menu-grid'])nodes.set(k,node());
+ for(const k of ['#bowl-summary','#bowl-live-total','#bowl-status','#submit','#copy-bowl','#copy-bowl-text','#copy-bowl-status','#extra-count','#mix','#mix-title','#bowl-price-note','#extra-duplicate-note','#fresh-language','#menu-selection','#menu-addons','.menu-grid'])nodes.set(k,node());
  for(const category of ['bowls','hotDrinks','drinks','smoothies','brunch','quickbites','recup'])nodes.set('[data-menu-group="'+category+'"]',node());
  for(const category of ['all','bowls','brunch','drinks']){const filter=node();filter.dataset.filter=category;filter.setAttribute('aria-pressed',String(category==='all'));filters.push(filter)}
  nodes.set('#extras',extrasHost);
@@ -104,7 +104,7 @@ test('Special extra does not duplicate a generic extra; a live rename requires a
 test('Web and app consistently disclose demo-only pricing and pin assets to the cache revision',()=>{
  for(const page of ['index.html','app/index.html']){
   const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
-  for(const a of ['fresh.css?v=master-1','fresh.js?v=master-1']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
+  for(const a of ['fresh.css?v=master-1','fresh.js?v=pilot-2']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
   assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
   assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/26\.12\.2026/);assert.match(html,/mylightspeed\.app\/IGHWGYIR\/C-ordering\/menu/);
  }
@@ -172,3 +172,9 @@ test('Bowl-Stil is the first expanded builder step, then Basis, Extras and Dress
 
 
 test('optional Salat Bowl category is separate from unchanged public Bowls and only contains the two salad entries',()=>{const app=run(null),details=app.nodes.get('#menu-addons').children.find(d=>d.children[0]?.dataset.i18n==='salatBowl');assert.equal(details.children[0].textContent,'Salat Bowl');assert.deepEqual(details.children.slice(1).map(row=>row.children[0].value),['small-salad','large-salad']);assert.equal(details.children[1].children[2].dataset.menuCents,490);assert.equal(details.children[2].children[2].dataset.menuCents,690);for(const entry of ['index.html','app/index.html'])assert.match(fs.readFileSync(path.join(root,entry),'utf8'),/id="menu-bowls" data-i18n="bowls">Bowls/);});
+
+test('mobile estimate reuses published subtotal, updates with choice and does not invent a payment',()=>{
+ const app=run(null),total=app.nodes.get('#bowl-live-total');assert.equal(total.textContent.replace(/\s/g,''),'12,90€');
+ app.choose('protein','Chicken');assert.equal(total.textContent.replace(/\s/g,''),'15,90€');
+ const html=fs.readFileSync(path.join(root,'app/index.html'),'utf8');assert.match(html,/id="bowl-live-total" aria-labelledby="bowl-live-label"/);assert.match(html,/Keine Bestellung, keine Zahlung/);
+});

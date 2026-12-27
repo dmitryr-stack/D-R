@@ -1,0 +1,327 @@
+{
+  "archive": "web-kit.zip",
+  "sha256": "7338638d60da4af2b03c21cbe121c4d6e141bdc19ad7791471fa58ddad19ba7e",
+  "archive_entries": 231,
+  "crc": "PASS",
+  "skills_read_inventory": 53,
+  "role_inventory": 18,
+  "commands": [
+    "short",
+    "plan",
+    "check",
+    "fix"
+  ],
+  "source_claim": "ECC commit 88e768f (from archive README, not separately verified)",
+  "scope": "Archive inventory, README/rules/installer text, role model fields and selected domain skill headings reviewed. No external code executed or copied into the new kit. Not a complete source security audit.",
+  "skill_selection": [
+    {
+      "source": "coding-standards",
+      "destination": "engineering-delivery"
+    },
+    {
+      "source": "video-editing",
+      "destination": "engineering-shorts-production"
+    },
+    {
+      "source": "browser-qa",
+      "destination": "engineering-regression-qa"
+    },
+    {
+      "source": "design-system",
+      "destination": "engineering-interface-polish"
+    },
+    {
+      "source": "backend-patterns",
+      "destination": "engineering-api-data"
+    },
+    {
+      "source": "make-interfaces-feel-better",
+      "destination": "engineering-interface-polish"
+    },
+    {
+      "source": "api-design",
+      "destination": "engineering-api-data"
+    },
+    {
+      "source": "accessibility",
+      "destination": "engineering-interface-polish"
+    },
+    {
+      "source": "mcp-server-patterns",
+      "destination": "engineering-agent-efficiency"
+    },
+    {
+      "source": "search-first",
+      "destination": "engineering-delivery"
+    },
+    {
+      "source": "postgres-patterns",
+      "destination": "engineering-api-data"
+    },
+    {
+      "source": "react-native-patterns",
+      "destination": "engineering-native-apps"
+    },
+    {
+      "source": "e2e-testing",
+      "destination": "engineering-regression-qa"
+    },
+    {
+      "source": "tdd-workflow",
+      "destination": "engineering-regression-qa"
+    },
+    {
+      "source": "codebase-onboarding",
+      "destination": "engineering-delivery"
+    },
+    {
+      "source": "content-engine",
+      "destination": "engineering-shorts-production"
+    },
+    {
+      "source": "redis-patterns",
+      "destination": "engineering-api-data"
+    },
+    {
+      "source": "short-video-distribution",
+      "destination": "engineering-shorts-production"
+    },
+    {
+      "source": "liquid-glass-design",
+      "destination": "engineering-native-apps"
+    },
+    {
+      "source": "shorts-production",
+      "destination": "engineering-shorts-production"
+    },
+    {
+      "source": "docker-patterns",
+      "destination": "engineering-secure-release"
+    },
+    {
+      "source": "remotion-video-creation",
+      "destination": "engineering-shorts-production"
+    },
+    {
+      "source": "vite-patterns",
+      "destination": "on-demand stack/topic reference only"
+    },
+    {
+      "source": "architecture-decision-records",
+      "destination": "engineering-delivery"
+    },
+    {
+      "source": "nextjs-turbopack",
+      "destination": "on-demand stack/topic reference only"
+    },
+    {
+      "source": "web-perimeter-owasp-2025-audit",
+      "destination": "engineering-secure-release"
+    },
+    {
+      "source": "brand-voice",
+      "destination": "engineering-shorts-production"
+    },
+    {
+      "source": "react-patterns",
+      "destination": "on-demand stack/topic reference only"
+    },
+    {
+      "source": "react-testing",
+      "destination": "engineering-regression-qa"
+    },
+    {
+      "source": "github-ops",
+      "destination": "engineering-delivery"
+    },
+    {
+      "source": "seo",
+      "destination": "on-demand stack/topic reference only"
+    },
+    {
+      "source": "prisma-patterns",
+      "destination": "engineering-api-data"
+    },
+    {
+      "source": "typescript-patterns",
+      "destination": "on-demand stack/topic reference only"
+    },
+    {
+      "source": "deployment-patterns",
+      "destination": "engineering-secure-release"
+    },
+    {
+      "source": "frontend-design-direction",
+      "destination": "engineering-interface-polish"
+    },
+    {
+      "source": "prompt-optimizer",
+      "destination": "engineering-agent-efficiency"
+    },
+    {
+      "source": "production-audit",
+      "destination": "engineering-code-review"
+    },
+    {
+      "source": "vue-patterns",
+      "destination": "on-demand stack/topic reference only"
+    },
+    {
+      "source": "token-budget-advisor",
+      "destination": "engineering-agent-efficiency"
+    },
+    {
+      "source": "python-patterns",
+      "destination": "on-demand stack/topic reference only"
+    },
+    {
+      "source": "security-review",
+      "destination": "engineering-secure-release"
+    },
+    {
+      "source": "git-workflow",
+      "destination": "engineering-delivery"
+    },
+    {
+      "source": "documentation-lookup",
+      "destination": "engineering-delivery"
+    },
+    {
+      "source": "context-budget",
+      "destination": "engineering-agent-efficiency"
+    },
+    {
+      "source": "verification-loop",
+      "destination": "engineering-regression-qa"
+    },
+    {
+      "source": "frontend-patterns",
+      "destination": "engineering-interface-polish"
+    },
+    {
+      "source": "error-handling",
+      "destination": "engineering-regression-qa"
+    },
+    {
+      "source": "frontend-a11y",
+      "destination": "engineering-interface-polish"
+    },
+    {
+      "source": "iterative-retrieval",
+      "destination": "engineering-agent-efficiency"
+    },
+    {
+      "source": "agentic-engineering",
+      "destination": "engineering-agent-efficiency"
+    },
+    {
+      "source": "database-migrations",
+      "destination": "engineering-api-data"
+    },
+    {
+      "source": "motion-foundations",
+      "destination": "engineering-interface-polish"
+    },
+    {
+      "source": "react-performance",
+      "destination": "engineering-interface-polish"
+    }
+  ],
+  "role_selection": [
+    {
+      "source": "seo-specialist",
+      "destination": "on-demand SEO facts/UX"
+    },
+    {
+      "source": "refactor-cleaner",
+      "destination": "engineering-code-review"
+    },
+    {
+      "source": "architect",
+      "destination": "engineering-architect"
+    },
+    {
+      "source": "planner",
+      "destination": "engineering-delivery (coordinator)"
+    },
+    {
+      "source": "e2e-runner",
+      "destination": "engineering-regression-reviewer"
+    },
+    {
+      "source": "doc-updater",
+      "destination": "engineering-feedback-learning"
+    },
+    {
+      "source": "database-reviewer",
+      "destination": "engineering-data-reviewer"
+    },
+    {
+      "source": "code-explorer",
+      "destination": "engineering-architect"
+    },
+    {
+      "source": "tdd-guide",
+      "destination": "engineering-regression-reviewer"
+    },
+    {
+      "source": "build-error-resolver",
+      "destination": "engineering-regression-qa"
+    },
+    {
+      "source": "react-reviewer",
+      "destination": "on-demand stack reference"
+    },
+    {
+      "source": "performance-optimizer",
+      "destination": "engineering-performance-reviewer"
+    },
+    {
+      "source": "typescript-reviewer",
+      "destination": "on-demand stack reference"
+    },
+    {
+      "source": "a11y-architect",
+      "destination": "engineering-ux-reviewer"
+    },
+    {
+      "source": "code-architect",
+      "destination": "engineering-architect"
+    },
+    {
+      "source": "code-reviewer",
+      "destination": "engineering-code-review"
+    },
+    {
+      "source": "security-reviewer",
+      "destination": "engineering-security-reviewer"
+    },
+    {
+      "source": "silent-failure-hunter",
+      "destination": "engineering-silent-failure-reviewer"
+    }
+  ],
+  "command_selection": {
+    "plan": "engineering-delivery",
+    "fix": "engineering-delivery + regression-qa",
+    "check": "engineering-regression-qa + secure-release",
+    "short": "engineering-shorts-production"
+  },
+  "omitted_executable_assets": [
+    "web-kit/skills/video-editing/assets/fusion/ito-production-v1/ITO_PROD_RGBFringe.setting",
+    "web-kit/skills/video-editing/assets/fusion/ito-production-v1/ITO_PROD_LumaHalo.setting",
+    "web-kit/skills/video-editing/assets/fusion/ito-production-v1/ITO_PROD_HighlightBloom.setting",
+    "web-kit/skills/video-editing/assets/fusion/ito-production-v1/install_ito_production_v1.lua",
+    "web-kit/skills/video-editing/assets/fusion/ito-v28/ITO_V28_FlashEtherealBloom.setting",
+    "web-kit/skills/video-editing/assets/fusion/ito-v28/install_ito_v28.lua",
+    "web-kit/skills/video-editing/assets/fusion/ito-v28/ITO_V28_SubjectHalo.setting",
+    "web-kit/skills/video-editing/assets/fusion/ito-v28/ITO_V28_RGBDisplacement.setting",
+    "web-kit/skills/remotion-video-creation/rules/assets/charts-bar-chart.tsx",
+    "web-kit/skills/remotion-video-creation/rules/assets/text-animations-typewriter.tsx",
+    "web-kit/skills/remotion-video-creation/rules/assets/text-animations-word-highlight.tsx",
+    "web-kit/skills/frontend-design-direction/scripts/check-evidence.js",
+    "web-kit/skills/database-migrations/examples/postgres-column-rename.sql",
+    "web-kit/skills/database-migrations/examples/postgres-add-column.sql",
+    "web-kit/install.py"
+  ]
+}

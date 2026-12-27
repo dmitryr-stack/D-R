@@ -307,3 +307,9 @@ html[data-dr-finish=salon][data-visitor-app][data-case-task] .service.pane h2{fo
 html[data-dr-finish=salon][data-visitor-app][data-case-task] .service.pane button[data-price]{border-radius:5px 16px 5px 16px!important;background:linear-gradient(135deg,#4c3227,#76513e)!important;color:#fff!important;min-height:44px}
 html[data-dr-finish=salon][data-visitor-app][data-case-task] .service.pane button[data-price][aria-pressed=true]{background:#eed4c0!important;color:#493027!important;box-shadow:inset 0 0 0 2px #87604a!important}
 }
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+html[data-dr-finish=salon][data-visitor-app][data-case-task] .service.pane:has(button[data-price][aria-pressed=true]){background:linear-gradient(145deg,#fffdfa,#f1ddcd)!important;box-shadow:inset 0 0 0 1px #b58b70,0 7px 18px #78583b20!important}
+html[data-dr-finish=salon][data-visitor-app][data-case-task] .service.pane:has(button[data-price][aria-pressed=true]) .tile{background:#e8cdb5!important;color:#553b2e!important}
+html[data-dr-finish=salon][data-visitor-app][data-case-task] #service-selection:not([hidden]){background:#f3e5d7!important;color:#513727!important;border:1px solid #ddbd9f;border-radius:6px 20px 6px 20px;padding:12px}
+html[data-dr-finish=salon][data-visitor-app] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #875b41!important;outline-offset:3px}
+}

@@ -29,3 +29,34 @@
  html[data-dr-finish=dance][data-visitor-app][data-case-task] #course-list .course .small-action{min-height:44px;border-radius:4px 14px 4px 14px!important}
  html[data-dr-finish=dance][data-visitor-app][data-case-task] .week-rail .week-day[aria-pressed=true]{background:linear-gradient(135deg,#52366d,#633c77)!important;color:#fff!important;border-color:#52366d!important}
 }
+
+/* Reference pass — design principles, not copied assets or implementation. */
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+ /* Tide Guide / Oura: decisive state, then supporting metrics. */
+ html[data-dr-finish=therme][data-pool-app=true] #home .visit-clock .clock-state{display:inline-flex;align-items:center;align-self:start;padding:4px 8px;border-radius:20px;background:#d6e8d8;color:#284f37!important;font-weight:750}
+ html[data-dr-finish=therme][data-pool-app=true] #home .visit-clock[data-open=false] .clock-state{background:#ffebc5;color:#654315!important}
+ html[data-dr-finish=therme][data-pool-app=true] #home .visit-clock :is(time,strong){font-variant-numeric:tabular-nums}
+ html[data-dr-finish=therme][data-pool-app=true] #times .timecard h3{letter-spacing:.015em;font-weight:750}
+ html[data-dr-finish=therme][data-pool-app=true] #times .timecard strong{font-variant-numeric:tabular-nums}
+ html[data-dr-finish=therme][data-pool-app=true] :is(button,a,input):focus-visible{outline:2px solid #387158!important;outline-offset:3px}
+ /* Things / Linear: consistent weekly hierarchy, readable status counters. */
+ html[data-dr-finish=plan][data-plan-app=true] .week-nav #today{box-shadow:inset 0 0 0 1px #6b95a2!important;border-color:#acc4cf!important}
+ html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:first-child{background:linear-gradient(130deg,#dceef2,#fff);border-inline-start-color:#277b88}
+ html[data-dr-finish=plan][data-plan-app=true] #calendar .dayhead[aria-current=date]{box-shadow:inset 4px 0 #9ae6dd!important}
+ html[data-dr-finish=plan][data-plan-app=true] :is(button,a,input):focus-visible{outline:2px solid #166c7b!important;outline-offset:2px}
+ /* Airbnb / Aesop: selection is reflected on the whole service, not just button. */
+ html[data-dr-finish=salon][data-visitor-app][data-case-task] .service.pane:has(button[data-price][aria-pressed=true]){background:linear-gradient(145deg,#fffdfa,#f1ddcd)!important;box-shadow:inset 0 0 0 1px #b58b70,0 7px 18px #78583b20!important}
+ html[data-dr-finish=salon][data-visitor-app][data-case-task] .service.pane:has(button[data-price][aria-pressed=true]) .tile{background:#e8cdb5!important;color:#553b2e!important}
+ html[data-dr-finish=salon][data-visitor-app][data-case-task] #service-selection:not([hidden]){background:#f3e5d7!important;color:#513727!important;border:1px solid #ddbd9f;border-radius:6px 20px 6px 20px;padding:12px}
+ html[data-dr-finish=salon][data-visitor-app] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #875b41!important;outline-offset:3px}
+ /* Revolut / Stripe: prominent calculated estimate without a checkout claim. */
+ html[data-dr-finish=fresh][data-visitor-app] .bowl-live-estimate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 12px;margin:0 0 12px;border-radius:18px;background:linear-gradient(135deg,#263d1d,#47652c);color:#fff;box-shadow:inset 0 1px #ffffff42,0 5px 16px #2c422425}
+ html[data-dr-finish=fresh][data-visitor-app] .bowl-live-estimate span{font-size:.77rem;line-height:1.35;color:#edf5df;font-weight:650;overflow-wrap:anywhere}
+ html[data-dr-finish=fresh][data-visitor-app] .bowl-live-estimate output{font-size:clamp(1.35rem,6.3vw,2rem);font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff}
+ html[data-dr-finish=fresh][data-visitor-app] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #527c2d!important;outline-offset:3px}
+ /* ClassPass: filter status remains legible over the light task surface. */
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] .filter-results{padding:4px 8px;background:#f5eef9;border:1px solid #eadcf3;border-radius:8px 20px 8px 20px}
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] #course-count{color:#442c60!important;font-variant-numeric:tabular-nums}
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] #clear-filters:not([hidden]){color:#43265d!important;min-height:44px;background:#eadcf4;border-radius:4px 14px 4px 14px;padding-inline:12px;text-decoration:none}
+ html[data-dr-finish=dance][data-visitor-app] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #8a53b5!important;outline-offset:3px}
+}

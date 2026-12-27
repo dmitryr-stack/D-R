@@ -307,3 +307,9 @@ html[data-dr-finish=fresh][data-visitor-app][data-case-task] .builder .choices l
 html[data-dr-finish=fresh][data-visitor-app][data-case-task] .builder .choices input{accent-color:#416626}
 html[data-dr-finish=fresh][data-visitor-app][data-case-task] .builder summary{letter-spacing:.005em}
 }
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+html[data-dr-finish=fresh][data-visitor-app] .bowl-live-estimate{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 12px;margin:0 0 12px;border-radius:18px;background:linear-gradient(135deg,#263d1d,#47652c);color:#fff;box-shadow:inset 0 1px #ffffff42,0 5px 16px #2c422425}
+html[data-dr-finish=fresh][data-visitor-app] .bowl-live-estimate span{font-size:.77rem;line-height:1.35;color:#edf5df;font-weight:650;overflow-wrap:anywhere}
+html[data-dr-finish=fresh][data-visitor-app] .bowl-live-estimate output{font-size:clamp(1.35rem,6.3vw,2rem);font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff}
+html[data-dr-finish=fresh][data-visitor-app] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #527c2d!important;outline-offset:3px}
+}

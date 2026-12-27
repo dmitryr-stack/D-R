@@ -1,0 +1,463 @@
+{
+  "source": "https://github.com/affaan-m/ECC",
+  "release": "2.2.3",
+  "reviewed_on": "2026-12-27",
+  "scope": "README and all module manifest entries screened; selected component documents read; not exhaustive source or supply-chain audit; no third-party executable installed",
+  "reported_inventory": {
+    "agents": 72,
+    "skills": 329,
+    "legacy_command_shims": 99,
+    "modules": 49
+  },
+  "source_files": [
+    {
+      "path": "LICENSE",
+      "blob_sha": "b832b6f642312312367c07688dc7426db40a82ed"
+    },
+    {
+      "path": "agents/code-reviewer.md",
+      "blob_sha": "21fda98f1e498025c8f722bf354b89ffe0872f21"
+    },
+    {
+      "path": "agents/security-reviewer.md",
+      "blob_sha": "2270b6d9157bd7fdb84504a49f46fa6e59eb086f"
+    },
+    {
+      "path": "skills/tdd-workflow/SKILL.md",
+      "blob_sha": "1ae6c43cd718b57fca7827058b34ffb768238772"
+    },
+    {
+      "path": "skills/verification-loop/SKILL.md",
+      "blob_sha": "c76c51b8c7f103b5b6a5531c038c1b2248662970"
+    },
+    {
+      "path": "skills/strategic-compact/SKILL.md",
+      "blob_sha": "52dccf6bdd434b5a04a1e0ed9c7ec1d2860d10ae"
+    },
+    {
+      "path": "skills/continuous-learning-v2/SKILL.md",
+      "blob_sha": "678cf0cce0d11be0131c3b841c24a802eb371f80"
+    },
+    {
+      "path": "docs/CODEX-NAVIGATION-GUIDE.md",
+      "blob_sha": "3b880215388686141268f4e2b6d72bce56133e3c"
+    },
+    {
+      "path": "rules/common/performance.md",
+      "blob_sha": "a60538530a555417ce42d18b44a0ab0e9e764d04"
+    },
+    {
+      "path": "skills/cost-aware-llm-pipeline/SKILL.md",
+      "blob_sha": "e38c15c6d355dfb97c44b9de40f7cb235bfd3f9f"
+    },
+    {
+      "path": "skills/eval-harness/SKILL.md",
+      "blob_sha": "133193446a3116e96648081aabcf4f2ea863b0e0"
+    },
+    {
+      "path": "skills/search-first/SKILL.md",
+      "blob_sha": "20f544ec17038b5747c4ccdae76f77a481bb278d"
+    },
+    {
+      "path": "skills/iterative-retrieval/SKILL.md",
+      "blob_sha": "5b4fbcd58c38701a8ef6a43f80b820f792716982"
+    },
+    {
+      "path": "skills/skill-stocktake/SKILL.md",
+      "blob_sha": "aa4d16bfd22c297a538cc696ecc4e3e2ee3342d8"
+    },
+    {
+      "path": "docs/COMMAND-AGENT-MAP.md",
+      "blob_sha": "da0191ada2f60a925233915af9d8551ef5af2dc9"
+    },
+    {
+      "path": "docs/MCP-CONNECTOR-POLICY.md",
+      "blob_sha": "80fb56666fbf704cf4acebcd1bfd51af89d2a3ae"
+    },
+    {
+      "path": "hooks/README.md",
+      "blob_sha": "3b229845ae7de12f9f629f1ab695c56c5d1c0a74"
+    },
+    {
+      "path": ".claude-plugin/plugin.json",
+      "blob_sha": "d6376779cd546cac101932b1cebc85e25d91fc78"
+    },
+    {
+      "path": ".codex-plugin/plugin.json",
+      "blob_sha": "c24f7453c8a455105a839842a2408688e3b2b559"
+    },
+    {
+      "path": "manifests/install-modules.json",
+      "blob_sha": "109ad5baebe5fee0dd7de931ffcf843bd11af99b"
+    },
+    {
+      "path": "rules/common/agents.md",
+      "blob_sha": "07397f5c1e40534fe37cf858e96cf3964b24953c"
+    },
+    {
+      "path": "skills/e2e-testing/SKILL.md",
+      "blob_sha": "66e9370d8016974c35538c2caa3758dd3519172d"
+    },
+    {
+      "path": "skills/deployment-patterns/SKILL.md",
+      "blob_sha": "b9d279f8a99889b6f36db99b17b762374474dc99"
+    },
+    {
+      "path": "skills/api-design/SKILL.md",
+      "blob_sha": "655d730e64492b997bded91038c52f75398c5563"
+    },
+    {
+      "path": "skills/liquid-glass-design/SKILL.md",
+      "blob_sha": "495dd01a63bb523ad9b6d02f76fae2c4f2ab29e8"
+    },
+    {
+      "path": "agents/harness-optimizer.md",
+      "blob_sha": "cdb09e31d43349a108476a449bd24d2106b3a6fc"
+    }
+  ],
+  "module_decisions": [
+    {
+      "id": "rules-core",
+      "kind": "rules",
+      "cost": "light",
+      "stability": "stable",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "agents-core",
+      "kind": "agents",
+      "cost": "light",
+      "stability": "stable",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "commands-core",
+      "kind": "commands",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "replace with concise skill entrypoints"
+    },
+    {
+      "id": "hooks-runtime",
+      "kind": "hooks",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "defer/no install; unnecessary or operational risk"
+    },
+    {
+      "id": "hermes-hooks",
+      "kind": "hooks",
+      "cost": "light",
+      "stability": "stable",
+      "decision": "defer/no install; unnecessary or operational risk"
+    },
+    {
+      "id": "platform-configs",
+      "kind": "platform",
+      "cost": "light",
+      "stability": "stable",
+      "decision": "defer/no install; unnecessary or operational risk"
+    },
+    {
+      "id": "framework-language",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "database",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "skill-unified-memory",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "stable",
+      "decision": "defer/no install; unnecessary or operational risk"
+    },
+    {
+      "id": "documentation-context",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "beta",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "workflow-quality",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "documentation-governance",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "beta",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "optimization-workflows",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "beta",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "security",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "research-apis",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "business-content",
+      "kind": "skills",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "operator-workflows",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "beta",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "prediction-market-skills",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "beta",
+      "decision": "defer/no install; unnecessary or operational risk"
+    },
+    {
+      "id": "operator-desk-patterns",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "beta",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "ito-compute",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "beta",
+      "decision": "defer/no install; unnecessary or operational risk"
+    },
+    {
+      "id": "nasiko-control-plane",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "experimental",
+      "decision": "defer/no install; unnecessary or operational risk"
+    },
+    {
+      "id": "social-distribution",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "media-generation",
+      "kind": "skills",
+      "cost": "heavy",
+      "stability": "beta",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "orchestration",
+      "kind": "orchestration",
+      "cost": "medium",
+      "stability": "beta",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "swift-apple",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "config-health",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "beta",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "agentic-patterns",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "devops-infra",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "machine-learning",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "beta",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "supply-chain-domain",
+      "kind": "skills",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "document-processing",
+      "kind": "skills",
+      "cost": "medium",
+      "stability": "stable",
+      "decision": "on-demand domain reference; not preloaded"
+    },
+    {
+      "id": "docs-ja-jp",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-zh-cn",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-ko-kr",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-pt-br",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-ru",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-tr",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-vi-vn",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-zh-tw",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-bn",
+      "kind": "docs",
+      "cost": "light",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-de-de",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-uk-ua",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-pl",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "docs-ar",
+      "kind": "docs",
+      "cost": "heavy",
+      "stability": "stable",
+      "decision": "reference only as needed"
+    },
+    {
+      "id": "documentation-change-impact",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "beta",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "documentation-module-governance",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "beta",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "documentation-test-regression",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "beta",
+      "decision": "adapt selected principles; no bundled executable"
+    },
+    {
+      "id": "ecc-contribution-review",
+      "kind": "skills",
+      "cost": "light",
+      "stability": "beta",
+      "decision": "defer/no install; unnecessary or operational risk"
+    },
+    {
+      "id": "shared-script-utils",
+      "kind": "platform",
+      "cost": "light",
+      "stability": "stable",
+      "decision": "defer/no install; unnecessary or operational risk"
+    }
+  ]
+}

@@ -272,7 +272,9 @@ if(typeof document!=='undefined')(()=>{
   saveButton.disabled=copyButton.disabled=!v.protein;
   const priceNote=$('#bowl-price-note');priceNote.hidden=!price(v);
   $('#extra-duplicate-note').hidden=!duplicates.length;
-  const items=[[t('base'),opt(v.base)],[t('style'),bowlName(v)],[t('extras'),extraNames(v)],[t('dress'),opt(v.dressing)],[t('menuAddons'),addOnText(v)],[t('publishedTotal'),officialTotal(v)],...(price(v)?[[t('offerPrice'),price(v)]]:[])];
+  const liveTotal=$('#bowl-live-total'),estimate=officialTotal(v);
+  if(liveTotal&&liveTotal.textContent!==estimate)liveTotal.textContent=estimate;
+  const items=[[t('base'),opt(v.base)],[t('style'),bowlName(v)],[t('extras'),extraNames(v)],[t('dress'),opt(v.dressing)],[t('menuAddons'),addOnText(v)],[t('publishedTotal'),estimate],...(price(v)?[[t('offerPrice'),price(v)]]:[])];
   summary.replaceChildren(...items.map(([a,b])=>{let div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;div.append(dt,dd);return div;}));
   return v;
  }
