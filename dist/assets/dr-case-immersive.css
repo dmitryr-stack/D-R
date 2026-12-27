@@ -318,7 +318,7 @@ html[data-dr-finish=dance]{--imm-photo:url('/dance4you/studio.webp');--imm-top:#
  html[data-dr-finish=schwak][data-pool-app=true] #home .visit-clock .clock-count{border-left:3px solid #89e8ff!important;font-variant-numeric:tabular-nums}
  html[data-case-task][data-dr-finish=schwak] body .screen:not(#home)>h1{border-left:5px solid var(--author-accent)!important;border-radius:8px 20px 20px 8px!important}
  html[data-case-task][data-dr-finish=schwak] body .screen:not(#home)>.panel{border-radius:12px 24px 24px 12px!important;border-left:3px solid #7cc9e1!important}
- html[data-case-task][data-dr-finish=schwak] body #prices .price-quote{position:relative;background:linear-gradient(135deg,#07516d,#0a8ab2)!important;border-radius:13px!important;border-bottom:2px dashed #ffffff85;padding:15px 11px!important;box-shadow:0 4px 13px #126f8930!important}
+ html[data-case-task][data-dr-finish=schwak] body #prices .price-quote{position:sticky;background:linear-gradient(135deg,#07516d,#0a8ab2)!important;border-radius:13px!important;border-bottom:2px dashed #ffffff85;padding:15px 11px!important;box-shadow:0 4px 13px #126f8930!important}
  html[data-case-task][data-dr-finish=schwak] body #prices .price-quote::before,html[data-case-task][data-dr-finish=schwak] body #prices .price-quote::after{content:'';position:absolute;bottom:-7px;width:13px;height:13px;border-radius:50%;background:#fff;pointer-events:none}
  html[data-case-task][data-dr-finish=schwak] body #prices .price-quote::before{left:-6px}
  html[data-case-task][data-dr-finish=schwak] body #prices .price-quote::after{right:-6px}
@@ -355,7 +355,7 @@ html[data-dr-finish=dance]{--imm-photo:url('/dance4you/studio.webp');--imm-top:#
  html[data-case-task][data-dr-finish=plan] body .plan-visual-title{font:800 clamp(1.6rem,6.8vw,2.1rem)/1.07 "DR Inter",system-ui!important;letter-spacing:-.05em}
  html[data-case-task][data-dr-finish=plan] body .week-nav{padding:5px;background:#dce8ee;border-radius:12px}
  html[data-case-task][data-dr-finish=plan] body .week-nav button{border-radius:8px!important;background:linear-gradient(145deg,#fff,#edf4f6)!important;box-shadow:none!important}
- html[data-case-task][data-dr-finish=plan] body #calendar{border-radius:12px!important;background:linear-gradient(145deg,#f8fbfd,#e3edf2)!important;box-shadow:none!important;border-color:#cadce5!important;padding:7px!important}
+ html[data-case-task][data-dr-finish=plan] body #calendar{border-radius:12px!important;background:linear-gradient(145deg,#f8fbfd,#e3edf2)!important;box-shadow:0 3px 11px #1f3a4b16!important;border-color:#cadce5!important;padding:7px!important}
  html[data-case-task][data-dr-finish=plan] body #calendar .day{border-radius:8px!important;gap:4px!important;border-color:#c8dce2!important}
  html[data-case-task][data-dr-finish=plan] body #calendar .dayhead{border-radius:7px!important;font-weight:750}
  html[data-case-task][data-dr-finish=plan] body #calendar .slot{border-radius:7px!important;font-variant-numeric:tabular-nums;box-shadow:none!important}
@@ -431,3 +431,15 @@ html[data-dr-finish=dance]{--imm-photo:url('/dance4you/studio.webp');--imm-top:#
  @media(prefers-reduced-transparency:reduce){html[data-dr-finish] body :is(.panel,.pane,.builder,.week-board,dialog){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 }
 @media(min-width:861px),(orientation:landscape){.plan-week-overview{display:none!important}}
+
+/* Final readable details on the light author covers; preserve all hit regions. */
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+ html[data-dr-finish=schwak][data-pool-app=true] #home .water-view figcaption{inset:auto auto 8px 8px}
+ html[data-dr-finish=therme][data-pool-app=true] #home>.panel :is(.home-date-day,.home-date-copy>span){color:#365943!important;text-shadow:none!important}
+ html[data-dr-finish=therme][data-pool-app=true]:not([data-case-task]) body .dock>a{color:#315444!important}
+ html[data-dr-finish=therme][data-pool-app=true]:not([data-case-task]) body .dock>a:not([aria-current]) svg{color:#315444!important;background:none!important;box-shadow:none!important;padding:0!important;transform:none!important;width:26px!important;height:26px!important}
+ html:is([data-dr-finish=salon],[data-dr-finish=fresh])[data-visitor-app]:not([data-case-task]) body :is(.dr-case-return,.return)>span[aria-hidden=true]{color:var(--author-ink)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
+ html:is([data-dr-finish=salon],[data-dr-finish=fresh])[data-visitor-app]:not([data-case-task]) body #start .case-immersive-actions a:not(.case-action-primary) .case-action-icon{background:color-mix(in srgb,var(--author-accent) 15%,#fff)!important;color:var(--author-ink)!important;border-color:color-mix(in srgb,var(--author-accent) 32%,#fff)!important}
+ html[data-dr-finish=dance][data-visitor-app]:not([data-case-task]) body::before{background:linear-gradient(155deg,#26162ef5,#100b19ff),var(--imm-photo) center/cover}
+ html[data-dr-finish=dance][data-visitor-app][data-compact-case] body main>section.hero.wrap[data-mobile-home]{width:calc(100% - 28px)!important;margin-inline:auto!important;padding-inline:0!important}
+}
