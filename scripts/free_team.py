@@ -13,9 +13,10 @@ from decimal import Decimal, InvalidOperation
 ORIGIN = "https://openrouter.ai/api/v1"
 GITHUB = "https://api.github.com"
 MAX_ROLES = 3
-DECIDER = "perplexity/pplx-decider-v1.3-20261112:free"
-DECIDER_ALIAS = "perplexity/pplx-decider-v1.3:free"
+DECIDER = "perplexity/pplx-decider-flash-v1.3:free"
+DECIDER_ALIAS = DECIDER
 PROVEN_FREE = "nvidia/nemotron-3.5-super-vl:free"
+RECOVERY_MODELS = {"architecture":PROVEN_FREE,"ux":"nvidia/nemotron-3.5-lightning:free","qa":"nvidia/nemotron-3-ultra-550b-a55b:free"}
 ROLES = (
     ("architecture", ("nvidia/", "deepseek/", "qwen/", "google/", "mistralai/", "meta-llama/", "z-ai/"),
      "Review architecture and reliability; recommend one concrete design or security verification."),
@@ -63,6 +64,10 @@ def free_text(model):
 
 def select_models(catalog):
     eligible=sorted((m["id"] for m in catalog if free_text(m)), key=lambda mid: (mid!=PROVEN_FREE,mid))
+    # Recent distinct-provider trials got 429; use distinct Nvidia models if all
+    # are currently listed as free, otherwise retain family diversity in selection.
+    if all(mid in eligible for mid in RECOVERY_MODELS.values()):
+        return list(RECOVERY_MODELS.items())
     chosen=[]; used=set()
     for role, preferred, _ in ROLES:
         model=next((m for family in preferred for m in eligible
@@ -98,7 +103,7 @@ def prompt_for(role_text, snapshot):
       "The real phone, production ingress/data isolation, and independent source review are not verified. "
       "No source code or customer data is available. You must not claim to have audited source, "
       "invent defects, approve release, issue commands, or request access. "
-      +role_text+" Respond in Russian in at most 5 short bullets; separate verified inputs from suggestions."
+      +role_text+" Respond in Russian in at most 3 short bullets; separate verified inputs from suggestions."
     )
 
 def reported_cost(value):
@@ -116,8 +121,14 @@ def analyze(role, model, key, snap, model_catalog, call=request_json, clock=time
         return {"role":role,"status":"NOT_RUN","reason":"No eligible distinct free model"}
     instruction=dict((r,v) for r,_,v in ROLES)[role]
     payload={"model":model,"messages":[{"role":"user","content":prompt_for(instruction,snap)}],
-             "max_tokens":700,"temperature":0.2,"usage":{"include":True},
+             "max_tokens":1100,"temperature":0.2,"usage":{"include":True},
              "provider":{"allow_fallbacks":False,"max_price":{"prompt":0,"completion":0,"request":0}}}
+    if model==PROVEN_FREE:
+        # Documented by NVIDIA: reasoning is on by default and can be disabled.
+        payload["reasoning"]={"enabled":False}
+        payload["max_tokens"]=500
+    elif model.startswith("nvidia/"):
+        payload["reasoning"]={"effort":"low","exclude":True}
     start=clock()
     try:
         output=call(ORIGIN+"/chat/completions",key,payload)

@@ -1,5 +1,5 @@
 import unittest
-from free_team import free_text, select_models, analyze, run_team, decision_review, DECIDER, ORIGIN
+from free_team import free_text, select_models, analyze, run_team, decision_review, DECIDER, ORIGIN, RECOVERY_MODELS, PROVEN_FREE
 
 def model(mid,prompt="0",completion="0",other="0"):
     return {"id":mid,"pricing":{"prompt":prompt,"completion":completion,"request":other},
@@ -56,6 +56,15 @@ class TestFreeTeam(unittest.TestCase):
     def test_missing_model_never_substitutes_paid(self):
         self.assertEqual(select_models([model("nvidia/one:free"),model("google/paid","0","0")]),
                          [("architecture","nvidia/one:free"),("ux",None),("qa",None)])
+    def test_recovery_models_distinct_and_no_reasoning_spill(self):
+        c=[model(mid) for mid in RECOVERY_MODELS.values()]
+        self.assertEqual(select_models(c),list(RECOVERY_MODELS.items()))
+        def fake(url,key,payload):
+            self.assertEqual(payload["model"],PROVEN_FREE)
+            self.assertEqual(payload["reasoning"],{"enabled":False})
+            return {"model":PROVEN_FREE,"usage":{"cost":0},"choices":[{"message":{"content":"OK"}}]}
+        result=analyze("architecture",PROVEN_FREE,"test",SNAP,{PROVEN_FREE},fake)
+        self.assertEqual(result["status"],"RESPONSE")
     def test_decider_free_and_no_source(self):
         item=model(DECIDER);item["architecture"]["output_modalities"]=["decisions"]
         def fake(url,key,payload):
