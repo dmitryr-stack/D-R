@@ -19,3 +19,5 @@ html[data-pool-app=true][data-facility] .dock a[aria-current]{background:var(--d
 html[data-pool-app=true][data-facility] .dock a[aria-current] svg{background:none;color:#fff;box-shadow:none}
 @media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
 }
+
+html[data-facility] :is(.estimate,.timecard,.facts){font-variant-numeric:tabular-nums}html[data-facility] .screen h2{letter-spacing:-.025em}

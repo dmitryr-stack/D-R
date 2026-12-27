@@ -17,3 +17,5 @@ html.salon-task body :is(.task-editorial,.hero-media,.salon-photo){box-shadow:va
 @media(max-width:860px) and (orientation:portrait){html[data-compact-case=the-salon] body .tabs>a[aria-current]{background:linear-gradient(145deg,#fff4e7,#e9cfb7);box-shadow:inset 0 1px #fff9,inset 0 0 0 1px #b58b694a;border-radius:12px}}
 @media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
 }
+
+html.salon-task :is(.heading h2,.salon-prices){letter-spacing:-.02em}html.salon-task button[data-price]{font-variant-numeric:tabular-nums}

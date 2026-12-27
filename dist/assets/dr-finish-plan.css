@@ -19,3 +19,5 @@ html[data-compact-case=plan] body #calendar .lesson-slot.active{box-shadow:inset
 html[data-compact-case=plan] body #calendar .slot.planned{background:linear-gradient(150deg,#f8fbfc,#e8eef0);color:#46515b}
 @media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
 }
+
+html[data-compact-case=plan] :is(.week-nav,#calendar){font-variant-numeric:tabular-nums}html[data-compact-case=plan] #calendar .lesson-slot{align-content:center}

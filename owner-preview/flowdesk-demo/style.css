@@ -221,3 +221,43 @@ main>header>.return-link span{color:inherit;margin-inline:3px}
  #overview .chart{gap:10px;margin-top:14px}
  #overview .barrow{min-height:26px}
 }
+
+/* D | R Flagship: original visual language, dark mode follows the device. */
+@media (forced-colors:none){
+ .metric strong,.metric-stage strong,.amount,.client-value{font-variant-numeric:tabular-nums}
+ .panel h2,.insights h2{letter-spacing:-.025em;font-weight:740}
+ .order-identity,.client-card,.clientrow{line-height:1.35}
+ .order,.row,.clientrow,.client-card{padding-block:10px}
+ .metric.revenue,.overview-group .metric{border-radius:20px}
+}
+@media (prefers-color-scheme:dark) and (forced-colors:none){
+ :root{color-scheme:dark;--ink:#f2f1f3;--muted:#b7b2bb;--bg:#18171b;--line:#39343d;--white:#28242c;--accent:#eba58e;--dark:#2b252f;background:#18171b;color:#f2f1f3}
+ body{color:#f2f1f3;background:radial-gradient(ellipse at 2% 2%,#35272e,transparent 58%),linear-gradient(145deg,#19171d,#201b23)}
+ main>header,header,.sidebar,.tabs,.bottomnav{background:#211e25;color:#e8e4ed;border-color:#39343d;box-shadow:none}
+ .sidebar>.bottomnav{background:transparent}
+ .tabs::before,.bottomnav::before{background:linear-gradient(to bottom,#211e2500,#211e25 42%)}
+ .panel,.insights>div,dialog,.client-card,.metric:not(.revenue){background:#29252d;border-color:#413944;color:#f2f1f3;box-shadow:inset 0 1px #ffffff12}
+ .metric.revenue,.overview-group .metric{background:linear-gradient(150deg,#46313d,#342733);color:#fff;border:1px solid #6b484f;box-shadow:inset 0 1px #ffffff1a}
+ .metric span,.metric small,.metric.revenue span,.metric.revenue small,.revenue span,.revenue small{color:#e4ced1}
+ .navlabel,.brandcaption,.date,p,.sub,.kicker,.clientname,.order small,.order-number,.order-title,.order-identity .ordtitle,.workflow-row,.barrow,.footer,.sidebottom small,.client-value{color:#b7b2bb}
+ .order-identity .clientname,.ordtitle,.order-identity strong,.amount,.client-card>strong,.brand,.mobilebrand,.workflow-brand,main>header>.return-link,.dr-return{color:#f2f1f3}
+ .sidebar .nav,.tabs a{color:#c3bdc8;background:none}
+ .sidebar .nav.active,.tabs a[aria-current]{background:#42303a;color:#ffd2c2;box-shadow:inset 0 1px #ffffff14}
+ .sidebar .nav.active::after,.tabs a[aria-current]::after{background:#eba58e}
+ .order,.row,.clientrow,.client-card{border-top-color:#413944}
+ .track{background:#413944}
+ .toolbar input,.toolbar select,form input,form select,input:not([type=hidden]),textarea{background:#211e25;border-color:#514753;color:#f2f1f3;box-shadow:none}
+ input::placeholder{color:#b0a7b5;opacity:1}
+ .quiet,.btn,.edit,.order .edit,.close,.header-logout button{background:#342d38;border-color:#554958;color:#f7d8ce}
+ .primary,.btn.primary{background:#eba58e;border-color:#eba58e;color:#251a1e;box-shadow:none}
+ .note,.toast{background:#473137;color:#ffdfd3;border-color:#835a55}
+ .danger{color:#ffb4b1;border-color:#9c5356;background:#3e252a}
+ :is(.metric-stage,.client-status,.pill,.tag){background:#39343e;color:#e2dce8;border-color:#655a6a}
+ :is(.metric-stage[data-metric-status=active],.client-status[data-client-status=active],.pill[data-status="In Bearbeitung"],.tag[data-status=active]){background:#463a20;color:#ffe1a0;border-color:#826a37}
+ :is(.metric-stage[data-metric-status=done],.client-status[data-client-status=done],.pill[data-status="Erledigt"],.tag[data-status=done]){background:#1b493b;color:#a6f2cc;border-color:#3e896f}
+ :is(.client-status[data-client-status=cancelled],.pill[data-status="Storniert"],.tag[data-status=cancelled]){background:#442b32;color:#ffc2c5;border-color:#8f535f}
+ .client-value[data-value-status=active]{color:#ffe1a0}.client-value[data-value-status=done]{color:#a6f2cc}
+ .metric.revenue .metric-stage span,.metric.revenue .metric-stage strong{color:inherit}
+ :is(button,input,select,a,summary):focus-visible{outline:2px solid #eba58e;outline-offset:3px}
+ @media(prefers-reduced-transparency:reduce){.tabs::before,.bottomnav::before{background:#211e25;backdrop-filter:none;-webkit-backdrop-filter:none}}
+}

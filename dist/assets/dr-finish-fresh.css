@@ -16,3 +16,5 @@ html.fresh-task body .builder .choices label:has(input:checked){background:linea
 @media(max-width:860px) and (orientation:portrait){html[data-compact-case=freshbites] body .tabs>a[aria-current]{background:linear-gradient(145deg,#f1f8d7,#cbdcb0);box-shadow:inset 0 1px #fff9,inset 0 0 0 1px #72975b35;border-radius:14px}}
 @media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
 }
+
+html.fresh-task :is(.receipt,.menu-card){font-variant-numeric:tabular-nums}html.fresh-task .section-head h2{letter-spacing:-.025em}
