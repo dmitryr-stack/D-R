@@ -4,7 +4,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const base=new URL('../',import.meta.url);
-const shared=new URL('dist/assets/dr-case-immersive.css',base),theme=new URL('styles/schwaketenbad-aqua.css',base),output=new URL('dist/schwaketenbad/app.css',base);
+const shared=new URL('styles/dr-case-immersive.css',base),theme=new URL('styles/schwaketenbad-aqua.css',base),output=new URL('dist/schwaketenbad/app.css',base);
 function splitTop(s,separator){let start=0,quote='',depth=0,parts=[];for(let i=0;i<s.length;i++){const c=s[i];if(c==='\\'){i++;continue}if(quote){if(c===quote)quote='';continue}if(c==='"'||c==="'"){quote=c;continue}if(c==='('||c==='[')depth++;else if(c===')'||c===']')depth--;else if(c===separator&&depth===0){parts.push(s.slice(start,i));start=i+1}}parts.push(s.slice(start));return parts;}
 export function prune(css){
  // The shared source has only blocks, no top-level @import; comments do not
