@@ -41,7 +41,7 @@ h1,h2,p{margin:0}
 @media (prefers-reduced-transparency:reduce){.tabs{background:#f2f4f8;backdrop-filter:none;-webkit-backdrop-filter:none}.pane{background:#f8f8fa}}
 @media (max-width:355px){.hero{min-height:201px;padding:18px}.tabs a{font-size:.61rem}.heading h1{font-size:2rem}.row{gap:7px}}
 
-/* One silver-to-black foundation, with one continuous sheet over the cutout. */
+
 :root{
  --safe-top:env(safe-area-inset-top,0px);
  --ground:linear-gradient(180deg,#fafafc 0%,#f4f4f7 27%,#e0e2e8 30%,#9197a2 35%,#181b23 40%,#101115 69%,#0d0e12 100%);
@@ -101,15 +101,15 @@ html,body{background:#0d0e12;scroll-padding-top:calc(var(--safe-top) + 71px)}
  .tabs,.pane{background:#252a36}
 }
 
-/* The bottom tabs link to sections of one continuous document. */
+
 [data-screen]+[data-screen]{margin-block-start:clamp(24px,6svh,48px)}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
-/* One compact app bar, with full-size touch targets and a clear active item. */
+
 .tabs{bottom:0;padding:4px 10px max(5px,env(safe-area-inset-bottom));width:min(504px,100%);height:auto;min-height:54px;border-radius:16px 16px 0 0;box-shadow:0 -5px 20px #10121a21}
 .tabs a{min-height:44px;font-size:.73rem;border-radius:10px}
 
-/* Keep focused fields, generated drafts and the last action above the fixed bar. */
+
 html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 #draft{scroll-margin-bottom:8px}
 
@@ -124,12 +124,12 @@ html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
  @media(prefers-reduced-motion:reduce){.tabs a,.tabs a::before{transition:none}}
 }
 
-/* Native hidden state takes priority over project layout selectors. */
+
 [data-mobile-home][hidden], [data-screen][hidden], main>section[hidden]{display:none!important}
 
 @media (max-width:860px) and (orientation:portrait){html.salon-app{scroll-behavior:auto}}
 
-/* A checkmark is confirmation, not decoration: reserve space until the service is selected. */
+
 html.salon-app body #leistungen button[data-price] i{visibility:hidden}
 html.salon-app body #leistungen button[data-price][aria-pressed=true] i{visibility:visible}
 html.salon-app.salon-task body #leistungen .service button[data-price][aria-pressed=true]{background:#dac0a7;color:#392820;box-shadow:inset 0 0 0 2px #927251}

@@ -1,4 +1,4 @@
-/* Editorial: pearl paper, smoked accessories and a single caramel wash. */
+
 html {
  --sheet:#f5f0e9; --ink:#251e1a; --muted:#63534a; --caramel:#884e35;
  --linen:#e9dfd4; --graphite:#302924; --focus:#85472b; --serif:Georgia,"Times New Roman",serif;
@@ -70,7 +70,7 @@ html.salon-app .tabs a[aria-current=page]{color:#fff6ea;background:var(--graphit
 html.salon-app .salon-team-intro .eyebrow,html:not(.salon-app) .salon-team-intro .eyebrow{color:var(--caramel)}
 
 
-/* Continuous canvas; resolve fixed glass and footer without hard section edges. */
+
 html body {
  background:radial-gradient(ellipse at 86% 0%,#e8d4c480,transparent 46rem),
             linear-gradient(157deg,#fcf8f2 0%,#f4eee6 52%,#e8d7c8 100%);
@@ -106,7 +106,7 @@ html.salon-app .tabs :focus-visible {outline-color:var(--focus);}
  }
 }
 
-/* Text and controls retain contrast even on the translucent areas of the warm gradient. */
+
 html.salon-app :is(.heading,.row,.intro,.service,.tip) :is(p,small),
 html.salon-app .hint,html.salon-app .form small{color:#4b3b32}
 html.salon-app .pane{background:#fffaf0;color:#251e1a}
@@ -115,7 +115,7 @@ html.salon-app .hero .hero-meta{color:#fff7ee;text-shadow:0 1px 3px #261711}
 html:not(.salon-app) .booking :is(h2,h3,label,.form-note,#booking-status){color:#fff7ef}
 html:not(.salon-app) .booking :is(input,textarea)::placeholder{color:#e5d6c9;opacity:1}
 
-/* Keep the salon’s offer legible over the Balayage artwork, without flattening it. */
+
 .editorial-cover .cover-caption{position:relative;display:grid;gap:6px;max-inline-size:25rem;isolation:isolate;color:#fff8f1;letter-spacing:normal;line-height:1.15;text-transform:none}
 .cover-caption::before{content:"";position:absolute;z-index:-1;inset:-12px -16px;background:linear-gradient(95deg,#302018e8,#30201848 83%,transparent);border-radius:12px;pointer-events:none}
 .cover-caption strong{font-family:var(--serif);font-size:clamp(1.48rem,3vw,2.65rem);font-weight:700;letter-spacing:-.03em}
@@ -125,7 +125,7 @@ html.salon-app #leistungen #services-title{font-size:clamp(1.8rem,8vw,2.65rem);t
 html.salon-app .hero .hero-meta{display:table;position:relative;max-width:100%;margin-top:12px;padding:5px 9px;border-radius:7px;background:#33231ce8;color:#fff8f1;font-size:clamp(.88rem,3.9vw,1.08rem);font-weight:750;line-height:1.25;letter-spacing:0;text-shadow:none}
 
 
-/* Cream-to-caramel light stays behind the content, never over the lettering. */
+
 html body{background:radial-gradient(ellipse at 86% 9%,#dca58570,transparent 58rem),linear-gradient(155deg,#fffcf6 4%,#f1e5d8 55%,#dec1ac 100%)}
 html.salon-app{scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
 html.salon-app main [data-screen]{scroll-margin-top:12px}
@@ -137,7 +137,7 @@ html body #leistungen .service p{color:#40312a;opacity:1;text-shadow:none}
 html.salon-app #leistungen .service.pane{background:linear-gradient(155deg,#fffdf7,#f6ecdf);color:#281d18}
 html:not(.salon-app) #leistungen{scroll-margin-top:10px}
 
-/* Continuous project light: no abrupt background stops. */
+
 html body{background:linear-gradient(155deg,#fffcf6,#ead9ca)}
 @media not (prefers-reduced-transparency:reduce){
  html body .mast::before,html.salon-app body .mast::before{background:linear-gradient(114deg,#fff9eff1,#f0e2d4eb 52%,#ead4c4e6);inset-block-end:-12px;-webkit-mask-image:linear-gradient(#000 58%,#000c 73%,#0005 89%,transparent);mask-image:linear-gradient(#000 58%,#000c 73%,#0005 89%,transparent)}
@@ -177,7 +177,7 @@ html:not(.salon-app) .booking .actions button{min-height:44px}
  html:not(.salon-app) .booking .actions button{padding-inline:10px;font-size:.86rem}
 }
 
-/* Keep the readonly draft legible on its light panel; respect native focus styling. */
+
 html:not(.salon-app) .booking #draft label{color:#30231d}
 html:not(.salon-app) .booking #draft :focus-visible{outline-color:#85472b}
 html:not(.salon-app) .booking #price-hint{display:block;color:#f3d9c2;font-weight:500;margin-top:5px}

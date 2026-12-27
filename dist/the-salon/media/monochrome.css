@@ -1,4 +1,4 @@
-/* One silver-to-charcoal palette, shared by the website and mobile web app. */
+
 :root{
  --mono-depth:#101010;--mono-text:#171717;--mono-muted:#393939;
  --mono-ground:radial-gradient(ellipse 66% 560px at 0% 40px,#fff 0%,#f4f4f4de 30%,transparent 100%),
@@ -58,7 +58,7 @@ html body{background:var(--mono-ground) no-repeat var(--mono-depth);color:var(--
  .service.featured,.salon-app .heading{background:#ebebeb}
 }
 
-/* The actual team photo is kept uncropped, including in the narrow web app. */
+
 .salon-team{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1.34fr);gap:clamp(16px,3vw,40px);align-items:center}
 .salon-team-intro{min-width:0;padding:clamp(15px,2.1vw,28px);border-radius:20px;background:var(--mono-dark);color:#fafafa;box-shadow:var(--mono-shadow)}
 .salon-team-intro .eyebrow{color:#e1e1e1}
@@ -72,7 +72,7 @@ html body{background:var(--mono-ground) no-repeat var(--mono-depth);color:var(--
 .salon-app .salon-team-photo{border-radius:13px;box-shadow:none}
 @media(max-width:700px){.salon-team{grid-template-columns:minmax(0,1fr)}}
 
-/* Polar silver: same neutral tones on the website and on every app screen. */
+
 :root{
  --salon-white:#fff;--salon-smoke:#929292;--salon-black:#0b0b0b;
  --salon-span:clamp(880px,155svh,1480px);
@@ -116,7 +116,7 @@ html.salon-app .tabs a[aria-current=page]{background:var(--mono-light);color:#17
  html.salon-app .tabs{background:#151515}
 }
 
-/* The floating headers use the same canvas and dissolve into the page below. */
+
 html body{
  background-image:linear-gradient(180deg,transparent 0 calc(100% - 115px),var(--salon-black)),var(--mono-ground);
 }
@@ -156,7 +156,7 @@ html:not(.salon-app) :is(.service,.booking,.contact-grid>div,.salon-team-intro,.
  html:not(.salon-app) .mast::before,html.salon-app .mast::before{background:#ededed}
 }
 
-/* Warm balayage accents belong to the presentation, not the global canvas. */
+
 :root{--salon-sand:#e5c7ab;--salon-caramel:#a36544;--salon-bronze:#633a2e}
 html:not(.salon-app) .salon-team-photo img{filter:none}
 html:not(.salon-app) .salon-team-intro,html.salon-app .salon-team{

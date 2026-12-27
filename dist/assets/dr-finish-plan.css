@@ -1,0 +1,21 @@
+/* D | R optical material: scoped to plan; no animations, scripts or geometry changes. */
+@media (forced-colors:none){
+:root{--dr-a:#effbfc;--dr-b:#c2dfe3;--dr-light:#ffffffdd;--dr-lens:linear-gradient(145deg,#fdfffff0,#e4f2f3ee);--dr-rim:#4d8c9837;--dr-sh:inset 0 1px 0 #fff8,0 6px 20px -10px #285b6840;--dr-mark-a:#154967;--dr-mark-b:#067b78;--dr-mark-c:#8571ab}
+html[data-dr-finish] body{background:radial-gradient(ellipse at 9% 0%,var(--dr-light),transparent 58%),linear-gradient(154deg,var(--dr-a),var(--dr-b));background-attachment:scroll;background-size:cover}
+html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{color:var(--dr-mark-a)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{background-image:linear-gradient(115deg,var(--dr-mark-a),var(--dr-mark-b),var(--dr-mark-c));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+html[data-dr-finish] body :is(.dr-case-return,.return,.dr-return-mark) i{background:linear-gradient(var(--dr-mark-a),var(--dr-mark-c))}
+
+html[data-compact-case=plan][data-plan-app=true] body{background:radial-gradient(ellipse at 6% 1%,#ffffffd9,transparent 58%),linear-gradient(155deg,var(--dr-a),var(--dr-b));background-attachment:scroll}
+html[data-compact-case=plan][data-plan-app=true] body.course-pool{background:linear-gradient(155deg,#effcf8,#cbe5dc)}
+html[data-compact-case=plan][data-plan-app=true] body.sport{background:linear-gradient(155deg,#eff7ff,#cbdbe9)}
+html[data-compact-case=plan] body #calendar,html[data-compact-case=plan][data-plan-app=true] body #calendar{background:var(--dr-lens);box-shadow:var(--dr-sh);border-color:var(--dr-rim);border-radius:18px}
+html[data-compact-case=plan] body .week-nav button{background:var(--dr-lens);box-shadow:var(--dr-sh);border-color:var(--dr-rim)}
+html[data-compact-case=plan] body #calendar .dayhead{background:linear-gradient(130deg,#ffffff24,transparent 45%),linear-gradient(125deg,#085f7b,#0d8590,#085771);box-shadow:inset 0 1px #efffff80;border-radius:12px}
+html[data-compact-case=plan] body #calendar .dayhead[aria-current=date]{background:linear-gradient(120deg,#065763,#087c70,#075b59);box-shadow:inset 3px 0 #9ee2db,inset 0 1px #fff8}
+html[data-compact-case=plan] body #calendar .lesson-slot{box-shadow:inset 0 1px #fff9,inset 0 0 0 1px #4c66751a;border-radius:12px}
+html[data-compact-case=plan] body #calendar .lesson-slot.active{box-shadow:inset 0 0 0 2px #237783}
+html[data-compact-case=plan] body #calendar .slot.planned{background:linear-gradient(150deg,#f8fbfc,#e8eef0);color:#46515b}
+@media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
+}

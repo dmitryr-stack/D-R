@@ -3,7 +3,7 @@
 const prefix='dr-freshbites-public-', version=prefix+'191';
 const pages=["/freshbites/"];
 const files=[
-  "/assets/app-scale.css?v=3","/assets/dr-finish.css?v=1",
+  "/assets/app-scale.css?v=3","/assets/dr-finish-fresh.css?v=1",
   "/assets/app-scale.js?v=3",
   "/assets/task-ui.css?v=2","/assets/project-admin.css?v=13",
   "/assets/project-admin.js?v=23",

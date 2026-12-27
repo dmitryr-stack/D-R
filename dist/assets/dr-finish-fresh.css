@@ -1,0 +1,18 @@
+/* D | R optical material: scoped to fresh; no animations, scripts or geometry changes. */
+@media (forced-colors:none){
+:root{--dr-a:#fbfbe9;--dr-b:#d4e4c8;--dr-light:#fffdf4e0;--dr-lens:linear-gradient(145deg,#fffff6f2,#edf1ddef);--dr-rim:#54805a33;--dr-sh:inset 0 1px 0 #fff8,0 6px 20px -10px #335d3640;--dr-mark-a:#284c31;--dr-mark-b:#68804e;--dr-mark-c:#a17a43}
+html[data-dr-finish] body{background:radial-gradient(ellipse at 9% 0%,var(--dr-light),transparent 58%),linear-gradient(154deg,var(--dr-a),var(--dr-b));background-attachment:scroll;background-size:cover}
+html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{color:var(--dr-mark-a)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{background-image:linear-gradient(115deg,var(--dr-mark-a),var(--dr-mark-b),var(--dr-mark-c));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+html[data-dr-finish] body :is(.dr-case-return,.return,.dr-return-mark) i{background:linear-gradient(var(--dr-mark-a),var(--dr-mark-c))}
+
+html[data-compact-case=freshbites] body{--task-gradient:radial-gradient(ellipse at 10% 0%,var(--dr-light),transparent 60%),linear-gradient(147deg,var(--dr-a),var(--dr-b));background:var(--task-gradient)}
+html.fresh-task body :is(.builder,.receipt,.menu-grid,.visit-card,.hero-media){background:var(--dr-lens);border-color:var(--dr-rim);box-shadow:var(--dr-sh);border-radius:18px}
+html.fresh-task body .menu-grid .menu-card{background:linear-gradient(140deg,#fffef7,#f3f5e6);border-bottom-color:var(--dr-rim)}
+html.fresh-task body .builder :is(.build-group,#menu-addons details)>summary{border-radius:11px;box-shadow:inset 0 1px #ffffffb0}
+html.fresh-task body .builder :is(.build-group,#menu-addons details)[open]>summary,html.fresh-task body .builder .primary{background:linear-gradient(120deg,#ffffff22,transparent 40%),linear-gradient(130deg,#254d35,#426f47,#1f432f);color:#fff;box-shadow:inset 0 1px #fff8,inset 4px 0 #c2e6a8}
+html.fresh-task body .builder .choices label:has(input:checked){background:linear-gradient(135deg,#f0f7df,#e3eed0);box-shadow:inset 0 1px #fff9;border-radius:8px}
+@media(max-width:860px) and (orientation:portrait){html[data-compact-case=freshbites] body .tabs>a[aria-current]{background:linear-gradient(145deg,#f1f8d7,#cbdcb0);box-shadow:inset 0 1px #fff9,inset 0 0 0 1px #72975b35;border-radius:14px}}
+@media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
+}

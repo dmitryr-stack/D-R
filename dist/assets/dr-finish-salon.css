@@ -1,0 +1,19 @@
+/* D | R optical material: scoped to salon; no animations, scripts or geometry changes. */
+@media (forced-colors:none){
+:root{--dr-a:#fff8ef;--dr-b:#e9cfb8;--dr-light:#fffdf9eb;--dr-lens:linear-gradient(145deg,#fffdf9f4,#f3e7dced);--dr-rim:#9f74503b;--dr-sh:inset 0 1px 0 #fff8,0 6px 20px -10px #875b3540;--dr-mark-a:#4a342c;--dr-mark-b:#995f48;--dr-mark-c:#8b6b95}
+html[data-dr-finish] body{background:radial-gradient(ellipse at 9% 0%,var(--dr-light),transparent 58%),linear-gradient(154deg,var(--dr-a),var(--dr-b));background-attachment:scroll;background-size:cover}
+html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{color:var(--dr-mark-a)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{background-image:linear-gradient(115deg,var(--dr-mark-a),var(--dr-mark-b),var(--dr-mark-c));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+html[data-dr-finish] body :is(.dr-case-return,.return,.dr-return-mark) i{background:linear-gradient(var(--dr-mark-a),var(--dr-mark-c))}
+
+html[data-compact-case=the-salon] body{--task-gradient:radial-gradient(ellipse at 10% 0%,var(--dr-light),transparent 60%),linear-gradient(147deg,var(--dr-a),var(--dr-b));background:var(--task-gradient)}
+html.salon-task body :is(.pane,.panel:not(.panel-dark),.booking,.salon-team){background:var(--dr-lens);box-shadow:var(--dr-sh);border-color:var(--dr-rim)}
+html.salon-task.salon-app body #leistungen .service.pane{background:var(--dr-lens);border:1px solid var(--dr-rim);border-radius:17px;box-shadow:var(--dr-sh);margin-bottom:6px}
+html.salon-task.salon-app body #leistungen .service .tile{background:linear-gradient(140deg,#f8eee3,#e5cdb6);box-shadow:inset 0 1px #fff9;border-radius:13px}
+html.salon-task.salon-app body #leistungen .service button[data-price]{background:linear-gradient(145deg,#f7e9dc,#ead4c0);background-color:#ead4c0;box-shadow:inset 0 1px #fff8;border-radius:12px}
+html.salon-task.salon-app body #leistungen .service button[data-price][aria-pressed=true]{background:linear-gradient(145deg,#edcfb0,#d6af91);background-color:#d6af91;color:#392820;box-shadow:inset 0 0 0 2px #927251,inset 0 1px #fff9}
+html.salon-task body :is(.task-editorial,.hero-media,.salon-photo){box-shadow:var(--dr-sh);border-radius:18px}
+@media(max-width:860px) and (orientation:portrait){html[data-compact-case=the-salon] body .tabs>a[aria-current]{background:linear-gradient(145deg,#fff4e7,#e9cfb7);box-shadow:inset 0 1px #fff9,inset 0 0 0 1px #b58b694a;border-radius:12px}}
+@media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
+}

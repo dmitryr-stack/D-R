@@ -4,7 +4,7 @@
 .whole-day{width:100%;margin-bottom:7px;min-height:44px;background:#e8f2ef;border:0;color:#195c5b}.reason-link{grid-column:2/4;text-align:left;background:#f3edf9;border:0;color:#5f467e;font-size:.77rem;min-height:38px;padding:7px;overflow-wrap:anywhere}#cancelForm,#batchForm{display:grid;gap:12px}#cancelForm label{display:grid;gap:5px;font-size:.86rem;font-weight:650}#cancelForm input,#cancelForm select,.batchrow input{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;color:var(--ink)}#cancelError,#batchError{color:#933a22;font-size:.84rem;margin:0}#cancelError:empty,#batchError:empty{display:none}.batchrow{display:grid;grid-template-columns:52px minmax(0,1fr) 70px;gap:6px;align-items:center;margin-bottom:5px}.batchrow label{font-size:.83rem;font-weight:750}.batchrow input{font-size:.86rem}
 .day{grid-template-columns:minmax(108px,.82fr) repeat(6,minmax(0,1fr))}
 @media(max-width:650px){.day{grid-template-columns:repeat(6,minmax(0,1fr))}}
-/* Bright, low-glare pool-inspired surfaces. */
+
 :root{--bg:#e9f1f5;--ink:#173745;--muted:#54707d;--line:#cbdce2;--brand:#183f51;--paper:#fff;--planned:#e4edf1;--planned-ink:#315869;--arrived:#d7f0e2;--arrived-ink:#176846;--departed:#d7f0e2;--departed-ink:#176846;--noshow:#fce0e0;--noshow-ink:#a52c3b;--cancelled:#fff0c8;--cancelled-ink:#8b5a00;--free:#f6fafb;--free-ink:#597781}
 body{min-height:100dvh;background:radial-gradient(ellipse at 8% 7%,#f8fcfd 0%,transparent 42%),radial-gradient(ellipse at 95% 55%,#c9e6e9 0%,transparent 44%),linear-gradient(145deg,#dae9ef,#f4f8fa 46%,#d1e5eb);background-attachment:fixed}
 header{background:linear-gradient(110deg,#133546,#194b5b 74%,#337987);box-shadow:0 6px 21px #1a43541c}.mark{background:#ffffff0b;box-shadow:inset 0 1px 0 #ffffff22;border-color:#82c3cb}.demo{background:#e8f3f5;border:1px solid #c7dce0;color:#3e6474}.week-nav button{background:#ffffffc9;border-color:#c3d6de;box-shadow:0 2px 6px #2649590b}.week-nav #today{background:linear-gradient(100deg,#fff,#edf8fa);border-color:#c5d8e0}.week-nav #kw{color:#14556d}
@@ -14,7 +14,7 @@ header{background:linear-gradient(110deg,#133546,#194b5b 74%,#337987);box-shadow
 @media(max-width:345px){.dayrow{grid-template-columns:40px minmax(0,1fr) 112px}.slot .short{font-size:.68rem}}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 16px;padding:5px;border:1px solid #c5dbe2;border-radius:15px;background:#dbe9edb8}.tabs button{text-align:left;display:flex;flex-direction:column;justify-content:center;min-height:54px;padding:8px 13px;border:0;background:transparent;color:#486b77;gap:2px}.tabs button span{font-size:.96rem;font-weight:760}.tabs button small{font-size:.72rem;font-weight:600;opacity:.85}.tabs button[aria-pressed=true]{color:white;background:linear-gradient(130deg,#1d5168,#207887);box-shadow:0 4px 12px #245a6b25}.sport .tabs button[aria-pressed=true]{background:linear-gradient(130deg,#213e66,#365a93)}.sport{background:radial-gradient(ellipse at 10% 12%,#f7fafc,transparent 55%),radial-gradient(ellipse at 90% 85%,#d1dff2,transparent 50%),linear-gradient(155deg,#dce8f4,#edf3f9 52%,#cfdbed)}.sport header{background:linear-gradient(110deg,#193952,#284e78 70%,#3c6b8c)}.club-calendar{gap:9px!important}.club-note{font-size:.77rem;line-height:1.45;color:#505f77;padding:10px 12px;border:1px solid #d6e0e8;background:#ffffffa8;border-radius:10px;margin:8px 0 0}.day{grid-template-columns:minmax(108px,.82fr) repeat(7,minmax(0,1fr))}
 @media(max-width:650px){.tabs{margin:0 0 12px;gap:5px;border-radius:12px;padding:4px}.tabs button{padding:7px 10px;min-height:48px}.tabs button span{font-size:.84rem}.tabs button small{font-size:.68rem}.day{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.slot{min-height:56px}}
-/* Water-inspired matte canvas, bright legible schedule, quiet two-section navigation. */
+
 body{background:radial-gradient(ellipse at 92% 9%,#a2d8de 0,transparent 37%),radial-gradient(ellipse at 2% 72%,#cbf0e9 0,transparent 38%),linear-gradient(145deg,#e1f1f5 0,#f6fbfc 55%,#c2e1e9 100%);background-attachment:fixed}
 body.sport{background:radial-gradient(ellipse at 93% 7%,#b1c9eb 0,transparent 38%),radial-gradient(ellipse at 2% 85%,#d1e4f5 0,transparent 45%),linear-gradient(145deg,#dce8f4,#f8fbff 52%,#cfdbed);background-attachment:fixed}
 #calendar{background:#ffffffed;box-shadow:0 12px 40px #17374516}
@@ -26,7 +26,7 @@ body.sport{background:radial-gradient(ellipse at 93% 7%,#b1c9eb 0,transparent 38
 .dayrow{grid-template-columns:58px minmax(0,1fr) 44px}
 @media(max-width:650px){.dayrow{grid-template-columns:48px minmax(0,1fr) 44px}.slot .time{font-size:.72rem}.slot .short{font-size:.75rem}}
 
-/* Compact day and edit views, exact minutes and classes. */
+
 .tabs button span{display:flex;align-items:center;gap:8px}.tabs button svg{width:21px;height:21px;flex-shrink:0}.tabs button small{padding-left:29px}
 .slot-class{font-size:.77rem;line-height:1;font-weight:650;opacity:.85}
 .slot.busy{background:#edf1f3;border:1px solid #dfe6ea;color:#70848d}
@@ -44,7 +44,7 @@ dialog{background:linear-gradient(160deg,#fff 68%,#eef8fa);border:1px solid #f7f
 @media(max-width:360px){.tabs button span{font-size:.73rem}.tabs button svg{width:15px;height:15px}.slot .time{font-size:.64rem}.slot .short{font-size:.65rem}.slot-class{font-size:.61rem}}
 
 .slot-class{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Attendance-first operational design. Solid state medallions never rely on colour alone. */
+
 :root{--surface:#fbfefe;--accent:#185d69;--arrived-solid:#15724e;--noshow-solid:#b32b3b;--cancelled-solid:#956000}
 header{background:#123a49;border-bottom:1px solid #6da0a4}
 main{padding-top:17px}
@@ -78,7 +78,7 @@ main{padding-top:17px}
 @media(prefers-reduced-motion:reduce){#cancelNoteWrap:not([hidden]){animation:none}}
 @media(max-width:650px){.slot{min-height:57px}}
 @media(max-width:650px){.dayhead{min-height:34px}.slot{min-height:58px}.week-nav{margin-bottom:7px}}
-/* Each date is a prominent independent entry point to its Tagesplan. */
+
 .dayhead{position:relative;background:linear-gradient(145deg,#deedf0,#cce2e7);color:#144655;border:1px solid #b9d6dd;box-shadow:inset 3px 0 0 #428b98;gap:3px;padding:10px 12px}
 .dayhead b{font-size:.98rem;font-weight:800;letter-spacing:-.03em}
 .dayhead small{font-size:.78rem;color:#355e6b;font-weight:650}
@@ -90,7 +90,7 @@ main{padding-top:17px}
 .sport .dayhead{background:linear-gradient(145deg,#e2eaf5,#cfdeed);border-color:#b9cee2;box-shadow:inset 3px 0 0 #5b85ae}
 @media(min-width:651px){.day{grid-template-columns:minmax(124px,.9fr) repeat(7,minmax(0,1fr))}}
 @media(max-width:650px){header{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}.dayhead{min-height:38px;justify-content:flex-start;gap:9px;padding:6px 10px}.dayhead b{font-size:.91rem}.dayhead small{font-size:.77rem;margin-left:auto;margin-right:18px}.day-chevron{font-size:1.25rem;right:10px}}
-/* Schwaketenbad: restrained water-inspired canvas. */
+
 body,body.sport,body.course-pool{background:linear-gradient(155deg,#eef7f8,#dcecf0);min-height:100dvh}
 header,body.sport header{background:linear-gradient(105deg,#113a59,#125b79);color:#fff;border-bottom:1px solid #6cc5ce;box-shadow:0 6px 18px #13587722}
 .mark{background:#ffffff16;border-color:#99dce5;box-shadow:inset 0 1px 0 #ffffff35}
@@ -122,7 +122,7 @@ header,body.sport header{background:linear-gradient(105deg,#113a59,#125b79);colo
 .week-choice.current:not(.selected){box-shadow:inset 0 0 0 2px #248493}
 .week-current{margin:12px 0 0}
 @media(max-width:650px){.week-choices{grid-template-columns:repeat(5,minmax(0,1fr));max-height:52dvh}.week-choice{min-height:52px}.week-chevron{font-size:.96rem}}
-/* Only assigned lessons are shown on the weekly board. Empty entries are edited inside a day. */
+
 #calendar{gap:8px}
 .day.compact-day{display:grid;grid-template-columns:125px minmax(0,1fr);gap:7px;align-items:stretch}
 .lesson-strip{min-width:0;display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:5px}
@@ -143,7 +143,7 @@ header,body.sport header{background:linear-gradient(105deg,#113a59,#125b79);colo
 header .demo{background:#ffffff18;color:#d9f6fc;border:1px solid #8cc9d6;font-size:.68rem}
 .clear-lesson{background:#fff;color:#8e3039;border-color:#e4cccc}
 @media(max-width:650px){.lesson-slot{min-height:70px}.day.compact-day{gap:3px;padding-bottom:4px}.day.compact-day .dayhead{min-height:35px}.week-nav button{min-height:43px}.lesson-slot .slot-class{font-size:.67rem}}
-/* Ivory marks unconfirmed lessons; saturated green, red and amber are reserved for recorded outcomes. */
+
 :root{--planned:#f8f1e4;--planned-ink:#5e4d35;--cancelled:#ffedbb;--cancelled-ink:#80530a}
 .slot.planned,.course-pool .slot.planned{background:linear-gradient(150deg,#fbf5e9,#f2e7d4);border-color:#e4d7bf;color:#5e4d35}
 .slot.planned .glyph{opacity:.68}
@@ -156,14 +156,14 @@ header .demo{background:#ffffff18;color:#d9f6fc;border:1px solid #8cc9d6;font-si
 #editPoolWrap select{background:#edf7f8;border-color:#badde4;color:#174e59;font-weight:650}
 @media(max-width:650px){#editForm label{font-size:.84rem}#editForm{gap:8px}.time-fields{gap:8px}}
 
-/* Keep the compact schedule legible in the portfolio dialog. */
+
 @media(max-width:700px){
  .lesson-slot .slot-class,.lesson-slot .slot-times .end-time,.lesson-slot .slot-times .time{font-size:.75rem}
  .dayhead b{white-space:normal}
  .tabs button span{white-space:normal;overflow-wrap:anywhere}
 }
 
-/* Fade the water header into the canvas instead of drawing a full-width seam. */
+
 header,body.sport header,body.course-pool header{
  position:relative;isolation:isolate;background:none;
  border-bottom:0;box-shadow:none;
@@ -180,13 +180,13 @@ header::before{
 
 .plan-screen{min-height:100vh;min-height:100svh}
 
-/* One pool-water canvas instead of dividers between adjacent day groups. */
+
 #calendar :is(.day,.club-day){border-bottom:0}
 #calendar{row-gap:clamp(7px,1.2vw,12px);background:#f5fcfdd9}
 body,body.sport,body.course-pool{background-attachment:scroll}
 @media (prefers-reduced-motion:reduce){.plan-screen button{transition:none!important}}
 
-/* Keep the schedule tabs reachable while the week scrolls underneath. */
+
 .plan-screen main>.tabs,body>main>.tabs{
  position:sticky;top:max(0px,env(safe-area-inset-top));z-index:5;
  background:#edf6f5f5;
@@ -194,7 +194,7 @@ body,body.sport,body.course-pool{background-attachment:scroll}
 #dayDialog{position:fixed;inset:0;width:min(520px,calc(100vw - 24px));max-width:100%;max-height:calc(100dvh - 24px);overflow:auto;margin:auto;background:#fff}
 #dayDialog .dialog-head{position:static;background:inherit}
 
-/* Dates, slot times and class names are part of the schedule, not decoration. */
+
 .week-nav #range,.dayhead small{color:#3a5360}
 .day.today .dayhead small{color:#e7f7f6}
 .lesson-slot :is(.slot-class,.slot-times .time,.slot-times .end-time){opacity:1;font-weight:700}
@@ -206,7 +206,7 @@ body,body.sport,body.course-pool{background-attachment:scroll}
 .plan-screen .calendar-views button span{justify-content:center;overflow-wrap:anywhere}
 @media(max-width:420px){.plan-screen .calendar-views svg{display:none}}
 
-/* Attendance sheet: lesson context first, then three labelled choices. */
+
 
 
 
@@ -225,7 +225,7 @@ body,body.sport,body.course-pool{background-attachment:scroll}
 #calendar .dayhead small{color:#eefaff}
 
 
-/* Weekly overview uses the same calm blue-green accents as the sheet. */
+
 .plan-screen .week-nav{gap:7px;align-items:stretch}
 .plan-screen .week-nav button{min-height:44px;border-radius:12px}
 .plan-screen .week-nav #today{padding-inline:9px;min-width:0;background:#f2fbfb;border-color:#aeced5;box-shadow:none}
@@ -239,7 +239,7 @@ body,body.sport,body.course-pool{background-attachment:scroll}
 @media(max-width:375px){.plan-screen .week-nav{gap:4px}.plan-screen .week-nav #today{padding-inline:4px}.plan-screen #kw{padding-inline:4px}}
 
 
-/* Cool reflections, with pale calendar surfaces for high contrast. */
+
 body,body.sport,body.course-pool{background:linear-gradient(155deg,#eef7f8,#dcecf0)}
 body.course-pool{background:linear-gradient(155deg,#f0f7f3,#dcebe1)}
 body.sport{background:linear-gradient(155deg,#edf2f8,#dce6f1)}
@@ -249,7 +249,7 @@ body.sport{background:linear-gradient(155deg,#edf2f8,#dce6f1)}
 .day-undo-strip{background:#e2f2ef;color:#143e48;padding:6px 8px;border-radius:9px;margin-bottom:8px;font-size:.86rem}
 .undo-status{min-height:44px;padding:4px 10px;background:#effcfa;color:#103d49;flex:none}
 
-/* Continuous project light: no abrupt background stops. */
+
 body,body.sport,body.course-pool{background:linear-gradient(155deg,#eef7f8,#dcecf0)}
 body.course-pool{background:linear-gradient(155deg,#f0f7f3,#dcebe1)}
 body.sport{background:linear-gradient(155deg,#edf2f8,#dce6f1)}
@@ -264,7 +264,7 @@ header::before{background:linear-gradient(118deg,#113a59,#125b79)}
 }
 @media(max-width:365px){.plan-screen .week-nav #range{font-size:.74rem;line-height:1.15}}
 
-/* A separately published pilot slot is inspectable but never editable in the local board. */
+
 #calendar .managed-slot{outline:1px dashed #47777b;outline-offset:-2px}
 .managed-dayrow .managed-name{min-width:0;overflow-wrap:anywhere;display:grid;gap:3px}
 .managed-dayrow .managed-name small,.managed-status{font-size:.77rem;line-height:1.3}
@@ -273,7 +273,7 @@ header::before{background:linear-gradient(118deg,#113a59,#125b79)}
 .privacy-hint{margin:0;text-align:left}
 @media(max-width:370px){.managed-dayrow{grid-template-columns:60px minmax(0,1fr) minmax(52px,auto)}.managed-status{max-width:66px}}
 
-/* Keep controls comfortably tappable without zooming editable fields on iOS. */
+
 @media(max-width:650px){
  #calendar .day.compact-day .dayhead,.reason-option,.week-nav button{min-height:44px}
  #editDialog input,#editDialog select,#batchDialog input,#cancelDialog textarea{font-size:16px;min-height:44px;min-width:0}
@@ -294,7 +294,7 @@ header::before{background:linear-gradient(118deg,#113a59,#125b79)}
  @media(prefers-reduced-motion:reduce){.plan-screen .calendar-views button,.plan-screen .calendar-views button::before{transition:none}}
 }
 
-/* Short viewports: the complete week picker remains scrollable, including the final action. */
+
 #weekDialog{max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
 
 @media(max-width:650px) and (orientation:portrait){
@@ -307,7 +307,7 @@ header::before{background:linear-gradient(118deg,#113a59,#125b79)}
  .plan-screen .calendar-views button[aria-pressed=true]::after{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#c9e8e4;pointer-events:none}
 }
 
-/* Attendance is a direct, compact task action. The editor remains a separate action. */
+
 .attendance-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"identity time" "status edit";gap:5px 8px;padding:8px 0;align-items:center}
 .attendance-identity{grid-area:identity;min-width:0;display:grid;gap:2px;line-height:1.2;overflow-wrap:anywhere}
 .attendance-identity strong{font-size:.94rem;color:#153a49}.attendance-identity small{font-size:.78rem;color:#45616a;overflow-wrap:anywhere}
@@ -329,9 +329,9 @@ header::before{background:linear-gradient(118deg,#113a59,#125b79)}
 
 #statusDialog .prior-reason{min-height:44px;width:100%;text-align:left;border:1px solid #e5c779}#dayDialog .blank-lesson{min-height:44px}
 
-/* Visible local data disclosure; translated by locale.js. */
+
 .plan-data-note{color:#315568;text-align:center;font-size:.72rem;line-height:1.35;margin:0 0 7px;overflow-wrap:anywhere}
-/* The planner remains an app when turned sideways. Same three actions, no second dock. */
+
 @media (min-width:568px) and (orientation:landscape),(min-width:861px){
  html[data-compact-case="plan"][data-plan-app="true"]{--plan-rail:clamp(136px,22vw,205px);--plan-top:calc(44px + env(safe-area-inset-top,0px));--dr-case-header-size:44px;--dr-safe-header:var(--plan-top);scroll-padding-top:var(--plan-top);scroll-padding-bottom:16px}
  html[data-compact-case="plan"][data-plan-app="true"] body .plan-screen{padding-inline-start:calc(var(--plan-rail) + env(safe-area-inset-left,0px));min-height:100dvh}
@@ -369,17 +369,17 @@ header::before{background:linear-gradient(118deg,#113a59,#125b79)}
  html[data-compact-case="plan"][data-plan-app="true"] body .lesson-slot .short{max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;font-size:.74rem;line-height:1.08}
  html[data-compact-case="plan"][data-plan-app="true"] body .lesson-slot .slot-class{font-size:.68rem}
 }
-/* Keep the authentic planner name legible even beside a classic scrollbar. */
+
 @media(max-width:350px){html[data-compact-case="plan"][data-plan-app="true"] body .dr-case-header:not(:has(.dr-project-admin)){grid-template-columns:minmax(44px,1fr) 82px minmax(116px,auto)}html[data-compact-case="plan"][data-plan-app="true"] body .dr-case-header .brand strong{white-space:normal;overflow-wrap:normal;line-height:1.04;font-size:.68rem!important}html[data-compact-case="plan"][data-plan-app="true"] body .dr-case-header .brand small{white-space:normal;overflow-wrap:normal;line-height:1.02}}
 
-/* A quiet, low-glare material for the app, without changing its layout or status colours. */
+
 html[data-compact-case=plan][data-plan-app=true] body{background:linear-gradient(145deg,#f3faf8,#dcece9 60%,#c9e2e4);background-attachment:fixed}
 html[data-compact-case=plan][data-plan-app=true] body #calendar{background:#ffffffb8;border-color:#fff8;box-shadow:0 6px 20px #254d5b10;min-height:0;align-content:start}
 html[data-plan-app=true] .week-nav button,html[data-plan-app=true] .week-nav #today{background:#ffffffad;border-color:#bad7d9;box-shadow:none}
 html[data-compact-case=plan][data-plan-app=true] body .plan-screen main>nav.calendar-views{background:linear-gradient(155deg,#f0faf8f5,#dfefedfa);box-shadow:none;border:0}
 html[data-plan-app=true] dialog{background:linear-gradient(145deg,#fff,#edf7f5);box-shadow:0 12px 38px #123b4933}
 
-/* Planner-specific selected tab: an inset schedule marker, not a floating icon. */
+
 html[data-compact-case=plan][data-plan-app=true] body .plan-screen .calendar-views button[aria-pressed=true]{background:linear-gradient(145deg,#c3e6df,#b5dce1);color:#144d56;border-radius:12px;box-shadow:inset 0 3px #277f82;transition:none}
 html[data-plan-app=true] .calendar-views button[aria-pressed=true]::after{display:none}
 @media (min-width:568px) and (orientation:landscape),(min-width:861px){html[data-compact-case=plan][data-plan-app=true] body .plan-screen .calendar-views button[aria-pressed=true]{box-shadow:inset 3px 0 #277f82}}
@@ -390,7 +390,7 @@ html[data-compact-case=plan] .case-language .field-trigger{width:82px;height:44p
 
 html[data-compact-case=plan][data-plan-app=true] body #dayDialog{max-width:100%;max-height:calc(100dvh - 24px);overscroll-behavior:contain}
 
-/* Anchored contextual actions: the weekly grid is never moved or expanded. */
+
 #dayContext.plan-context,#statusDialog.plan-context{position:fixed;inset:auto;left:var(--context-x,8px);top:var(--context-y,8px);margin:0;max-width:var(--context-max-w,calc(100vw - 16px));max-height:var(--context-max-h,calc(100dvh - 16px));overflow:auto;overscroll-behavior:contain;border:1px solid #c9dfe1;background:linear-gradient(145deg,#fff,#edf7f6);border-radius:16px;box-shadow:0 10px 28px #17374535;padding:9px;animation:none}
 #dayContext.plan-context{width:max-content}#dayContextAction{min-height:44px;background:#dcefeb;color:#175451;border:0;border-radius:10px;padding-inline:14px}
 #statusDialog.plan-context{width:min(300px,calc(100vw - 16px));padding:10px}#statusDialog.plan-context .status-head{margin:0 0 4px;gap:6px;align-items:center}#statusDialog.plan-context h2{font-size:clamp(.95rem,4vw,1.15rem);line-height:1.15;margin:1px 0 0}#statusDialog.plan-context .status-head small{font-size:.7rem;line-height:1.2}#statusDialog.plan-context .status-meta{margin:0 0 7px;gap:3px}#statusDialog.plan-context .status-meta>*{font-size:.73rem;padding:3px 6px}#statusDialog.plan-context .status-actions{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:5px}#statusDialog.plan-context .status-details{font-size:.78rem;padding-inline:5px}#statusDialog.plan-context .status-details svg{display:none}#statusDialog.plan-context .attendance-buttons{gap:3px}
@@ -398,14 +398,13 @@ html[data-compact-case=plan][data-plan-app=true] body #dayDialog{max-width:100%;
 @media(max-width:300px){#statusDialog.plan-context .status-actions{grid-template-columns:minmax(0,1fr)}}
 @media(forced-colors:active){#dayContext.plan-context,#statusDialog.plan-context{border:1px solid CanvasText;box-shadow:none}}
 
-/* Two accessible time wheels. Native scrolling and snap stay responsive;
-   the selected center row is always marked, direct digits use numeric input. */
+
 #fieldPicker:has(.time-wheels){width:min(330px,calc(100vw - 24px))}#fieldPicker:has(.time-wheels) .field-choices{display:block;max-height:none;overflow:visible}.time-wheels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.time-wheel-wrap{position:relative;min-width:0;text-align:center}.time-wheel-wrap>b{display:block;font-size:.81rem;margin-bottom:4px;color:#38606a}.time-wheel{position:relative;box-sizing:content-box;height:132px;padding-block:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;background:linear-gradient(180deg,#edf4f5,#fff 50%,#edf4f5);border-radius:13px;border:1px solid #d6e5e5}.time-wheel::-webkit-scrollbar{display:none}.time-wheel::before,.time-wheel::after{content:"";display:block;height:44px}.time-wheel>span{display:grid;place-items:center;height:44px;scroll-snap-align:center;font-size:1.55rem;font-weight:650;font-variant-numeric:tabular-nums;color:#729093;cursor:pointer}.time-wheel>span[data-selected]{color:#145963;background:#d6edeb;border-block:1px solid #b7d8d6;font-weight:800}.time-wheel:focus-visible{outline:2px solid #197f83;outline-offset:2px}.wheel-direct{position:absolute;left:8px;right:8px;top:calc(50% + 10px);transform:translateY(-50%);width:calc(100% - 16px);min-height:44px;text-align:center;font-size:1.45rem;font-weight:750;color:#145963;background:#fff;border:2px solid #197f83;border-radius:10px}.wheel-direct[aria-invalid=true]{border-color:#b12341}.wheel-message{min-height:1em;font-size:.76rem;color:#a52c3b;text-align:center;margin:5px 0 0}.wheel-message:empty{display:none}
 @media (orientation:landscape) and (max-height:360px){#fieldPicker:has(.time-wheels){padding-block:8px}}
 
 :root{--plan-safe-left:env(safe-area-inset-left,0px);--plan-safe-top:env(safe-area-inset-top,0px);--plan-safe-right:env(safe-area-inset-right,0px);--plan-safe-bottom:env(safe-area-inset-bottom,0px)}
 
-/* Full-bleed dock, gently feathered into the weekly canvas; rail stays unchanged. */
+
 @media(max-width:650px) and (orientation:portrait){
  html[data-plan-app=true]{scroll-padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
  html[data-plan-app=true] .plan-screen main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
@@ -416,8 +415,7 @@ html[data-compact-case=plan][data-plan-app=true] body #dayDialog{max-width:100%;
  html[data-plan-app=true] .plan-screen .calendar-views button>span{grid-template-rows:27px auto}
 }
 
-/* Narrow portrait header: preserve the centered language control and the complete case name.
-   Avoid clipping or hiding overflow; allow the label to wrap if localization needs more space. */
+
 @media(max-width:650px) and (orientation:portrait){
  html[data-compact-case="plan"] body .plan-screen>header.dr-case-header.dr-case-header-plan>.brand strong{
   font-size:clamp(.65rem,3.2vw,.9rem);line-height:1.04;white-space:normal;overflow-wrap:anywhere;hyphens:auto;

@@ -17,7 +17,7 @@ html body dialog.dr-login::backdrop{background:#12233785}
 
 .dr-project-admin:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #542313}
 @media (forced-colors:active){.dr-project-admin{forced-color-adjust:auto;border:1px solid ButtonText;box-shadow:none}}
-/* One flexible title row for web and installed demos; retain each case's colors. */
+
 :root{--dr-case-header-size:56px;--dr-case-control-size:44px;--dr-case-gap:clamp(5px,1.35vw,10px)}
 html body .dr-case-header{
  display:flex;flex-flow:row nowrap;justify-content:flex-start;align-items:center;
@@ -65,7 +65,7 @@ html body dialog.dr-login{
 .dr-login button.dr-login-submit{background:#87372e;color:#fff;font-weight:750}
 .dr-login .dr-login-feedback{color:#86261f}
 .dr-login :is(button,input,a):focus-visible{outline:2px solid #87372e;outline-offset:3px}
-/* Override legacy per-project bar heights; the lock and links use 44px targets. */
+
 html body .dr-case-header{height:auto!important;min-height:var(--dr-case-header-size)!important}
 html.salon-app body .dr-case-header-salon{min-height:calc(var(--dr-case-header-size) + env(safe-area-inset-top,0px))!important}
 @media (max-width:860px),(pointer:coarse){
@@ -76,7 +76,7 @@ html.salon-app body .dr-case-header-salon{min-height:calc(var(--dr-case-header-s
 [data-managed-hours] div{display:flex;justify-content:space-between;gap:10px}
 [data-managed-hours] dd{margin:0;text-align:end}
 
-/* Mobile Safari and installed apps: one painted pane, one safe-area offset. */
+
 :root{
  --dr-safe-top:env(safe-area-inset-top,0px);
  --dr-safe-left:env(safe-area-inset-left,0px);
@@ -118,7 +118,7 @@ html.salon-app body .dr-case-header-salon{min-height:calc(var(--dr-case-header-s
  html body header[data-case-mast^="salon"]{--dr-cap:#29201d;--dr-glint:#fffdf9dd;--dr-glass-start:#faf1e8f7;--dr-glass-end:#e9d8caf5}
  html body header[data-case-mast="fresh"]{--dr-cap:#fcf8ed;--dr-glint:#fffef3d9;--dr-glass-start:#fff8e9f4;--dr-glass-end:#e0e9cef3}
  html body header[data-case-mast="dance"]{--dr-cap:#141416;--dr-glint:#edaa7a36;--dr-glass-start:#242024f8;--dr-glass-end:#432b2af0}
- /* The app's masthead is itself the row, while its content starts beneath it. */
+ 
  html.salon-app body header[data-case-mast="salon-app"]{width:min(100%,530px)}
  html.salon-app body header[data-case-mast="salon-app"]::before{inset-inline:50% auto;width:100vw;transform:translateX(-50%)}
  html.salon-app body>.shell{padding-block-start:calc(var(--dr-safe-header) + 12px)}
@@ -143,7 +143,7 @@ html.salon-app body .dr-case-header-salon{min-height:calc(var(--dr-case-header-s
 .hub-published-note .managed-visit-note{margin:2px 0 0;color:inherit}
 .hub-published-note small{display:block;color:inherit}
 
-/* THE SALON's fixed web masthead uses the same inset as every other pilot. */
+
 @media(max-width:900px),(pointer:coarse){
  html:not(.salon-app) body header[data-case-mast="salon"]{padding-block-start:var(--dr-safe-top)}
  html:not(.salon-app) body header[data-case-mast="salon"]::before{inset-block-start:0}
@@ -156,7 +156,7 @@ html.salon-app body .dr-case-header-salon{min-height:calc(var(--dr-case-header-s
  .dr-mobile-keyboard-home:focus{clip-path:none}
 }
 
-/* Keep the return control within the masthead, out of the way of forms and tab bars. */
+
 html body .dr-case-header>.dr-case-return{
  display:inline-grid;place-items:center;flex:0 0 44px;min-height:44px;
  padding:0;margin:0;color:inherit;text-decoration:none;border:0;background:none;
