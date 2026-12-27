@@ -176,6 +176,17 @@ async function serve(dir) {
      return observed;
     }finally{await ctx.close()}
    });
+   await check('Six author identities and every case navigation tab',async()=>{
+    const ctx=await context({width:390,height:844});try{const p=await workPage(ctx);await p.clock.setFixedTime(new Date('2027-01-11T10:00:00Z'));await p.emulateMedia({reducedMotion:'reduce'});const results=[],styles=new Set;
+     for(const [name,url,nav,identity] of [['Schwaketenbad','/schwaketenbad/?view=app&lang=de','#dock','swim'],['Bodensee-Therme','/bodensee-therme/?view=app&lang=de','#dock','thermal'],['THE SALON','/the-salon/app/?lang=de','[data-project-tabs]','editorial'],['Freshbites','/freshbites/app/?lang=de','[data-project-tabs]','market'],['DANCE4YOU','/dance4you/app/?lang=de','[data-project-tabs]','stage']]){
+      await p.goto(pub.origin+url,{waitUntil:'load'});const art=await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--case-identity').trim());assert.equal(art,identity);styles.add(art);
+      const hrefs=await p.locator(nav+' a[href^="#"]').evaluateAll(xs=>xs.map(a=>a.getAttribute('href')));
+      for(const href of hrefs){const selector=nav+' a[href="'+href+'"]';await p.locator(selector).click();await p.waitForFunction(sel=>!!document.querySelector(sel)?.hasAttribute('aria-current'),selector);const state=await p.evaluate(sel=>{const target=document.querySelector(sel),b=target?.getBoundingClientRect();return {shown:!!target&&!target.hidden&&b.width>0&&b.height>0,overflow:document.documentElement.scrollWidth-innerWidth,task:document.documentElement.hasAttribute('data-case-task')}},href);assert.ok(state.shown&&state.overflow<=2,JSON.stringify({name,href,state}));assert.equal(state.task,!['#home','#start'].includes(href),JSON.stringify({name,href,state}));results.push({name,href})}
+     }
+     await p.goto(pub.origin+'/belegungsplan/?view=app&lang=de&week=2027-01-11',{waitUntil:'load'});const art=await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--case-identity').trim());assert.equal(art,'operations');styles.add(art);for(const id of ['sport2Pool','coursePool','clubTab']){await p.locator('#'+id).click();assert.equal(await p.locator('#'+id).getAttribute('aria-pressed'),'true');await p.waitForFunction(()=>Number(document.querySelector('.plan-week-overview strong')?.textContent)===document.querySelectorAll('#calendar .lesson-slot').length);assert.ok(await p.locator('.plan-week-overview').isVisible());results.push({name:'Belegungsplan',href:id})}
+     assert.equal(styles.size,6);return {tabs:results.length,styles:[...styles],results};
+    }finally{await ctx.close()}
+   });
    await check('visual evidence: six current case task screens',async()=>{
     const ctx=await context({width:390,height:844});try{const snapshots=[];for(const [name,url] of [['Schwaketenbad','/schwaketenbad/?view=app&lang=de#prices'],['Bodensee-Therme','/bodensee-therme/?view=app&lang=de#times'],['Belegungsplan','/belegungsplan/?view=app&lang=de&week=2027-01-11'],['THE SALON','/the-salon/app/?lang=de#leistungen'],['Freshbites','/freshbites/app/?lang=de#mix'],['DANCE4YOU','/dance4you/app/?lang=de#kurse']]){
      const p=await workPage(ctx);await p.clock.setFixedTime(new Date('2027-01-11T10:00:00Z'));await p.goto(pub.origin+url,{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(100);const shot=await p.screenshot({type:'jpeg',quality:55,animations:'disabled'});snapshots.push({name,data:shot.toString('base64')});await p.close();
