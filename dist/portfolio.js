@@ -1020,7 +1020,7 @@ function setupFocus(){
    projects:'Projekte',saved:'Merkliste',recent:'Zuletzt',profile:'Profil',opened:'Geöffnet',bookmarks:'Gemerkt',
    save:'Projekt merken',open:'App öffnen',emptySaved:'Tippe neben einem Projekt auf das Lesezeichen, um es hier zu speichern.',
    emptyRecent:'Öffne eine App oder Website. Die zuletzt geöffneten Projekte erscheinen hier.',
-   search:'Projekte suchen',clearSearch:'Suche löschen',noMatches:'Keine passenden Projekte. Versuche eine andere Suche.',results:'Projekte in der Auswahl',
+   search:'Projekte suchen',searchTab:'Suche',clearSearch:'Suche löschen',noMatches:'Keine passenden Projekte. Versuche eine andere Suche.',results:'Projekte in der Auswahl',
    device:'Auf diesem Gerät',session:'Nur für diese Sitzung',appearance:'Darstellung',themes:['Hell','Dunkel','System'],close:'Schließen',
    categories:['Schwimmbad','Thermalbad','Belegung','Friseursalon','Café','Tanzkurse'],featured:'Entdecken',resume:'Weiter zu deiner App',workspace:'Deine Apps',details:'Projekt ansehen',launch:'App öffnen',
    clear:'Verlauf löschen',confirm:'Verlauf löschen? Merkliste und Darstellung bleiben erhalten.',cleared:'Verlauf gelöscht'
@@ -1029,7 +1029,7 @@ function setupFocus(){
    projects:'Projects',saved:'Saved',recent:'Recent',profile:'Profile',opened:'Opened',bookmarks:'Saved',
    save:'Save project',open:'Open app',emptySaved:'Use the bookmark next to a project to save it here.',
    emptyRecent:'Open an app or website to see your most recent projects here.',
-   search:'Search projects',clearSearch:'Clear search',noMatches:'No matching projects. Try a different search.',results:'Projects in this view',
+   search:'Search projects',searchTab:'Search',clearSearch:'Clear search',noMatches:'No matching projects. Try a different search.',results:'Projects in this view',
    device:'On this device',session:'This session only',appearance:'Appearance',themes:['Light','Dark','System'],close:'Close',
    categories:['Swimming','Thermal baths','Schedule','Hair studio','Café','Dance classes'],featured:'Discover',resume:'Continue to your app',workspace:'Your apps',details:'View project',launch:'Open app',
    clear:'Clear history',confirm:'Clear your project history? Your bookmarks and appearance will stay the same.',cleared:'History cleared'
@@ -1038,7 +1038,7 @@ function setupFocus(){
    projects:'Проекты',saved:'Закладки',recent:'Недавние',profile:'Профиль',opened:'Открыто',bookmarks:'В закладках',
    save:'Сохранить проект',open:'Открыть приложение',emptySaved:'Нажми на значок закладки рядом с проектом, чтобы сохранить его здесь.',
    emptyRecent:'Открой приложение или сайт. Здесь появятся последние просмотренные проекты.',
-   search:'Поиск проектов',clearSearch:'Очистить поиск',noMatches:'Нет подходящих проектов. Попробуй другой запрос.',results:'Проекты в списке',
+   search:'Поиск проектов',searchTab:'Поиск',clearSearch:'Очистить поиск',noMatches:'Нет подходящих проектов. Попробуй другой запрос.',results:'Проекты в списке',
    device:'На этом устройстве',session:'Только на время сеанса',appearance:'Оформление',themes:['Светлое','Тёмное','Системное'],close:'Закрыть',
    categories:['Бассейн','Термы','Расписание','Салон','Кафе','Танцы'],featured:'Откройте для себя',resume:'Вернуться в приложение',workspace:'Ваши приложения',details:'О проекте',launch:'Открыть',
    clear:'Очистить историю',confirm:'Очистить историю проектов? Закладки и оформление сохранятся.',cleared:'История очищена'
@@ -1048,7 +1048,7 @@ function setupFocus(){
  const storeKey='dr.portfolio.v1',returnKey='dr.quick.return',media=matchMedia('(prefers-color-scheme:dark)');
  const filters=['projects','saved','recent'];
  let theme=2,filter='projects',persistent=true,seen=[],saved=new Set();
- const featured=document.createElement('section'),heading=document.createElement('div');
+ const featured=document.createElement('section'),heading=document.createElement('div'),searchDialog=document.createElement('dialog'),searchHome=document.createComment('search home');
  const summary=document.createElement('div'),menu=document.createElement('div'),profile=document.createElement('dialog'),empty=document.createElement('p'),searchBox=document.createElement('div');
  searchBox.className='focus-search';searchBox.setAttribute('role','search');
  searchBox.innerHTML=icon('search')+'<input type="search" id="focus-query" autocomplete="off" spellcheck="false" maxlength="120"><span class="focus-result-count" role="status"></span><button type="button" class="focus-search-clear" hidden>'+icon('close')+'</button>';
@@ -1059,8 +1059,12 @@ function setupFocus(){
  summary.className='focus-summary';
  summary.innerHTML=['projects','recent','saved'].map(key=>'<div>'+icon(key)+'<b></b><small></small></div>').join('')+'<div class="focus-meter" aria-hidden="true"></div>';
  menu.className='focus-menu';menu.setAttribute('role','group');
- menu.innerHTML=[...filters,'profile'].map(key=>'<button type="button" data-focus="'+key+'">'+icon(key)+'<span></span></button>').join('');
+ menu.innerHTML=['projects','saved','search','recent','profile'].map(key=>'<button type="button" data-focus="'+key+'">'+icon(key)+'<span></span></button>').join('');
  const tabs=[...menu.children];
+ searchDialog.id='focus-search-dialog';searchDialog.setAttribute('aria-labelledby','focus-search-title');
+ searchDialog.innerHTML='<form method="dialog"><button type="submit">'+icon('close')+'</button></form><h2 id="focus-search-title"></h2><div class="focus-search-slot"></div><div class="focus-search-results" aria-live="polite"></div>';
+ const searchTrigger=menu.querySelector('[data-focus=search]'),sheetResults=searchDialog.querySelector('.focus-search-results');
+ searchTrigger.setAttribute('aria-haspopup','dialog');
  profile.id='focus-profile';profile.setAttribute('aria-labelledby','focus-title');
  profile.innerHTML='<form method="dialog"><button>'+icon('close')+'</button></form><div class="focus-avatar">D | R</div><h2 id="focus-title"></h2><p></p><div class="focus-stats"></div><fieldset><legend></legend><button></button><button></button><button></button></fieldset><button type="button" class="focus-clear"></button><span class="focus-message" role="status"></span>';
  empty.className='focus-empty';empty.setAttribute('role','status');
@@ -1137,8 +1141,8 @@ function setupFocus(){
   choices.forEach((b,i)=>{b.textContent=labels.themes[i];b.setAttribute('aria-pressed',String(theme===i))});
   tabs.forEach(b=>{
    const key=b.dataset.focus;
-   b.lastChild.textContent=labels[key];
-   if(key!=='profile')b.setAttribute('aria-pressed',String(filter===key));
+   b.lastChild.textContent=key==='search'?labels.searchTab:labels[key];
+   if(filters.includes(key))b.setAttribute('aria-pressed',String(filter===key));
   });
   menu.setAttribute('aria-label','D | R');
   searchBox.setAttribute('aria-label',labels.search);searchInput.setAttribute('aria-label',labels.search);searchInput.placeholder=labels.search;
@@ -1159,6 +1163,12 @@ function setupFocus(){
   });
   searchCount.textContent=visibleCount+' / '+scopeCount;searchCount.setAttribute('aria-label',labels.results+': '+visibleCount+' / '+scopeCount);
   empty.textContent=filter==='saved'&&!saved.size?labels.emptySaved:filter==='recent'&&!seen.length?labels.emptyRecent:query&&!visibleCount?labels.noMatches:'';
+  searchDialog.querySelector('h2').textContent=labels.search;searchDialog.querySelector('form button').setAttribute('aria-label',labels.close);
+  if(searchDialog.open){
+   const hits=rows.filter(r=>!r.row.hidden);
+   const options=hits.map(({id,a,sub},i)=>{const button=document.createElement('button');button.type='button';button.dataset.result=id;button.setAttribute('aria-label',labels.launch+' · '+a.textContent);const title=document.createElement('strong');title.textContent=a.textContent;const hint=document.createElement('small');hint.textContent=labels.categories[rows.findIndex(r=>r.id===id)];const copy=document.createElement('span');copy.append(title,hint);button.append(copy);button.insertAdjacentHTML('beforeend',icon('arrow'));return button;});
+   if(options.length)sheetResults.replaceChildren(...options);else{const no=document.createElement('p');no.textContent=empty.textContent||labels.noMatches;sheetResults.replaceChildren(no);}
+  }
   // Keep the keyboard sequence and the visual reading order identical.
   const ordered=filter==='recent'?[...seen.map(id=>byId.get(id)),...rows.filter(r=>!seen.includes(r.id))]:rows;
   const active=document.activeElement;
@@ -1168,6 +1178,10 @@ function setupFocus(){
   if(index.contains(active)&&active!==document.activeElement)active.focus({preventScroll:true});
   queueMeasureNavigation();
  }
+ function restoreSearch(){if(searchBox.parentNode!==searchHome.parentNode)searchHome.after(searchBox)}
+ searchTrigger.onclick=()=>{searchDialog.querySelector('.focus-search-slot').append(searchBox);searchDialog.showModal();render();searchInput.focus({preventScroll:true})};
+ searchDialog.addEventListener('close',()=>{restoreSearch();render();if(document.hasFocus())searchTrigger.focus({preventScroll:true})});
+ sheetResults.addEventListener('click',e=>{const key=e.target.closest('button[data-result]')?.dataset.result,current=byId.get(key);if(!current)return;searchDialog.close();restoreSearch();searchInput.value='';render();current.openButton.click()});
  const profileButton=menu.querySelector('[data-focus=profile]');
  profileButton.setAttribute('aria-haspopup','dialog');
  profileButton.onclick=()=>{
@@ -1187,7 +1201,7 @@ function setupFocus(){
   try{history.replaceState({...history.state,focusFilter:filter},'')}catch{}
   render();
  }
- tabs.slice(0,filters.length).forEach(b=>b.onclick=()=>{
+ tabs.filter(b=>filters.includes(b.dataset.focus)).forEach(b=>b.onclick=()=>{
   setFilter(b.dataset.focus);
   const target=featured.hidden?heading:featured;
   if(target.getBoundingClientRect().top<$('#bar').getBoundingClientRect().bottom||target.getBoundingClientRect().top>innerHeight*.45)target.scrollIntoView({block:'start',behavior:'instant'});
@@ -1197,16 +1211,16 @@ function setupFocus(){
  searchClear.addEventListener('click',clearQuery);
  searchInput.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&searchInput.value){e.preventDefault();clearQuery();}
-  if(e.key==='Enter'){e.preventDefault();index.querySelector('.focus-row:not([hidden]) a')?.focus();}
+  if(e.key==='Enter'){e.preventDefault();(searchDialog.open?sheetResults.querySelector('button[data-result]'):index.querySelector('.focus-row:not([hidden]) a'))?.focus();}
  });
  document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')){
    e.preventDefault();searchBox.scrollIntoView({block:'center',behavior:'instant'});searchInput.focus({preventScroll:true});
   }
  });
- index.classList.add('focus-list');index.before(featured,heading,searchBox);index.after(empty,menu);
+ index.classList.add('focus-list');index.before(featured,heading,searchHome,searchBox);index.after(empty,menu);
  root.classList.add('native-hub');
- document.body.append(profile);
+ document.body.append(profile,searchDialog);
  media.addEventListener('change',render);
  addEventListener('storage',e=>{if(!e.key||e.key===storeKey){read();render()}});
  addEventListener('pageshow',e=>{

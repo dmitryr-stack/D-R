@@ -45,3 +45,6 @@ The GitHub candidate's .openai/hosting.json points to **D | R v188 Studio**, who
 ## Native app home
 Design references (not a world ranking): [Linear Mobile](https://linear.app/mobile) for direct actions and navigation; [Things Quick Find](https://culturedcode.com/things/support/articles/2803584/) for a calm hierarchy and integrated search; [Revolut 10](https://www.revolut.com/blog/post/revolut-10/) for a contextual home and direct shortcuts.
 The home now prioritizes one real application card, opens the last visited case with one tap, moves statistics inside Profile, keeps a visible mobile dock, and retains localized local search/bookmarks, six app routes and desktop support. No auth, worker or D1 changes in this candidate.
+
+### Glass and thumb-first stage
+The root dock includes an accessible bottom Search action; the same local search control moves into a native HTML dialog on demand, with real case results and focus restoration. On mobile the search and profile dialogs are anchored to the bottom safe area. Layered frosted surfaces preserve opaque fallbacks, and 220–230 ms transitions honor reduced motion. Context-aware last-app selection runs locally; it is deterministic, not an external AI service, and does not send user data. The PWA uses native web controls, not a claim of native iOS Liquid Glass.

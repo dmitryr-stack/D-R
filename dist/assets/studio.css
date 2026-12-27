@@ -2747,3 +2747,43 @@ html[data-focus-theme] .focus-row .focus-open{border-radius:9px;font-weight:800}
 }
 @media(forced-colors:active){.focus-feature,.focus-feature-open{border:1px solid ButtonText}.focus-feature-copy h2,.focus-feature-copy p{color:CanvasText}}
 @media print{.focus-feature,.focus-heading{display:none!important}}
+
+/* Glass depth and thumb-first actions. Native dialog provides focus trap and Escape. */
+@media screen{
+ #focus-search-dialog{width:min(94vw,480px);max-height:80dvh;overflow:auto;padding:20px;border-radius:26px;border:1px solid var(--focus-edge);background:var(--focus-card);color:var(--focus-ink);font:500 1rem/1.35 Manrope,system-ui,sans-serif;box-shadow:0 20px 60px #0e253840}
+ #focus-search-dialog h2{margin:0 48px 15px 0;color:var(--focus-ink);font:800 clamp(1.35rem,5vw,1.8rem)/1.2 Manrope,system-ui;letter-spacing:-.04em}
+ #focus-search-dialog form button{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:var(--focus-soft);color:var(--focus-accent);display:grid;place-items:center;cursor:pointer}
+ #focus-search-dialog svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+ #focus-search-dialog .focus-search{box-shadow:none;background:var(--focus-card);border:1px solid var(--focus-edge);margin:0;min-width:0}
+ #focus-search-dialog::backdrop,#focus-profile::backdrop{background:#10202c86;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+ .focus-search-results{display:grid;gap:0;margin-top:12px;min-height:44px}
+ .focus-search-results button{min-height:52px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;color:var(--focus-ink);background:transparent;border:0;border-bottom:1px solid var(--focus-edge);font:600 1rem/1.3 Manrope,system-ui;cursor:pointer}
+ .focus-search-results button span{min-width:0;display:grid;gap:2px}.focus-search-results strong{overflow-wrap:anywhere}.focus-search-results small{color:var(--focus-meta);font-size:.82rem;font-weight:500}.focus-search-results svg{flex:none;color:var(--focus-accent)}
+ .focus-search-results p{padding:10px 0;margin:0;color:var(--focus-meta)}
+ #focus-search-dialog button:focus-visible{outline:2px solid var(--focus-accent);outline-offset:2px}
+ #focus-search-dialog [hidden]{display:none!important}
+ .native-hub .focus-menu button{min-width:0;font-size:clamp(.65rem,2.85vw,.8rem);padding:2px 0}
+ .native-hub .focus-menu button span{overflow-wrap:anywhere;line-height:1.15;text-align:center}
+ @media(max-width:760px){
+  #focus-search-dialog,#focus-profile{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:min(86dvh,720px);padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;border-bottom:0;overscroll-behavior:contain}
+  #focus-search-dialog .focus-search input{font-size:1rem}
+ }
+}
+@media screen and (forced-colors:none){
+ html.native-hub[data-focus-theme=light] body main{background:radial-gradient(ellipse at 92% 10%,#dcebf1 0,transparent 45%),linear-gradient(160deg,#f8f9fa,#e6edf2)!important}
+ html.native-hub[data-focus-theme] .focus-menu{background:linear-gradient(150deg,#263f52ed,#132530ed);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);border:1px solid #ffffff85;box-shadow:0 10px 32px #142b3850,inset 0 1px 0 #ffffff60}
+ html.native-hub[data-focus-theme] .focus-menu button[aria-pressed=true]{background:linear-gradient(150deg,#fff,#d5ebf3);box-shadow:inset 0 1px 0 #fff,0 4px 10px #142b3830}
+ html.native-hub[data-focus-theme] .focus-feature{border:1px solid #ffffff88;box-shadow:0 10px 32px -17px #13263c80,inset 0 1px 0 #ffffff40}
+ #focus-search-dialog,#focus-profile{backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);box-shadow:0 -16px 70px #11263236,inset 0 1px 0 #ffffff60}
+ html.native-hub[data-focus-theme=light] #focus-search-dialog,html.native-hub[data-focus-theme=light] #focus-profile{background:#f8fbfdf5}
+ html.native-hub[data-focus-theme=dark] #focus-search-dialog,html.native-hub[data-focus-theme=dark] #focus-profile{background:#171f28f5}
+}
+@media(prefers-reduced-motion:no-preference){
+ .native-hub .focus-menu button,.native-hub .focus-row button,.focus-feature-open,.focus-search-results button{transition:background-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease}
+ .focus-feature-open:active,.focus-search-results button:active{transform:scale(.98)}
+ #focus-search-dialog[open],#focus-profile[open]{animation:dr-sheet-enter .23s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes dr-sheet-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(prefers-reduced-transparency:reduce){html.native-hub[data-focus-theme] .focus-menu,#focus-search-dialog,#focus-profile{backdrop-filter:none;-webkit-backdrop-filter:none}html.native-hub[data-focus-theme] .focus-menu{background:#172d3a}#focus-search-dialog,#focus-profile{background:var(--focus-card)}}
+@media(forced-colors:active){#focus-search-dialog button{border:1px solid ButtonText}}
+@media print{#focus-search-dialog{display:none!important}}
