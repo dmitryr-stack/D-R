@@ -132,4 +132,4 @@ html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 /* A checkmark is confirmation, not decoration: reserve space until the service is selected. */
 html.salon-app body #leistungen button[data-price] i{visibility:hidden}
 html.salon-app body #leistungen button[data-price][aria-pressed=true] i{visibility:visible}
-html.salon-app body #leistungen button[data-price][aria-pressed=true]{background:#e8d1b8;color:#392820;box-shadow:inset 0 0 0 2px #927251}
+html.salon-app.salon-task body #leistungen .service button[data-price][aria-pressed=true]{background:#dac0a7;color:#392820;box-shadow:inset 0 0 0 2px #927251}
