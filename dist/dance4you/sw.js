@@ -1,6 +1,6 @@
 'use strict';
-const version='dr-dance4you-191',base='/dance4you/';
-const files=['/assets/app-scale.css?v=3','/assets/app-scale.js?v=3','/assets/project-admin.css?v=13','/assets/project-admin.js?v=23','/assets/return-swipe.js?v=5','/assets/visitor-dance4you.css?v=2','/assets/visitor-picker.js?v=2',base,base+'app/',base+'dance.css?v=12',base+'dance-data.js?v=2',base+'dance-i18n.js?v=5',base+'dance.js?v=12',base+'mark.svg',base+'studio.webp',base+'manifest.webmanifest',base+'icon-192.png',base+'icon-512.png','/project-scroll.js?v=10'];
+const version='dr-dance4you-192',base='/dance4you/';
+const files=['/assets/app-scale.css?v=3','/assets/dr-finish.css?v=1','/assets/app-scale.js?v=3','/assets/project-admin.css?v=13','/assets/project-admin.js?v=23','/assets/return-swipe.js?v=5','/assets/visitor-dance4you.css?v=2','/assets/visitor-picker.js?v=2',base,base+'app/',base+'dance.css?v=12',base+'dance-data.js?v=2',base+'dance-i18n.js?v=5',base+'dance.js?v=12',base+'mark.svg',base+'studio.webp',base+'manifest.webmanifest',base+'icon-192.png',base+'icon-512.png','/project-scroll.js?v=10'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dr-dance4you-')&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

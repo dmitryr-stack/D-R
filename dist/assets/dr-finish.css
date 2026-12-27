@@ -1,0 +1,219 @@
+/* D | R optical finish · one material system, six distinct brand palettes.
+   Layout, density, native semantics, statuses and safe-area sizes stay with each case.
+   No image requests, new fonts, JavaScript, or persistent animation. */
+@media (forced-colors:none) {
+:root {
+ --dr-canvas-a:#f9f8f2;--dr-canvas-b:#dde9e4;--dr-reflect:#ffffffba;
+ --dr-surface-a:#ffffffed;--dr-surface-b:#eaf3f1e8;--dr-rim:#ffffffad;--dr-edge:#7eaaa331;--dr-shadow:#183d4220;
+ --dr-mark-a:#173d53;--dr-mark-b:#246968;--dr-mark-c:#845d87;
+ --dr-mark-tile:#ffffff30;--dr-ink:#183f48;
+ --dr-accent-a:#0a5b74;--dr-accent-b:#1b7c87;--dr-accent-c:#0c4357;
+ --dr-sheen:linear-gradient(128deg,#ffffff22 0%,transparent 29%,#ffffff18 46%,transparent 68%);
+ --dr-lens:linear-gradient(145deg,var(--dr-surface-a),var(--dr-surface-b));
+ --dr-glass-shadow:inset 0 1px 0 var(--dr-rim),inset 0 0 0 1px var(--dr-edge),0 6px 20px -10px var(--dr-shadow);
+ --dr-float-shadow:inset 0 1px 0 var(--dr-rim),inset 0 0 0 1px var(--dr-edge),0 12px 30px -15px var(--dr-shadow);
+}
+html[data-facility=schwak]{
+ --dr-canvas-a:#e5f7ff;--dr-canvas-b:#a8ddee;--dr-reflect:#f9fdffdc;
+ --dr-surface-a:#fcfeffed;--dr-surface-b:#e0f3f9e8;--dr-edge:#3c819936;--dr-shadow:#10587545;
+ --dr-mark-a:#173b67;--dr-mark-b:#07768b;--dr-mark-c:#875ca7;
+ --dr-accent-a:#115575;--dr-accent-b:#08738b;--dr-accent-c:#103d5a;
+ --dr-ink:#173d53;
+}
+html[data-facility=therme]{
+ --dr-canvas-a:#fff5da;--dr-canvas-b:#b5d8cb;--dr-reflect:#fffdf1d9;
+ --dr-surface-a:#fffdf6f2;--dr-surface-b:#e8f2e9ef;--dr-edge:#6e9a8738;--dr-shadow:#2d5d4a3c;
+ --dr-mark-a:#244d3b;--dr-mark-b:#737353;--dr-mark-c:#9a5c38;
+ --dr-accent-a:#2e654d;--dr-accent-b:#406e57;--dr-accent-c:#204638;
+ --dr-ink:#284e3b;
+}
+html[data-compact-case=plan]{
+ --dr-canvas-a:#effbfc;--dr-canvas-b:#c2dfe3;--dr-reflect:#ffffffdd;
+ --dr-surface-a:#fdfffff0;--dr-surface-b:#e4f2f3ee;--dr-edge:#4d8c9837;--dr-shadow:#285b6840;
+ --dr-mark-a:#154967;--dr-mark-b:#067b78;--dr-mark-c:#8571ab;
+ --dr-accent-a:#07576f;--dr-accent-b:#098d96;--dr-accent-c:#064b5d;--dr-ink:#184958;
+}
+html.salon-task{
+ --dr-canvas-a:#fff8ef;--dr-canvas-b:#e9cfb8;--dr-reflect:#fffdf9eb;
+ --dr-surface-a:#fffdf9f4;--dr-surface-b:#f3e7dced;--dr-edge:#9f74503b;--dr-shadow:#875b3540;
+ --dr-mark-a:#4a342c;--dr-mark-b:#995f48;--dr-mark-c:#8b6b95;
+ --dr-accent-a:#72513f;--dr-accent-b:#a0765c;--dr-accent-c:#503629;--dr-ink:#3b2b22;
+}
+html.fresh-task{
+ --dr-canvas-a:#fbfbe9;--dr-canvas-b:#d4e4c8;--dr-reflect:#fffdf4e0;
+ --dr-surface-a:#fffff6f2;--dr-surface-b:#edf1ddef;--dr-edge:#54805a33;--dr-shadow:#335d3640;
+ --dr-mark-a:#284c31;--dr-mark-b:#68804e;--dr-mark-c:#a17a43;
+ --dr-accent-a:#254d35;--dr-accent-b:#426f47;--dr-accent-c:#1f432f;--dr-ink:#25432d;
+}
+html[data-dr-finish=dance]{
+ --dr-canvas-a:#1a1921;--dr-canvas-b:#36262e;--dr-reflect:#ab72512c;
+ --dr-surface-a:#3d3039f2;--dr-surface-b:#282228ee;--dr-rim:#ffcfaa48;--dr-edge:#d9a78443;--dr-shadow:#08071080;
+ --dr-mark-a:#5a3429;--dr-mark-b:#956044;--dr-mark-c:#815374;
+ --dr-mark-tile:#ffffff2e;--dr-accent-a:#b77651;--dr-accent-b:#f1c29f;--dr-accent-c:#9d5a51;--dr-ink:#fff1e2;
+}
+
+/* Subtle full-height reflected illumination, not a distracting texture. */
+html[data-dr-finish] body{
+ background:radial-gradient(ellipse at 7% 0%,var(--dr-reflect),transparent 58%),radial-gradient(ellipse at 98% 86%,var(--dr-canvas-b),transparent 72%),linear-gradient(154deg,var(--dr-canvas-a),var(--dr-canvas-b));
+ background-repeat:no-repeat;background-size:cover;background-attachment:scroll;
+}
+html[data-facility][data-pool-app=true] body{
+ --pool-canvas:radial-gradient(ellipse at 10% 5%,var(--dr-reflect),transparent 61%),linear-gradient(155deg,var(--dr-canvas-a),var(--dr-canvas-b));
+ background:var(--pool-canvas);background-attachment:scroll;background-size:cover;
+}
+html[data-compact-case=plan][data-plan-app=true] body{
+ background:radial-gradient(ellipse at 6% 1%,#ffffffd9,transparent 58%),linear-gradient(155deg,var(--dr-canvas-a),var(--dr-canvas-b));background-attachment:scroll;
+}
+html[data-compact-case=plan][data-plan-app=true] body.course-pool{background:radial-gradient(ellipse at 10% 5%,#ffffffe2,transparent 54%),linear-gradient(155deg,#effcf8,#cbe5dc)}
+html[data-compact-case=plan][data-plan-app=true] body.sport{background:radial-gradient(ellipse at 10% 5%,#ffffffe2,transparent 54%),linear-gradient(155deg,#eff7ff,#cbdbe9)}
+html[data-compact-case=the-salon] body,html[data-compact-case=freshbites] body{
+ --task-gradient:radial-gradient(ellipse at 10% 0%,var(--dr-reflect),transparent 60%),linear-gradient(147deg,var(--dr-canvas-a),var(--dr-canvas-b));
+ background:var(--task-gradient);
+}
+html[data-compact-case=dance4you] body{
+ background:radial-gradient(ellipse at 86% 12%,#a46b4b22,transparent 48%),linear-gradient(151deg,#17171e,#3b2932 65%,#24191c);
+}
+
+/* The DR monogram becomes a polished, dark-to-jewel gradient. No extra badges or header rows. */
+html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{
+ color:var(--dr-mark-a);font-weight:500;
+}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+ html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{
+  background-image:linear-gradient(115deg,var(--dr-mark-a) 8%,var(--dr-mark-b) 56%,var(--dr-mark-c) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ }
+}
+html[data-dr-finish] body :is(.dr-case-return,.return,.dr-return-mark) i{
+ background:linear-gradient(180deg,var(--dr-mark-a),var(--dr-mark-b),var(--dr-mark-c));-webkit-text-fill-color:initial;
+}
+html[data-dr-finish] body :is(.dr-case-return,.return):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+html[data-dr-finish] body :is(h1,h2,.section-heading h2){text-wrap:balance}
+html[data-dr-finish] body :is(.estimate,.price,.menu-price,.course-price,.time,.slot-times,.managed-status){font-variant-numeric:tabular-nums}
+html[data-dr-finish] body :is(.panel,.pane,.builder,.receipt,.visit-card,.hero-media,.poster,.task-editorial) {background-clip:padding-box}
+
+/* BGK: watery glass for information, a deep lacquered price total, readable dates. */
+html[data-facility] body :is(.screen>.panel,.timecard,.facts>div,.visit-clock){
+ background:var(--dr-lens);box-shadow:var(--dr-glass-shadow);
+}
+html[data-facility] body .screen>.panel{border-color:var(--dr-edge);border-radius:19px}
+html[data-facility] body :is(.facts>div,.timecard){border-radius:13px;border-color:var(--dr-edge)}
+html[data-facility] body :is(.hero,.pool-visual){box-shadow:var(--dr-float-shadow)}
+html[data-facility] body #prices .price-quote{
+ background:var(--dr-sheen),linear-gradient(146deg,var(--dr-accent-a),var(--dr-accent-b) 49%,var(--dr-accent-c));box-shadow:inset 0 1px 0 #ffffff66,inset 0 0 0 1px #ffffff35,0 8px 18px -8px var(--dr-shadow);border-radius:19px
+}
+html[data-facility] body #prices .quantity{
+ background:linear-gradient(145deg,#ffffffd2,var(--dr-surface-b));border:1px solid var(--dr-edge);box-shadow:inset 0 1px 0 #ffffffbd;border-radius:13px
+}
+html[data-facility] body .visit-date-button,html[data-facility] body .pool-choice-button{
+ background:var(--dr-lens);box-shadow:inset 0 1px 0 #fff9;border-color:var(--dr-edge)
+}
+html[data-facility] body :is(.calendar-grid button[aria-pressed=true],.choice-options button[aria-pressed=true],.seg button[aria-pressed=true]){
+ box-shadow:inset 0 1px 0 #ffffff80,inset 0 0 0 1px currentColor,0 2px 6px #173a3e1a
+}
+html[data-pool-app=true][data-facility] .dock{
+ background:linear-gradient(160deg,var(--dr-surface-a),var(--dr-surface-b));box-shadow:inset 0 1px 0 var(--dr-rim)
+}
+html[data-pool-app=true][data-facility] .dock a[aria-current]{
+ background:var(--dr-sheen),linear-gradient(148deg,var(--dr-accent-a),var(--dr-accent-b),var(--dr-accent-c));color:#fff;box-shadow:inset 0 1px 0 #ffffff5c,0 4px 11px -5px var(--dr-shadow);border-radius:13px
+}
+
+html[data-pool-app=true][data-facility] #home>.panel{
+ background:var(--dr-lens);box-shadow:var(--dr-float-shadow);border-radius:24px;
+}
+html[data-pool-app=true][data-facility] .dock a[aria-current] svg{
+ background:none;color:#fff;box-shadow:none
+}
+/* Planner: polished calendar surfaces. Colors remain semantic, not decorative. */
+html[data-compact-case=plan] body #calendar,html[data-compact-case=plan][data-plan-app=true] body #calendar{
+ background:var(--dr-lens);box-shadow:var(--dr-float-shadow);border-color:var(--dr-edge);border-radius:18px
+}
+html[data-compact-case=plan] body .week-nav button{
+ background:var(--dr-lens);box-shadow:var(--dr-glass-shadow);border-color:var(--dr-edge)
+}
+html[data-compact-case=plan] body #calendar .dayhead{
+ background:var(--dr-sheen),linear-gradient(125deg,#085f7b,#0d8590 67%,#085771);box-shadow:inset 0 1px 0 #ebffff60,0 5px 10px -8px #0e4b60;border-radius:12px
+}
+html[data-compact-case=plan] body #calendar .dayhead[aria-current=date]{background:var(--dr-sheen),linear-gradient(115deg,#065763,#087c70,#075b59);box-shadow:inset 3px 0 #9ee2db,inset 0 1px 0 #ffffff70}
+html[data-compact-case=plan] body #calendar .lesson-slot{box-shadow:inset 0 1px 0 #ffffffb3,inset 0 0 0 1px #4c66751a;border-radius:12px}
+html[data-compact-case=plan] body #calendar .lesson-slot.active{box-shadow:inset 0 0 0 2px #237783,inset 0 1px 0 #ffffffb3}
+html[data-compact-case=plan] body #calendar .slot.planned{background:linear-gradient(150deg,#f8fbfc,#e8eef0);color:#46515b}
+html[data-compact-case=plan] body .calendar-views button[aria-pressed=true]{box-shadow:inset 0 3px #277f82,inset 0 1px 0 #fff9,inset 0 0 0 1px #387b8029,0 3px 8px #1a687220}
+
+@media (min-width:861px),(min-width:568px) and (orientation:landscape){
+ html[data-compact-case=plan] body .calendar-views button[aria-pressed=true]{box-shadow:inset 3px 0 #277f82,inset 0 1px 0 #fff9,0 3px 8px #1a687220}
+}
+/* THE SALON: warm champagne/balayage glass, premium card contours and clear selection. */
+html.salon-task body :is(.pane,.panel:not(.panel-dark),.booking,.salon-team){
+ background:var(--dr-lens);box-shadow:var(--dr-float-shadow);border-color:var(--dr-edge)
+}
+html.salon-task.salon-app body #leistungen .service.pane{
+ background:var(--dr-lens);border:1px solid var(--dr-edge);border-radius:17px;box-shadow:var(--dr-glass-shadow);margin-bottom:6px
+}
+html.salon-task.salon-app body #leistungen .service .tile{
+ background:linear-gradient(140deg,#f8eee3,#e5cdb6);box-shadow:inset 0 1px 0 #fff9,0 3px 8px #9a6f4120;border-radius:13px
+}
+html.salon-task.salon-app body #leistungen .service button[data-price]{
+ background:linear-gradient(145deg,#f7e9dc,#ead4c0);box-shadow:inset 0 1px 0 #fff8,0 3px 8px -6px #926846;border-radius:12px
+}
+html.salon-task.salon-app body #leistungen .service button[data-price][aria-pressed=true]{
+ background:linear-gradient(145deg,#edcfb0,#d6af91);color:#392820;box-shadow:inset 0 0 0 2px #927251,inset 0 1px 0 #fff9
+}
+html.salon-task body :is(.task-editorial,.hero-media,.salon-photo){box-shadow:var(--dr-float-shadow);border-radius:18px}
+html.salon-task body :is(.form input,.form select,.form textarea,.dr-picker:not(.case-language .dr-picker)){
+ background:var(--dr-lens);box-shadow:inset 0 1px 0 #ffffffb3;border-color:var(--dr-edge)
+}
+
+/* FRESHBITES: botanical ivory, sage reflection and the original food imagery. */
+html.fresh-task body :is(.builder,.receipt,.menu-grid,.visit-card,.hero-media){
+ background:var(--dr-lens);border-color:var(--dr-edge);box-shadow:var(--dr-float-shadow);border-radius:18px
+}
+html.fresh-task body .menu-grid .menu-card{background:linear-gradient(140deg,#fffef7,#f3f5e6);border-bottom-color:var(--dr-edge)}
+html.fresh-task body .builder :is(.build-group,#menu-addons details)>summary{
+ border-radius:11px;box-shadow:inset 0 1px 0 #ffffffb0
+}
+html.fresh-task body .builder :is(.build-group,#menu-addons details)[open]>summary{
+ background:var(--dr-sheen),linear-gradient(130deg,var(--dr-accent-a),var(--dr-accent-b),var(--dr-accent-c));color:white;box-shadow:inset 0 1px 0 #ffffff66,inset 4px 0 #c2e6a8
+}
+html.fresh-task body .builder .choices label:has(input:checked){background:linear-gradient(135deg,#f0f7df,#e3eed0);box-shadow:inset 0 1px #fff9;border-radius:8px}
+html.fresh-task body .builder .primary{background:var(--dr-sheen),linear-gradient(135deg,var(--dr-accent-a),var(--dr-accent-b),var(--dr-accent-c));box-shadow:inset 0 1px 0 #ffffff66,0 5px 13px -7px #385d35;border-radius:13px}
+
+/* DANCE4YOU: charcoal stage glass with warm copper glints; sharper than the other brands. */
+html[data-dr-finish=dance] body :is(#filters,#trial-form,.course-list,.price-card,.contact-card){
+ background:var(--dr-lens);box-shadow:var(--dr-float-shadow);border-color:var(--dr-edge);border-radius:15px
+}
+html[data-dr-finish=dance] body #filters .week-day{
+ background:linear-gradient(145deg,#55404a,#31262d);border-color:#c598784e;box-shadow:inset 0 1px 0 #ffffff29;border-radius:10px
+}
+html[data-dr-finish=dance] body #filters .week-day[aria-pressed=true]{
+ background:linear-gradient(135deg,#ffe4c5,#e7b494 55%,#c88a6a);color:#2c1f1b;border-color:#ffe8d9;box-shadow:inset 0 1px 0 #fff9,0 4px 11px -7px #f0ad83
+}
+html[data-dr-finish=dance] body #course-list .course{
+ background:linear-gradient(150deg,#3b2d3580,#251e2490);border-radius:12px;box-shadow:inset 0 1px 0 #ffd2ae29;padding-inline:8px
+}
+html[data-dr-finish=dance] body #course-list .course .small-action{
+ background:linear-gradient(145deg,#624336,#3f2a29);border-color:#b5815b;color:#ffe4c9;border-radius:9px;box-shadow:inset 0 1px 0 #ffffff35
+}
+html[data-dr-finish=dance] body #course-list .course .small-action[aria-pressed=true]{background:linear-gradient(145deg,#ebc7aa,#d49775);color:#321e1c;box-shadow:inset 0 0 0 1px #fff1d2}
+html[data-dr-finish=dance] body .hero .poster{box-shadow:0 12px 28px -16px #000b,inset 0 0 0 1px #dca57850;border-radius:17px}
+
+html[data-dr-finish=dance]:not([data-visitor-app]) body header .dr-case-return>span{
+ background-image:linear-gradient(115deg,#fff1d9,#e9b38e,#e0a6c4);color:#fff1d9
+}
+/* Material docks are flush with the safe-area and never add another navigation row. */
+@media(max-width:860px) and (orientation:portrait){
+ html[data-visitor-app] body :is(.tabs[data-project-tabs],.app-tabs[data-project-tabs])::before{
+  background:linear-gradient(to bottom,transparent,var(--dr-surface-a) 18%,var(--dr-surface-b) 75%);box-shadow:inset 0 1px 0 #ffffff30;backdrop-filter:blur(8px) saturate(115%);-webkit-backdrop-filter:blur(8px) saturate(115%)
+ }
+ html[data-compact-case=the-salon] body .tabs>a[aria-current]{background:linear-gradient(145deg,#fff4e7,#e9cfb7);box-shadow:inset 0 1px 0 #fff9,inset 0 0 0 1px #b58b694a,0 4px 9px -5px #8a634f5e;border-radius:12px}
+ html[data-compact-case=freshbites] body .tabs>a[aria-current]{background:linear-gradient(145deg,#f1f8d7,#cbdcb0);box-shadow:inset 0 1px 0 #ffffffaf,inset 0 0 0 1px #72975b35,0 4px 9px -5px #466a3c50;border-radius:14px}
+ html[data-compact-case=dance4you] body .app-tabs>a[aria-current]{background:linear-gradient(145deg,#624335,#412b31);color:#ffebd4;box-shadow:inset 0 -3px #f0ad83,inset 0 1px 0 #ffffff30;border-radius:8px}
+}
+@supports ((backdrop-filter:blur(6px)) or (-webkit-backdrop-filter:blur(6px))){
+ html[data-pool-app=true] .dock,html[data-compact-case=plan][data-plan-app=true] .calendar-views{backdrop-filter:blur(8px) saturate(115%);-webkit-backdrop-filter:blur(8px) saturate(115%)}
+}
+@media (prefers-reduced-transparency:reduce){
+ html[data-dr-finish] body{background:var(--dr-canvas-a)}
+ html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}
+ html[data-visitor-app] body :is(.tabs[data-project-tabs],.app-tabs[data-project-tabs])::before{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+}
