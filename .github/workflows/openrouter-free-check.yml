@@ -1,0 +1,21 @@
+name: D | R free AI API check
+on:
+  push:
+    branches: [dot/openrouter-check]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test free-only request and cost guard (no network)
+        run: python3 -m unittest discover -s scripts -p 'test_openrouter_check.py'
+      - name: One free model connectivity test (no project code)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 scripts/openrouter_check.py
