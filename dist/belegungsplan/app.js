@@ -150,12 +150,12 @@ function drawWeek(){const club=section==='club',now=Plan.berlin();$('calendar').
  const short=el('span',club?x.name:shortName(x.name),'short');
  slot.append(top,' ',el('span',x.name,'name'),short);if(x.className&&x.className!=='–'&&!club)slot.append(' ',el('span',x.className,'slot-class'));if(club&&x.name==='SSV'&&x.className.includes(tr('Vorschlag')))slot.append(' ',el('span',tr('Vorschlag'),'slot-class'));const label=Plan.days[i]+' '+Plan.fmt(x.start)+'–'+Plan.fmt(x.end)+' '+x.name+(x.className&&x.className!=='–'?' · '+x.className:'')+' · '+statusLabel(status)+(x.reason?' · '+shownReason(x):'');slot.title=label;
  const details=[Plan.days[i],statusLabel(status)];
+ if(short.textContent!==x.name)details.push(x.name);
  if(x.reason)details.push(shownReason(x));
  if(club&&x.className&&x.className!=='–')details.push(x.className);
  if(x.managed)details.push(tr('Nur über Administration änderbar'));
  if(x.managed){slot.title=label+' · '+tr('Pilot')+' · '+tr('Nur über Administration änderbar');slot.classList.add('managed-slot');slot.append(' ',el('span',tr('Pilot'),'slot-class'));slot.addEventListener('click',()=>openDay(d,x.start,x.id));}else bindSlot(slot,x,d,x.start,x.end);
  slot.append(el('span',' · '+details.join(' · '),'sr-only'));
- if(short.textContent!==x.name)slot.setAttribute('aria-description',x.name);
  line.append(slot);}if(all.length)row.append(line);else row.append(el('p',tr('Keine Termine. Tag öffnen zum Eintragen.'),'empty-day'));days.push(row);}replaceWeek(days);}
 function dayAnchor(){return $('calendar').querySelector('.dayhead[data-date="'+dayDate+'"]');}
 function replaceWeek(days){$('calendar').replaceChildren(...days);repositionContext();}

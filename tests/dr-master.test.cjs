@@ -23,3 +23,10 @@ test('master keeps six project anchors and accessible native links, with each ca
  assert.match(read('dance4you/app/index.html'),/id="evening" aria-pressed="false"/);
  assert.match(read('the-salon/app/index.html'),/<details class="tariff"><summary>/);
 });
+test('review fixes preserve cache versioning, optional theme color and accessible full school names',()=>{
+ const js=read('portfolio.js'),plan=read('belegungsplan/app.js'),sw=read('sw.js');
+ assert.match(js,/if\(themeColor\)themeColor\.content/);assert.match(js,/const action=t\[link\.dataset\.label\]/);
+ assert.match(plan,/short\.textContent!==x\.name\)details\.push\(x\.name\)/);assert.doesNotMatch(plan,/setAttribute\('aria-description'/);
+ for(const name of ['portfolio.js','belegungsplan/app.js'])assert.ok(sw.includes(name+'?v=master-2'));
+ assert.match(read('index.html'),/portfolio\.js\?v=master-2/);assert.match(read('belegungsplan/index.html'),/app\.js\?v=master-2/);assert.match(sw,/dr-portfolio-master-2-/);
+});

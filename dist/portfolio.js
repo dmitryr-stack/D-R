@@ -839,10 +839,9 @@ function setLanguage(l){
  all('#projekt article[data-project] a[href]').forEach(a=>a.href=localizeProjectHref(a.href,lang,document.baseURI));
  // The miniature screens are decorative. Name the link by the actual task.
  all('.device-link').forEach(link=>{
-  const art=link.parentElement;
-  const action=art.querySelector('.salon-mini-list strong,.salon-mini-book strong')||
-   art.querySelector('.plan-week-cta,.salon-mobile-brand,.fresh-phone-action,.wide-nav b');
-  const label=[action?.textContent.trim(),t[link.dataset.label],link.dataset.planLink?'Belegungsplan':''].filter(Boolean).join(' · ');
+  const action=t[link.dataset.label]||link.getAttribute('aria-label')||'';
+  const project=link.dataset.planLink==='app'?link.closest('article')?.querySelector('h2')?.textContent.trim():'';
+  const label=[action,project].filter((value,i,labels)=>value&&labels.indexOf(value)===i).join(' · ');
   link.setAttribute('aria-label',label);
   link.title=label;
  });
@@ -1100,7 +1099,8 @@ function setupFocus(){
  function render(){
   const labels=words[lang];
   root.dataset.focusTheme=(theme===2?media.matches:theme===1)?'dark':'light';
-  document.querySelector('meta[name=theme-color]').content=root.dataset.focusTheme==='dark'?'#171b22':'#30445f';
+  const themeColor=document.querySelector('meta[name=theme-color]');
+  if(themeColor)themeColor.content=root.dataset.focusTheme==='dark'?'#171b22':'#30445f';
   summary.querySelectorAll('b').forEach((el,i)=>{
    el.textContent=String([rows.length,seen.length,saved.size][i]).padStart(2,'0');
    el.nextElementSibling.textContent=[labels.projects,labels.opened,labels.bookmarks][i];

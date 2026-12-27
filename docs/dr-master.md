@@ -8,3 +8,10 @@ One canonical source tree, based on GitHub Flagship commit `392fb9ae294a839e6d80
 - Do not copy standalone data-URI assets, fake origins, disabled workers or embedded routing into the hosted source. No duplicate project, no copied user data or credentials.
 - The original main and deployed site are not modified; old versions remain in Git/history until explicit cleanup of a verified duplicate inventory.
 - Release only after isolated browser checks, physical iPhone, independent review, live ingress and data isolation checks. Tests on fixture data are not a production verification.
+
+## Independent fact review (Perplexity, 27.12.2026)
+
+- P1 resolved: PR names the application commit and the exact current head; CI evidence is attached to the checked SHA.
+- P2: README explicitly says release candidate, not production-ready. iOS standalone calendar download requires physical-device testing. Every source asset revision must advance its HTML query token and all corresponding service-worker cache entries; when cache contents change, the scoped cache name advances. Master-2 updates only changed scripts and root cache.
+- P3: tentative ICS intentionally does not invent an unknown duration; UTC conversion and 75-octet folding are tested. Full school name is provided in existing visually-hidden text rather than relying on aria-description; theme-color element is optional; device links use one localized action label.
+- Grok PR review was NOT RUN because public URL returned 404; keep repository private. No independent Claude or Gemini review claimed.
