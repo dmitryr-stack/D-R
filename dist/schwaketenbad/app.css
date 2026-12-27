@@ -473,8 +473,4 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
 html[data-dr-finish=schwak][data-pool-app=true] #home:not([hidden]) .water-view img{animation:dr-aqua-fade-slide 220ms ease-out}
 html[data-dr-finish=schwak][data-pool-app=true] .case-hero-orb:active svg{animation:dr-aqua-ripple 220ms ease-out;border-radius:50%}
 html[data-dr-finish=schwak][data-pool-app=true] :is(#times .day,#courses .seg button){transition:color 160ms ease,background-color 160ms ease,border-color 160ms ease}
-@keyframes dr-therme-sweep{from{transform:translateX(-110%);opacity:.28}to{transform:translateX(110%);opacity:0}}
-@keyframes dr-salon-expand{from{clip-path:inset(0 0 8% 0);opacity:.82}to{clip-path:inset(0);opacity:1}}
-@keyframes dr-salon-lift{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@keyframes dr-dance-stagger{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 }

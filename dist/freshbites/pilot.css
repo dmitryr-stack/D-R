@@ -498,12 +498,6 @@ html[data-dr-finish=fresh][data-visitor-app] body .tabs[data-project-tabs]>a{dis
 }
 
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference){
-@keyframes dr-aqua-fade-slide{from{opacity:.82;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@keyframes dr-aqua-ripple{from{box-shadow:0 0 0 0 currentColor}to{box-shadow:0 0 0 7px transparent}}
-@keyframes dr-therme-sweep{from{transform:translateX(-110%);opacity:.28}to{transform:translateX(110%);opacity:0}}
-@keyframes dr-salon-expand{from{clip-path:inset(0 0 8% 0);opacity:.82}to{clip-path:inset(0);opacity:1}}
-@keyframes dr-salon-lift{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 html[data-dr-finish=fresh][data-visitor-app] #bowl-live-total{display:block;transform-origin:left center}
 html[data-dr-finish=fresh][data-visitor-app] #bowl-status:not(:empty){transform-origin:left center}
-@keyframes dr-dance-stagger{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 }

@@ -15,3 +15,12 @@ test('15 motion adaptations are bounded, case-local, offline and reduced-motion 
  }
  assert.doesNotMatch(read('dist/index.html'),/dr-case-immersive\.js|pilot-motion/);
 });
+test('motion compiler omits foreign keyframes without removing used or unknown effects',async()=>{
+ const {prune}=await import('../scripts/compile-schwaketenbad-css.mjs');
+ const css='@media(prefers-reduced-motion:no-preference){@keyframes dr-aqua-fade-slide{from{opacity:.8}to{opacity:1}}@keyframes dr-dance-stagger{from{opacity:.8}to{opacity:1}}@keyframes custom{from{opacity:0}to{opacity:1}}html[data-dr-finish=schwak] img{animation:dr-aqua-fade-slide .2s}}';
+ const aqua=prune(css,'schwak',true);
+ assert.match(aqua,/@keyframes dr-aqua-fade-slide/);
+ assert.doesNotMatch(aqua,/@keyframes dr-dance-stagger/);
+ assert.match(aqua,/@keyframes custom/);
+ assert.match(prune(css,'schwak'),/@keyframes dr-dance-stagger/);
+});

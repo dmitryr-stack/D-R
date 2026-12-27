@@ -73,11 +73,14 @@
   const old=home.querySelector(':scope > .case-immersive-actions');
   if(!mobile()){old?.remove();home.querySelector('.case-hero-orb')?.remove();home.querySelector('.case-display-brand')?.remove();return}
   if(brands[key]&&!home.querySelector('.case-display-brand')){const name=document.createElement('p');name.className='case-display-brand';name.textContent=brands[key];name.setAttribute('aria-hidden','true');home.prepend(name)}
+  const dest=recent&&valid(recent)?recent:cfg.primary;
+  const signature=[lang(),dest,recent===dest,Object.keys(cfg.actions).filter(valid)].join("|");
   const photo=home.querySelector('.water-view');
-  if(photo){const existing=photo.querySelector('.case-hero-orb');if(existing&&force){existing.remove()}
-   if(!photo.querySelector('.case-hero-orb')){const dest=recent&&valid(recent)?recent:cfg.primary,icon=iconFor(dest);if(icon){const orb=document.createElement('a');orb.className='case-hero-orb';orb.href='#'+dest;orb.append(icon);const label=document.createElement('span');label.textContent=word(cfg.actions[dest]);orb.append(label);photo.append(orb)}}}
-  if(old&&!force)return;
-  const panel=build();if(old){old.replaceWith(panel);return}const target=key==='salon'?home.querySelector('.task-editorial'):key==='fresh'?home.querySelector('.hero-media'):key==='dance'?home.querySelector('.poster'):null;
+  if(photo){const existing=photo.querySelector('.case-hero-orb');if(existing&&existing.dataset.quickSignature!==signature){const label=existing.querySelector('span'),icon=iconFor(dest);if(label&&icon){existing.href='#'+dest;existing.replaceChildren(icon,label);label.textContent=word(cfg.actions[dest]);existing.dataset.quickSignature=signature}}
+   if(!photo.querySelector('.case-hero-orb')){const icon=iconFor(dest);if(icon){const orb=document.createElement('a');orb.className='case-hero-orb';orb.href='#'+dest;orb.dataset.quickSignature=signature;orb.append(icon);const label=document.createElement('span');label.textContent=word(cfg.actions[dest]);orb.append(label);photo.append(orb)}}}
+  if(old&&(!force||old.dataset.quickSignature===signature))return;
+  const panel=build();panel.dataset.quickSignature=signature;
+  if(old){const active=document.activeElement,focused=old.contains(active)?active.closest('[data-quick-target]')?.dataset.quickTarget:null;old.replaceWith(panel);if(focused&&panel.getClientRects().length)[...panel.querySelectorAll('[data-quick-target]')].find(a=>a.dataset.quickTarget===focused)?.focus({preventScroll:true});return}const target=key==='salon'?home.querySelector('.task-editorial'):key==='fresh'?home.querySelector('.hero-media'):key==='dance'?home.querySelector('.poster'):null;
   if(target)target.after(panel);else home.append(panel);
  }
  remember();mount();addEventListener('hashchange',()=>{remember();mount(true)});addEventListener('popstate',()=>{remember();mount(true)});addEventListener('pageshow',()=>mount(true));
@@ -87,8 +90,7 @@
  new MutationObserver(()=>mount(true)).observe(root,{attributes:true,attributeFilter:['lang','data-pool-app']});
 })();
 
-/* Motion guide: animate only real Freshbites output changes, not their data.
-   No listeners on unrelated projects; no amount interpolation or fake success. */
+/* Actual Fresh output only. */
 (()=>{
  const root=document.documentElement;if(root.dataset.drFinish!=='fresh')return;
  const query=matchMedia('(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference)');
@@ -100,4 +102,24 @@
   new MutationObserver(()=>{const value=el.textContent;if(value===last)return;last=value;active?.cancel();if(!value.trim()||!root.hasAttribute('data-visitor-app')||!query.matches||!el.getClientRects().length||!el.animate)return;active=el.animate(frames,{duration:180,easing:'ease-out'});}).observe(el,{childList:true,subtree:true,characterData:true});
   query.addEventListener('change',()=>{if(!query.matches)active?.cancel()});
  }
+})();
+
+
+/* Preserve status motion across Planner redraws. */
+(()=>{
+ const root=document.documentElement;if(root.dataset.drFinish!=='plan')return;
+ const calendar=document.querySelector('#calendar');if(!calendar)return;
+ const media=matchMedia('(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference)');
+ const states=['planned','arrived','noshow','cancelled','departed'];let previous=new Map();
+ function update(){
+  const scope=document.querySelector('.calendar-views button[aria-pressed=true]')?.id||'',next=new Map();
+  for(const slot of calendar.querySelectorAll('.lesson-slot[data-lesson-id]')){
+   const glyph=slot.querySelector('.glyph');if(!glyph)continue;
+   const key=JSON.stringify([scope,slot.dataset.date,slot.dataset.lessonId]),status=states.find(x=>slot.classList.contains(x)),color=getComputedStyle(glyph).backgroundColor,old=previous.get(key);
+   next.set(key,{status,color});
+   if(old&&old.status!==status&&old.color!==color&&root.dataset.planApp==='true'&&media.matches&&glyph.animate)glyph.animate([{backgroundColor:old.color},{backgroundColor:color}],{duration:180,easing:'ease-out'});
+  }
+  previous=next;
+ }
+ update();new MutationObserver(update).observe(calendar,{childList:true});
 })();

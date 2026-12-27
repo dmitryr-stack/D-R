@@ -411,15 +411,10 @@ html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #time
 }
 
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference){
-@keyframes dr-aqua-fade-slide{from{opacity:.82;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@keyframes dr-aqua-ripple{from{box-shadow:0 0 0 0 currentColor}to{box-shadow:0 0 0 7px transparent}}
 @keyframes dr-therme-sweep{from{transform:translateX(-110%);opacity:.28}to{transform:translateX(110%);opacity:0}}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .case-immersive-actions a{transition:box-shadow 180ms ease!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .case-immersive-actions a:active{box-shadow:0 5px 16px #19232f35!important}
 html[data-dr-finish=therme][data-pool-app=true] #home:not([hidden]) .water-view::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(108deg,transparent 30%,#fff5 50%,transparent 70%);animation:dr-therme-sweep 260ms ease-out;opacity:0}
 html[data-dr-finish=therme][data-pool-app=true] #prices .price-quote .estimate{transition:transform 150ms ease}
 html[data-dr-finish=therme][data-pool-app=true] #prices .panel:has(input[type=range]:active) .estimate{transform:scale(1.025)}
-@keyframes dr-salon-expand{from{clip-path:inset(0 0 8% 0);opacity:.82}to{clip-path:inset(0);opacity:1}}
-@keyframes dr-salon-lift{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@keyframes dr-dance-stagger{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 }
