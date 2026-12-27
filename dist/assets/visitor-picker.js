@@ -7,7 +7,9 @@ let anchor=null,refresh=null;
 function openPicker(s,b,label,language,sync){
  if(s.disabled||s.hidden||dialog.open)return;anchor=b;refresh=sync;b.setAttribute('aria-expanded','true');heading.textContent=label(s);close.setAttribute('aria-label',language()[1]);
  choices.replaceChildren(...Array.from(s.options).map((o,i)=>{const a=d.createElement('button'),value=o.value;a.type='button';a.textContent=o.textContent;a.disabled=o.disabled||o.parentElement.disabled;a.setAttribute('aria-pressed',String(i===s.selectedIndex));a.onclick=()=>{if(s.disabled||s.hidden||s.options[i]!==o||o.value!==value||o.disabled||o.parentElement.disabled){dialog.close();return;}const changed=s.selectedIndex!==i;s.selectedIndex=i;dialog.close();if(changed){s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));}sync();};return a;}));
- dialog.showModal();(choices.querySelector('button[aria-pressed=true]:not(:disabled)')||choices.querySelector('button:not(:disabled)')||close).focus({preventScroll:true});
+ dialog.showModal();const active=choices.querySelector('button[aria-pressed=true]:not(:disabled)')||choices.querySelector('button:not(:disabled)')||close;
+ active.focus({preventScroll:true});
+ active.scrollIntoView?.({block:'nearest',behavior:'instant'});
 }
 close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{anchor?.setAttribute('aria-expanded','false');refresh?.();anchor?.focus({preventScroll:true});anchor=null;refresh=null;});
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});

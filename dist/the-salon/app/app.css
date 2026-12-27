@@ -133,3 +133,6 @@ html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 html.salon-app body #leistungen button[data-price] i{visibility:hidden}
 html.salon-app body #leistungen button[data-price][aria-pressed=true] i{visibility:visible}
 html.salon-app.salon-task body #leistungen .service button[data-price][aria-pressed=true]{background:#dac0a7;color:#392820;box-shadow:inset 0 0 0 2px #927251}
+
+.tariff summary{padding:14px;font-weight:700;cursor:pointer;background:#fffcf8;color:#3d271f;border-radius:12px;margin:6px 0}
+@media(max-width:860px) and (orientation:portrait){html.salon-task[data-compact-case] body #start:not([hidden]) .task-editorial{max-height:38svh}}

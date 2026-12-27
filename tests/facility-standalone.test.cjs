@@ -33,7 +33,7 @@ test('Facility source dates, course slot choices, estimates, maps and offline ca
  const route=a.nodes.get('route').innerHTML;assert.match(route,/Google Maps/);assert.match(route,/Apple Maps/);assert.match(route,/mailto:kontakt@konstanzer-baeder.de/);assert.match(route,/stadtwerke-konstanz.de\/bus\/fahrplan/);assert.doesNotMatch(route,/href="https:\/\/www.schwaketenbad.de/i);
  for(const n of ['schwaketenbad','bodensee-therme']){
   const page=fs.readFileSync(path.join(root,n,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,n,'sw.js'),'utf8');
-  assert.match(page,/\/pools\/engine.js\?v=27/);assert.match(sw,/\/pools\/engine.js\?v=27/);assert.match(sw,/\/pools\/style.css\?v=31/);assert.doesNotMatch(sw,/api\/|rhein|baederguide/i);
+  assert.match(page,/\/pools\/engine.js\?v=master-1/);assert.match(sw,/\/pools\/engine.js\?v=master-1/);assert.match(sw,/\/pools\/style.css\?v=master-1/);assert.doesNotMatch(sw,/api\/|rhein|baederguide/i);
   const manifest=JSON.parse(fs.readFileSync(path.join(root,n,'manifest.webmanifest'),'utf8'));assert.match(manifest.start_url,/view=app/);
  }
 });

@@ -36,10 +36,25 @@
  }
  function isManagedAvailable(){return !!managed&&managed.running==='Findet statt'&&managed.slots>0;}
  const selectedCourse=()=>course.value==='pilot-managed'?managed:courses.find(c=>c.id===course.value);
+ const calendar=$('trial-calendar');
+ calendar?.addEventListener('click',()=>{
+  const text=DanceData.calendarEvent(course.value,lang);
+  showNext();
+  if(!text)return;
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
+  link.download='DANCE4YOU-'+course.value+'.ics';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ });
  function showNext(){
   const c=selectedCourse(),next=$('trial-next');
   const iso=c&&c.id!=='pilot-managed'?nextRegular(c):null;
   next.hidden=!iso;
+  if(calendar){
+   calendar.hidden=!iso;
+   calendar.querySelector('span').textContent=({de:'Zum Kalender hinzufügen (.ics)',en:'Add to calendar (.ics)',ru:'В календарь (.ics)'})[lang];
+  }
   next.textContent=iso?tr('Nächster regulärer Termin (unverbindlich):')+' '+i18n.date(lang,iso)+' · '+timeOf(c)+'. '+tr('Bitte die Teilnahme mit der Schule bestätigen.'):'';
  }
  renderOptions();
@@ -55,27 +70,35 @@
  });
  weekRail.replaceChildren(...weekButtons);weekRail.hidden=false;
  let draftRevision=0;
- function syncCourseChoice(){if(!independentApp)return;const value=course.value;for(const b of document.querySelectorAll('[data-select-course]')){const on=b.dataset.selectCourse===value;b.setAttribute('aria-pressed',String(on));b.textContent=tr(on?'Vorgemerkt':'Vormerken');}const notice=$('course-selection'),chosen=selectedCourse();if(notice){notice.hidden=!chosen;notice.textContent=chosen?tr('Kurs für die Anfrage vorgemerkt.')+' '+localName(chosen):'';}}
+ function syncCourseChoice(){if(!independentApp)return;const value=course.value;for(const b of document.querySelectorAll('[data-select-course]')){const on=b.dataset.selectCourse===value;b.setAttribute('aria-pressed',String(on));b.textContent=tr(on?'Vorgemerkt':'Vormerken');b.setAttribute('aria-label',b.textContent+' · '+b.dataset.courseLabel);}const notice=$('course-selection'),chosen=selectedCourse();if(notice){notice.hidden=!chosen;notice.textContent=chosen?tr('Kurs für die Anfrage vorgemerkt.')+' '+localName(chosen):'';}}
  function resetDraft(){draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext();syncCourseChoice()}
+ const evening=$('evening');
+ let afterWork=false;
+ if(evening)evening.onclick=()=>{afterWork=!afterWork;render()};
  const clearFilters=$('clear-filters');
  clearFilters.onclick=()=>{
-  selectedDay=0;
+  selectedDay=0;afterWork=false;
   for(const id of ['style','audience'])$(id).value='';
   render();weekButtons[0].focus({preventScroll:true});
  };
  function render(){
   const filters={style:$('style').value,audience:$('audience').value};
-  const all=match(filters);if(managed&&!filters.style&&!filters.audience)all.push(managed);
+  let all=match(filters);if(managed&&!filters.style&&!filters.audience)all.push(managed);
+  if(evening){
+   evening.textContent=({de:'Ab 18 Uhr',en:'From 6 pm',ru:'С 18:00'})[lang];
+   evening.setAttribute('aria-pressed',String(afterWork));
+   if(afterWork)all=all.filter(c=>timeOf(c)>='18:00');
+  }
   if(selectedDay>5&&managed?.day!==selectedDay)selectedDay=0;
-  clearFilters.hidden=!(selectedDay||filters.style||filters.audience);
+  clearFilters.hidden=!(afterWork||selectedDay||filters.style||filters.audience);
   all.sort((a,b)=>a.day-b.day||timeOf(a).localeCompare(timeOf(b)));
   const data=selectedDay?all.filter(c=>c.day===selectedDay):all;
   weekButtons.forEach((b,i)=>{
    b.hidden=i>5&&managed?.day!==i;
    const count=i?all.filter(c=>c.day===i).length:all.length;
-   b.firstElementChild.textContent=i?localDay(i).slice(0,2):tr('Alle');
-   b.lastElementChild.textContent=String(count);
-   b.setAttribute('aria-label',(i?localDay(i):tr('Alle Tage'))+', '+i18n.count(lang,count));
+   b.firstElementChild.textContent=i?(lang==='ru'?['','Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]:localDay(i).slice(0,2)):tr('Alle');
+   b.lastElementChild.textContent=' '+count;
+   b.setAttribute('aria-label',b.firstElementChild.textContent+' '+count+' · '+(i?localDay(i):tr('Alle Tage'))+', '+i18n.count(lang,count));
    b.setAttribute('aria-pressed',String(i===selectedDay));
   });
   $('course-count').textContent=i18n.count(lang,data.length);
@@ -91,8 +114,8 @@
     body.append(el('h4',localName(c)),el('p',custom?tr('Pilotkurs')+(c.effectiveDate?' · '+i18n.date(lang,c.effectiveDate):'')+' · '+(c.running==='Fällt aus'?tr('Fällt aus'):slotsText(c.slots)):[c.teacher,age].filter(Boolean).join(' · ')));
     if(custom&&(c.running==='Fällt aus'||!c.slots)){row.append(time,body);box.append(row);continue;}
     const link=el(independentApp?'button':'a',tr(independentApp?'Vormerken':'Probetraining'),'small-action');
-    if(independentApp){link.type='button';link.dataset.selectCourse=c.id;link.setAttribute('aria-pressed',String(course.value===c.id));}else link.href='#probe';
-    link.setAttribute('aria-label',tr(independentApp?'Vormerken':'Probetraining anfragen')+' · '+localFormat(c));
+    if(independentApp){link.type='button';link.dataset.selectCourse=c.id;link.dataset.courseLabel=localFormat(c);link.setAttribute('aria-pressed',String(course.value===c.id));}else link.href='#probe';
+    link.setAttribute('aria-label',link.textContent+' · '+localFormat(c));
     link.addEventListener('click',()=>{course.value=c.id;resetDraft()});
     row.append(time,body,link);box.append(row);
    }
@@ -122,7 +145,11 @@
  });
  function updateLanguage(){
   try{sessionStorage.setItem(galleryLanguage,lang)}catch{}try{localStorage.setItem(languageKey,lang)}catch{}
-  applyLocale(lang);language.value=lang;language.hidden=false;language.disabled=false;$('language-label').hidden=false;
+  applyLocale(lang);
+  for(const tab of document.querySelectorAll('[data-project-tabs] a[href="#probe"]')){
+   tab.setAttribute('aria-label',lang==='de'?'Probe · Probetraining':tr('Probetraining'));
+  }
+  language.value=lang;language.hidden=false;language.disabled=false;$('language-label').hidden=false;
   for(const link of document.querySelectorAll('.footer a.web-only,.footer a.app-only')){
    const url=new URL(link.href,location.href);url.searchParams.set('lang',lang);link.href=url.pathname+url.search+url.hash;
   }

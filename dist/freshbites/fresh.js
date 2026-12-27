@@ -1,5 +1,9 @@
 'use strict';
 const freshMessages={
+ "lookup":["Gericht oder Kategorie suchen","Search dishes or categories","Поиск по меню и категориям"],
+ "clearQuery":["Suche löschen","Clear search","Очистить поиск"],
+ "results":["Treffer","Results","Найдено"],
+ "noResults":["Keine Treffer. Versuche eine andere Suche.","No matches. Try another search.","Ничего не найдено. Измени запрос."],
  "skip":["Zum Inhalt","Skip to content","К содержанию"],
  "mainNav":["Hauptmenü","Main menu","Главное меню"],
  "appNav":["App-Navigation","App navigation","Навигация приложения"],
@@ -204,6 +208,35 @@ if(typeof document!=='undefined')(()=>{
   const host=$('[data-menu-group="'+item.group+'"]');if(!host)continue;
   const card=document.createElement('article');card.className='menu-card';card.dataset.category=item.group;
   const title=document.createElement('h3'),amount=document.createElement('strong');title.textContent=item.name;amount.className='menu-price';amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);card.append(title,amount);host.append(card);
+ }
+ // Read-only search. Match labels in any supported language and preserve the bowl draft.
+ const query=document.getElementById?.('menu-query');
+ if(query){
+  const clear=$('#menu-clear'),counter=query.parentElement.querySelector('output'),groups=all('.menu-group');
+  const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/ё/g,'е');
+  function filterMenu(){
+   query.placeholder=t('lookup');query.setAttribute('aria-label',t('lookup'));
+   clear.setAttribute('aria-label',t('clearQuery'));clear.hidden=!query.value;
+   const words=fold(query.value).split(/\s+/).filter(Boolean);
+   let count=0;
+   for(const group of groups){
+    const labels=freshMessages[group.querySelector('.menu-category').dataset.i18n]||[];
+    let any=false;
+    for(const row of group.querySelectorAll('.menu-card')){
+     const hay=fold(labels.join(' ')+' '+row.querySelector('h3')?.textContent);
+     row.hidden=!words.every(word=>hay.includes(word));
+     if(!row.hidden){any=true;count++}
+    }
+    group.hidden=!any;
+   }
+   counter.textContent=words.length?(count?t('results')+' · '+count:t('noResults')):'';
+  }
+  query.parentElement.hidden=false;
+  query.addEventListener('input',filterMenu);
+  clear.onclick=()=>{query.value='';filterMenu();query.focus()};
+  document.addEventListener('dr:language',filterMenu);
+  new MutationObserver(filterMenu).observe($('.menu-grid'),{childList:true});
+  filterMenu();
  }
  const addonHost=$('#menu-addons');if(addonHost)for(const group of [...new Set(menuAddOns.map(item=>item.group))]){
   const details=document.createElement('details'),heading=document.createElement('summary');heading.dataset.i18n=group==='bowls'?'salatBowl':group;heading.textContent=t(heading.dataset.i18n);details.append(heading);

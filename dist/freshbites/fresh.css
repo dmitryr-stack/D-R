@@ -197,3 +197,15 @@ html .builder .build-group[open]>summary,html .builder #menu-addons details[open
 html .builder .build-group[open]>summary>small{color:#fff;background:#ffffff20;border-radius:6px;padding:3px 5px}
 html .builder .build-group>summary:focus-visible,html .builder #menu-addons details>summary:focus-visible{outline:2px solid #285838;outline-offset:2px}
 @media(forced-colors:active){html .builder .build-group[open]>summary,html .builder #menu-addons details[open]>summary{background:Highlight;color:HighlightText;outline:1px solid Highlight;box-shadow:none}}
+
+#karte .menu-find:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;margin:15px 0}
+#menu-query{grid-area:1/1/2/3;width:100%;min-width:0;background:#fffef8;color:#193625;font:inherit;font-size:16px;padding:12px 46px 12px 14px;border:1px solid #657962;border-radius:16px;min-height:48px}
+#menu-query::placeholder{color:#435845}
+#menu-query::-webkit-search-cancel-button{display:none}
+#menu-clear{grid-area:1/2;width:44px;height:44px;background:transparent;color:#29422d;font-size:24px;border:0;cursor:pointer}
+.menu-find output:not(:empty){grid-column:1/-1;padding:10px 4px 0;font-weight:650}
+#karte .menu-card[hidden],#karte .menu-group[hidden]{display:none!important}
+@media (max-width:860px) and (orientation:portrait){
+ html.fresh-task[data-compact-case] body #start .hero-media{border-radius:24px;box-shadow:0 12px 22px -14px #25391e88}
+ html.fresh-task[data-compact-case] body #start #hero em{font-family:Georgia,serif;font-weight:400;font-size:1.13em}
+}

@@ -1,6 +1,8 @@
-# D | R · Полный исходный код
+# D | R · Master v1 — единый исходный код
 
-Рабочий сайт — https://dr-design-preview.courageousbowl3.chatgpt.site/
+Текущий production (не изменён) — https://dr-design-preview.courageousbowl3.chatgpt.site/
+
+**Master v1:** проверенная база Flagship + лучшие функции Focus. Единственная рабочая ветка для дальнейшего развития; прежние версии сохраняются как история. См. `docs/dr-master.md`.
 
 ## Быстрый запуск на компьютере
 

@@ -25,7 +25,7 @@ test('Both entry points load the locale before the app and support offline asset
  for(const page of ['index.html','app/index.html']){
   const html=read(page);
   assert.match(html,/id="dance-language"[^>]*>\s*<option value="de">DE<\/option><option value="en">EN<\/option><option value="ru">RU<\/option>/);
-  assert.ok(html.indexOf('dance-i18n.js?v=5')<html.indexOf('dance.js?v=12'));
+  assert.ok(html.indexOf('dance-i18n.js?v=5')<html.indexOf('dance.js?v=master-1'));
   assert.match(html,/id="trial-next"[^>]*aria-live="polite"/);
  }
  assert.match(read('sw.js'),/dance-i18n\.js\?v=5/);

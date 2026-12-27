@@ -50,6 +50,43 @@ const DanceData=(()=>{
   }
   return null;
  };
- return {days,courses,berlinDay,holiday,clock,match,nextRegular};
+ // RFC 5545 uses CRLF, escaped text, and folded lines of at most 75 octets.
+ function fold(line){
+  let bytes=0,result='';
+  const encoder=new TextEncoder();
+  for(const char of line){
+   const size=encoder.encode(char).length;
+   if(bytes+size>75){result+='\r\n ';bytes=1}
+   result+=char;bytes+=size;
+  }
+  return result;
+ }
+ const stamp=date=>date.toISOString().replace(/[-:]|\.\d{3}/g,'');
+ const escapeText=text=>text.replace(/[\\;,]/g,'\\$&').replace(/\r\n?|\n/g,'\\n');
+ function calendarEvent(id,lang,now=new Date()){
+  // Only public classes have regular times. Never embed guest or pilot data.
+  const course=courses.find(c=>c.id===id);
+  const iso=nextRegular(course,now);
+  if(!iso)return null;
+  const note={
+   de:'Unbestätigt. Bitte die Teilnahme mit der Schule bestätigen.',
+   en:'Unconfirmed. Confirm attendance with the studio.',
+   ru:'Участие не подтверждено. Уточни время и наличие мест в студии.'
+  }[lang]||'Unconfirmed';
+  // All published sessions are in the afternoon or evening, after DST changes.
+  const start=new Date(iso+'T'+clock(course)+':00Z');
+  const berlinHour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',hour:'2-digit',hourCycle:'h23'}).format(start));
+  const offset=(berlinHour-course.hour+24)%24;
+  start.setUTCHours(course.hour-offset);
+  // No duration was published. Export just the start as a tentative event.
+  return [
+   'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//D R//DANCE4YOU//EN',
+   'BEGIN:VEVENT','UID:'+id+'-'+iso+'@dance4you.dr.invalid',
+   'DTSTAMP:'+stamp(now),'DTSTART:'+stamp(start),'STATUS:TENTATIVE','TRANSP:TRANSPARENT',
+   'SUMMARY:DANCE4YOU · '+escapeText(course.name),'LOCATION:Konstanz',
+   'DESCRIPTION:'+escapeText(note),'END:VEVENT','END:VCALENDAR',''
+  ].map(fold).join('\r\n');
+ }
+ return {days,courses,berlinDay,holiday,clock,match,nextRegular,calendarEvent};
 })();
 if(typeof module!=='undefined')module.exports=DanceData;

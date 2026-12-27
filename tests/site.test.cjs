@@ -110,7 +110,7 @@ test('Inquiry form and links removed; exactly three navigation sections',()=>{
 test('Planner portfolio has no duplicate feature cards; interactive calendar remains',()=>{
  const plan=html.slice(html.indexOf('id="planProject"'),html.indexOf('id="prozess"'));
  assert.ok(!plan.includes('class="wrap feats"'));
- assert.match(plan, /<a class="phone plan-phone" href="belegungsplan\/\?view=app" data-plan-link/);
+ assert.match(plan, /<div class="phone plan-phone"><a class="device-link" href="belegungsplan\/\?view=app" data-plan-link="app"/);
  assert.ok(!html.includes('id="planModal"'));
 });
 
@@ -360,8 +360,8 @@ test('The six project cards expose the same actions without replacing their live
  }
  assert.match(cards[0][0],/pool-project-preview[\s\S]*?schwaketenbad\/\?view=app/);
  assert.match(cards[1][0],/pool-project-preview[\s\S]*?bodensee-therme\/\?view=app/);
- assert.match(cards[2][0],/<a class="phone plan-phone" href="belegungsplan\/\?view=app" data-plan-link/);
- assert.match(cards[3][0],/<a class="salon-handset salon-app-link"[^>]+\/app\//);
+ assert.match(cards[2][0],/<div class="phone plan-phone"><a class="device-link" href="belegungsplan\/\?view=app" data-plan-link="app"/);
+ assert.match(cards[3][0],/<div class="salon-handset salon-app-link"><a class="device-link"[^>]+\/app\//);
 });
 
 test('Every demo card follows the same title, visual, actions, and case order',()=>{
@@ -553,7 +553,7 @@ test('Gallery has one laptop, two tablets and a salon phone trio',()=>{
  assert.ok(angles.length>=4);
  assert.ok(new Set(angles.map(m=>m[2]+','+m[3])).size>=4);
  assert.match(html,/class="wide-device laptop-device plan-wide" href="belegungsplan\/\?view=web"/);
- for(const [name,route] of [['fresh','freshbites'],['dance','dance4you']])assert.match(html,new RegExp(name+'-wide" href="/'+route+'/\\?view=web"'));
+ for(const [name,route] of [['fresh','freshbites'],['dance','dance4you']])assert.match(html,new RegExp(name+'-wide"><a class="device-link" href="/'+route+'/\\?view=web"'));
  assert.match(css,/grid-area:1\/2\/3\/3;z-index:3/);
 });
 
@@ -623,7 +623,7 @@ test('hero signature has equal contrasting letter cells around a centered axis',
 test('scrolled root mast has its unchanged 44px controls and one eased non-intercepting feather',()=>{assert.match(css,/#bar\{--bar:44px\}/);assert.match(css,/#bar\.scrolled:not\(\.open\)\{--bar-feather:34px\}/);assert.match(css,/#bar\.scrolled:not\(\.open\)::before\{\s*--bar-fade:linear-gradient\(to bottom,#000 calc\(100% - var\(--bar-feather\)\),#000d calc\(100% - 25px\),#0008 calc\(100% - 17px\),#0003 calc\(100% - 8px\),transparent 100%\);\s*pointer-events:none;backdrop-filter:none/)});
 
 
-test('DR current six services and six process steps describe demonstrated value in all locales without native-store or unverified production claims',()=>{for(const lang of ['de','en','ru']){const l=locales[lang];assert.equal(l.w.length,6);for(const row of l.w){assert.equal(row.length,3);assert.ok(row.every(Boolean));}assert.equal([...Array(6).keys()].filter(i=>l['serviceTitle'+i]&&l['serviceBody'+i]).length,6);assert.match(l.serviceTitle1,/PWA/);assert.match(l.serviceBody3,/CSV/);assert.match(l.dr185Body5,/WCAG 2.2 AA/);assert.doesNotMatch(l.serviceBody1,/native Projektstruktur|native project structure|нативная структура/);}assert.match(locales.de.serviceBody2,/Preisrechner.*Kalender.*Belegungspläne/);assert.match(locales.de.serviceBody1,/Mobile Web-Apps.*Hoch-\/Querformat/);assert.match(locales.de.serviceBody3,/Kunden, Aufträge, Status, CSV/);assert.match(locales.de.w[5][2],/Veröffentlichung erst nach Hosting- und Sicherheitsprüfung; Betreuung nach Vereinbarung/);assert.match(html,/data-t="serviceTitle1">Mobile Web-Apps &amp; PWA/);assert.match(html,/data-t="how">Arbeitsweise – vom Konzept zur Übergabe/);assert.match(html,/portfolio.js\?v=189/);});
+test('DR current six services and six process steps describe demonstrated value in all locales without native-store or unverified production claims',()=>{for(const lang of ['de','en','ru']){const l=locales[lang];assert.equal(l.w.length,6);for(const row of l.w){assert.equal(row.length,3);assert.ok(row.every(Boolean));}assert.equal([...Array(6).keys()].filter(i=>l['serviceTitle'+i]&&l['serviceBody'+i]).length,6);assert.match(l.serviceTitle1,/PWA/);assert.match(l.serviceBody3,/CSV/);assert.match(l.dr185Body5,/WCAG 2.2 AA/);assert.doesNotMatch(l.serviceBody1,/native Projektstruktur|native project structure|нативная структура/);}assert.match(locales.de.serviceBody2,/Preisrechner.*Kalender.*Belegungspläne/);assert.match(locales.de.serviceBody1,/Mobile Web-Apps.*Hoch-\/Querformat/);assert.match(locales.de.serviceBody3,/Kunden, Aufträge, Status, CSV/);assert.match(locales.de.w[5][2],/Veröffentlichung erst nach Hosting- und Sicherheitsprüfung; Betreuung nach Vereinbarung/);assert.match(html,/data-t="serviceTitle1">Mobile Web-Apps &amp; PWA/);assert.match(html,/data-t="how">Arbeitsweise – vom Konzept zur Übergabe/);assert.match(html,/portfolio.js\?v=master-1/);});
 
 
 test('all six public root cards add one local quiet-zone QR without changing the existing web/app actions or exposing owner Workflow',()=>{for(const key of ['schwak','therme','plan','salon','fresh','dance']){const card=html.split('id="'+key+'Project"')[1].split('</article>')[0];assert.equal((card.match(/class="case-qr"/g)||[]).length,1);assert.match(card,new RegExp('assets/qr/'+key+'\\.svg'));const svg=read('assets/qr/'+key+'.svg');assert.match(svg,/viewBox="0 0 49 49"/);assert.match(svg,/shape-rendering="crispEdges"/);assert.match(svg,/fill="#fff"/);for(const [,x,y,n] of svg.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)){assert.ok(+x>=4&&+y>=4&&+x+(+n)<=45&&+y<45);}}for(const l of Object.values(locales))assert.ok(l.qrOpen);assert.doesNotMatch(html,/assets\/qr\/workflow|flowdesk-demo/);assert.match(css,/\.case-qr img\{display:block;width:98px;height:98px/);});

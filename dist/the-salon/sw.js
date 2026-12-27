@@ -1,15 +1,15 @@
 'use strict';
 // Only public static files. No API responses, accounts or submitted forms.
-const prefix='dr-the-salon-public-', version=prefix+'194';
+const prefix='dr-the-salon-public-', version=prefix+'master-1';
 const pages=["/the-salon/", "/the-salon/app/"];
 const files=[
   "/assets/app-scale.css?v=3","/assets/dr-finish-salon.css?v=2",
   "/assets/app-scale.js?v=3",
   "/assets/task-ui.css?v=2","/assets/project-admin.css?v=13",
   "/assets/project-admin.js?v=23",
-  "/assets/return-swipe.js?v=5","/assets/visitor-the-salon.css?v=2","/assets/visitor-picker.js?v=2",
+  "/assets/return-swipe.js?v=5","/assets/visitor-the-salon.css?v=2","/assets/visitor-picker.js?v=master-1",
   "/project-scroll.js?v=10",
-  "/the-salon/app/app.css?v=menu-7",
+  "/the-salon/app/app.css?v=master-1",
   "/the-salon/app/app.js?v=pilot-5",
   "/the-salon/app/app.webmanifest",
   "/the-salon/locale.js?v=5",

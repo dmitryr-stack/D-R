@@ -8,7 +8,7 @@ html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria
 html[data-dr-finish] body :is(.dr-case-return,.return,.dr-return-mark) i{background:linear-gradient(var(--dr-mark-a),var(--dr-mark-c))}
 
 html[data-compact-case=dance4you] body{background:radial-gradient(ellipse at 86% 12%,#a46b4b22,transparent 48%),linear-gradient(151deg,#17171e,#3b2932 65%,#24191c)}
-html[data-dr-finish=dance] body :is(#filters,#trial-form,.course-list,.price-card,.contact-card){background:var(--dr-lens);box-shadow:var(--dr-sh);border-color:var(--dr-rim);border-radius:15px}
+html[data-dr-finish=dance] body :is(#filters,.course-list,.price-card,.contact-card){background:var(--dr-lens);box-shadow:var(--dr-sh);border-color:var(--dr-rim);border-radius:15px}
 html[data-dr-finish=dance] body .week-rail .week-day{background:linear-gradient(145deg,#55404a,#31262d);border-color:#c598784e;box-shadow:inset 0 1px #ffffff29;border-radius:10px}
 html[data-dr-finish=dance] body .week-rail .week-day[aria-pressed=true]{background:linear-gradient(135deg,#ffe4c5,#e7b494,#c88a6a);color:#2c1f1b;border-color:#ffe8d9;box-shadow:inset 0 1px #fff9,0 4px 11px -7px #f0ad83}
 html[data-dr-finish=dance] body #course-list .course{background:linear-gradient(150deg,#3b2d3580,#251e2490);border-radius:12px;box-shadow:inset 0 1px #ffd2ae29;padding-inline:8px}

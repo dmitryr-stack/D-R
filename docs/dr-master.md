@@ -1,0 +1,10 @@
+# D | R — Master v1
+
+One canonical source tree, based on GitHub Flagship commit `392fb9ae294a839e6d80bea797359cfdcfba160f` (340 source files verified by Git blob SHA). Selected Focus features recovered from the owner-provided `DR_Focus(1).html`, SHA-256 `999de205a0781ad64e9d92b5f5ab87f849d3e642d2d9fa2834e67df0f75f5b40`.
+
+- Keep all six cases, server-side administration and protected Workflow, migrations, existing native/PWA build, locale data, design, tests and original Git history.
+- Integrate Focus bookmarks, recent list, profile, themes and local progress. Improve device-preview links and translated accessible labels; keep original native URLs and PWA caching.
+- Pool home image, menu search on Freshbites, collapsible Salon prices, Dance evening filter and local ICS export, Planner and picker accessibility.
+- Do not copy standalone data-URI assets, fake origins, disabled workers or embedded routing into the hosted source. No duplicate project, no copied user data or credentials.
+- The original main and deployed site are not modified; old versions remain in Git/history until explicit cleanup of a verified duplicate inventory.
+- Release only after isolated browser checks, physical iPhone, independent review, live ingress and data isolation checks. Tests on fixture data are not a production verification.

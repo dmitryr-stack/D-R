@@ -1,7 +1,7 @@
 name: D | R isolated browser QA
 on:
   push:
-    branches: [dot/eval-browser-qa, dot/flagship-references]
+    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master]
 permissions:
   contents: read
 jobs:

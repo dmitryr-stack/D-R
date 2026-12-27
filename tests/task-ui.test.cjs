@@ -3,7 +3,7 @@ test('Fresh and Salon task surfaces are available on web and app and fully versi
  for(const root of ['freshbites','the-salon'])for(const page of ['index.html','app/index.html']){
   const html=read(root+'/'+page),app=page.startsWith('app/'),asset=app?'/assets/visitor-'+root+'.css?v=2':'/assets/task-ui.css?v=2';
   assert.ok(html.includes(asset));const sw=read(root+(root==='freshbites'&&app?'/app/sw.js':'/sw.js'));assert.ok(sw.includes(asset));
-  if(app){assert.match(html,/visitor-picker\.js\?v=2/);assert.match(sw,/visitor-picker\.js\?v=2/);assert.match(read('assets/visitor-'+root+'.css'),/--task-paper:/);}
+  if(app){assert.match(html,/visitor-picker\.js\?v=master-1/);assert.match(sw,/visitor-picker\.js\?v=master-1/);assert.match(read('assets/visitor-'+root+'.css'),/--task-paper:/);}
 
   if(page.startsWith('app/'))assert.equal((html.match(/data-home-tab/g)||[]).length,1);
  }
