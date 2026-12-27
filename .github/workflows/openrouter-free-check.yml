@@ -2,6 +2,9 @@ name: D | R free AI API check
 on:
   push:
     branches: [dot/openrouter-check]
+    paths:
+      - 'scripts/openrouter_check.py'
+      - 'scripts/test_openrouter_check.py'
   workflow_dispatch:
 permissions:
   contents: read

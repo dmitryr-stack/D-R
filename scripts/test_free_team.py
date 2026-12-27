@@ -1,0 +1,45 @@
+import unittest
+from free_team import free_text, select_models, analyze, run_team, ORIGIN
+
+def model(mid,prompt="0",completion="0",other="0"):
+    return {"id":mid,"pricing":{"prompt":prompt,"completion":completion,"request":other},
+            "architecture":{"output_modalities":["text"]}}
+
+CATALOG=[model("z-ai/test:free"),model("google/test:free"),model("nvidia/test:free"),
+         model("anthropic/test","1","1"),model("qwen/hidden-cost:free",other="0.5")]
+SNAP={"head":"a"*40,"quality":"success","browser":"success"}
+
+class TestFreeTeam(unittest.TestCase):
+    def test_strict_pricing_and_distinct_families(self):
+        self.assertFalse(free_text(model("x/test","0","0")))
+        self.assertFalse(free_text(model("z-ai/test:free",completion="1")))
+        self.assertFalse(free_text(model("z-ai/test:free",other="0.01")))
+        self.assertFalse(free_text(model("z-ai/test:free",prompt="-1")))
+        self.assertEqual(select_models(CATALOG),[("architecture","z-ai/test:free"),("ux","google/test:free"),("qa","nvidia/test:free")])
+    def test_payload_zero_price_no_private_source(self):
+        def fake(url,key,payload):
+            self.assertEqual(url,ORIGIN+"/chat/completions")
+            self.assertTrue(payload["model"].endswith(":free"))
+            self.assertEqual(payload["provider"]["max_price"],{"prompt":0,"completion":0,"request":0})
+            self.assertFalse(payload["provider"]["allow_fallbacks"])
+            self.assertNotIn("models",payload)
+            self.assertNotIn("dmitryr-stack",str(payload))
+            self.assertNotIn(SNAP["head"],str(payload))
+            self.assertNotIn("secret-test-key",str(payload))
+            return {"model":payload["model"],"usage":{"cost":0,"prompt_tokens":12,"completion_tokens":8},
+                    "choices":[{"message":{"content":"Проверить реальный телефон"}}]}
+        result=run_team(SNAP,CATALOG,"secret-test-key",fake)
+        self.assertEqual(result["responses"],3)
+        self.assertTrue(all(r["cost_usd"]=="0" for r in result["results"]))
+    def test_halt_on_unknown_cost_or_model(self):
+        calls=[]
+        def fake(url,key,payload):
+            calls.append(payload["model"])
+            return {"model":payload["model"],"usage":{},"choices":[{"message":{"content":"x"}}]}
+        result=run_team(SNAP,CATALOG,"test",fake)
+        self.assertEqual(len(calls),1)
+        self.assertEqual([r["status"] for r in result["results"]],["HALT","NOT_RUN","NOT_RUN"])
+    def test_missing_model_never_substitutes_paid(self):
+        self.assertEqual(select_models([model("nvidia/one:free"),model("google/paid","0","0")]),
+                         [("architecture","nvidia/one:free"),("ux",None),("qa",None)])
+if __name__=="__main__":unittest.main()
