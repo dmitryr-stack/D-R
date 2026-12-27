@@ -1,5 +1,5 @@
 import unittest
-from free_team import free_text, select_models, analyze, run_team, decision_review, DECIDER, ORIGIN, RECOVERY_MODELS, PROVEN_FREE
+from free_team import free_text, select_models, analyze, run_team, decision_review, DECIDER, DECIDER_ALIAS, ORIGIN, RECOVERY_MODELS, PROVEN_FREE
 
 def model(mid,prompt="0",completion="0",other="0"):
     return {"id":mid,"pricing":{"prompt":prompt,"completion":completion,"request":other},
@@ -71,7 +71,7 @@ class TestFreeTeam(unittest.TestCase):
             self.assertEqual(url,ORIGIN+"/decisions")
             self.assertEqual(payload["model"],DECIDER)
             self.assertNotIn(SNAP["head"],str(payload))
-            return {"model":DECIDER,"usage":{"cost":0,"input_tokens":10,"output_tokens":2},
+            return {"model":DECIDER_ALIAS[:-5],"usage":{"cost":0,"input_tokens":10,"output_tokens":2},
               "answers":{"release_ready":{"type":"noul","noul":0.01},"manual_checks_needed":{"type":"noul","noul":0.99}}}
         result=decision_review("key",SNAP,[item],fake)
         self.assertEqual(result["status"],"RESPONSE")
