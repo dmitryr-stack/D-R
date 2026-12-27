@@ -31,8 +31,6 @@ jobs:
   webkit-phone:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/dr-webkit
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -42,11 +40,13 @@ jobs:
           node-version: '24'
       - name: Install pinned WebKit testing client
         run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/dr-webkit"
           npm install --prefix "$RUNNER_TEMP/dr-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node "$RUNNER_TEMP/dr-browser/node_modules/playwright/cli.js" install --with-deps webkit
       - name: Assemble static preview
         run: node scripts/build-preview.mjs
       - name: Run local-only WebKit iPhone emulation
         run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/dr-webkit"
           export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"
           node scripts/eval-webkit-phone.cjs
