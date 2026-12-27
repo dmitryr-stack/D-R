@@ -5,3 +5,6 @@
 - Don't include PINs, keys, live data or account information in Git or PR comments. Keep preview separate from production. Don't make real bookings or orders through demos.
 - Validate: `node scripts/build-admin.mjs`, `node --test tests/*.test.cjs`, `python3 tests/check-project-paths.py`, `node scripts/check-budgets.mjs`, `node scripts/build-preview.mjs`, `node scripts/prepare-mobile.mjs`.
 - Report actual verified checks, limitations, and what remains. Preserve v188 and later releases.
+
+## Web Kit (правила и скиллы)
+- Общие правила: `.claude/rules/my-rules.md`; скиллы: `.agents/skills/` (Codex) и `.claude/skills/` (Claude Code). Правила этого файла важнее.
