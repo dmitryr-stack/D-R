@@ -22,3 +22,5 @@ One canonical source tree, based on GitHub Flagship commit `392fb9ae294a839e6d80
 - P2 checked, no product defect: portfolio.js render() already sets the close button's localized aria-label (Schließen/Close/Закрыть). Regression coverage added instead of duplicating the label.
 - P3: add browser assertions for 320px keyboard sequence, forced colors and localized close names; do not treat emulation as physical-device/accessibility assistive technology validation.
 - Still required: physical iPhone standalone ICS download, actual assistive technology and forced-colors/manual check, live ingress/D1 data isolation, independent source/security review. No release or production change.
+
+- Follow-up CI at 5bdfd1f: 312/312 unit and 104/104 Chromium checks passed, including the new Grok test. WebKit 24/25 failed at 375px waiting for locator scroll stability. The test now uses an explicit instant scroll, requires stable geometry and actual link hit-testing for three consecutive frames, then dispatches a real touchscreen tap and asserts navigation. This is a test-harness correction, not a claim that the product is fixed or physical iPhone has passed; new CI is required.
