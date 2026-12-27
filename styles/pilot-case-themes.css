@@ -1,0 +1,31 @@
+/* Five individual pilot finishes. Keep the system accessibility modes and existing controls. */
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+ /* Thermal retreat — forest, mineral cream, restrained gold; one clear visit timeline. */
+ html[data-dr-finish=therme][data-pool-app=true] #times .week .day{border-radius:16px!important;font-variant-numeric:tabular-nums;min-width:0}
+ html[data-dr-finish=therme][data-pool-app=true] #times .week .day[data-schedule=regular][aria-pressed=true]{background:#315c45!important;color:#fff!important;border-color:#315c45!important}
+ html[data-dr-finish=therme][data-pool-app=true] #times .timecard{border-top:0!important;box-shadow:inset 0 3px #8aa78e,0 5px 16px #2c49331a!important}
+ html[data-dr-finish=therme][data-pool-app=true] #times .timecard[data-schedule=closed]{box-shadow:inset 0 3px #bc6355,0 5px 16px #2c49331a!important}
+ html[data-dr-finish=therme][data-pool-app=true] #times .timecard[data-schedule=special]{box-shadow:inset 0 3px #ca9b4e,0 5px 16px #2c49331a!important}
+ html[data-dr-finish=therme][data-pool-app=true] #prices .price-quote .estimate{font:600 clamp(2rem,8vw,3rem)/1.12 Georgia,serif!important;font-variant-numeric:tabular-nums!important}
+ @media(min-width:380px){html[data-dr-finish=therme][data-pool-app=true] #times .week{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}html[data-dr-finish=therme][data-pool-app=true] #times .week .day{padding-inline:1px!important;min-height:48px}}
+ /* Operations — precise grid, compact status indicators, no decorative overlay. */
+ html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div{border-radius:6px;border-inline-start:3px solid #8da7b7;text-align:start;padding-inline:7px;box-shadow:0 2px 6px #263e4810}
+ html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:nth-child(2){border-inline-start-color:#26865b}
+ html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:nth-child(3){border-inline-start-color:#bd8c29}
+ html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:nth-child(4){border-inline-start-color:#be4e55}
+ html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview strong{font-size:clamp(1rem,5vw,1.3rem)}
+ html[data-dr-finish=plan][data-plan-app=true] #calendar .dayhead{letter-spacing:.015em}
+ /* Editorial salon — warm paper and espresso, asymmetrical cut, visible hierarchy. */
+ html[data-dr-finish=salon][data-visitor-app][data-case-task] .service.pane h2{font-family:Georgia,"Times New Roman",serif!important;font-size:clamp(1.15rem,5vw,1.48rem)!important;font-weight:600;letter-spacing:-.025em}
+ html[data-dr-finish=salon][data-visitor-app][data-case-task] .service.pane button[data-price]{border-radius:5px 16px 5px 16px!important;background:linear-gradient(135deg,#4c3227,#76513e)!important;color:#fff!important;min-height:44px}
+ html[data-dr-finish=salon][data-visitor-app][data-case-task] .service.pane button[data-price][aria-pressed=true]{background:#eed4c0!important;color:#493027!important;box-shadow:inset 0 0 0 2px #87604a!important}
+ /* Market kitchen — bold leafy tones, ingredient choices with readable amounts. */
+ html[data-dr-finish=fresh][data-visitor-app][data-case-task] .builder .choices label{min-height:48px;align-content:center;line-height:1.28}
+ html[data-dr-finish=fresh][data-visitor-app][data-case-task] .builder .choices label:has(input:checked){box-shadow:inset 0 0 0 2px #50702f!important;color:#26381d!important}
+ html[data-dr-finish=fresh][data-visitor-app][data-case-task] .builder .choices input{accent-color:#416626}
+ html[data-dr-finish=fresh][data-visitor-app][data-case-task] .builder summary{letter-spacing:.005em}
+ /* Dance — contrasting aubergine poster and lavender schedule, times read as beats. */
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] #course-list .course time{background:#e8d8f6!important;color:#482863!important;font-variant-numeric:tabular-nums}
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] #course-list .course .small-action{min-height:44px;border-radius:4px 14px 4px 14px!important}
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] .week-rail .week-day[aria-pressed=true]{background:#52366d!important;color:#fff!important;border-color:#52366d!important}
+}
