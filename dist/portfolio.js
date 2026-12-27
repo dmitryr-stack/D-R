@@ -1047,7 +1047,7 @@ function setupFocus(){
  const images=['pools/schwimmbad.webp','pools/therme.webp','belegungsplan/water.webp','assets/salon-cover.webp','assets/fresh-cover.webp','assets/dance-cover.webp'];
  const storeKey='dr.portfolio.v1',returnKey='dr.quick.return',media=matchMedia('(prefers-color-scheme:dark)');
  const filters=['projects','saved','recent'];
- let theme=2,filter='projects',persistent=true,seen=[],saved=new Set();
+ let theme=0,filter='projects',persistent=true,seen=[],saved=new Set();
  const featured=document.createElement('section'),heading=document.createElement('div'),searchDialog=document.createElement('dialog'),searchHome=document.createComment('search home');
  const summary=document.createElement('div'),menu=document.createElement('div'),profile=document.createElement('dialog'),empty=document.createElement('p'),searchBox=document.createElement('div');
  searchBox.className='focus-search';searchBox.setAttribute('role','search');
@@ -1104,7 +1104,7 @@ function setupFocus(){
  function read(){
   try{
    const value=JSON.parse(localStorage.getItem(storeKey)||'{}')||{};
-   theme=[0,1,2].includes(value.theme)?value.theme:2;
+   theme=[0,1,2].includes(value.theme)?value.theme:0;
    seen=knownProjects(value.seen,byId);
    saved=new Set(knownProjects(value.saved,byId));
   }catch{persistent=false}
@@ -1219,7 +1219,7 @@ function setupFocus(){
   }
  });
  index.classList.add('focus-list');index.before(featured,heading,searchHome,searchBox);index.after(empty,menu);
- root.classList.add('native-hub');
+ root.classList.add('classic-gallery');
  document.body.append(profile,searchDialog);
  media.addEventListener('change',render);
  addEventListener('storage',e=>{if(!e.key||e.key===storeKey){read();render()}});

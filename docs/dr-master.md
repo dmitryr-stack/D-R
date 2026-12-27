@@ -54,3 +54,6 @@ All six case apps and nine routes load one shared `assets/dr-native-foundation.c
 
 ### Owner reference visual pass
 The three supplied mobile references guide the final look: light milky layered cards with calm hierarchy, full-bleed immersive real case imagery, and a near-black alternate appearance with a luminous central search action. Reuse existing case image assets rather than fabricated app information or copied reference logos. The shared foundation uses one frosted light dock for light cases and a dark stage for Dance; the app palettes distinguish the active product. The common token layer retains motion and transparency accessibility fallbacks.
+
+### Owner-directed classic portfolio restoration
+The owner requested the earlier D | R style shown in a screenshot: restored the existing blue/copper mirror-glass canvas, large three-part D | R hero and individual showcase cards above the utility list. The local search, recent/saved functions and six case routes remain functional after the showcase; no dock overlays the portfolio. Shared tested case design foundation remains intact. The Workflow demo card is still restricted to the owner build, including the original large CTA on mobile; do not copy the owner-only demo into the public build. The current public site retains its existing server and data.
