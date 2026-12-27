@@ -1,19 +1,7 @@
 /* D | R SIGNATURE: neutral reading surfaces, graphite chrome, brand-specific optical accent. */
 @media (forced-colors:none){
-:root{--dr-line:#172b401d;--dr-mark-a:#183d6e;--dr-mark-b:#168d9b;--dr-mark-c:#965e91;--dr-a:#f5f7fb;--dr-b:#d3dce6;--dr-sh:0 12px 30px -19px #12253f55,inset 0 1px 0 #fff8}
 html[data-facility=schwak]{--dr-accent:#075c85;--dr-bright:#6ed7ff;--dr-stage:#102b46;--dr-tint:#dff4ff}
 html[data-facility=therme]{--dr-accent:#286c58;--dr-bright:#8ce6c5;--dr-stage:#12392f;--dr-tint:#def5eb}
-html[data-dr-finish] body{background:linear-gradient(145deg,var(--dr-a),var(--dr-b))!important;background-attachment:scroll}
-html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{color:var(--dr-mark-a)}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{background-image:linear-gradient(118deg,var(--dr-mark-a),var(--dr-mark-b),var(--dr-mark-c));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
-html[data-dr-finish] body :is(.dr-case-return,.return,.dr-return-mark) i{background:linear-gradient(var(--dr-mark-a),var(--dr-mark-c))}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views){background:linear-gradient(155deg,#303c4d,#111923)!important;box-shadow:inset 0 1px #ffffff38,0 -6px 20px #14253d25!important;border-color:#ffffff20!important}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views)::before{background:linear-gradient(0deg,#172231,transparent)!important}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a,button){color:#eaf1f7!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a[aria-current],button[aria-pressed=true]){background:linear-gradient(145deg,#fff,var(--dr-bright))!important;color:#142332!important;box-shadow:inset 0 1px #fff,0 3px 12px #0005!important}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a,button)::after{background:none!important}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) :is(a,button) svg{color:inherit!important;background:none!important;box-shadow:none!important}
-@media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)!important}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
 
 html[data-pool-app=true][data-facility]{--pool-canvas:linear-gradient(145deg,#f5f7fb,#d3dce6)}
 html[data-facility] body :is(.screen>.panel,#home>.panel,.facts>div,.timecard){background:linear-gradient(160deg,#fff,#edf3f8);border:1px solid var(--dr-line);box-shadow:var(--dr-sh);border-radius:16px}

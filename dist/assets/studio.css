@@ -2779,7 +2779,7 @@ html[data-focus-theme] .focus-row .focus-open{border-radius:9px;font-weight:800}
  html.native-hub[data-focus-theme=dark] #focus-search-dialog,html.native-hub[data-focus-theme=dark] #focus-profile{background:#171f28f5}
 }
 @media(prefers-reduced-motion:no-preference){
- .native-hub .focus-menu button,.native-hub .focus-row button,.focus-feature-open,.focus-search-results button{transition:background-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease}
+ .native-hub .focus-menu button,.native-hub .focus-row button,.focus-feature-open,.focus-search-results button{transition:background-color var(--dr-native-motion) ease,color var(--dr-native-motion) ease,box-shadow var(--dr-native-motion) ease,transform var(--dr-native-motion) ease}
  .focus-feature-open:active,.focus-search-results button:active{transform:scale(.98)}
  #focus-search-dialog[open],#focus-profile[open]{animation:dr-sheet-enter .23s cubic-bezier(.2,.8,.2,1) both}
  @keyframes dr-sheet-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}

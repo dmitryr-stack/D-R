@@ -1,18 +1,6 @@
 /* D | R SIGNATURE: neutral reading surfaces, graphite chrome, brand-specific optical accent. */
 @media (forced-colors:none){
-:root{--dr-line:#172b401d;--dr-mark-a:#183d6e;--dr-mark-b:#168d9b;--dr-mark-c:#965e91;--dr-a:#f5f7fb;--dr-b:#d3dce6;--dr-sh:0 12px 30px -19px #12253f55,inset 0 1px 0 #fff8}
 :root{--dr-accent:#e9a47d;--dr-bright:#ffd4a2;--dr-stage:#291c28;--dr-tint:#3d2933;--dr-line:#ffffff24}
-html[data-dr-finish] body{background:linear-gradient(145deg,var(--dr-a),var(--dr-b))!important;background-attachment:scroll}
-html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{color:var(--dr-mark-a)}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{background-image:linear-gradient(118deg,var(--dr-mark-a),var(--dr-mark-b),var(--dr-mark-c));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
-html[data-dr-finish] body :is(.dr-case-return,.return,.dr-return-mark) i{background:linear-gradient(var(--dr-mark-a),var(--dr-mark-c))}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views){background:linear-gradient(155deg,#303c4d,#111923)!important;box-shadow:inset 0 1px #ffffff38,0 -6px 20px #14253d25!important;border-color:#ffffff20!important}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views)::before{background:linear-gradient(0deg,#172231,transparent)!important}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a,button){color:#eaf1f7!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a[aria-current],button[aria-pressed=true]){background:linear-gradient(145deg,#fff,var(--dr-bright))!important;color:#142332!important;box-shadow:inset 0 1px #fff,0 3px 12px #0005!important}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a,button)::after{background:none!important}
-html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) :is(a,button) svg{color:inherit!important;background:none!important;box-shadow:none!important}
-@media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)!important}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
 
 html[data-compact-case=dance4you] body{background:linear-gradient(155deg,#11131d,#2e202d)!important}
 html[data-dr-finish=dance] body :is(#filters,.course-list,.price-card,.contact-card){background:linear-gradient(145deg,#2c2d3a,#1d1c28);box-shadow:0 10px 24px -16px #000b;border-color:#ffffff22;border-radius:12px}

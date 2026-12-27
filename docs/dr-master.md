@@ -48,3 +48,6 @@ The home now prioritizes one real application card, opens the last visited case 
 
 ### Glass and thumb-first stage
 The root dock includes an accessible bottom Search action; the same local search control moves into a native HTML dialog on demand, with real case results and focus restoration. On mobile the search and profile dialogs are anchored to the bottom safe area. Layered frosted surfaces preserve opaque fallbacks, and 220–230 ms transitions honor reduced motion. Context-aware last-app selection runs locally; it is deterministic, not an external AI service, and does not send user data. The PWA uses native web controls, not a claim of native iOS Liquid Glass.
+
+### Common application foundation
+All six case apps and nine routes load one shared `assets/dr-native-foundation.css`, with an independent, offline-cached version and per-case palette overrides. One 44px touch target token, 220ms motion token, readable typography scale, blur/opaque fallbacks and thumb-first native dialog geometry govern the case chrome. Existing anchored context menus remain anchored; explicit picker/calendar/edit dialogs use bottom sheets on phone. The reference app has no home chatbot and no new provider calls. Measured asset cost stays under 1 KiB gzip per case. No framework replacement or business/data/auth changes.

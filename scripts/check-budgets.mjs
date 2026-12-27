@@ -8,7 +8,8 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
 // The planner now includes a single anchored attendance/day action and two
 // accessible, scroll-snap time wheels (v51: ~52.2 KiB estimated gzip).
 // Salon app v66: full multilingual price catalogue adds ~1.4 KiB gzip (46.4/47).
-export const budgets=Object.freeze({'/':140,'/schwaketenbad/':35,'/bodensee-therme/':35,'/belegungsplan/':53,'/the-salon/':45,'/the-salon/app/':47,'/freshbites/':45,'/freshbites/app/':45,'/dance4you/':45,'/dance4you/app/':45});
+// The shared offline glass foundation adds less than 1 KiB gzip per case.
+export const budgets=Object.freeze({'/':140,'/schwaketenbad/':36,'/bodensee-therme/':36,'/belegungsplan/':54,'/the-salon/':45,'/the-salon/app/':48,'/freshbites/':45,'/freshbites/app/':46,'/dance4you/':45,'/dance4you/app/':45});
 export function routeAssets(html,route){
  const files=new Set([resolve(root,'.'+route,'index.html')]);
  for(const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)){
