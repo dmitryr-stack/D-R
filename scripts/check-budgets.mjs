@@ -9,7 +9,8 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
 // accessible, scroll-snap time wheels (v51: ~52.2 KiB estimated gzip).
 // Salon app v66: full multilingual price catalogue adds ~1.4 KiB gzip (46.4/47).
 // The shared offline glass foundation adds less than 1 KiB gzip per case.
-export const budgets=Object.freeze({'/':140,'/schwaketenbad/':36,'/bodensee-therme/':36,'/belegungsplan/':54,'/the-salon/':45,'/the-salon/app/':48,'/freshbites/':45,'/freshbites/app/':46,'/dance4you/':45,'/dance4you/app/':45});
+// Dusk skin (27.12.2026) adds about 1.2 KiB gzip per case; only the routes without headroom were raised.
+export const budgets=Object.freeze({'/':140,'/schwaketenbad/':37,'/bodensee-therme/':37,'/belegungsplan/':55,'/the-salon/':45,'/the-salon/app/':50,'/freshbites/':45,'/freshbites/app/':48,'/dance4you/':45,'/dance4you/app/':46});
 export function routeAssets(html,route){
  const files=new Set([resolve(root,'.'+route,'index.html')]);
  for(const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)){

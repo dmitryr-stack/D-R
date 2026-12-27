@@ -1,0 +1,95 @@
+/* D | R "Dusk" skin (owner reference, 27.12.2026). Scoped to data-skin=dusk on the hub.
+   The D | R wordmark, case previews and all routes stay as before. Screen only.
+   :not(#_):not(#__) lifts specificity above the layered Indigo rules in studio.css. */
+.dusk-greet{display:none}
+@media screen {
+html[data-skin=dusk]:not(#_):not(#__){--dusk-text:#fff;--dusk-soft:#e6dcf5;--dusk-accent:#ffc078;--dusk-glass:#ffffff1c;--dusk-edge:#ffffff45;--dusk-base:#2f275c;--dusk-mid:#493977;--dusk-glow:#d8939d;--focus-card:#4a3a78;--focus-edge:#ffffff3d;--focus-ink:#fff;color-scheme:dark!important;background:var(--dusk-base)!important}
+html[data-skin=dusk][data-focus-theme=dark]:not(#_):not(#__){--dusk-base:#171333;--dusk-mid:#261d4a;--dusk-glow:#8d5a7e;--focus-card:#2d2455}
+html[data-skin=dusk]:not(#_):not(#__) body{background:var(--dusk-base)!important;color:var(--dusk-text)!important}
+html[data-skin=dusk]:not(#_):not(#__) main{background:linear-gradient(180deg,#6f5a9e 0,var(--dusk-mid) 760px,var(--dusk-base) 1500px)!important}
+
+/* Header */
+html[data-skin=dusk]:not(#_):not(#__) #bar{background:#5b4789f2!important;color:#fff!important;border:0!important;box-shadow:none!important}
+html[data-skin=dusk][data-focus-theme=dark]:not(#_):not(#__) #bar{background:#211a43f5!important}
+html[data-skin=dusk]:not(#_):not(#__) #bar :is(.brand,.dr-letters,#lang,#hamburger,#links a){color:#fff!important;text-shadow:none!important}
+html[data-skin=dusk]:not(#_):not(#__) #bar .dr-letters i{background:#ffffffa0!important}
+html[data-skin=dusk]:not(#_):not(#__) :is(#lang,#hamburger){background:var(--dusk-glass)!important;border:1px solid var(--dusk-edge)!important;border-radius:999px!important}
+html[data-skin=dusk]:not(#_):not(#__) #hamburger:not([hidden]) svg{grid-area:1/1!important;margin:auto!important}
+html[data-skin=dusk]:not(#_):not(#__) #langpop{background:#3d3069!important;color:#fff!important;border:1px solid var(--dusk-edge)!important}
+html[data-skin=dusk]:not(#_):not(#__) #langpop button{color:#fff!important}
+@media (max-width:760px){html[data-skin=dusk]:not(#_):not(#__) #links{background:#3d3069!important;color:#fff!important}}
+
+/* Hero: sunset lake, greeting, D | R glass bubble */
+html[data-skin=dusk]:not(#_):not(#__) #profil{background:linear-gradient(180deg,#2a1c5566,#2a1c5540 45%,#2a1c5500 70%),url(dusk-lake.svg) center bottom/cover no-repeat!important}
+html[data-skin=dusk]:not(#_):not(#__) :is(#profil .atmosphere,#profil::after){display:none!important}
+html[data-skin=dusk]:not(#_):not(#__) #profil .composition.hero-composition{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;gap:18px 16px!important;align-content:start!important;align-items:start!important;min-height:clamp(380px,56svh,520px)!important;padding-block:calc(var(--bar) + env(safe-area-inset-top,0px) + 28px) 40px!important}
+html[data-skin=dusk]:not(#_):not(#__) #profil .dusk-greet{display:block!important;grid-area:1/1/2/3!important;min-width:0!important;text-shadow:0 1px 14px #2a1c5566!important}
+html[data-skin=dusk]:not(#_):not(#__) #profil .dusk-hello{margin:0!important;font:600 clamp(2rem,8.4vw,3.6rem)/1.08 Manrope,system-ui,sans-serif!important;letter-spacing:-.02em!important;color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) #profil .dusk-sub{margin:12px 0 0!important;max-width:30ch!important;font-size:1rem!important;line-height:1.5!important;color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) #profil .dusk-greet::after{content:""!important;display:block!important;width:52px!important;height:4px!important;margin-top:16px!important;border-radius:4px!important;background:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) #profil .intro.hero-brand{grid-area:2/2!important;justify-self:end!important;align-self:end!important;margin:0!important;padding:0!important;width:clamp(128px,36vw,184px)!important;aspect-ratio:1!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:radial-gradient(circle at 32% 24%,#ffffffb0 0,#ffffff33 14%,#d9c4ff2e 52%,#c9a6ff66 72%,#ffffff8c 100%)!important;box-shadow:0 14px 40px #3a246555,inset 0 0 22px #ffffff66!important;border:1px solid #ffffff90!important;animation:dusk-float 7s ease-in-out infinite}
+html[data-skin=dusk]:not(#_):not(#__) #profil .intro.hero-brand #name{font-size:clamp(2.6rem,11vw,3.8rem)!important;margin:0!important;line-height:1!important}
+html[data-skin=dusk]:not(#_):not(#__) #profil #name .dr-letters{color:#fff!important;text-shadow:0 2px 12px #3d2a6b99!important}
+html[data-skin=dusk]:not(#_):not(#__) #profil #name .dr-letters i{background:#fff!important;box-shadow:none!important}
+html[data-skin=dusk]:not(#_):not(#__) #profil .hero-purpose{grid-area:2/1!important;width:max-content!important;max-width:100%!important;justify-self:start!important;align-self:end!important;margin:0!important;padding:8px 14px!important;border-radius:999px!important;background:#3b2b6a99!important;border:1px solid var(--dusk-edge)!important;color:#fff!important;font-size:.86rem!important;text-align:left!important}
+html[data-skin=dusk]:not(#_):not(#__) #profil .dr-statement{display:none!important}
+@keyframes dusk-float{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){html[data-skin=dusk]:not(#_):not(#__) #profil .intro.hero-brand{animation:none}}
+
+/* App screen: section titles, glass cards, search */
+html[data-skin=dusk]:not(#_):not(#__) #projekt{background:none!important;color:#fff!important;padding-top:8px!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-heading :is(h2,span){color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-feature{display:grid!important;grid-template-columns:clamp(96px,28vw,160px) minmax(0,1fr)!important;gap:16px!important;align-items:center!important;height:auto!important;min-height:0!important;padding:12px!important;border-radius:24px!important;background:linear-gradient(135deg,#a98ad873,#7a5fb04d)!important;border:1px solid var(--dusk-edge)!important;box-shadow:0 14px 34px #1b103d55,inset 0 1px #ffffff40!important;overflow:hidden!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-feature[hidden]{display:none!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-feature::before,html[data-skin=dusk]:not(#_):not(#__) .focus-feature::after{display:none!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-feature>img{grid-area:1/1!important;position:static!important;width:100%!important;height:auto!important;aspect-ratio:1!important;object-fit:cover!important;border-radius:16px!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-feature-copy{grid-area:1/2!important;width:100%!important;margin:0!important;position:static!important;padding:0!important;display:grid!important;justify-items:start!important;gap:6px!important;min-width:0!important;max-width:none!important;color:#fff!important;text-shadow:none!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-feature-copy p{margin:0!important;font-size:.72rem!important;letter-spacing:.09em!important;text-transform:uppercase!important;color:var(--dusk-soft)!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-feature-copy h2{margin:0!important;font-size:clamp(1.15rem,5vw,1.6rem)!important;line-height:1.2!important;color:#fff!important;overflow-wrap:anywhere!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-feature-open{min-height:44px!important;margin-top:4px!important;padding-inline:18px!important;border-radius:999px!important;background:linear-gradient(145deg,#ffc58a,#ee8448)!important;border:1px solid #ffd9ae!important;color:#35164a!important;font-weight:700!important;box-shadow:0 6px 20px #ee844866!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-search{background:var(--dusk-glass)!important;border:1px solid var(--dusk-edge)!important;border-radius:18px!important;color:#fff!important;box-shadow:inset 0 1px #ffffff30!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-search :is(input,span,button,svg){color:#fff!important;background:transparent!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-search input::placeholder{color:var(--dusk-soft)!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-row{background:linear-gradient(135deg,#ffffff22,#ffffff12)!important;border:1px solid #ffffff30!important;border-radius:20px!important;box-shadow:0 8px 22px #1b103d33!important;color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-row[hidden]{display:none!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-row :is(a,small,.seen-label){color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-row small{color:var(--dusk-soft)!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-row .focus-save{background:transparent!important;color:#fff!important;border-color:transparent!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-row .focus-save[aria-pressed=true]{color:var(--dusk-accent)!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-row .focus-save[aria-pressed=true] path{fill:currentColor!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-row .focus-open{border-radius:999px!important;background:linear-gradient(145deg,#f7a866,#c9704f)!important;border:1px solid #ffd2a6!important;color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-empty{color:var(--dusk-soft)!important}
+
+/* Floating tab bar with raised orange centre action */
+html[data-skin=dusk]:not(#_):not(#__) .focus-menu{background:#66528fee!important;border:1px solid var(--dusk-edge)!important;border-radius:30px!important;box-shadow:0 14px 36px #120a2e80,inset 0 1px #ffffff40!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-menu button{background:transparent!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important;border-radius:20px!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-menu button[aria-pressed=true]{background:linear-gradient(160deg,#9a78d6,#6b4ba8)!important;color:#fff!important;box-shadow:inset 0 1px #ffffff55!important}
+html[data-skin=dusk]:not(#_):not(#__) .focus-menu [data-focus=search] svg{width:52px!important;height:52px!important;padding:14px!important;margin-top:-24px!important;border-radius:50%!important;background:radial-gradient(circle at 35% 28%,#ffd29c,#f08a43 68%)!important;color:#fff!important;box-shadow:0 0 24px #ff9b55b0,inset 0 1px #ffffffa0!important}
+
+/* Profile and search sheets */
+html[data-skin=dusk]:not(#_):not(#__) :is(#focus-profile,#focus-search-dialog){background:linear-gradient(170deg,#59438a,var(--dusk-base))!important;color:#fff!important;border:1px solid var(--dusk-edge)!important}
+html[data-skin=dusk]:not(#_):not(#__) :is(#focus-profile,#focus-search-dialog) :is(h2,p,legend,small,strong,b,span,button,svg){color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) :is(#focus-profile,#focus-search-dialog) button{background:var(--dusk-glass)!important;border:1px solid var(--dusk-edge)!important}
+html[data-skin=dusk]:not(#_):not(#__) #focus-profile fieldset button[aria-pressed=true]{background:#8d6bc9!important}
+html[data-skin=dusk]:not(#_):not(#__) #focus-profile :is(.focus-avatar,.focus-summary>div){background:var(--dusk-glass)!important;border-color:var(--dusk-edge)!important;color:#fff!important}
+
+/* Case cards: glass surface, product previews untouched */
+html[data-skin=dusk]:not(#_):not(#__) #projekt>article[data-project]>.show{background:linear-gradient(150deg,#ffffff24,#ffffff0f)!important;border:1px solid var(--dusk-edge)!important;box-shadow:0 16px 40px #150c3455,inset 0 1px #ffffff30!important}
+html[data-skin=dusk]:not(#_):not(#__) #projekt>article#planProject>.show{background:linear-gradient(150deg,#c9805f8c,#8a55705c)!important}
+html[data-skin=dusk]:not(#_):not(#__) #projekt .show>:is(h2,.project-copy,.case-proof),html[data-skin=dusk]:not(#_):not(#__) #projekt .show>:is(.project-copy,.case-proof) :is(p,li,summary,span,figcaption),html[data-skin=dusk]:not(#_):not(#__) #projekt .show>h2{color:#fff!important;text-shadow:none!important}
+html[data-skin=dusk]:not(#_):not(#__) #projekt .project-copy .role{color:var(--dusk-accent)!important}
+html[data-skin=dusk]:not(#_):not(#__) #projekt .project-copy .actions .btn{border-radius:999px!important;background:var(--dusk-glass)!important;border:1px solid var(--dusk-edge)!important;color:#fff!important;box-shadow:none!important}
+html[data-skin=dusk]:not(#_):not(#__) #projekt .project-copy .actions .btn.primary{background:linear-gradient(145deg,#ffc58a,#ee8448)!important;border-color:#ffd9ae!important;color:#35164a!important}
+html[data-skin=dusk]:not(#_):not(#__) #projekt .case-proof{background:transparent!important;border-color:var(--dusk-edge)!important}
+
+/* Services, process, footer */
+html[data-skin=dusk]:not(#_):not(#__) :is(#prozess,footer.site-footer){background:transparent!important;color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) #prozess :is(h2,h3,p,summary,span,strong,svg){color:#fff!important;text-shadow:none!important}
+html[data-skin=dusk]:not(#_):not(#__) #prozess :is(.dr-services-grid article,.dr-tech,#steps details){background:var(--dusk-glass)!important;border:1px solid var(--dusk-edge)!important;border-radius:20px!important;box-shadow:none!important;color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) #prozess :is(.dr-services,.work){background:linear-gradient(150deg,#ffffff1f,#ffffff0d)!important;border:1px solid var(--dusk-edge)!important;box-shadow:0 16px 40px #150c3455!important}
+@media (min-width:900px){html[data-skin=dusk]:not(#_):not(#__) #profil{background-position:center,center 62%!important}html[data-skin=dusk]:not(#_):not(#__) #profil .composition.hero-composition{min-height:clamp(440px,68svh,620px)!important}}
+html[data-skin=dusk]:not(#_):not(#__) #install{background:var(--dusk-glass)!important;border:1px solid var(--dusk-edge)!important;color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) .install-help{background:#3d3069!important;color:#fff!important}
+html[data-skin=dusk]:not(#_):not(#__) :is(a,button,input,summary):focus-visible{outline:3px solid var(--dusk-accent)!important;outline-offset:2px!important}
+}
+@media screen and (forced-colors:active){html[data-skin=dusk] #profil{background-image:none}}

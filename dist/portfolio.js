@@ -92,6 +92,7 @@ const T={
     "knowledgeBody": "Ein Assistent beantwortet Fragen zu Handbüchern, Preislisten und Abläufen. Er zeigt die passende Quelle an und sagt, wenn in den Unterlagen keine Antwort steht.",
     "role": "D | R · Webstudio",
     "heroPurpose": "Websites & Mobile Apps",
+    "duskSub": "Einmal tief durchatmen. Deine Apps warten.",
     "heroBenefit": "Digitale Lösungen, die den Arbeitsalltag erleichtern.",
     "own": "Eigenes Projekt",
     "how": "Arbeitsweise – vom Konzept zur Übergabe",
@@ -356,6 +357,7 @@ const T={
     "knowledgeBody": "Ask questions about manuals, price lists and procedures. The assistant shows the relevant source and says when the documents don’t contain an answer.",
     "role": "D | R · Web studio",
     "heroPurpose": "Websites & Mobile Apps",
+    "duskSub": "Take a deep breath. Your apps are ready.",
     "heroBenefit": "Digital products that make work simpler.",
     "own": "Personal project",
     "how": "Our process – concept to handover",
@@ -620,6 +622,7 @@ const T={
     "knowledgeBody": "Помощник отвечает на вопросы по инструкциям, прайсам и рабочим процессам, показывает источник и говорит, если в документах ответа нет.",
     "role": "D | R · Веб-студия",
     "heroPurpose": "Сайты и мобильные приложения",
+    "duskSub": "Сделай глубокий вдох. Твои приложения готовы.",
     "heroBenefit": "Цифровые решения, которые упрощают работу.",
     "own": "Свой проект",
     "how": "Подход к работе — от концепции до передачи",
@@ -815,6 +818,9 @@ function localizeProjectHref(href,lang,base){
  dest.searchParams.set('lang',lang);return dest.href;
 }
 let updateFocus;
+// Greeting follows the visitor's local clock; no name or profile is assumed.
+const GREETINGS={de:['Guten Morgen','Guten Tag','Guten Abend'],en:['Good morning','Good afternoon','Good evening'],ru:['Доброе утро','Добрый день','Добрый вечер']};
+function greet(){const el=$('[data-greet]'),h=new Date().getHours();if(el)el.textContent=(GREETINGS[lang]||GREETINGS.de)[h>=5&&h<12?0:h>=12&&h<18?1:2];}
 function setLanguage(l){
  lang=['de','en','ru'].includes(l)?l:'de';t=T[lang];
  document.documentElement.lang=lang;
@@ -857,6 +863,7 @@ function setLanguage(l){
   row.querySelector('strong').textContent=tools;
   steps.append(row)
  });
+ greet();
 }
 function menus(which){
  $('#lang').setAttribute('aria-expanded',which==='languages');$('#langpop').hidden=which!=='languages';
@@ -1260,7 +1267,7 @@ addEventListener('pageshow',event=>{
  if(event.persisted){menus();renderPlanPhone();queueMeasureNavigation();}
 });
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)renderPlanPhone();
+ if(!document.hidden){renderPlanPhone();greet();}
 });
 
 let promptInstall;

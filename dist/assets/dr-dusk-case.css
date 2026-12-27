@@ -1,0 +1,37 @@
+/* D | R "Dusk" skin for the six cases (owner reference, 27.12.2026).
+   Light cases get the dawn variant: their dark text and brand marks stay readable.
+   DANCE4YOU is a dark design and gets the dusk variant. Layout and behaviour are unchanged. */
+@media screen {
+html[data-skin=dusk]:not(#_):not(#__){background:#efe6f6!important}
+html[data-skin=dusk]:not(#_):not(#__) body{background:transparent!important;isolation:isolate}
+html[data-skin=dusk]:not(#_):not(#__) body::before{content:""!important;display:block!important;position:fixed!important;inset:0!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;background:linear-gradient(180deg,#efe5f7cc 0%,#f8e7e8d9 45%,#eee7f7f2 100%),url(dusk-lake.svg) center top/cover no-repeat!important}
+html[data-skin=dusk]:not(#_):not(#__) :is(main,main>section,footer){background-color:transparent!important}
+
+/* Frosted header: brand colours of each case stay readable */
+html[data-skin=dusk]:not([data-dr-finish=dance]):not(#_):not(#__) body>header:is(.mast,.dr-case-header){background:#f6effaf2!important;border:0!important;box-shadow:0 8px 24px #3a246522!important}
+
+/* Frosted cards */
+html[data-skin=dusk]:not(#_):not(#__) main :is(section.panel,article.panel:not(.panel-dark),.pane,article.course,form.builder,#calendar){background-color:#fffc!important;background-image:none!important;border:1px solid #fff!important;border-radius:22px!important;box-shadow:0 12px 30px #4a2f7a1f!important}
+
+/* Orange primary actions */
+html[data-skin=dusk]:not(#_):not(#__) main :is(a.primary,a.button.primary,a.pill:not(.light),button.primary){background:linear-gradient(145deg,#ffc58a,#ee8448)!important;border-color:#ffd9ae!important;color:#35164a!important;border-radius:999px!important;box-shadow:0 6px 18px #ee844855!important}
+
+/* Floating tab bar: purple glass, orange selection */
+html[data-skin=dusk]:not(#_):not(#__) nav:is(.dock,.app-tabs,.tabs){background:#5d4a89f5!important;border:1px solid #ffffff55!important;border-radius:28px!important;box-shadow:0 14px 34px #1d114366,inset 0 1px #ffffff40!important}
+html[data-skin=dusk]:not(#_):not(#__) nav:is(.dock,.app-tabs,.tabs) :is(a,button){color:#fff!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;text-shadow:none!important}
+html[data-skin=dusk]:not(#_):not(#__) nav:is(.dock,.app-tabs,.tabs) :is(a,button) *{color:inherit!important}
+html[data-skin=dusk]:not(#_):not(#__) nav:is(.dock,.app-tabs,.tabs) :is(a,button):is([aria-current]:not([aria-current=false]),[aria-selected=true],[aria-pressed=true],.active){background:linear-gradient(145deg,#ffc58a,#ee8448)!important;color:#35164a!important;border-radius:20px!important}
+
+/* Calendar day headers follow the palette; status colours stay */
+html[data-skin=dusk]:not(#_):not(#__) #calendar .dayhead{background:#47356f!important;color:#fff!important}
+
+/* Pool "today" card: white live values need a deep surface */
+html[data-skin=dusk][data-facility]:not(#_):not(#__):not(#___) main section.panel:has(.clock-now){background:linear-gradient(150deg,#6b51a0,#47356f)!important;color:#fff!important}
+
+/* DANCE4YOU: dusk */
+html[data-skin=dusk][data-dr-finish=dance]:not(#_):not(#__){background:#2b2053!important;--black:#2b2053;--dark:#3a2b63}
+html[data-skin=dusk][data-dr-finish=dance]:not(#_):not(#__) body::before{background:linear-gradient(180deg,#3a2b6399 0,#2f245ee6 420px,#241c49 100%),url(dusk-lake.svg) center top/cover no-repeat!important}
+html[data-skin=dusk][data-dr-finish=dance]:not(#_):not(#__):not(#___) main article.course{background-color:#ffffff1a!important;border-color:#ffffff45!important}
+html[data-skin=dusk]:not(#_):not(#__) nav:is(.dock,.app-tabs,.tabs):focus-within{outline:0}
+}
+@media screen and (forced-colors:active){html[data-skin=dusk] body::before{display:none!important}}
