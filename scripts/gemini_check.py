@@ -7,7 +7,7 @@ import time
 import urllib.error
 import urllib.request
 
-MODEL = "gemini-3.8-flash"
+MODEL = "gemini-3.5-flash-lite"
 URL = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent"
 MARKER = "DR_GEMINI_OK"
 PROMPT = ("Fictional mobile-first web application: automated tests pass, but a real phone and live production "
@@ -16,7 +16,7 @@ PROMPT = ("Fictional mobile-first web application: automated tests pass, but a r
           "exactly DR_GEMINI_OK and recommendation as a short string.")
 PAYLOAD = {"contents":[{"parts":[{"text":PROMPT}]}],
            "generationConfig":{"maxOutputTokens":500,"temperature":0.1,
-                               "thinkingConfig":{"thinkingLevel":"LOW"},
+                               "thinkingConfig":{"thinkingLevel":"MINIMAL"},
                                "responseMimeType":"application/json"}}
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -33,7 +33,7 @@ def call(key):
             data=json.loads(raw)
         usage=data.get("usageMetadata") or {}
         version=data.get("modelVersion","")
-        if not isinstance(version,str) or not re.fullmatch(r"gemini-3\.8-flash(?:-[a-zA-Z0-9._-]+)?",version):
+        if not isinstance(version,str) or not re.fullmatch(r"gemini-3\.5-flash-lite(?:-[a-zA-Z0-9._-]+)?",version):
             return {"status":"HALT","reason":"Unexpected model identity"}
         parts=data["candidates"][0]["content"]["parts"]
         body="".join(p.get("text","") for p in parts if not p.get("thought"))
