@@ -28,5 +28,14 @@ test('review fixes preserve cache versioning, optional theme color and accessibl
  assert.match(js,/if\(themeColor\)themeColor\.content/);assert.match(js,/const action=t\[link\.dataset\.label\]/);
  assert.match(plan,/short\.textContent!==x\.name\)details\.push\(x\.name\)/);assert.doesNotMatch(plan,/setAttribute\('aria-description'/);
  for(const name of ['portfolio.js','belegungsplan/app.js'])assert.ok(sw.includes(name+'?v=master-2'));
- assert.match(read('index.html'),/portfolio\.js\?v=master-2/);assert.match(read('belegungsplan/index.html'),/app\.js\?v=master-2/);assert.match(sw,/dr-portfolio-master-2-/);
+ assert.match(read('index.html'),/portfolio\.js\?v=master-2/);assert.match(read('belegungsplan/index.html'),/app\.js\?v=master-2/);assert.match(sw,/dr-portfolio-master-3-/);
+});
+
+test('Grok review preserves hidden status text, localized close label and current stylesheet cache',()=>{
+ const css=read('assets/studio.css'),js=read('portfolio.js'),root=read('index.html'),sw=read('sw.js');
+ const rule=css.match(/\.focus-row \.seen-label span\{([^}]+)\}/)[1];
+ for(const part of ['position:absolute','width:1px','height:1px','padding:0','margin:-1px','overflow:hidden','clip:rect(0,0,0,0)','clip-path:inset(50%)','white-space:nowrap','border:0'])assert.ok(rule.includes(part),part);
+ assert.match(js,/profile\.querySelector\('form button'\)\.setAttribute\('aria-label',labels\.close\)/);
+ for(const label of ['Schließen','Close','Закрыть'])assert.ok(js.includes("close:'"+label+"'"));
+ assert.match(root,/assets\/studio\.css\?v=master-3/);assert.match(sw,/assets\/studio\.css\?v=master-3/);
 });

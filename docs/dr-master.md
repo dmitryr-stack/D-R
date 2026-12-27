@@ -14,4 +14,11 @@ One canonical source tree, based on GitHub Flagship commit `392fb9ae294a839e6d80
 - P1 resolved: PR names the application commit and the exact current head; CI evidence is attached to the checked SHA.
 - P2: README explicitly says release candidate, not production-ready. iOS standalone calendar download requires physical-device testing. Every source asset revision must advance its HTML query token and all corresponding service-worker cache entries; when cache contents change, the scoped cache name advances. Master-2 updates only changed scripts and root cache.
 - P3: tentative ICS intentionally does not invent an unknown duration; UTC conversion and 75-octet folding are tested. Full school name is provided in existing visually-hidden text rather than relying on aria-description; theme-color element is optional; device links use one localized action label.
-- Grok PR review was NOT RUN because public URL returned 404; keep repository private. No independent Claude or Gemini review claimed.
+- Initial Grok public request was NOT RUN (private URL returned 404). The owner then connected GitHub inside Grok and supplied the following review of the private PR. No independent Claude or Gemini code review claimed.
+
+## Independent UX review (Grok, 27.12.2026)
+- Owner-supplied Grok verdict: PASS with P2/P3 observations, no P0/P1 in UX scope, at exact head `13c5bcb8541afbfd7136701000c6eb515e5bc5cb`. Repository remains private. The actual current head and findings were checked independently in the source.
+- P2 confirmed: narrow-screen visually hidden status receives the complete compatibility clipping pattern; root stylesheet and scoped cache advance to master-3.
+- P2 checked, no product defect: portfolio.js render() already sets the close button's localized aria-label (Schließen/Close/Закрыть). Regression coverage added instead of duplicating the label.
+- P3: add browser assertions for 320px keyboard sequence, forced colors and localized close names; do not treat emulation as physical-device/accessibility assistive technology validation.
+- Still required: physical iPhone standalone ICS download, actual assistive technology and forced-colors/manual check, live ingress/D1 data isolation, independent source/security review. No release or production change.

@@ -45,7 +45,29 @@ async function serve(dir) {
      await p.locator('[data-focus=profile]').click();await p.locator('#focus-profile fieldset button').nth(1).click();assert.equal(await p.locator('html').getAttribute('data-focus-theme'),'dark');
      await p.locator('#focus-profile form button').click();await p.reload({waitUntil:'load'});assert.equal(await p.locator('html').getAttribute('data-focus-theme'),'dark');return 'local bookmark/recent/theme persisted; real app route opened';
    }finally{await ctx.close();}});
-   await check('Master: multilingual Fresh menu search and clear',async()=>{const ctx=await context({width:390,height:844});try{
+   await check('Grok follow-up: narrow viewport, localized close names and keyboard order',async()=>{
+      const ctx=await context({width:320,height:844});try{
+        await ctx.addInitScript(()=>localStorage.setItem('dr.portfolio.v1',JSON.stringify({theme:1,seen:['schwak'],saved:[]})));
+        const p=await ctx.newPage();p.setDefaultTimeout(7500);await p.emulateMedia({reducedMotion:'reduce'});
+        for(const [lang,close,opened] of [['de','Schließen','Geöffnet'],['en','Close','Opened'],['ru','Закрыть','Открыто']]){
+          await p.goto(pub.origin+'/?lang='+lang+'#projekt',{waitUntil:'load'});
+          const first=p.locator('.focus-row').first(),label=first.locator('.seen-label span');
+          assert.equal(await label.textContent(),opened);
+          const hidden=await label.evaluate(e=>{const s=getComputedStyle(e);return {position:s.position,width:s.width,height:s.height,clip:s.clip,whiteSpace:s.whiteSpace,display:s.display}});
+          assert.equal(hidden.position,'absolute');assert.equal(hidden.width,'1px');assert.equal(hidden.height,'1px');assert.ok(hidden.clip.startsWith('rect('));assert.equal(hidden.whiteSpace,'nowrap');assert.notEqual(hidden.display,'none');
+          await first.locator('a').focus();await p.keyboard.press('Tab');assert.ok(await first.locator('.focus-save').evaluate(e=>e===document.activeElement));
+          await p.keyboard.press('Tab');assert.ok(await first.locator('.focus-open').evaluate(e=>e===document.activeElement));
+          await p.locator('[data-focus=profile]').click();const dialog=p.locator('#focus-profile');assert.ok(await dialog.getByRole('button',{name:close,exact:true}).isVisible());
+          await p.emulateMedia({forcedColors:'active',reducedMotion:'reduce'});
+          assert.equal(await dialog.locator('fieldset button').nth(1).getAttribute('aria-pressed'),'true');
+          assert.equal(await dialog.locator('fieldset button').nth(1).evaluate(e=>getComputedStyle(e).borderTopWidth),'3px');
+          await dialog.getByRole('button',{name:close,exact:true}).click();
+          await p.emulateMedia({forcedColors:'none',reducedMotion:'reduce'});
+        }
+        return '320px order, visually hidden status, localized close name and forced colors in de/en/ru';
+      }finally{await ctx.close();}
+    });
+    await check('Master: multilingual Fresh menu search and clear',async()=>{const ctx=await context({width:390,height:844});try{
      const p=await ctx.newPage();p.setDefaultTimeout(7500);await p.goto(pub.origin+'/freshbites/app/?lang=ru#karte',{waitUntil:'load'});const field=p.locator('#menu-query');await field.waitFor({state:'visible'});const all=await p.locator('.menu-card:not([hidden])').count();assert.ok(all>0);await field.fill('zzzznomatch');assert.equal(await p.locator('.menu-card:not([hidden])').count(),0);await p.locator('#menu-clear').click();assert.equal(await p.locator('.menu-card:not([hidden])').count(),all);return {total:all,empty:0,restored:all};
    }finally{await ctx.close();}});
    await check('Master: Salon tariffs open on demand',async()=>{const ctx=await context({width:390,height:844});try{
