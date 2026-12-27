@@ -1,9 +1,9 @@
 'use strict';
 // Only public static files. No API responses, accounts or submitted forms.
-const prefix='dr-the-salon-public-', version=prefix+'immersive-5';
+const prefix='dr-the-salon-public-', version=prefix+'immersive-6';
 const pages=["/the-salon/", "/the-salon/app/"];
 const files=[
-  "/assets/app-scale.css?v=3","/assets/dr-native-foundation.css?v=2","/assets/dr-case-immersive.css?v=5","/assets/dr-case-immersive.js?v=5","/assets/dr-finish-salon.css?v=foundation-1",
+  "/assets/app-scale.css?v=3","/assets/dr-native-foundation.css?v=2","/assets/dr-case-immersive.css?v=6","/assets/dr-case-immersive.js?v=6","/assets/dr-finish-salon.css?v=foundation-1",
   "/assets/app-scale.js?v=3",
   "/assets/task-ui.css?v=2","/assets/project-admin.css?v=13",
   "/assets/project-admin.js?v=23",

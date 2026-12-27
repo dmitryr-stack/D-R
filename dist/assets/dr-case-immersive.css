@@ -223,3 +223,7 @@ html[data-dr-finish=dance]{--imm-photo:url('/dance4you/studio.webp');--imm-top:#
  html[data-case-task][data-dr-finish] body .dr-picker-dialog>div button{background:linear-gradient(145deg,#fff,#f3f5f8)!important;color:var(--case-ink)!important;border-color:#ccd5df!important}
  html[data-case-task][data-dr-finish] body .dr-picker-dialog>div button[aria-pressed=true]{background:linear-gradient(145deg,var(--imm-a),#fff)!important;color:#182a36!important;border-color:var(--case-edge)!important}
 }
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+ html[data-case-task][data-dr-finish=fresh] body .mast .wordmark :is(b,small){color:#29431d!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+ html[data-case-task][data-dr-finish=dance] body #course-list .day-title{color:#513969!important;background:linear-gradient(145deg,#f3e8fa,#faf5ff)!important;padding:7px 10px;border-radius:10px;font-weight:750}
+}
