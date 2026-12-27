@@ -1,3 +1,33 @@
+/* Optional drag handle only for selection sheets, never an editor/save window. */
+(()=>{
+ const root=document.documentElement,phone=matchMedia('(max-width:860px) and (orientation:portrait)');
+ const selector='#visit-calendar,#pool-choice,#weekDialog,.dr-picker-dialog';
+ const mobile=()=>phone.matches&&(root.hasAttribute('data-visitor-app')||root.dataset.poolApp==='true'||root.dataset.planApp==='true');
+ function syncTask(){const nav=document.querySelector('#dock,.dock,[data-project-tabs]'),current=nav?.querySelector('a[aria-current]')?.hash||location.hash;
+  const task=root.dataset.planApp==='true'||(mobile()&&!!current&&!['#home','#start','#main','#screen'].includes(current));
+  root.toggleAttribute('data-case-task',task);
+ }
+ const routeNav=document.querySelector('#dock,.dock,[data-project-tabs]');if(routeNav)new MutationObserver(syncTask).observe(routeNav,{attributes:true,attributeFilter:['aria-current'],childList:true,subtree:true});
+ addEventListener('hashchange',syncTask);addEventListener('popstate',syncTask);phone.addEventListener('change',syncTask);syncTask();
+ const cancel=dialog=>{if(dialog.open&&dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close()};
+ function prepare(dialog){
+  const old=dialog.querySelector(':scope > .dr-sheet-handle');
+  if(!mobile()||!dialog.open||dialog.hasAttribute('data-course-popup')){old?.remove();return}
+  if(old){old.setAttribute('aria-label',({de:'Fenster schließen',en:'Close sheet',ru:'Закрыть окно'})[root.lang]||'Close sheet');return}
+  const b=document.createElement('button');b.type='button';b.className='dr-sheet-handle';b.setAttribute('data-no-swipe','');b.setAttribute('aria-label',({de:'Fenster schließen',en:'Close sheet',ru:'Закрыть окно'})[root.lang]||'Close sheet');
+  let drag=null,skip=false;
+  const reset=()=>{dialog.removeAttribute('data-dr-sheet-drag');dialog.style.removeProperty('--dr-sheet-drag')};
+  b.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={id:e.pointerId,y:e.clientY};skip=false;try{b.setPointerCapture(e.pointerId)}catch{}});
+  b.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const dy=e.clientY-drag.y;if(Math.abs(dy)>7)skip=true;dialog.setAttribute('data-dr-sheet-drag','');dialog.style.setProperty('--dr-sheet-drag',Math.max(0,Math.min(180,dy))+'px')});
+  b.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;const dismiss=e.clientY-drag.y>70;drag=null;reset();if(dismiss){skip=true;cancel(dialog)}});
+  b.addEventListener('pointercancel',()=>{drag=null;skip=true;reset()});
+  b.addEventListener('click',()=>{if(!skip)cancel(dialog);skip=false});
+  dialog.prepend(b);
+ }
+ function install(){for(const d of document.querySelectorAll(selector)){prepare(d);new MutationObserver(()=>prepare(d)).observe(d,{attributes:true,attributeFilter:['open','data-course-popup'],childList:true})}}
+ install();phone.addEventListener('change',()=>document.querySelectorAll(selector).forEach(prepare));
+ new MutationObserver(()=>{syncTask();document.querySelectorAll(selector).forEach(prepare)}).observe(root,{attributes:true,attributeFilter:['lang','data-pool-app','data-plan-app']});
+})();
 /* Mobile case home shortcuts; use only existing routes and local state. */
 (()=>{
  'use strict';

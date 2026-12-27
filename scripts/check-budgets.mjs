@@ -12,7 +12,8 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
 // Immersive mobile case CSS + local task shortcuts add about 5.6 KiB gzip; no new photo downloads.
 // Immersive v2: glass icon and navigation-state observer add 0.4 KiB to pool apps.
 // Reference mockup translation: ~1.6 KiB gzip, existing photographs reused; root and desktop budgets unchanged.
-export const budgets=Object.freeze({'/':140,'/schwaketenbad/':43,'/bodensee-therme/':43,'/belegungsplan/':60,'/the-salon/':45,'/the-salon/app/':56,'/freshbites/':45,'/freshbites/app/':54,'/dance4you/':45,'/dance4you/app/':52});
+// Internal interactions: 3.5 KiB gzip, planner loads shared sheet script; no external assets, root unchanged.
+export const budgets=Object.freeze({'/':140,'/schwaketenbad/':47,'/bodensee-therme/':47,'/belegungsplan/':65,'/the-salon/':45,'/the-salon/app/':60,'/freshbites/':45,'/freshbites/app/':58,'/dance4you/':45,'/dance4you/app/':56});
 export function routeAssets(html,route){
  const files=new Set([resolve(root,'.'+route,'index.html')]);
  for(const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)){

@@ -122,3 +122,104 @@ html[data-dr-finish=dance]{--imm-photo:url('/dance4you/studio.webp');--imm-top:#
  html[data-dr-finish][data-visitor-app] body :is(.mast,.bar) .case-brand-name{color:#fff!important;text-shadow:0 2px 4px #0009}
  html[data-dr-finish=fresh][data-visitor-app] #start .hero-copy,html[data-dr-finish=dance][data-visitor-app] section.hero[data-mobile-home] .headline{background:linear-gradient(90deg,#09110dbd,#10101652)!important;border-radius:15px!important;padding:9px!important}
 }
+
+/* D | R internal task controls: preserve real browser inputs and domain state. */
+@media(max-width:860px) and (orientation:portrait){
+ html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]){
+  --case-paper:linear-gradient(145deg,#fffefcf5,color-mix(in srgb,#fff 85%,var(--imm-a)) 100%);
+  --case-control:linear-gradient(145deg,#fff,color-mix(in srgb,#fff 75%,var(--imm-a)));
+  --case-ink:#182d3b;--case-edge:color-mix(in srgb,var(--imm-b) 42%,#b4cbd2);
+ }
+ /* Frosted task cards, with dark text and explicit selection rather than low contrast glass. */
+ html[data-dr-finish][data-pool-app=true] body .screen:not(#home)>.panel,
+ html[data-dr-finish=salon][data-visitor-app] body :is(.service.pane,#booking.pane,.pane.quick,.pane.tip),
+ html[data-dr-finish=fresh][data-visitor-app] body :is(.builder,.menu-grid,.visit-card){
+  background:var(--case-paper)!important;color:var(--case-ink)!important;border:1px solid #fff9!important;
+  border-radius:22px!important;box-shadow:inset 0 1px #fff,0 12px 30px #0005!important;
+ }
+ html[data-dr-finish=salon][data-visitor-app] body #leistungen .salon-prices{padding:14px;border:1px solid #fff7;border-radius:20px;background:linear-gradient(145deg,var(--imm-glass),var(--imm-base));color:#fff!important}
+ html[data-dr-finish=salon][data-visitor-app] body #leistungen .salon-prices :is(h2,h3,p,a){color:#fff!important}
+ html[data-dr-finish=salon][data-visitor-app] body #leistungen .salon-prices .tariff summary{background:var(--case-control)!important;color:#37241f!important}
+ html[data-dr-finish=salon][data-visitor-app] body #termin .draft{background:#e8d8d1!important;color:#30241f!important}
+ html[data-dr-finish=fresh][data-visitor-app] body .receipt{background:linear-gradient(145deg,#47591edc,#1b2b13f5)!important;color:#fff!important;border:1px solid #d5ef9e75!important}
+ html[data-dr-finish=fresh][data-visitor-app] body .receipt :is(h3,dt,dd,p,small,#bowl-status,.kicker){color:white!important}
+ html[data-dr-finish=dance][data-visitor-app] body :is(.week-board,#trial-form,.price-card,.contact-card){background:linear-gradient(145deg,#48345ee8,#20172cf5)!important;border:1px solid #daccff6b!important;border-radius:20px!important;color:#fff!important}
+ /* Native controls get clear size, edge, feedback; labels and existing handlers stay. */
+ html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body :is(main,#tasks,dialog) :is(button,input,textarea,select,summary){accent-color:var(--imm-b)}
+ html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body :is(main,#tasks,dialog) :is(button,summary){touch-action:manipulation}
+ html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body :is(main,#tasks,dialog) :is(button,a,summary,input,textarea,select):focus-visible{outline:2px solid color-mix(in srgb,var(--imm-b) 56%,#17364e);outline-offset:3px}
+ html[data-dr-finish][data-pool-app=true] body .screen:not(#home) :is(.visit-date-button,.pool-choice-button),
+ html[data-dr-finish=salon][data-visitor-app] body main :is(.dr-picker,#booking input:not([type=checkbox]),#booking textarea),
+ html[data-dr-finish=fresh][data-visitor-app] body main :is(.dr-picker,.builder input:not([type=checkbox]):not([type=radio]),.builder textarea){
+  background:var(--case-control)!important;color:var(--case-ink)!important;border:1px solid var(--case-edge)!important;border-radius:14px!important;
+  min-height:44px;box-shadow:inset 0 1px #fff,0 2px 6px #19344a15!important;
+ }
+ html[data-dr-finish=dance][data-visitor-app] body main :is(.dr-picker,#trial-form input:not([type=checkbox]),#trial-form textarea){background:linear-gradient(145deg,#4a365c,#2a2037)!important;color:#fff!important;border-color:#e4d7ff70!important;min-height:44px;border-radius:14px!important}
+ html[data-dr-finish=fresh][data-visitor-app] body .builder .choices label:has(input:checked){background:linear-gradient(140deg,#f3ffdc,#dcedb2)!important;box-shadow:inset 0 0 0 2px #63852c!important}
+ html[data-dr-finish=fresh][data-visitor-app] body .builder :is(.build-group,#menu-addons details)>summary{border:1px solid #8da2754d;border-radius:12px!important;margin-block:3px;min-height:44px}
+ html[data-dr-finish=fresh][data-visitor-app] body .builder :is(.build-group,#menu-addons details)[open]>summary{box-shadow:inset 0 1px #fff6!important}
+ /* Glass range track + readable live thumb; actual input is still operable by drag and keyboard. */
+ html[data-dr-finish][data-pool-app=true] #prices .quantity{background:linear-gradient(145deg,#ffffffde,#ffffff85)!important;border:1px solid #fff!important;border-radius:15px!important}
+ html[data-dr-finish][data-pool-app=true] #prices .range-pill{background:linear-gradient(160deg,#b4cbd77a,#f3faff)!important;border:1px solid var(--case-edge);box-shadow:inset 0 2px 5px #152f4c20}
+ html[data-dr-finish][data-pool-app=true] #prices .range-pill::before{background:linear-gradient(90deg,color-mix(in srgb,var(--imm-b) 55%,#234964),var(--imm-a))!important}
+ html[data-dr-finish][data-pool-app=true] #prices .range-pill::after{content:'';position:absolute;top:50%;left:clamp(17px,var(--fill,0%),calc(100% - 17px));transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff,var(--imm-a) 40%,var(--imm-b));border:1px solid #fff;box-shadow:0 2px 7px #122a4b70,inset 0 1px #fff;pointer-events:none}
+ html[data-dr-finish][data-pool-app=true] #prices .range-pill[data-dragging]::after{box-shadow:0 0 0 3px #ffffff90,0 0 12px var(--imm-b)}
+ html[data-dr-finish][data-pool-app=true] #prices .quantity output{background:linear-gradient(145deg,var(--imm-a),#fff);color:#182d3b;border:1px solid #fff;font-variant-numeric:tabular-nums}
+ /* Real modal windows, retaining native focus trapping and existing cancel/close. */
+ html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body :is(.visit-calendar,.pool-choice,#weekDialog,#dayDialog,#editDialog,#cancelDialog,#batchDialog,#fieldPicker,.plan-context){background:var(--case-paper)!important;color:var(--case-ink)!important;border:1px solid var(--case-edge)!important;box-shadow:0 -16px 38px #03182680,inset 0 1px #fff!important}
+ html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body :is(.visit-calendar,.pool-choice:not([data-course-popup]),#weekDialog,#dayDialog,#editDialog,#cancelDialog,#batchDialog,.dr-picker-dialog){border-radius:26px 26px 0 0!important;overscroll-behavior:contain}
+ html[data-dr-finish][data-visitor-app] body .dr-picker-dialog{background:linear-gradient(155deg,var(--imm-glass),var(--imm-base))!important;color:#fff!important;border:1px solid #fff8!important;box-shadow:0 -12px 46px #0008,inset 0 1px #fff5!important}
+ html[data-dr-finish][data-visitor-app] .dr-picker-dialog>div button{background:#ffffff14!important;color:#fff!important;border-color:#ffffff50!important;border-radius:12px!important}
+ html[data-dr-finish][data-visitor-app] .dr-picker-dialog>div button[aria-pressed=true]{background:linear-gradient(145deg,var(--imm-a),#fff)!important;color:#15232b!important;font-weight:800}
+ html[data-dr-finish][data-visitor-app] .dr-picker-dialog>div button:disabled{opacity:.6}
+ html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body dialog:not(.plan-context)::backdrop{background:#07101db5!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+ .dr-sheet-handle{display:grid!important;place-items:center;position:sticky;top:0;z-index:3;width:84px;min-height:44px;margin:-4px auto 1px;padding:0!important;background:none!important;border:0!important;color:inherit;box-shadow:none!important;touch-action:none!important;cursor:grab}
+ .dr-sheet-handle::before{content:'';width:38px;height:5px;border-radius:5px;background:currentColor;opacity:.5}
+ .dr-sheet-handle:active{cursor:grabbing}
+ dialog[data-dr-sheet-drag]{transform:translateY(var(--dr-sheet-drag,0px))!important;animation:none!important}
+ @media(prefers-reduced-motion:no-preference){
+  html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body :is(main,#tasks,dialog) :is(button,summary,a.action,.choices label){transition:transform 150ms ease,filter 150ms ease,box-shadow 180ms ease}
+  html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body :is(main,#tasks,dialog) :is(button,summary,a.action,.choices label):not(:disabled):active{transform:scale(.982);filter:brightness(.93)}
+ }
+ @media(prefers-reduced-transparency:reduce){html[data-dr-finish] body dialog::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+ @media(forced-colors:active){html[data-dr-finish] body :is(dialog,.dr-picker-dialog){background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important;box-shadow:none!important}.dr-sheet-handle{color:ButtonText!important}html[data-dr-finish][data-pool-app=true] #prices .range-pill::after{background:Highlight!important;border-color:CanvasText!important}}
+}
+
+/* Owner's light-reference task mode: photo covers remain untouched; only internal case views switch. */
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+ html[data-case-task][data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]){
+  color-scheme:light;--case-task-bg:linear-gradient(160deg,#fcfcff,color-mix(in srgb,#f1f2f7 85%,var(--imm-a)));--case-paper:linear-gradient(145deg,#fff,color-mix(in srgb,#fff 93%,var(--imm-a)));
+  --case-ink:#192a38;--case-muted:#526373;--case-strong:color-mix(in srgb,var(--imm-b) 56%,#182430);
+ }
+ html[data-case-task][data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body{background:var(--case-task-bg)!important;color:var(--case-ink)!important}
+ html[data-case-task][data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body::before{background:radial-gradient(ellipse at 92% 18%,color-mix(in srgb,var(--imm-a) 30%,transparent),transparent 52%),var(--case-task-bg)}
+ html[data-case-task][data-dr-finish] body :is(.mast,.bar,header[data-case-mast]){background:linear-gradient(180deg,#ffffffef,#ffffffcb)!important;color:var(--case-ink)!important;border-color:#1d344b17!important;box-shadow:0 3px 14px #18283a12!important}
+ html[data-case-task][data-dr-finish] body :is(.return,.dr-case-return,.dr-case-header .brand,.case-language,.pool-language-wrap,.case-brand-name){color:var(--case-ink)!important;text-shadow:none!important}
+ html[data-case-task][data-dr-finish] body :is(.return,.dr-case-return) :is(span[aria-hidden=true],.dr-letters){color:var(--case-strong)!important;-webkit-text-fill-color:currentColor!important}
+ html[data-case-task][data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views){background:linear-gradient(145deg,#ffffffed,#f9f9ffdf)!important;border-color:#fff!important;box-shadow:0 10px 24px #223a5626,inset 0 1px #fff!important}
+ html[data-case-task][data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views)>:is(a,button){color:#536172!important}
+ html[data-case-task][data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views)>:is(a[aria-current],button[aria-pressed=true]){background:linear-gradient(145deg,color-mix(in srgb,var(--imm-a) 62%,#fff),#fff6)!important;color:var(--case-strong)!important;box-shadow:inset 0 1px #fff,0 3px 10px #102f4913!important}
+ html[data-case-task][data-dr-finish] body :is(.screen:not(#home)>h1,.section-head,.section-title,.heading){background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--imm-a) 22%,#fff))!important;color:var(--case-ink)!important;border-color:#fff!important;box-shadow:0 4px 17px #21354913,inset 0 1px #fff!important;letter-spacing:-.02em}
+ html[data-case-task][data-dr-finish] body :is(.screen:not(#home)>h1,.section-head,.section-title,.heading) :is(h1,h2,p,span,em){color:var(--case-ink)!important}
+ html[data-case-task][data-dr-finish] body .section-title .eyebrow,html[data-case-task][data-dr-finish] body .section-head .kicker{color:var(--case-strong)!important}
+ html[data-case-task][data-dr-finish=plan] .plan-visual-title,html[data-case-task][data-dr-finish=plan] .plan-data-note{color:var(--case-ink)!important;text-shadow:none!important}
+ html[data-case-task][data-dr-finish=plan] body #calendar{background:linear-gradient(145deg,#ffffffef,#e7f4f3d9)!important;border:1px solid #fff!important;box-shadow:0 6px 20px #163a501d!important}
+ html[data-case-task][data-dr-finish=plan] body #calendar .day{background:#ffffffb0!important;border-color:#c7dfdf!important}
+ html[data-case-task][data-dr-finish=plan] body .week-nav button{background:linear-gradient(145deg,#fff,#deeff0)!important;color:#173c48!important;border-color:#c7e2e4!important}
+ html[data-case-task][data-dr-finish=plan] body #today span{color:#173c48!important}
+ html[data-case-task][data-dr-finish=salon] body #leistungen .salon-prices{background:var(--case-paper)!important;color:var(--case-ink)!important;border-color:#fff!important;box-shadow:0 4px 16px #392d3020!important}
+ html[data-case-task][data-dr-finish=salon] body #leistungen .salon-prices :is(h2,h3,p,a){color:#392a26!important}
+ html[data-case-task][data-dr-finish=dance] body :is(.week-board,#filters,.course-list,.price-card,.contact-card,#trial-form){background:linear-gradient(145deg,#fff,#f8f2fd)!important;color:#30253c!important;border-color:#e1d6ee!important;box-shadow:0 4px 16px #40244c18!important}
+ html[data-case-task][data-dr-finish=dance] body .week-rail .week-day{background:linear-gradient(145deg,#fff,#f5edf9)!important;color:#382d48!important;border-color:#e4d8ec!important;box-shadow:0 2px 6px #40244c12!important}
+ html[data-case-task][data-dr-finish=dance] body .week-rail .week-day[aria-pressed=true]{background:linear-gradient(145deg,#f3e5ff,#ded0f4)!important;color:#382d48!important;border-color:#a688c6!important;box-shadow:inset 0 1px #fff,0 3px 9px #63498f2a!important}
+ html[data-case-task][data-dr-finish=dance] body .week-rail .week-day small{color:#554266!important}
+ html[data-case-task][data-dr-finish=dance] body #course-list .course{background:#fff!important;color:#30253c!important;box-shadow:inset 3px 0 #b685d9,0 3px 12px #4e375811!important;border:1px solid #e8dfef!important}
+ html[data-case-task][data-dr-finish=dance] body #course-list .course :is(h3,p,time,small,span,strong){color:#30253c!important}
+ html[data-case-task][data-dr-finish=dance] body #course-list .course .small-action{background:#ebd9f9!important;color:#37284b!important;border-color:#c5a5db!important}
+ html[data-case-task][data-dr-finish=dance] body main :is(.dr-picker,#trial-form input:not([type=checkbox]),#trial-form textarea,#evening){background:linear-gradient(145deg,#fff,#f1e7fa)!important;color:#382b47!important;border-color:#d8c3e8!important}
+ html[data-case-task][data-dr-finish=dance] body :is(.course-count,.schedule-source,.concept,.filters label,.foot,.trial label){color:#51445f!important}
+ html[data-case-task][data-dr-finish=dance] body .day-label{background:#ebe0f5!important;color:#392c46!important}
+ html[data-case-task][data-dr-finish] body :is(.dr-picker-dialog,.visit-calendar,.pool-choice,#weekDialog,#fieldPicker){background:linear-gradient(145deg,#fff,color-mix(in srgb,#fff 90%,var(--imm-a)))!important;color:var(--case-ink)!important;border-color:#fff!important}
+ html[data-case-task][data-dr-finish] body .dr-picker-dialog>div button{background:linear-gradient(145deg,#fff,#f3f5f8)!important;color:var(--case-ink)!important;border-color:#ccd5df!important}
+ html[data-case-task][data-dr-finish] body .dr-picker-dialog>div button[aria-pressed=true]{background:linear-gradient(145deg,var(--imm-a),#fff)!important;color:#182a36!important;border-color:var(--case-edge)!important}
+}
