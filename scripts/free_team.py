@@ -13,12 +13,14 @@ from decimal import Decimal, InvalidOperation
 ORIGIN = "https://openrouter.ai/api/v1"
 GITHUB = "https://api.github.com"
 MAX_ROLES = 3
+DECIDER = "perplexity/pplx-decider-v1.3:free"
+PROVEN_FREE = "nvidia/nemotron-3.5-super-vl:free"
 ROLES = (
-    ("architecture", ("z-ai/", "deepseek/", "nvidia/", "qwen/", "google/", "mistralai/", "meta-llama/"),
+    ("architecture", ("nvidia/", "deepseek/", "qwen/", "google/", "mistralai/", "meta-llama/", "z-ai/"),
      "Review architecture and reliability; recommend one concrete design or security verification."),
     ("ux", ("google/", "nvidia/", "qwen/", "z-ai/", "mistralai/", "meta-llama/"),
      "Review mobile UX and accessibility; recommend one concrete manual acceptance scenario."),
-    ("qa", ("nvidia/", "qwen/", "deepseek/", "google/", "z-ai/", "mistralai/", "meta-llama/"),
+    ("qa", ("qwen/", "deepseek/", "mistralai/", "meta-llama/", "z-ai/", "nvidia/", "google/"),
      "Review test coverage and release evidence; recommend one concrete regression test."),
 )
 VALID_ID = re.compile(r"^[A-Za-z0-9._/-]+:free$")
@@ -59,7 +61,7 @@ def free_text(model):
     return all(zero(v) for v in pricing.values() if v is not None)
 
 def select_models(catalog):
-    eligible=sorted(m["id"] for m in catalog if free_text(m))
+    eligible=sorted((m["id"] for m in catalog if free_text(m)), key=lambda mid: (mid!=PROVEN_FREE,mid))
     chosen=[]; used=set()
     for role, preferred, _ in ROLES:
         model=next((m for family in preferred for m in eligible
@@ -136,10 +138,51 @@ def analyze(role, model, key, snap, model_catalog, call=request_json, clock=time
         return {"role":role,"status":"FAIL","model":model,"reason":"Invalid or unavailable response",
                 "seconds":round(clock()-start,2)}
 
-def run_team(snapshot, catalog, key, call=request_json):
+def decision_review(key, snap, decision_catalog, call=request_json, clock=time.monotonic):
+    # Perplexity Decider provides classifications, not conversational Sonar research.
+    entry=next((m for m in decision_catalog if m.get("id")==DECIDER), None)
+    if not entry:
+        return {"role":"decision","status":"NOT_RUN","reason":"Free Decider model absent from current catalog"}
+    pricing=entry.get("pricing") or {}
+    mods=(entry.get("architecture") or {}).get("output_modalities",[])
+    if "decisions" not in mods or not zero(pricing.get("prompt")) or not zero(pricing.get("completion")) or not all(zero(v) for v in pricing.values() if v is not None):
+        return {"role":"decision","status":"NOT_RUN","reason":"Free pricing not verified"}
+    state=prompt_for("Classify release readiness strictly from described evidence.",snap)
+    payload={"model":DECIDER,"state":state,"questions":{
+        "release_ready":{"type":"noul","instructions":"Is there sufficient evidence to release to production now, including real phone, live security and independent review?"},
+        "manual_checks_needed":{"type":"noul","instructions":"Are manual device, live security or independent verification still necessary?"}},
+        "provider":{"allow_fallbacks":False,"max_price":{"prompt":0,"completion":0,"request":0}}}
+    start=clock()
+    try:
+        out=call(ORIGIN+"/decisions",key,payload)
+        seconds=round(clock()-start,2)
+        usage=out.get("usage") or {}
+        if out.get("model")!=DECIDER or not zero(usage.get("cost")):
+            return {"role":"decision","status":"HALT","reason":"Cost or model mismatch","model":DECIDER,"seconds":seconds}
+        answers={}
+        for name in payload["questions"]:
+            a=out["answers"][name]
+            if a.get("type")!="noul" or not isinstance(a.get("noul"),(int,float)) or not 0<=a["noul"]<=1:
+                return {"role":"decision","status":"FAIL","reason":"Decision refused or invalid","model":DECIDER,"seconds":seconds}
+            answers[name]=round(a["noul"],4)
+        return {"role":"decision","status":"RESPONSE","model":DECIDER,"seconds":seconds,
+                "input_tokens":safe_count(usage.get("input_tokens")),
+                "output_tokens":safe_count(usage.get("output_tokens")),"cost_usd":"0","probabilities":answers}
+    except urllib.error.HTTPError as error:
+        return {"role":"decision","status":"RATE_LIMIT" if error.code==429 else "FAIL",
+                "model":DECIDER,"http_status":error.code,"seconds":round(clock()-start,2)}
+    except (KeyError,IndexError,TypeError,ValueError,OSError):
+        return {"role":"decision","status":"FAIL","model":DECIDER,"reason":"Invalid decision response",
+                "seconds":round(clock()-start,2)}
+
+def run_team(snapshot, catalog, key, call=request_json, decision_catalog=None):
     models=select_models(catalog)
     eligible={m["id"] for m in catalog if free_text(m)}
     results=[]; halt=False
+    if decision_catalog is not None:
+        verdict=decision_review(key,snapshot,decision_catalog,call)
+        results.append(verdict)
+        halt=verdict["status"] in ("HALT","RATE_LIMIT")
     for role,model in models[:MAX_ROLES]:
         if halt:
             results.append({"role":role,"status":"NOT_RUN","reason":"Stopped after cost guard or rate limit"})
@@ -159,7 +202,8 @@ def main():
     try:
         snap=snapshot(github_token)
         catalog=request_json(ORIGIN+"/models",key)["data"]
-        result=run_team(snap,catalog,key)
+        decisions=request_json(ORIGIN+"/models?output_modalities=decisions",key)["data"]
+        result=run_team(snap,catalog,key,decision_catalog=decisions)
         print("DR_FREE_TEAM_RESULT "+json.dumps(result,ensure_ascii=True))
         return 0 if all(r["status"]=="RESPONSE" for r in result["results"]) else 1
     except (urllib.error.HTTPError,ValueError,TypeError,KeyError,OSError):

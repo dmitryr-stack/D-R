@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - name: Test model pricing guard and private data exclusion
         run: python3 -m unittest discover -s scripts -p 'test_free_team.py'
-      - name: Run three distinct free review roles with sanitized metadata only
+      - name: Run free Perplexity decision and three distinct review roles with sanitized metadata only
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}

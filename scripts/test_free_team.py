@@ -1,5 +1,5 @@
 import unittest
-from free_team import free_text, select_models, analyze, run_team, ORIGIN
+from free_team import free_text, select_models, analyze, run_team, decision_review, DECIDER, ORIGIN
 
 def model(mid,prompt="0",completion="0",other="0"):
     return {"id":mid,"pricing":{"prompt":prompt,"completion":completion,"request":other},
@@ -15,7 +15,7 @@ class TestFreeTeam(unittest.TestCase):
         self.assertFalse(free_text(model("z-ai/test:free",completion="1")))
         self.assertFalse(free_text(model("z-ai/test:free",other="0.01")))
         self.assertFalse(free_text(model("z-ai/test:free",prompt="-1")))
-        self.assertEqual(select_models(CATALOG),[("architecture","z-ai/test:free"),("ux","google/test:free"),("qa","nvidia/test:free")])
+        self.assertEqual(select_models(CATALOG),[("architecture","nvidia/test:free"),("ux","google/test:free"),("qa","z-ai/test:free")])
     def test_payload_zero_price_no_private_source(self):
         def fake(url,key,payload):
             self.assertEqual(url,ORIGIN+"/chat/completions")
@@ -42,4 +42,16 @@ class TestFreeTeam(unittest.TestCase):
     def test_missing_model_never_substitutes_paid(self):
         self.assertEqual(select_models([model("nvidia/one:free"),model("google/paid","0","0")]),
                          [("architecture","nvidia/one:free"),("ux",None),("qa",None)])
+    def test_decider_free_and_no_source(self):
+        item=model(DECIDER);item["architecture"]["output_modalities"]=["decisions"]
+        def fake(url,key,payload):
+            self.assertEqual(url,ORIGIN+"/decisions")
+            self.assertEqual(payload["model"],DECIDER)
+            self.assertNotIn(SNAP["head"],str(payload))
+            return {"model":DECIDER,"usage":{"cost":0,"input_tokens":10,"output_tokens":2},
+              "answers":{"release_ready":{"type":"noul","noul":0.01},"manual_checks_needed":{"type":"noul","noul":0.99}}}
+        result=decision_review("key",SNAP,[item],fake)
+        self.assertEqual(result["status"],"RESPONSE")
+        self.assertEqual(result["probabilities"]["manual_checks_needed"],0.99)
+
 if __name__=="__main__":unittest.main()
