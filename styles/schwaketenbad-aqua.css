@@ -133,3 +133,9 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
  @media(prefers-reduced-transparency:reduce){html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body :is(.mast,.dock){background:#0b2836!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 }
 
+
+/* Final rendered contrast correction: schedule text on the existing status pill. */
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+ html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock .clock-state{color:#144a59!important}
+ html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock[data-open=false] .clock-state{color:#633f12!important}
+}

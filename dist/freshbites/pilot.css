@@ -427,3 +427,7 @@ html[data-dr-finish=fresh][data-visitor-app][data-case-task] body #besuch .visit
 }
 html[data-dr-finish=fresh][data-visitor-app][data-case-task] body #besuch .visit-card h3{font-weight:770!important;letter-spacing:-.035em;color:#24351c!important}
 }
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+html[data-dr-finish=fresh][data-visitor-app] #start .hero-copy #hero em{color:#deef95!important;-webkit-text-fill-color:#deef95!important}
+html[data-dr-finish=fresh][data-visitor-app] #start .hero-media figcaption span{background:#22482a!important;color:#fffdf1!important;-webkit-text-fill-color:#fffdf1!important}
+}

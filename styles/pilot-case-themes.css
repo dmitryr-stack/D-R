@@ -465,3 +465,16 @@ html[data-dr-finish=fresh][data-visitor-app][data-case-task] body #besuch .visit
   html[data-dr-finish=dance][data-visitor-app] body .dr-picker-dialog :is(button,a):focus-visible{outline-color:#a74827!important}
 }
 
+
+/* Rendered v190 contrast corrections. Match live surfaces rather than an assumed cascade. */
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+ html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body .dock>a:not([aria-current]) svg{color:#d5e6d9!important}
+ html[data-dr-finish=plan][data-plan-app=true][data-case-task] body header[data-case-mast] .dr-case-return :is(span[aria-hidden=true],.dr-letters){color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
+ html[data-dr-finish=plan][data-plan-app=true][data-case-task] body .week-nav #today #kw{background:#d4ede5!important;color:#163d3b!important;-webkit-text-fill-color:#163d3b!important}
+ html[data-dr-finish=fresh][data-visitor-app] #start .hero-copy #hero em{color:#deef95!important;-webkit-text-fill-color:#deef95!important}
+ html[data-dr-finish=fresh][data-visitor-app] #start .hero-media figcaption span{background:#22482a!important;color:#fffdf1!important;-webkit-text-fill-color:#fffdf1!important}
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] body header.bar[data-case-mast=dance]{background:linear-gradient(180deg,#17161a,#222025)!important;color:#fff4e9!important;border-color:#514348!important}
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] body header.bar[data-case-mast=dance] .dr-case-return :is(span[aria-hidden=true],.dr-letters){background:none!important;color:#fff4e9!important;-webkit-text-fill-color:#fff4e9!important}
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] body main#start .week-board{background:linear-gradient(155deg,#27222a,#222025)!important;color:#fff4e9!important;border-color:#59484e!important;border-radius:13px!important}
+ html[data-dr-finish=dance][data-visitor-app][data-case-task] body main#start .week-board #filters label{color:#f3e4d7!important;-webkit-text-fill-color:#f3e4d7!important}
+}
