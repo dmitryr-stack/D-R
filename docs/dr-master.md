@@ -51,3 +51,6 @@ The root dock includes an accessible bottom Search action; the same local search
 
 ### Common application foundation
 All six case apps and nine routes load one shared `assets/dr-native-foundation.css`, with an independent, offline-cached version and per-case palette overrides. One 44px touch target token, 220ms motion token, readable typography scale, blur/opaque fallbacks and thumb-first native dialog geometry govern the case chrome. Existing anchored context menus remain anchored; explicit picker/calendar/edit dialogs use bottom sheets on phone. The reference app has no home chatbot and no new provider calls. Measured asset cost stays under 1 KiB gzip per case. No framework replacement or business/data/auth changes.
+
+### Owner reference visual pass
+The three supplied mobile references guide the final look: light milky layered cards with calm hierarchy, full-bleed immersive real case imagery, and a near-black alternate appearance with a luminous central search action. Reuse existing case image assets rather than fabricated app information or copied reference logos. The shared foundation uses one frosted light dock for light cases and a dark stage for Dance; the app palettes distinguish the active product. The common token layer retains motion and transparency accessibility fallbacks.
