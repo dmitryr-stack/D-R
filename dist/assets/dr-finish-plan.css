@@ -1,23 +1,27 @@
-/* D | R optical material: scoped to plan; no animations, scripts or geometry changes. */
+/* D | R SIGNATURE: neutral reading surfaces, graphite chrome, brand-specific optical accent. */
 @media (forced-colors:none){
-:root{--dr-a:#effbfc;--dr-b:#c2dfe3;--dr-light:#ffffffdd;--dr-lens:linear-gradient(145deg,#fdfffff0,#e4f2f3ee);--dr-rim:#4d8c9837;--dr-sh:inset 0 1px 0 #fff8,0 6px 20px -10px #285b6840;--dr-mark-a:#154967;--dr-mark-b:#067b78;--dr-mark-c:#8571ab}
-html[data-dr-finish] body{background:radial-gradient(ellipse at 9% 0%,var(--dr-light),transparent 58%),linear-gradient(154deg,var(--dr-a),var(--dr-b));background-attachment:scroll;background-size:cover}
+:root{--dr-line:#172b401d;--dr-mark-a:#183d6e;--dr-mark-b:#168d9b;--dr-mark-c:#965e91;--dr-a:#f5f7fb;--dr-b:#d3dce6;--dr-sh:0 12px 30px -19px #12253f55,inset 0 1px 0 #fff8}
+:root{--dr-accent:#17636e;--dr-bright:#7ee6d7;--dr-stage:#172f3a;--dr-tint:#def4f0}
+html[data-dr-finish] body{background:linear-gradient(145deg,var(--dr-a),var(--dr-b))!important;background-attachment:scroll}
 html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{color:var(--dr-mark-a)}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{background-image:linear-gradient(115deg,var(--dr-mark-a),var(--dr-mark-b),var(--dr-mark-c));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{background-image:linear-gradient(118deg,var(--dr-mark-a),var(--dr-mark-b),var(--dr-mark-c));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
 html[data-dr-finish] body :is(.dr-case-return,.return,.dr-return-mark) i{background:linear-gradient(var(--dr-mark-a),var(--dr-mark-c))}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views){background:linear-gradient(155deg,#303c4d,#111923)!important;box-shadow:inset 0 1px #ffffff38,0 -6px 20px #14253d25!important;border-color:#ffffff20!important}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views)::before{background:linear-gradient(0deg,#172231,transparent)!important}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a,button){color:#eaf1f7!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a[aria-current],button[aria-pressed=true]){background:linear-gradient(145deg,#fff,var(--dr-bright))!important;color:#142332!important;box-shadow:inset 0 1px #fff,0 3px 12px #0005!important}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a,button)::after{background:none!important}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) :is(a,button) svg{color:inherit!important;background:none!important;box-shadow:none!important}
+@media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)!important}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
 
-html[data-compact-case=plan][data-plan-app=true] body{background:radial-gradient(ellipse at 6% 1%,#ffffffd9,transparent 58%),linear-gradient(155deg,var(--dr-a),var(--dr-b));background-attachment:scroll}
-html[data-compact-case=plan][data-plan-app=true] body.course-pool{background:linear-gradient(155deg,#effcf8,#cbe5dc)}
-html[data-compact-case=plan][data-plan-app=true] body.sport{background:linear-gradient(155deg,#eff7ff,#cbdbe9)}
-html[data-compact-case=plan] body #calendar,html[data-compact-case=plan][data-plan-app=true] body #calendar{background:var(--dr-lens);box-shadow:var(--dr-sh);border-color:var(--dr-rim);border-radius:18px}
-html[data-compact-case=plan] body .week-nav button{background:var(--dr-lens);box-shadow:var(--dr-sh);border-color:var(--dr-rim)}
-html[data-compact-case=plan] body #calendar .dayhead{background:linear-gradient(130deg,#ffffff24,transparent 45%),linear-gradient(125deg,#085f7b,#0d8590,#085771);box-shadow:inset 0 1px #efffff80;border-radius:12px}
-html[data-compact-case=plan] body #calendar .dayhead[aria-current=date]{background:linear-gradient(120deg,#065763,#087c70,#075b59);box-shadow:inset 3px 0 #9ee2db,inset 0 1px #fff8}
-html[data-compact-case=plan] body #calendar .lesson-slot{box-shadow:inset 0 1px #fff9,inset 0 0 0 1px #4c66751a;border-radius:12px}
-html[data-compact-case=plan] body #calendar .lesson-slot.active{box-shadow:inset 0 0 0 2px #237783}
-html[data-compact-case=plan] body #calendar .slot.planned{background:linear-gradient(150deg,#f8fbfc,#e8eef0);color:#46515b}
-@media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
+html[data-compact-case=plan][data-plan-app=true] body{background:linear-gradient(145deg,#ecf2f7,#cad8e5)!important}
+html[data-compact-case=plan] body #calendar{background:linear-gradient(150deg,#fff,#edf3f7);box-shadow:var(--dr-sh);border:1px solid var(--dr-line);border-radius:16px}
+html[data-compact-case=plan] body .week-nav button{background:#fff;box-shadow:0 3px 12px #172b4015;border-color:var(--dr-line)}
+html[data-compact-case=plan] body .week-nav #today{background:linear-gradient(130deg,var(--dr-stage),#245463);color:#fff;box-shadow:inset 0 1px #ffffff32;font-weight:750}
+html[data-compact-case=plan] body .week-nav #today :is(span,b){color:#fff}
+html[data-compact-case=plan] body #calendar .dayhead{background:linear-gradient(125deg,#243748,#182b38);color:#fff;box-shadow:inset 3px 0 var(--dr-bright);border-radius:8px}
+html[data-compact-case=plan] body #calendar .dayhead[aria-current=date]{background:linear-gradient(125deg,#135762,#1c7d79);box-shadow:inset 4px 0 var(--dr-bright)}
+html[data-compact-case=plan] body #calendar .lesson-slot{box-shadow:inset 0 0 0 1px #18384b22;border-radius:8px}
+html[data-compact-case=plan] body #calendar .slot.planned{background:linear-gradient(150deg,#fff,#eaf0f6);color:#243647}
+
 }
-
-html[data-compact-case=plan] :is(.week-nav,#calendar){font-variant-numeric:tabular-nums}html[data-compact-case=plan] #calendar .lesson-slot{align-content:center}

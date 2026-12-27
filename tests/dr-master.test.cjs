@@ -28,7 +28,7 @@ test('review fixes preserve cache versioning, optional theme color and accessibl
  assert.match(js,/if\(themeColor\)themeColor\.content/);assert.match(js,/const action=t\[link\.dataset\.label\]/);
  assert.match(plan,/short\.textContent!==x\.name\)details\.push\(x\.name\)/);assert.doesNotMatch(plan,/setAttribute\('aria-description'/);
  assert.ok(sw.includes('portfolio.js?v=master-4'));assert.ok(sw.includes('belegungsplan/app.js?v=master-2'));
- assert.match(read('index.html'),/portfolio\.js\?v=master-4/);assert.match(read('belegungsplan/index.html'),/app\.js\?v=master-2/);assert.match(sw,/dr-portfolio-master-4-/);
+ assert.match(read('index.html'),/portfolio\.js\?v=master-4/);assert.match(read('belegungsplan/index.html'),/app\.js\?v=master-2/);assert.match(sw,/dr-portfolio-signature-1-/);
 });
 
 test('Grok review preserves hidden status text, localized close label and current stylesheet cache',()=>{
@@ -37,7 +37,7 @@ test('Grok review preserves hidden status text, localized close label and curren
  for(const part of ['position:absolute','width:1px','height:1px','padding:0','margin:-1px','overflow:hidden','clip:rect(0,0,0,0)','clip-path:inset(50%)','white-space:nowrap','border:0'])assert.ok(rule.includes(part),part);
  assert.match(js,/profile\.querySelector\('form button'\)\.setAttribute\('aria-label',labels\.close\)/);
  for(const label of ['Schließen','Close','Закрыть'])assert.ok(js.includes("close:'"+label+"'"));
- assert.match(root,/assets\/studio\.css\?v=master-4/);assert.match(sw,/assets\/studio\.css\?v=master-4/);
+ assert.match(root,/assets\/studio\.css\?v=signature-1/);assert.match(sw,/assets\/studio\.css\?v=signature-1/);
 });
 
 test('flagship hub search is local, accent insensitive and versioned for offline use',()=>{
@@ -47,5 +47,5 @@ test('flagship hub search is local, accent insensitive and versioned for offline
  assert.equal(search(' Café '),'cafe');assert.equal(search('ТАНЦЫ'),'танцы');
  assert.match(js,/type="search" id="focus-query"/);assert.match(js,/searchInput\.addEventListener\('input',render\)/);
  assert.match(js,/JSON\.stringify\(\{theme,seen,saved:\[\.\.\.saved\]\}\)/);
- for(const source of [root,sw]){assert.match(source,/portfolio\.js\?v=master-4/);assert.match(source,/studio\.css\?v=master-4/);}
+ for(const source of [root,sw]){assert.match(source,/portfolio\.js\?v=master-4/);assert.match(source,/studio\.css\?v=signature-1/);}
 });

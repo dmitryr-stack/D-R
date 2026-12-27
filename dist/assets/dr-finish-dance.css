@@ -1,23 +1,27 @@
-/* D | R optical material: scoped to dance; no animations, scripts or geometry changes. */
+/* D | R SIGNATURE: neutral reading surfaces, graphite chrome, brand-specific optical accent. */
 @media (forced-colors:none){
-:root{--dr-a:#1a1921;--dr-b:#36262e;--dr-light:#ab72512c;--dr-lens:linear-gradient(145deg,#3d3039f2,#282228ee);--dr-rim:#d9a78443;--dr-sh:inset 0 1px 0 #fff8,0 6px 20px -10px #08071080;--dr-mark-a:#5a3429;--dr-mark-b:#956044;--dr-mark-c:#815374}
-html[data-dr-finish] body{background:radial-gradient(ellipse at 9% 0%,var(--dr-light),transparent 58%),linear-gradient(154deg,var(--dr-a),var(--dr-b));background-attachment:scroll;background-size:cover}
+:root{--dr-line:#172b401d;--dr-mark-a:#183d6e;--dr-mark-b:#168d9b;--dr-mark-c:#965e91;--dr-a:#f5f7fb;--dr-b:#d3dce6;--dr-sh:0 12px 30px -19px #12253f55,inset 0 1px 0 #fff8}
+:root{--dr-accent:#e9a47d;--dr-bright:#ffd4a2;--dr-stage:#291c28;--dr-tint:#3d2933;--dr-line:#ffffff24}
+html[data-dr-finish] body{background:linear-gradient(145deg,var(--dr-a),var(--dr-b))!important;background-attachment:scroll}
 html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{color:var(--dr-mark-a)}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{background-image:linear-gradient(115deg,var(--dr-mark-a),var(--dr-mark-b),var(--dr-mark-c));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){html[data-dr-finish] body :is(.dr-case-return,.return) :is(.dr-letters,span[aria-hidden=true]),html[data-dr-finish] body .dr-return-mark{background-image:linear-gradient(118deg,var(--dr-mark-a),var(--dr-mark-b),var(--dr-mark-c));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
 html[data-dr-finish] body :is(.dr-case-return,.return,.dr-return-mark) i{background:linear-gradient(var(--dr-mark-a),var(--dr-mark-c))}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views){background:linear-gradient(155deg,#303c4d,#111923)!important;box-shadow:inset 0 1px #ffffff38,0 -6px 20px #14253d25!important;border-color:#ffffff20!important}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views)::before{background:linear-gradient(0deg,#172231,transparent)!important}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a,button){color:#eaf1f7!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a[aria-current],button[aria-pressed=true]){background:linear-gradient(145deg,#fff,var(--dr-bright))!important;color:#142332!important;box-shadow:inset 0 1px #fff,0 3px 12px #0005!important}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) > :is(a,button)::after{background:none!important}
+html[data-dr-finish] body :is(.dock,.tabs[data-project-tabs],.app-tabs[data-project-tabs],.calendar-views) :is(a,button) svg{color:inherit!important;background:none!important;box-shadow:none!important}
+@media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)!important}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
 
-html[data-compact-case=dance4you] body{background:radial-gradient(ellipse at 86% 12%,#a46b4b22,transparent 48%),linear-gradient(151deg,#17171e,#3b2932 65%,#24191c)}
-html[data-dr-finish=dance] body :is(#filters,.course-list,.price-card,.contact-card){background:var(--dr-lens);box-shadow:var(--dr-sh);border-color:var(--dr-rim);border-radius:15px}
-html[data-dr-finish=dance] body .week-rail .week-day{background:linear-gradient(145deg,#55404a,#31262d);border-color:#c598784e;box-shadow:inset 0 1px #ffffff29;border-radius:10px}
-html[data-dr-finish=dance] body .week-rail .week-day[aria-pressed=true]{background:linear-gradient(135deg,#ffe4c5,#e7b494,#c88a6a);color:#2c1f1b;border-color:#ffe8d9;box-shadow:inset 0 1px #fff9,0 4px 11px -7px #f0ad83}
-html[data-dr-finish=dance] body #course-list .course{background:linear-gradient(150deg,#3b2d3580,#251e2490);border-radius:12px;box-shadow:inset 0 1px #ffd2ae29;padding-inline:8px}
-html[data-dr-finish=dance] body #course-list .course .small-action{background:linear-gradient(145deg,#624336,#3f2a29);border-color:#b5815b;color:#ffe4c9;border-radius:9px;box-shadow:inset 0 1px #ffffff35}
-html[data-dr-finish=dance] body #course-list .course .small-action[aria-pressed=true]{background:linear-gradient(145deg,#ebc7aa,#d49775);color:#321e1c;box-shadow:inset 0 0 0 1px #fff1d2}
-html[data-dr-finish=dance] body .hero .poster{box-shadow:0 12px 28px -16px #000b;border-radius:17px}
-html[data-dr-finish=dance]:not([data-visitor-app]) body header .dr-case-return>span{background-image:linear-gradient(115deg,#fff1d9,#e9b38e,#e0a6c4);color:#fff1d9}
-@media(max-width:860px) and (orientation:portrait){html[data-compact-case=dance4you] body .app-tabs>a[aria-current]{background:linear-gradient(145deg,#624335,#412b31);color:#ffebd4;box-shadow:inset 0 -3px #f0ad83,inset 0 1px #fff5;border-radius:8px}}
-@media(prefers-reduced-transparency:reduce){html[data-dr-finish] body{background:var(--dr-a)}html[data-dr-finish] body :is(.dock,.tabs,.app-tabs,.calendar-views){backdrop-filter:none;-webkit-backdrop-filter:none}}
+html[data-compact-case=dance4you] body{background:linear-gradient(155deg,#11131d,#2e202d)!important}
+html[data-dr-finish=dance] body :is(#filters,.course-list,.price-card,.contact-card){background:linear-gradient(145deg,#2c2d3a,#1d1c28);box-shadow:0 10px 24px -16px #000b;border-color:#ffffff22;border-radius:12px}
+html[data-dr-finish=dance] body .section-title{background:linear-gradient(130deg,#382c40,#5d3544);border-left:4px solid var(--dr-bright);border-radius:13px;padding:12px!important}
+html[data-dr-finish=dance] body .section-title h2{color:#fff;letter-spacing:-.04em}
+html[data-dr-finish=dance] body .week-rail .week-day{background:#282a36;border-color:#ffffff20;border-radius:8px}
+html[data-dr-finish=dance] body .week-rail .week-day[aria-pressed=true]{background:linear-gradient(130deg,#fff0d4,var(--dr-bright));color:#2c2025;border-color:#fff1d2}
+html[data-dr-finish=dance] body #course-list .course{background:#262635;border-radius:10px;box-shadow:inset 3px 0 var(--dr-accent)}
+html[data-dr-finish=dance] body #course-list .course .small-action{background:#452d40;border-color:#e9a47d;color:#ffe5cb;border-radius:8px}
+html[data-dr-finish=dance] body #course-list .course .small-action[aria-pressed=true]{background:var(--dr-bright);color:#2b1f26}
+
 }
-
-html[data-dr-finish=dance] :is(.price-card,.course-list){font-variant-numeric:tabular-nums}html[data-dr-finish=dance] .course-count{letter-spacing:.015em}
