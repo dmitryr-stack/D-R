@@ -7,6 +7,8 @@ on:
       - 'scripts/test_free_team.py'
       - 'scripts/autonomous_team.py'
       - 'scripts/test_autonomous_team.py'
+      - 'scripts/review_feedback.py'
+      - 'scripts/test_review_feedback.py'
       - '.github/workflows/free-ai-team.yml'
   workflow_dispatch:
 permissions:
@@ -28,8 +30,14 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts -p 'test_free_team.py'
           python3 -m unittest discover -s scripts -p 'test_autonomous_team.py'
+          python3 -m unittest discover -s scripts -p 'test_review_feedback.py'
+      - name: Verify direct Claude and Grok review envelopes locally
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/review_feedback.py
       - name: Review only after verified CI and owner-confirmed runner guard
         env:
+          DR_AI_PREVIOUSLY_REVIEWED_HEAD: 'e81c1e8a9ff9ec8c6428c43637d092bc4ccc75dd'
           DR_AI_FREE_RUNNER_OK: ${{ vars.DR_AI_FREE_RUNNER_OK || '1' }} # Owner verified no valid payment method; '0' overrides.
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

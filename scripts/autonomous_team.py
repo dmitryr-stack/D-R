@@ -105,6 +105,11 @@ def main():
         print("NOT RUN: GitHub metadata access missing");return 2
     try:
         snap=snapshot(key)
+        if snap["head"]==os.environ.get("DR_AI_PREVIOUSLY_REVIEWED_HEAD"):
+            result={"scope":"sanitized advisory","head":snap["head"],"quality_ci":snap["quality"],"browser_ci":snap["browser"],
+                    "release_gate":GATE,"status":"SKIP_ALREADY_REVIEWED","results":[]}
+            print("DR_AUTONOMOUS_RESULT "+json.dumps(result,ensure_ascii=True))
+            return 0
         result=run(snap,os.environ.get("DR_AI_FREE_RUNNER_OK")=="1",
                    os.environ.get("OPENROUTER_API_KEY","").strip(),
                    os.environ.get("GEMINI_API_KEY","").strip())
