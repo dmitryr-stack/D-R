@@ -31,14 +31,28 @@ class TestFreeTeam(unittest.TestCase):
         result=run_team(SNAP,CATALOG,"secret-test-key",fake)
         self.assertEqual(result["responses"],3)
         self.assertTrue(all(r["cost_usd"]=="0" for r in result["results"]))
-    def test_halt_on_unknown_cost_or_model(self):
+    def test_halt_on_nonzero_cost(self):
         calls=[]
         def fake(url,key,payload):
             calls.append(payload["model"])
-            return {"model":payload["model"],"usage":{},"choices":[{"message":{"content":"x"}}]}
+            return {"model":payload["model"],"usage":{"cost":0.01},"choices":[{"message":{"content":"x"}}]}
         result=run_team(SNAP,CATALOG,"test",fake)
         self.assertEqual(len(calls),1)
         self.assertEqual([r["status"] for r in result["results"]],["HALT","NOT_RUN","NOT_RUN"])
+    def test_missing_usage_cost_is_not_fabricated(self):
+        def fake(url,key,payload):
+            return {"model":payload["model"],"usage":{},"choices":[{"message":{"content":"x"}}]}
+        result=run_team(SNAP,CATALOG,"test",fake)
+        self.assertEqual(result["responses"],3)
+        self.assertTrue(all(r["cost_usd"]=="not_reported" for r in result["results"]))
+    def test_distinct_roles_continue_after_rate_limit(self):
+        import urllib.error
+        def fake(url,key,payload):
+            if payload["model"].startswith("nvidia/"):
+                raise urllib.error.HTTPError(url,429,"rate limit",{},None)
+            return {"model":payload["model"],"usage":{"cost":0},"choices":[{"message":{"content":"x"}}]}
+        result=run_team(SNAP,CATALOG,"test",fake)
+        self.assertEqual([r["status"] for r in result["results"]],["RATE_LIMIT","RESPONSE","RESPONSE"])
     def test_missing_model_never_substitutes_paid(self):
         self.assertEqual(select_models([model("nvidia/one:free"),model("google/paid","0","0")]),
                          [("architecture","nvidia/one:free"),("ux",None),("qa",None)])

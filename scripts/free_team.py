@@ -13,7 +13,8 @@ from decimal import Decimal, InvalidOperation
 ORIGIN = "https://openrouter.ai/api/v1"
 GITHUB = "https://api.github.com"
 MAX_ROLES = 3
-DECIDER = "perplexity/pplx-decider-v1.3:free"
+DECIDER = "perplexity/pplx-decider-v1.3-20261112:free"
+DECIDER_ALIAS = "perplexity/pplx-decider-v1.3:free"
 PROVEN_FREE = "nvidia/nemotron-3.5-super-vl:free"
 ROLES = (
     ("architecture", ("nvidia/", "deepseek/", "qwen/", "google/", "mistralai/", "meta-llama/", "z-ai/"),
@@ -100,6 +101,13 @@ def prompt_for(role_text, snapshot):
       +role_text+" Respond in Russian in at most 5 short bullets; separate verified inputs from suggestions."
     )
 
+def reported_cost(value):
+    if value is None: return "not_reported"
+    return "0" if zero(value) else "unexpected_nonzero_or_invalid"
+
+def safe_model(value):
+    return value if isinstance(value,str) and re.fullmatch(r"[a-zA-Z0-9._:/-]{1,160}",value) else "not_reported"
+
 def safe_count(value):
     return value if isinstance(value,int) and not isinstance(value,bool) and value>=0 else None
 
@@ -117,20 +125,21 @@ def analyze(role, model, key, snap, model_catalog, call=request_json, clock=time
         resolved=output.get("model")
         usage=output.get("usage") or {}
         cost=usage.get("cost")
-        if resolved!=model or not VALID_ID.fullmatch(resolved or "") or not zero(cost):
-            return {"role":role,"status":"HALT","reason":"Model or reported zero-cost mismatch",
-                    "model":model,"seconds":seconds}
+        cost_label=reported_cost(cost)
+        if resolved!=model or not VALID_ID.fullmatch(resolved or "") or cost_label=="unexpected_nonzero_or_invalid":
+            return {"role":role,"status":"HALT","reason":"Model or observed cost mismatch",
+                    "requested_model":model,"resolved_model":safe_model(resolved),"reported_cost":cost_label,"seconds":seconds}
         message=output["choices"][0]["message"].get("content","")
         if not isinstance(message,str) or not message.strip():
             return {"role":role,"status":"NO_ANSWER","model":resolved,"seconds":seconds,
                     "input_tokens":safe_count(usage.get("prompt_tokens")),
-                    "output_tokens":safe_count(usage.get("completion_tokens")),"cost_usd":"0"}
+                    "output_tokens":safe_count(usage.get("completion_tokens")),"cost_usd":cost_label}
         # Treat output as data, not commands. Remove any key-shaped strings; limit length.
         message=re.sub(r"sk-or-v1-[A-Za-z0-9_-]+","[redacted]",message)
         return {"role":role,"status":"RESPONSE","model":resolved,"seconds":seconds,
                 "input_tokens":safe_count(usage.get("prompt_tokens")),
                 "output_tokens":safe_count(usage.get("completion_tokens")),
-                "cost_usd":"0","response":message[:2400]}
+                "cost_usd":cost_label,"response":message[:2400]}
     except urllib.error.HTTPError as error:
         return {"role":role,"status":"RATE_LIMIT" if error.code==429 else "FAIL",
                 "model":model,"http_status":error.code,"seconds":round(clock()-start,2)}
@@ -140,7 +149,7 @@ def analyze(role, model, key, snap, model_catalog, call=request_json, clock=time
 
 def decision_review(key, snap, decision_catalog, call=request_json, clock=time.monotonic):
     # Perplexity Decider provides classifications, not conversational Sonar research.
-    entry=next((m for m in decision_catalog if m.get("id")==DECIDER), None)
+    entry=next((m for m in decision_catalog if m.get("id")==DECIDER), None) or next((m for m in decision_catalog if m.get("id")==DECIDER_ALIAS), None)
     if not entry:
         return {"role":"decision","status":"NOT_RUN","reason":"Free Decider model absent from current catalog"}
     pricing=entry.get("pricing") or {}
@@ -148,7 +157,8 @@ def decision_review(key, snap, decision_catalog, call=request_json, clock=time.m
     if "decisions" not in mods or not zero(pricing.get("prompt")) or not zero(pricing.get("completion")) or not all(zero(v) for v in pricing.values() if v is not None):
         return {"role":"decision","status":"NOT_RUN","reason":"Free pricing not verified"}
     state=prompt_for("Classify release readiness strictly from described evidence.",snap)
-    payload={"model":DECIDER,"state":state,"questions":{
+    requested=entry["id"]
+    payload={"model":requested,"state":state,"questions":{
         "release_ready":{"type":"noul","instructions":"Is there sufficient evidence to release to production now, including real phone, live security and independent review?"},
         "manual_checks_needed":{"type":"noul","instructions":"Are manual device, live security or independent verification still necessary?"}},
         "provider":{"allow_fallbacks":False,"max_price":{"prompt":0,"completion":0,"request":0}}}
@@ -157,17 +167,26 @@ def decision_review(key, snap, decision_catalog, call=request_json, clock=time.m
         out=call(ORIGIN+"/decisions",key,payload)
         seconds=round(clock()-start,2)
         usage=out.get("usage") or {}
-        if out.get("model")!=DECIDER or not zero(usage.get("cost")):
-            return {"role":"decision","status":"HALT","reason":"Cost or model mismatch","model":DECIDER,"seconds":seconds}
+        resolved=out.get("model")
+        cost_label=reported_cost(usage.get("cost"))
+        aliases={DECIDER,DECIDER_ALIAS}
+        # A dated and unversioned free alias identify the same published model family.
+        # If the API reports a canonical slug without the suffix, accept it only when
+        # the provider actually reports zero cost. Never route a request to that slug.
+        canonical={mid[:-5] for mid in aliases}
+        known_free=(resolved in aliases) or (resolved in canonical and cost_label=="0")
+        if not known_free or cost_label=="unexpected_nonzero_or_invalid":
+            return {"role":"decision","status":"HALT","reason":"Model or observed cost mismatch",
+                    "requested_model":requested,"resolved_model":safe_model(resolved),"reported_cost":cost_label,"seconds":seconds}
         answers={}
         for name in payload["questions"]:
             a=out["answers"][name]
             if a.get("type")!="noul" or not isinstance(a.get("noul"),(int,float)) or not 0<=a["noul"]<=1:
                 return {"role":"decision","status":"FAIL","reason":"Decision refused or invalid","model":DECIDER,"seconds":seconds}
             answers[name]=round(a["noul"],4)
-        return {"role":"decision","status":"RESPONSE","model":DECIDER,"seconds":seconds,
+        return {"role":"decision","status":"RESPONSE","model":resolved,"requested_model":requested,"seconds":seconds,
                 "input_tokens":safe_count(usage.get("input_tokens")),
-                "output_tokens":safe_count(usage.get("output_tokens")),"cost_usd":"0","probabilities":answers}
+                "output_tokens":safe_count(usage.get("output_tokens")),"cost_usd":cost_label,"probabilities":answers}
     except urllib.error.HTTPError as error:
         return {"role":"decision","status":"RATE_LIMIT" if error.code==429 else "FAIL",
                 "model":DECIDER,"http_status":error.code,"seconds":round(clock()-start,2)}
@@ -182,14 +201,14 @@ def run_team(snapshot, catalog, key, call=request_json, decision_catalog=None):
     if decision_catalog is not None:
         verdict=decision_review(key,snapshot,decision_catalog,call)
         results.append(verdict)
-        halt=verdict["status"] in ("HALT","RATE_LIMIT")
+        halt=verdict["status"]=="HALT"
     for role,model in models[:MAX_ROLES]:
         if halt:
-            results.append({"role":role,"status":"NOT_RUN","reason":"Stopped after cost guard or rate limit"})
+            results.append({"role":role,"status":"NOT_RUN","reason":"Stopped after cost/model guard"})
             continue
         result=analyze(role,model,key,snapshot,eligible,call)
         results.append(result)
-        if result["status"] in ("HALT","RATE_LIMIT"): halt=True
+        if result["status"]=="HALT": halt=True
     return {"scope":"sanitized release-readiness advisory; not code review",
             "head":snapshot["head"],"quality_ci":snapshot["quality"],"browser_ci":snapshot["browser"],
             "results":results,"responses":sum(r["status"]=="RESPONSE" for r in results)}
