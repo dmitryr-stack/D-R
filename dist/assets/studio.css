@@ -2709,7 +2709,7 @@ html[data-focus-theme] .focus-row .focus-open{border-radius:9px;font-weight:800}
  .focus-heading h2{font:800 clamp(1.5rem,5.6vw,2rem)/1.12 Manrope,system-ui;letter-spacing:-.055em;margin:0;color:inherit}
  .focus-heading span{font:700 14px/1.4 Manrope,system-ui;color:var(--focus-meta);font-variant-numeric:tabular-nums}
  .native-hub #projekt>.focus-list{padding:0 10px;gap:0 22px}
- .native-hub .focus-row:not([hidden]){min-height:68px;grid-template-columns:46px minmax(0,1fr) 44px 44px;padding:4px 0}
+ .native-hub .focus-row:not([hidden]){min-height:64px;grid-template-columns:46px minmax(0,1fr) 44px 44px;padding:4px 0}
  .native-hub .focus-row img{width:46px;height:46px;border-radius:13px}
  .native-hub .focus-row>div{padding-inline-start:10px}
  .native-hub #projekt>.focus-list .focus-row a{font-size:clamp(.88rem,3.8vw,1.05rem);letter-spacing:-.025em;min-height:44px;padding:0 0 15px}
@@ -2741,6 +2741,8 @@ html[data-focus-theme] .focus-row .focus-open{border-radius:9px;font-weight:800}
  html.native-hub[data-focus-theme] .focus-menu{background:linear-gradient(145deg,#33495a,#172632);border-radius:24px;box-shadow:0 9px 28px #101e3440}
  html.native-hub[data-focus-theme] .focus-menu button[aria-pressed=true]{background:linear-gradient(140deg,#f9fdff,#d6edf3);color:#163748}
  html.native-hub[data-focus-theme] .focus-feature{box-shadow:0 9px 24px -16px #13263c65}
+ html.native-hub[data-focus-theme] #profil #name .dr-letters i{background:linear-gradient(180deg,#b96e5d,#527a9c,#008a86);box-shadow:none}
+ html.native-hub[data-focus-theme] #profil #name .dr-letters{text-shadow:none}
  html.native-hub[data-focus-theme] .focus-feature::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,#173449 0%,#173449 49%,#173449d0 54%,transparent 75%);z-index:0;pointer-events:none}
 }
 @media(forced-colors:active){.focus-feature,.focus-feature-open{border:1px solid ButtonText}.focus-feature-copy h2,.focus-feature-copy p{color:CanvasText}}
