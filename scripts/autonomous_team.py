@@ -13,6 +13,33 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent"
 MARKER = "DR_GEMINI_OK"
 GATE = "BLOCKED_PENDING_REAL_DEVICE_LIVE_SECURITY_INDEPENDENT_SOURCE_REVIEW"
+GEMINI_SCHEMA = {"type":"object","properties":{
+    "marker":{"type":"string","enum":[MARKER]},
+    "recommendation":{"type":"string"}},
+    "required":["marker","recommendation"],"additionalProperties":False}
+
+def validate_gemini_answer(raw):
+    """Return sanitized reason code only; never expose rejected response text."""
+    try:
+        result=json.loads(raw)
+    except (ValueError,TypeError):
+        return None,"INVALID_JSON"
+    if not isinstance(result,dict):
+        return None,"NOT_OBJECT"
+    if result.get("marker")!=MARKER:
+        return None,"MARKER_MISMATCH"
+    if "recommendation" not in result:
+        return None,"RECOMMENDATION_MISSING"
+    if set(result)!={"marker","recommendation"}:
+        return None,"UNEXPECTED_FIELDS"
+    rec=result["recommendation"]
+    if not isinstance(rec,str):
+        return None,"RECOMMENDATION_TYPE"
+    if not rec.strip():
+        return None,"RECOMMENDATION_EMPTY"
+    if len(rec)>1600:
+        return None,"RECOMMENDATION_TOO_LONG"
+    return rec.strip(),None
 
 def remaining_free(key_info):
     quota = (key_info.get("data") or {}).get("free_model_daily_requests") or {}
@@ -26,7 +53,8 @@ def gemini_qa(key, snap, opener=None, clock=time.monotonic):
     payload={"contents":[{"parts":[{"text":prompt+" Return JSON with marker exactly "+MARKER+" and recommendation as a short string."}]}],
              "generationConfig":{"maxOutputTokens":500,"temperature":0.1,
                                  "thinkingConfig":{"thinkingLevel":"MINIMAL"},
-                                 "responseMimeType":"application/json"}}
+                                 "responseMimeType":"application/json",
+                                 "responseJsonSchema":GEMINI_SCHEMA}}
     start=clock()
     request=urllib.request.Request(GEMINI_URL,data=json.dumps(payload).encode(),
         headers={"x-goog-api-key":key,"Content-Type":"application/json"},method="POST")
@@ -40,19 +68,19 @@ def gemini_qa(key, snap, opener=None, clock=time.monotonic):
         if not isinstance(version,str) or not re.fullmatch(r"gemini-3\.5-flash-lite(?:-[a-zA-Z0-9._-]+)?",version):
             return {"role":"qa","status":"HALT","reason":"Unexpected Gemini model identity"}
         parts=data["candidates"][0]["content"]["parts"]
-        result=json.loads("".join(p.get("text","") for p in parts if not p.get("thought")))
-        recommendation=result.get("recommendation")
-        valid=result.get("marker")==MARKER and isinstance(recommendation,str) and 0<len(recommendation)<=1600
+        recommendation,reason=validate_gemini_answer("".join(p.get("text","") for p in parts if not p.get("thought")))
+        valid=reason is None
         usage=data.get("usageMetadata") or {}
         counts={k:safe_count(usage.get(k)) for k in ("promptTokenCount","candidatesTokenCount","thoughtsTokenCount","totalTokenCount")}
         return {"role":"qa","status":"RESPONSE" if valid else "NO_VALID_ANSWER","model":version,
                 "seconds":round(clock()-start,2),"usage":counts,
                 "cost_usd":"not_reported","tariff":"owner-confirmed Free Tier, no paid tools",
-                "recommendation":recommendation[:1000] if valid else None}
+                "recommendation":recommendation[:1000] if valid else None,
+                **({"reason_code":reason} if not valid else {})}
     except urllib.error.HTTPError as error:
         return {"role":"qa","status":"RATE_LIMIT" if error.code==429 else "FAIL",
                 "http_status":error.code,"seconds":round(clock()-start,2)}
-    except (OSError,ValueError,TypeError,KeyError,IndexError):
+    except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError):
         return {"role":"qa","status":"FAIL","reason":"Invalid or unavailable Gemini response",
                 "seconds":round(clock()-start,2)}
 

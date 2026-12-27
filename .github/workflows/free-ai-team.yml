@@ -37,7 +37,7 @@ jobs:
         run: python3 scripts/review_feedback.py
       - name: Review only after verified CI and owner-confirmed runner guard
         env:
-          DR_AI_PREVIOUSLY_REVIEWED_HEAD: 'e81c1e8a9ff9ec8c6428c43637d092bc4ccc75dd'
+          DR_AI_PREVIOUSLY_REVIEWED_HEAD: '8cc0a32e8bb1a2b3a92d07b502bab4a8437c9fb8'
           DR_AI_FREE_RUNNER_OK: ${{ vars.DR_AI_FREE_RUNNER_OK || '1' }} # Owner verified no valid payment method; '0' overrides.
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
