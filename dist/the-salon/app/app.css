@@ -128,3 +128,8 @@ html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 [data-mobile-home][hidden], [data-screen][hidden], main>section[hidden]{display:none!important}
 
 @media (max-width:860px) and (orientation:portrait){html.salon-app{scroll-behavior:auto}}
+
+/* A checkmark is confirmation, not decoration: reserve space until the service is selected. */
+html.salon-app body #leistungen button[data-price] i{visibility:hidden}
+html.salon-app body #leistungen button[data-price][aria-pressed=true] i{visibility:visible}
+html.salon-app body #leistungen button[data-price][aria-pressed=true]{background:#e8d1b8;color:#392820;box-shadow:inset 0 0 0 2px #927251}

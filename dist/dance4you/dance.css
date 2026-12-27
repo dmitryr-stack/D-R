@@ -67,8 +67,14 @@ html body :is(#filters,#trial-form) :is(select,input,textarea){font-size:1rem}
 .trial-next,.draft-language{font-size:.89rem;line-height:1.45;color:#52392f}
 .trial-next{padding:10px 12px;border:1px solid #8a634f55;border-radius:7px;background:#fff9f27a}
 .draft-language{margin-bottom:6px}
+/* Six standard choices in one row on common phones; balance the smallest screens.
+   A weekend pilot adds a second row without shrinking tap targets. */
 @media(max-width:480px){
- .week-rail,.week-rail:has(.week-day:nth-child(7):not([hidden])),.week-rail:has(.week-day:nth-child(8):not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .week-rail{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .week-rail:has(.week-day:nth-child(7):not([hidden])),.week-rail:has(.week-day:nth-child(8):not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:374px){
+ .week-rail{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 .schedule-source{margin-top:7px;color:var(--muted);font-size:.875rem}
 
