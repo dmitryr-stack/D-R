@@ -33,11 +33,16 @@ def check_envelope(body, request):
 
 def summarize(request,replies):
     if not valid_request(request) or not isinstance(replies,list):return {'status':'INVALID_INPUT','release_approval':False}
-    picked={};duplicates=0
+    picked={};duplicates=0;seen={}
     for reply in replies:
         if not isinstance(reply,dict):continue
-        cid=reply.get('id');item=check_envelope(reply.get('body'),request)
-        if not item or type(cid) is not int or cid<=0:continue
+        cid=reply.get('id');body=reply.get('body')
+        if type(cid) is not int or cid<=0 or not isinstance(body,str):continue
+        if cid in seen and seen[cid]!=body:
+            return {'status':'INVALID_INPUT','reason':'CONFLICTING_COMMENT_ID','release_approval':False}
+        seen[cid]=body
+        item=check_envelope(body,request)
+        if not item:continue
         role=item['role']
         if role in picked:
             duplicates+=1
