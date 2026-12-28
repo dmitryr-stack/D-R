@@ -18,6 +18,7 @@ const translations={
  "Heute":["Today","Сегодня"],
  "Rückgängig": ["Undo", "Отменить"],
  "Der Termin wurde inzwischen geändert.": ["The session has changed since your last edit.", "Занятие уже изменилось."],
+ "Der Tagesplan wurde inzwischen geändert. Bitte Eingaben sichern und den Tageseditor neu öffnen.": ["The day plan has changed. Please copy your entries and reopen the day editor.", "План дня изменился. Скопируйте введённые данные и откройте редактор дня заново."],
  "Schulschwimmen: 08:00–15:00 Uhr.": ["School swimming: 08:00–15:00.", "Школьное плавание: 08:00–15:00."],
  "Sportvereine: 14:00–20:00 Uhr.": ["Sports clubs: 14:00–20:00.", "Спортклубы: 14:00–20:00."],
  "Nur über Administration änderbar": ["Editable in administration only", "Изменяется только в админке"],

@@ -1,6 +1,6 @@
 'use strict';
 // Only public static files. No API responses, accounts or submitted forms.
-const prefix='dr-the-salon-public-', version=prefix+'pilot-9';
+const prefix='dr-the-salon-public-', version=prefix+'price-10';
 const pages=["/the-salon/", "/the-salon/app/"];
 const files=[
   "/assets/app-scale.css?v=3","/assets/dr-native-foundation.css?v=2","/the-salon/pilot.css?v=9","/assets/dr-inter-400.woff2","/assets/dr-inter-700.woff2","/assets/dr-case-immersive.js?v=12","/assets/dr-finish-salon.css?v=foundation-1",
@@ -10,14 +10,14 @@ const files=[
   "/assets/return-swipe.js?v=5","/assets/visitor-the-salon.css?v=2","/assets/visitor-picker.js?v=master-1",
   "/project-scroll.js?v=10",
   "/the-salon/app/app.css?v=master-1",
-  "/the-salon/app/app.js?v=pilot-6",
+  "/the-salon/app/app.js?v=price-7",
   "/the-salon/app/app.webmanifest",
   "/the-salon/locale.js?v=5",
   "/the-salon/app/icon-192.png",
   "/the-salon/app/icon-512.png",
   "/the-salon/app/icon.svg",
   "/the-salon/dr-return.css?v=6",
-  "/the-salon/media/editorial.css?v=11",
+  "/the-salon/media/editorial.css?v=12",
   "/the-salon/media/mark.svg",
   "/the-salon/media/balayage.webp",
   "/the-salon/media/monochrome.css?v=5",
@@ -25,7 +25,7 @@ const files=[
   "/the-salon/media/salon-team-720.webp",
   "/the-salon/media/silver-form.svg",
   "/the-salon/salon.css?v=single-nav-2",
-  "/the-salon/salon.js?v=pilot-4"
+  "/the-salon/salon.js?v=price-5"
 ];
 self.addEventListener('install',event=>event.waitUntil(
  caches.open(version).then(cache=>cache.addAll([...pages,...files])).then(()=>self.skipWaiting())

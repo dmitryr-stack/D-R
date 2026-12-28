@@ -199,3 +199,16 @@ html:not(.salon-app) .mast .salon-lang{margin-inline-start:auto}
 .salon-prices th,.salon-prices td{padding:8px 6px;border-bottom:1px solid #e4d7cb;vertical-align:top}
 .salon-prices th[scope=row]{font-weight:550;overflow-wrap:anywhere}.salon-prices td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .salon-prices a{display:inline-flex;align-items:center;min-height:44px}
+
+/* Keep the first content image readable during decode or a failed image request.
+   Override the generic transparent visitor cover only for the Salon's own figure. */
+@media (forced-colors:none){
+ html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial {
+  background:linear-gradient(145deg,#30211b,#865e49 65%,#c19477)!important;
+  isolation:isolate;
+ }
+ html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial img{
+  display:block;opacity:1!important;z-index:0;
+ }
+ html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial figcaption{z-index:1}
+}

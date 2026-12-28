@@ -37,19 +37,27 @@
  function isManagedAvailable(){return !!managed&&managed.running==='Findet statt'&&managed.slots>0;}
  const selectedCourse=()=>course.value==='pilot-managed'?managed:courses.find(c=>c.id===course.value);
  const calendar=$('trial-calendar');
+ let shownNext=null;
  calendar?.addEventListener('click',()=>{
-  const text=DanceData.calendarEvent(course.value,lang);
-  refreshNext();
+  const now=new Date(),previous=shownNext;
+  if(!refreshNext(now))return;
+  if(shownNext!==previous){
+   status.textContent=({de:'Der mögliche Termin hat sich geändert. Prüfe das neue Datum und tippe erneut.',en:'The suggested date has changed. Check the new date and tap again.',ru:'Предложенная дата изменилась. Проверь новую дату и нажми ещё раз.'})[lang];
+   return;
+  }
+  const text=DanceData.calendarEvent(course.value,lang,now);
   if(!text)return;
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
   link.download='DANCE4YOU-'+course.value+'.ics';
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  status.textContent=({de:'Kalenderdatei erstellt. Die Teilnahme ist nicht bestätigt.',en:'Calendar file created. Attendance is not confirmed.',ru:'Файл календаря создан. Участие не подтверждено.'})[lang];
  });
- function showNext(){
+ function showNext(now){
   const c=selectedCourse(),next=$('trial-next');
-  const iso=c&&c.id!=='pilot-managed'?nextRegular(c):null;
+  const iso=c&&c.id!=='pilot-managed'?nextRegular(c,now):null;
+  shownNext=iso;
   next.hidden=!iso;
   if(calendar){
    calendar.hidden=!iso;
@@ -72,7 +80,7 @@
  let draftRevision=0,draftNext=null;
  function syncCourseChoice(){if(!independentApp)return;const value=course.value;for(const b of document.querySelectorAll('[data-select-course]')){const on=b.dataset.selectCourse===value;b.setAttribute('aria-pressed',String(on));b.textContent=tr(on?'Vorgemerkt':'Vormerken');b.setAttribute('aria-label',b.textContent+' · '+b.dataset.courseLabel);}const notice=$('course-selection'),chosen=selectedCourse();if(notice){notice.hidden=!chosen;notice.textContent=chosen?tr('Kurs für die Anfrage vorgemerkt.')+' '+localName(chosen):'';}}
  function resetDraft(){draftNext=null;draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext();syncCourseChoice()}
- function refreshNext(){const c=selectedCourse(),next=c&&c.id!=='pilot-managed'?nextRegular(c):null;if(!draft.hidden&&draftNext!==next){resetDraft();status.textContent=({de:'Der mögliche Termin hat sich geändert. Bitte erstelle den Entwurf erneut.',en:'The suggested date has changed. Please recreate the draft.',ru:'Предложенная дата изменилась. Создай черновик заново.'})[lang];return false}showNext();return true}
+ function refreshNext(now){const c=selectedCourse(),next=c&&c.id!=='pilot-managed'?nextRegular(c,now):null;if(!draft.hidden&&draftNext!==next){resetDraft();status.textContent=({de:'Der mögliche Termin hat sich geändert. Bitte erstelle den Entwurf erneut.',en:'The suggested date has changed. Please recreate the draft.',ru:'Предложенная дата изменилась. Создай черновик заново.'})[lang];return false}showNext(now);return true}
  const evening=$('evening');
  let afterWork=false;
  if(evening)evening.onclick=()=>{afterWork=!afterWork;render()};

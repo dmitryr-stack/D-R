@@ -9,9 +9,10 @@
   const {name,phone,service,when}=form.elements;
   const tr=value=>globalThis.salonTranslate?.(value)??value;
   const idle=()=>tr("Ein Entwurf wird nur hier im Browser angezeigt.");
-  let wantsPrice=false, revision=0;
+  let wantsPrice=false, priceService="", revision=0;
   function setPriceQuestion(enabled){
     wantsPrice=enabled;
+    priceService=enabled?service.value:"";
     hint.hidden=!enabled;
     if(enabled)service.setAttribute("aria-describedby","price-hint");
     else service.removeAttribute("aria-describedby");
@@ -46,7 +47,10 @@
     if(event.target===service)setPriceQuestion(false);
     resetDraft();
   });
-  form.addEventListener("salon:offerchange",resetDraft);
+  form.addEventListener("salon:offerchange",()=>{
+    if(wantsPrice&&priceService!==service.value)setPriceQuestion(false);
+    resetDraft();
+  });
   form.addEventListener("submit",event=>{
     event.preventDefault();
     const f=new FormData(form);

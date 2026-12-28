@@ -1,12 +1,13 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),path=require('path');
 const root=path.join(__dirname,'../dist'),src=fs.readFileSync(path.join(root,'pools/engine.js'),'utf8');
-function app(facility,hash='#home',query='?view=app&lang=de',initial={},now='2026-12-25T10:00:00Z'){
+function app(facility,hash='#home',query='?view=app&lang=de',initial={},now='2026-12-25T10:00:00Z',blockWrites=false,withCalendar=false){
  const nodes=new Map(),eventHandlers={},storage=new Map(Object.entries(initial));let scroll=0,timerSequence=0;const timers=new Map(),delays=new Map();const media={matches:true,addEventListener(k,f){eventHandlers['media:'+k]=f}};const fixed=new Date(now);class Clock extends Date{constructor(...a){super(...(a.length?a:[fixed]))}static now(){return +fixed}};
  const node=(id='')=>({id,hidden:false,innerHTML:'',textContent:'',className:'',append(el){nodes.set(el.id,el)},setAttribute(){},removeAttribute(){},querySelectorAll(){return[]},querySelector(){return null},scrollIntoView(){},focus(){},addEventListener(k,f){eventHandlers[id+':'+k]=f},contains(){return false}});
  for(const k of ['tasks','dock','profile-title','status','pool-language','pool-language-wrap','pool-language-code'])nodes.set(k,node(k));
+ if(withCalendar){const dialog=node('visit-calendar');dialog.showModal=()=>dialog.open=true;dialog.close=()=>dialog.open=false;nodes.set(dialog.id,dialog)}
  const location={hash,search:query,href:'https://demo.local/'+(facility==='therme'?'bodensee-therme':'schwaketenbad')+'/'+query+hash};
- const ctx={document:{hidden:false,documentElement:{dataset:{facility}},querySelector:s=>nodes.get(s.slice(1))||null,getElementById:id=>nodes.get(id),createElement:()=>node(),scrollingElement:{get scrollTop(){return scroll}},addEventListener(k,f){eventHandlers['doc:'+k]=f}},navigator:{},URL,URLSearchParams,location,history:{replaceState(s,t,h){location.hash=String(h).startsWith('#')?h:new URL(h,location.href).hash;},pushState(s,t,h){location.hash=h}},matchMedia:()=>media,window:{isSecureContext:false,scrollTo(o){scroll=o.top}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},addEventListener(k,f){eventHandlers[k]=f},console,Intl,Date:Clock,setTimeout:(f,ms)=>{timers.set(++timerSequence,f);delays.set(timerSequence,ms);return timerSequence},clearTimeout:id=>{timers.delete(id);delays.delete(id)}};
+ const ctx={document:{hidden:false,documentElement:{dataset:{facility}},querySelector:s=>nodes.get(s.slice(1))||null,getElementById:id=>nodes.get(id),createElement:()=>node(),scrollingElement:{get scrollTop(){return scroll}},addEventListener(k,f){eventHandlers['doc:'+k]=f}},navigator:{},URL,URLSearchParams,location,history:{replaceState(s,t,h){location.hash=String(h).startsWith('#')?h:new URL(h,location.href).hash;},pushState(s,t,h){location.hash=h}},matchMedia:()=>media,window:{isSecureContext:false,scrollTo(o){scroll=o.top}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>{if(blockWrites)throw Error('Storage unavailable');storage.set(k,v)}},addEventListener(k,f){eventHandlers[k]=f},console,Intl,Date:Clock,setTimeout:(f,ms)=>{timers.set(++timerSequence,f);delays.set(timerSequence,ms);return timerSequence},clearTimeout:id=>{timers.delete(id);delays.delete(id)}};
  vm.runInNewContext(src.replace(/\}\)\(\);\s*$/, "globalThis.fixture={hours,setVisitDate,dateGrid,shiftMonth,sliderPosition,scheduleKind,renderTimes,get rangeStart(){return rangeStart},get day(){return day},planClock,localInstant,holiday,saunaRule,validDate,price,upcoming,programs,renderCourses,chooseCourseSlot,coursePopupPlacement,renderPrices,go,get active(){return active},setValues(v){({day,adults,reduced,duration,family,tariff,group}={day,adults,reduced,duration,family,tariff,group,...v})}};})();"),ctx);
  return {nodes,location,eventHandlers,storage,media,timers,delays,advance(t){fixed.setTime(Date.parse(t))},document:ctx.document,markup:ctx.document.documentElement,fixture:ctx.fixture,get scroll(){return scroll},set scroll(v){scroll=v}};
 }
@@ -33,7 +34,7 @@ test('Facility source dates, course slot choices, estimates, maps and offline ca
  const route=a.nodes.get('route').innerHTML;assert.match(route,/Google Maps/);assert.match(route,/Apple Maps/);assert.match(route,/mailto:kontakt@konstanzer-baeder.de/);assert.match(route,/stadtwerke-konstanz.de\/bus\/fahrplan/);assert.doesNotMatch(route,/href="https:\/\/www.schwaketenbad.de/i);
  for(const n of ['schwaketenbad','bodensee-therme']){
   const page=fs.readFileSync(path.join(root,n,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,n,'sw.js'),'utf8');
-  assert.match(page,/\/pools\/engine.js\?v=master-2/);assert.match(sw,/\/pools\/engine.js\?v=master-2/);assert.match(sw,/\/pools\/style.css\?v=master-1/);assert.doesNotMatch(sw,/api\/|rhein|baederguide/i);
+  assert.match(page,/\/pools\/engine.js\?v=master-3/);assert.match(sw,/\/pools\/engine.js\?v=master-3/);assert.match(sw,/\/pools\/style.css\?v=master-1/);assert.doesNotMatch(sw,/api\/|rhein|baederguide/i);
   const manifest=JSON.parse(fs.readFileSync(path.join(root,n,'manifest.webmanifest'),'utf8'));assert.match(manifest.start_url,/view=app/);
  }
 });
@@ -129,7 +130,7 @@ test('current-time timer ticks only on visible app Start; other views schedule l
 test('Both pool price views roll over at Berlin midnight without a reload, preserving future selections',()=>{for(const name of ['schwak','therme'])for(const view of ['app','web']){const a=app(name,'#prices','?view='+view,{},'2027-01-08T22:59:58Z');assert.equal(a.fixture.day,'2027-01-08');assert.equal(a.fixture.price(),name==='schwak'?9:16.5);assert.equal([...a.delays.values()][0],2025);a.advance('2027-01-08T23:00:01Z');[...a.timers.values()][0]();assert.equal(a.fixture.day,'2027-01-09');assert.equal(a.fixture.price(),name==='schwak'?10:19);assert.equal(a.timers.size,1);assert.ok([...a.delays.values()][0]>1000);a.fixture.setVisitDate('2027-01-11','prices');a.advance('2027-01-09T23:00:01Z');a.fixture.go('settings','navigate');assert.equal(a.fixture.day,'2027-01-11')}});
 
 
-test('chosen visit range stays fixed after clicking another day, crosses month/year and restores from storage',()=>{for(const id of ['schwak','therme']){const a=app(id,'#times');const change=v=>a.fixture.setVisitDate(v,'times');const click=v=>a.eventHandlers['tasks:click']({target:{closest:()=>({dataset:{date:v},hasAttribute:()=>false})}});const dates=()=>Array.from(a.nodes.get('times').innerHTML.matchAll(/data-date="([^"]+)"/g),m=>m[1]);change('2027-01-05');assert.deepEqual(dates(),['2027-01-05','2027-01-06','2027-01-07','2027-01-08','2027-01-09','2027-01-10','2027-01-11']);click('2027-01-07');assert.equal(a.fixture.day,'2027-01-07');assert.equal(a.fixture.rangeStart,'2027-01-05');assert.equal(dates()[0],'2027-01-05');assert.match(a.nodes.get('times').innerHTML,/data-date="2027-01-07" aria-pressed="true"/);assert.match(a.nodes.get('times').innerHTML,/data-day="2027-01-05"/);change('2026-12-29');click('2027-01-02');assert.deepEqual(dates(),['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04']);const b=app(id,'#times','?view=app&lang=de',Object.fromEntries(a.storage));assert.equal(b.fixture.rangeStart,'2026-12-29');assert.equal(b.fixture.day,'2027-01-02')}});
+test('chosen visit range stays fixed after clicking another day, crosses month/year and restores from storage',()=>{for(const id of ['schwak','therme']){const a=app(id,'#times');const change=v=>a.fixture.setVisitDate(v,'times');const click=v=>a.eventHandlers['tasks:click']({target:{closest:()=>({dataset:{date:v},hasAttribute:()=>false})}});const dates=()=>Array.from(a.nodes.get('times').innerHTML.matchAll(/data-date="([^"]+)"/g),m=>m[1]);change('2027-01-05');assert.deepEqual(dates(),['2027-01-05','2027-01-06','2027-01-07','2027-01-08','2027-01-09','2027-01-10','2027-01-11']);click('2027-01-07');assert.equal(a.fixture.day,'2027-01-07');assert.equal(a.fixture.rangeStart,'2027-01-05');assert.equal(dates()[0],'2027-01-05');assert.match(a.nodes.get('times').innerHTML,/data-date="2027-01-07" aria-pressed="true"/);assert.match(a.nodes.get('times').innerHTML,/data-day="2027-01-07"/);change('2026-12-29');click('2027-01-02');assert.deepEqual(dates(),['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04']);const b=app(id,'#times','?view=app&lang=de',Object.fromEntries(a.storage));assert.equal(b.fixture.rangeStart,'2026-12-29');assert.equal(b.fixture.day,'2027-01-02')}});
 test('range sliders update price on input without replacing controls; only help and bus link operator pages',()=>{for(const id of ['schwak','therme']){const a=app(id,'#prices');const original=a.nodes.get('prices').innerHTML;assert.match(original,/type="range" min="0" max="5" step="1" data-count="adult"/);assert.match(original,/data-count-value="reduced"/);const ev=(key,n)=>({target:{dataset:{count:key},value:String(n),matches:s=>s==='[data-count]'}});const before=a.fixture.price();a.eventHandlers['tasks:input'](ev('adult',2));assert.notEqual(a.fixture.price(),before);assert.equal(a.nodes.get('prices').innerHTML,original);a.eventHandlers['tasks:input'](ev('reduced',1));assert.ok(a.fixture.price()>before);for(const k of ['home','times','prices',id==='schwak'?'courses':'offers'])assert.doesNotMatch(a.nodes.get(k).innerHTML,/href="https:\/\//);const route=a.nodes.get('route').innerHTML;assert.match(route,/mailto:kontakt@konstanzer-baeder.de/);assert.match(route,/href="tel:/);assert.match(route,/stadtwerke-konstanz.de\/bus\/fahrplan/);assert.doesNotMatch(route,/href="https:\/\/www\.(schwaketenbad|therme-konstanz)\.de/);assert.match(a.nodes.get('settings').innerHTML,/Offizielle Website/)}});
 
 test('arrival summaries are facility-specific and retain the same bus timetable link',()=>{const a=app('schwak').nodes.get('route').innerHTML,b=app('therme').nodes.get('route').innerHTML;assert.match(a,/Linie 12, Haltestelle Schwaketenbad/);assert.match(a,/Kostenlose Parkplätze/);assert.match(a,/Teilweise überdachte Fahrradstellplätze/);assert.match(b,/Linie 5 bis zum Eingang/);assert.match(b,/Linie 908 bis Sternenplatz/);assert.match(b,/Kostenpflichtiges Parkdeck/);assert.match(b,/E-Bike-Stellplätze/);for(const route of [a,b])assert.match(route,/https:\/\/www.stadtwerke-konstanz.de\/bus\/fahrplan\//)});
@@ -200,3 +201,44 @@ test('v65 taller portrait calculator gains breathing room and prominent amount, 
 test('v66 pool skip link focuses active section without changing hash and exposes one full localized date',()=>{for(const id of ['schwak','therme'])for(const [lang,day] of [['de','Samstag'],['en','Saturday'],['ru','суббота']]){const a=app(id,'#prices','?view=app&lang='+lang,{},'2026-12-26T08:00:00Z');assert.match(a.nodes.get('home').innerHTML,new RegExp('class="home-date-accessible">'+day,'i'));assert.match(a.nodes.get('home').innerHTML,/aria-hidden="true" class="home-date-day"/);let prevented=false;a.eventHandlers['doc:click']({target:{closest:()=>({classList:{contains:()=>true}})},preventDefault(){prevented=true}});assert.ok(prevented);assert.equal(a.location.hash,'#prices');const html=fs.readFileSync(path.join(root,id==='schwak'?'schwaketenbad':'bodensee-therme','index.html'),'utf8');assert.match(html,/<a class="skip" href="#tasks">/);assert.match(html,/<main id="tasks" tabindex="-1">/);}});
 
 test('Schwak family rates cap billed own eligible children at two, ordinary rate never caps',()=>{const a=app('schwak').fixture;for(const day of ['2027-01-04','2027-01-02'])for(const duration of [1,2])for(const adults of [1,2]){a.setValues({day,duration,adults,reduced:2,family:true});const capped=a.price();for(const reduced of [3,10]){a.setValues({reduced});assert.equal(a.price(),capped);assert.match(a.renderPrices(),/data-family checked/);assert.match(a.renderPrices(),/eigene berechtigte Kinder/);}a.setValues({family:false,reduced:2});const ordinary=a.price();for(const reduced of [3,10]){a.setValues({reduced});assert.ok(a.price()>ordinary);}}a.setValues({day:'2027-01-04',duration:1,adults:2,reduced:10,family:true});assert.equal(a.price(),26.4);a.setValues({day:'2027-01-02'});assert.equal(a.price(),30.4);a.setValues({day:'2027-01-04',duration:2});assert.equal(a.price(),32.8);a.setValues({day:'2027-01-02'});assert.equal(a.price(),36.8);});
+
+
+test('both pools display the selected visit date consistently after a week button selection',()=>{
+ for(const id of ['schwak','therme']){
+  const a=app(id,'#times');
+  const select=date=>a.eventHandlers['tasks:click']({target:{closest:()=>({dataset:{date},hasAttribute:()=>false})}});
+  select('2026-12-29');
+  assert.equal(a.fixture.rangeStart,'2026-12-25','week start stays stable');
+  assert.equal(a.fixture.day,'2026-12-29');
+  assert.match(a.nodes.get('times').innerHTML,/data-date="2026-12-29" aria-pressed="true"/);
+  assert.match(a.nodes.get('times').innerHTML,/data-day="2026-12-29"/,'calendar button must show the chosen visit date');
+  assert.match(a.nodes.get('prices').innerHTML,/data-day="2026-12-29"/);
+  const reopened=app(id,'#times','?view=app&lang=de',Object.fromEntries(a.storage));
+  assert.match(reopened.nodes.get('times').innerHTML,/data-day="2026-12-29"/);
+ }
+});
+
+test('both pools explicitly report temporary-only dates when local writes fail',()=>{
+ for(const id of ['schwak','therme'])for(const [lang,copy] of [['de',/Nur in dieser Sitzung/],['en',/Only for this session/],['ru',/Только в этой сессии/]]){
+  const a=app(id,'#times','?view=app&lang='+lang,{},'2026-12-25T10:00:00Z',true);
+  assert.equal(a.fixture.setVisitDate('2026-12-29','times'),true,'local session still works');
+  assert.match(a.nodes.get('status').textContent,copy);
+  assert.equal(a.fixture.day,'2026-12-29');
+  assert.equal(a.storage.has('dr.pool.'+id+'.day'),false);
+  a.nodes.get('status').textContent='';
+  a.eventHandlers['tasks:click']({target:{closest:()=>({dataset:{date:'2026-12-30'},hasAttribute:()=>false})}});
+  assert.equal(a.fixture.day,'2026-12-30');
+  assert.match(a.nodes.get('status').textContent,copy);
+ }
+});
+
+
+test('both pools calendar dialog marks the actual selected visit rather than the week start',()=>{
+ for(const id of ['schwak','therme']){
+  const a=app(id,'#times','?view=app&lang=de',{['dr.pool.'+id+'.day']:JSON.stringify('2026-12-29'),['dr.pool.'+id+'.rangeStart']:JSON.stringify('2026-12-25')},'2026-12-25T10:00:00Z',false,true);
+  a.eventHandlers['tasks:click']({target:{closest:()=>({dataset:{day:'2026-12-29'},hasAttribute:k=>k==='data-day',closest:()=>({id:'times'})})}});
+  const dialog=a.nodes.get('visit-calendar');
+  assert.equal(dialog.open,true);
+  assert.match(dialog.innerHTML,/data-calendar-date="2026-12-29" data-schedule="regular" aria-pressed="true"[^>]*tabindex="0"/);
+ }
+});

@@ -17,13 +17,17 @@ const copy={
  ru:{kicker:'D | R · DIGITAL STUDIO',headline:'Одна идея. Все возможности.',subhead:'От первой мысли до проверенного цифрового продукта.',start:'Начать проект',explore:'Смотреть 6 проектов',stage1:'01 Идея',stage2:'02 Макет',stage3:'03 Проверка',stage4:'04 Сдача',close:'Закрыть',disclaimer:'Локальный черновик проекта. Ничего не отправляется, не сохраняется и не публикуется.',idea:'Твоя идея',ideaPlaceholder:'Что хочешь создать?',purpose:'Цель или пользователи',purposePlaceholder:'Для кого и зачем?',kind:'Тип результата',choose:'Выбрать',web:'Сайт / Портфолио',app:'Веб-приложение / Мобильное',workflow:'Процесс / Автоматизация',research:'Исследование / Стратегия',document:'Документ / База знаний',design:'Дизайн / Визуализация',media:'Видео / Контент',scope:'Важные функции (необязательно)',scopePlaceholder:'Что должно быть внутри?',generate:'Составить план проекта',result:'Твоё техническое задание',brief:'Проверяемый черновик',copy:'Копировать ТЗ',download:'Сохранить текст',example:'Подходящие живые демо',suggested:'Рекомендуемый порядок работ',draft:'ЧЕРНОВИК · Не отправлен · Не проверен',required:'Введи идею, цель и тип результата.',ready:'Локальный черновик готов.',copied:'ТЗ скопировано.',selected:'Текст выделен. Можно скопировать.',downloaded:'Текстовый файл создан.',none:'Уточнить',approval:'Согласования: публикация, расходы, доступ к данным и отправка сообщений отдельно.',checks:'Критерии приёмки (ещё не проверены)',responsive:'Телефон и компьютер',navigation:'Навигация и ошибки',accessibility:'Доступное управление',test:'Функциональные и регрессионные тесты',offline:'Офлайн и локальные данные',data:'Данные и права доступа',recovery:'Возобновление и откат',sources:'Первичные источники',evidence:'Доказательства утверждений',limitations:'Известные ограничения',readback:'Проверка содержания и формата',preview:'Проверка реального результата',storyboard:'Сцены и последовательность',rights:'Права, расходы и разрешение'}
 };
 const limits={idea:500,purpose:240,scope:1000};
-function normalize(raw){
- if(!raw||typeof raw!=='object'||!categories.includes(raw.kind))return null;
- const out={kind:raw.kind};for(const [key,max] of Object.entries(limits)){
-  if(typeof raw[key]!=='string'||raw[key].length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(raw[key]))return null;
-  out[key]=raw[key].trim();
+function invalidField(raw){
+ if(!raw||typeof raw!=='object')return 'idea';
+ for(const [key,max] of Object.entries(limits)){
+  if(typeof raw[key]!=='string'||raw[key].length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(raw[key])||(key!=='scope'&&!raw[key].trim()))return key;
  }
- return out.idea&&out.purpose?out:null;
+ return categories.includes(raw.kind)?null:'kind';
+}
+function normalize(raw){
+ if(invalidField(raw))return null;
+ const out={kind:raw.kind};for(const key of Object.keys(limits))out[key]=raw[key].trim();
+ return out;
 }
 function makeBrief(raw,language='de'){
  const data=normalize(raw);if(!data)return null;const t=copy[language]||copy.de,route=routes[data.kind];
@@ -44,8 +48,9 @@ function localize(){for(const el of doc.querySelectorAll('[data-u]'))el.textCont
  for(const el of doc.querySelectorAll('[data-u-label]'))el.setAttribute('aria-label',t()[el.dataset.uLabel]);if(last)present();else status.textContent='';}
 trigger.addEventListener('click',()=>{if(typeof dialog.showModal==='function'){dialog.showModal();$('dr-idea').focus()}});
 dialog.addEventListener('close',()=>trigger.focus({preventScroll:true}));
-form.addEventListener('input',()=>{last=null;revision++;result.hidden=true;brief.value='';status.textContent=''});
-form.addEventListener('submit',e=>{e.preventDefault();const valid=normalize(values());if(!valid){status.textContent=t().required;return}last=valid;revision++;present();$('dr-result-title').scrollIntoView({block:'nearest'});$('dr-copy').focus({preventScroll:true})});
+const clearInvalid=()=>{for(const key of [...Object.keys(limits),'kind']){const field=$('dr-'+key);field.removeAttribute('aria-invalid');field.removeAttribute('aria-describedby')}};
+form.addEventListener('input',()=>{clearInvalid();last=null;revision++;result.hidden=true;brief.value='';status.textContent=''});
+form.addEventListener('submit',e=>{e.preventDefault();const raw=values(),invalid=invalidField(raw);clearInvalid();if(invalid){last=null;revision++;result.hidden=true;brief.value='';status.textContent=t().required;const field=$('dr-'+invalid);field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby','dr-intake-status');field.focus();return}const valid=normalize(raw);last=valid;revision++;present();$('dr-result-title').scrollIntoView({block:'nearest'});$('dr-copy').focus({preventScroll:true})});
 $('dr-copy').addEventListener('click',async()=>{if(!last)return;const turn=revision;try{await root.navigator.clipboard.writeText(brief.value);if(turn===revision)status.textContent=t().copied}catch{if(turn!==revision)return;brief.focus();brief.select();status.textContent=t().selected}});
 $('dr-download').addEventListener('click',()=>{if(!last)return;const url=URL.createObjectURL(new Blob([brief.value],{type:'text/plain;charset=utf-8'}));const a=doc.createElement('a');a.href=url;a.download='DR-project-brief.txt';doc.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent=t().downloaded});
 example.addEventListener('click',()=>{if(dialog.open)dialog.close()});

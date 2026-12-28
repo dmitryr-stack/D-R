@@ -5,10 +5,10 @@ const {name,phone,service,time}=form.elements;
 const stat=document.querySelector('#booking-status'),draft=document.querySelector('#draft'),text=document.querySelector('#draft-text'),hint=document.querySelector('#price-hint'),copy=document.querySelector('#copy-draft');
 const tr=value=>globalThis.salonTranslate?.(value)??value;
 const idle=()=>tr('Ein Entwurf wird nur hier im Browser angezeigt.');
-let asksPrice=false,revision=0;
+let asksPrice=false,priceService="",revision=0;
 const serviceSelection=document.querySelector('#service-selection');
 function syncServiceSelection(){const active=asksPrice&&service.value;for(const b of document.querySelectorAll('button[data-price]'))b.setAttribute('aria-pressed',String(!!active&&b.dataset.price===service.value));if(serviceSelection){serviceSelection.hidden=!active;serviceSelection.textContent=active?tr('Leistung ausgewählt. Der Entwurf fragt auch nach dem Preis.'):'';}}
-function setPriceQuestion(enabled){asksPrice=enabled;hint.hidden=!enabled;
+function setPriceQuestion(enabled){asksPrice=enabled;priceService=enabled?service.value:"";hint.hidden=!enabled;
     if(enabled)service.setAttribute("aria-describedby","price-hint");
     else service.removeAttribute("aria-describedby");syncServiceSelection();}
 function clearDraft(){revision++;draft.hidden=true;text.value='';stat.textContent=idle();}
@@ -32,7 +32,11 @@ form.addEventListener('input',e=>{
  if(e.target===service)setPriceQuestion(false);
  clearDraft();
 });
-form.addEventListener('salon:offerchange',clearDraft);
+form.addEventListener('salon:offerchange',()=>{
+ if(asksPrice&&priceService!==service.value)setPriceQuestion(false);
+ else syncServiceSelection();
+ clearDraft();
+});
 form.addEventListener('submit',e=>{
  e.preventDefault();
  const f=new FormData(form),value=k=>String(f.get(k)||'').trim();
