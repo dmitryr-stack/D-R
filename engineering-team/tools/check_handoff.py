@@ -5,13 +5,21 @@ VERDICTS={'PASS','CHANGES REQUIRED','NOT RUN'}
 KEYS=('Request-ID','Role','Head','Verdict')
 MARKERS={'[ENGINEERING-REVIEW]','[DR-AI-REVIEW]'}
 
-def check_envelope(body, request):
-    if not isinstance(body,str) or not isinstance(request,dict): return None
+def valid_request(request):
+    if not isinstance(request,dict):return False
     marker=request.get('marker')
-    if marker not in MARKERS:return None
     roles=request.get('roles')
-    if not isinstance(roles,list) or not roles or not all(isinstance(v,str) and v for v in roles):return None
-    if not all(isinstance(request.get(k),str) and request[k].strip() and not any(ch.isspace() for ch in request[k]) for k in ('request_id','revision')):return None
+    return (isinstance(marker,str) and marker in MARKERS
+            and isinstance(roles,list) and bool(roles)
+            and all(isinstance(v,str) and v for v in roles)
+            and all(isinstance(request.get(k),str) and request[k].strip()
+                    and not any(ch.isspace() for ch in request[k])
+                    for k in ('request_id','revision')))
+
+def check_envelope(body, request):
+    if not isinstance(body,str) or not valid_request(request):return None
+    marker=request['marker']
+    roles=request['roles']
     lines=body.splitlines()
     if len(lines)<5 or lines[0]!=marker:return None
     values={}
@@ -24,7 +32,7 @@ def check_envelope(body, request):
     return {'request_id':values['Request-ID'],'revision':values['Head'],'role':values['Role'],'verdict':values['Verdict'],'provider_identity':'UNVERIFIED','release_approval':False}
 
 def summarize(request,replies):
-    if not isinstance(request,dict) or not isinstance(replies,list):return {'status':'INVALID_INPUT','release_approval':False}
+    if not valid_request(request) or not isinstance(replies,list):return {'status':'INVALID_INPUT','release_approval':False}
     picked={};duplicates=0
     for reply in replies:
         if not isinstance(reply,dict):continue
@@ -35,8 +43,7 @@ def summarize(request,replies):
             duplicates+=1
             if picked[role]['id']>=cid:continue
         picked[role]={'id':cid,**item}
-    roles=request.get('roles')
-    if not isinstance(roles,list) or not all(isinstance(v,str) for v in roles):return {'status':'INVALID_INPUT','release_approval':False}
+    roles=request['roles']
     return {'status':'METADATA_ONLY','matched':len(picked),'expected':len(set(roles)),'duplicates':duplicates,'roles':[picked.get(role,{'role':role,'status':'PENDING'}) for role in dict.fromkeys(roles)],'release_approval':False}
 if __name__=='__main__':
     try:

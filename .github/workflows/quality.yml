@@ -17,3 +17,5 @@ jobs:
           python-version: '3.12'
       - name: Run Eval Engine (all six original checks)
         run: node scripts/eval-engine.cjs
+      - name: Run offline engineering-team guard tests
+        run: python3 -m unittest discover -s engineering-team/tests -v
