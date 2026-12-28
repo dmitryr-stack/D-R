@@ -419,14 +419,14 @@ html[data-dr-finish=plan][data-plan-app=true] body header[data-case-mast]{backgr
 html[data-dr-finish=plan][data-plan-app=true] body .plan-visual-title{font-size:clamp(1.7rem,8vw,2.4rem)!important;margin:4px 0 12px;padding:8px 0 10px;border-bottom:2px solid #234aab;letter-spacing:-.055em}
 html[data-dr-finish=plan][data-plan-app=true][data-case-task] body .week-nav button{background:#fff!important;border-color:#b4c6ea!important;border-radius:12px!important;align-self:stretch}
 html[data-dr-finish=plan][data-plan-app=true][data-case-task] body .week-nav #today{background:linear-gradient(115deg,#11234e,#214cbe)!important;border-radius:16px!important;border-color:#214cbe!important;min-height:75px;padding:10px 12px;box-shadow:0 6px 16px #132f7840!important}
-html[data-dr-finish=plan][data-plan-app=true][data-case-task] body .week-nav #today #kw{background:#fff!important;color:#163d9b!important;-webkit-text-fill-color:#163d9b!important;border-radius:6px;padding:4px 8px}
+html[data-dr-finish=plan][data-plan-app=true][data-case-task] body .week-nav #today #kw{background:#eef2ff!important;color:#163d9b!important;-webkit-text-fill-color:#163d9b!important;border-radius:6px;padding:4px 8px}
 html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0 14px}
 html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div{display:block;text-align:start;padding:9px 7px;border-radius:8px;border-bottom-width:2px;box-shadow:0 2px 6px #213b7020}
 html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:first-child{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;background:linear-gradient(110deg,#142447,#234eb8)!important;padding:10px 14px;border:0;border-radius:12px}
 html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview strong{font-size:clamp(1.25rem,6.8vw,1.8rem);letter-spacing:-.045em}
 html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:first-child strong{font-size:clamp(1.85rem,9vw,2.45rem)}
 html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:first-child small{font-size:.87rem;font-weight:650;margin:0;color:#e3edff!important}
-html[data-dr-finish=plan][data-plan-app=true][data-case-task] body #calendar{background:#e2eaf7!important;border-color:#c1cfe8!important;border-radius:12px!important;padding:5px!important;gap:8px!important;box-shadow:none!important}
+html[data-dr-finish=plan][data-plan-app=true][data-case-task] body #calendar{background:linear-gradient(155deg,#f0f5ff,#e2eaf7)!important;border-color:#c1cfe8!important;border-radius:12px!important;padding:5px!important;gap:8px!important;box-shadow:0 6px 16px #163c7020!important}
 html[data-dr-finish=plan][data-plan-app=true][data-case-task] body #calendar .day{border-color:#b8c8e3!important;border-radius:9px!important;box-shadow:0 2px 5px #1c3c6b10}
 html[data-dr-finish=plan][data-plan-app=true][data-case-task] body #calendar .dayhead{background:#e8effb!important;color:#142447!important;border-radius:5px!important;box-shadow:inset 4px 0 #7090cc!important}
 html[data-dr-finish=plan][data-plan-app=true][data-case-task] body #calendar .dayhead[aria-current=date]{background:linear-gradient(110deg,#132754,#2452be)!important;color:#fff!important;box-shadow:inset 4px 0 #a9c5ff!important}

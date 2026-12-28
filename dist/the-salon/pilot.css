@@ -479,7 +479,8 @@ html[data-dr-finish=salon][data-visitor-app] body header.mast[data-case-mast]{ba
 html[data-dr-finish=salon][data-visitor-app] #start .hero{padding:18px 15px!important;border-radius:22px 4px 22px 4px!important;border:1px solid #6f4838!important;background:linear-gradient(145deg,#321e22,#503022 65%,#77513d)!important;box-shadow:none!important;backdrop-filter:none!important}
 html[data-dr-finish=salon][data-visitor-app] #start .hero #start-title{font:500 clamp(2.15rem,9vw,3.8rem)/1.02 Georgia,serif!important;letter-spacing:-.055em!important;color:#fff4ea!important;overflow-wrap:anywhere}
 html[data-dr-finish=salon][data-visitor-app] #start .hero #start-title span{display:block;color:#ffcead!important;font:italic 400 .9em/1.05 Georgia,serif!important}
-html[data-dr-finish=salon][data-visitor-app] #start .hero :is(.eyebrow,.hero-intro){color:#fff4ea!important}
+html[data-dr-finish=salon][data-visitor-app] #start .hero :is(#start-title,#start-title span,.eyebrow,.hero-intro){color:#fff4ea!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
+html[data-dr-finish=salon][data-visitor-app] #start .hero #start-title span{color:#ffcead!important;-webkit-text-fill-color:currentColor!important}
 html[data-dr-finish=salon][data-visitor-app] #start .task-editorial{height:clamp(170px,25dvh,230px)!important;border-radius:4px 22px 4px 22px!important;box-shadow:none!important;border-color:#b98772!important}
 html[data-dr-finish=salon][data-visitor-app] #start .task-editorial figcaption{inset:auto 0 0!important;border-radius:0!important;background:#321e22f2!important;color:#fff4ea!important;padding:10px!important;text-align:center}
 html[data-dr-finish=salon][data-visitor-app] #start .case-immersive-actions h2,html[data-dr-finish=salon][data-visitor-app] #start .salon-team h2{font:600 clamp(1.3rem,5.4vw,1.9rem)/1.15 Georgia,serif!important;color:#321e22!important}
