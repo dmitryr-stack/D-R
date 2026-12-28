@@ -170,6 +170,21 @@ async function serve(dir) {
      await p.clock.setFixedTime(new Date('2027-01-11T09:00:00Z'));await p.goto(pub.origin+'/belegungsplan/?view=app&lang=de&week=2027-01-11',{waitUntil:'load'});const kw=await p.locator('#kw').textContent();await p.locator('#next').click();const reset=p.locator('#plan-current-week');await reset.waitFor({state:'visible'});await reset.click();assert.equal(await p.locator('#kw').textContent(),kw);assert.ok(!await reset.isVisible());return results;
     }finally{await ctx.close()}
    });
+   await check('RC196 different mobile art directions retain all six core screens',async()=>{
+    const ctx=await context({width:390,height:844});try{
+      const evidence=[];for(const [name,url,selector] of [
+        ['Aqua','/schwaketenbad/?view=app&lang=de','#home>.panel'],
+        ['Therme','/bodensee-therme/?view=app&lang=de','#home>.panel'],
+        ['Plan','/belegungsplan/?view=app&lang=de&week=2027-01-11','.plan-week-overview>div:first-child'],
+        ['Salon','/the-salon/app/?lang=de','#start .hero'],
+        ['Fresh','/freshbites/app/?lang=de','#start .hero-copy'],
+        ['Dance','/dance4you/app/?lang=de','#start .headline']]){
+        const p=await workPage(ctx);try{await p.clock.setFixedTime(new Date('2027-01-11T10:00:00Z'));await p.goto(pub.origin+url,{waitUntil:'load'});const node=p.locator(selector).first();await node.waitFor({state:'visible'});const v=await node.evaluate(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {background:s.backgroundImage,radius:s.borderRadius,width:r.width,viewport:innerWidth,scroll:document.documentElement.scrollWidth}});assert.ok(v.width>0&&v.scroll<=v.viewport+2,name+' '+JSON.stringify(v));evidence.push({name,...v});
+        }finally{await p.close();}
+      }
+      assert.equal(new Set(evidence.map(x=>x.background)).size,6,'six distinct case surfaces');return evidence;
+    }finally{await ctx.close();}
+   });
    await check('Immersive case home visual evidence, six actual mobile screens',async()=>{
     const ctx=await context({width:390,height:844});try{const snapshots=[];for(const [name,url] of [['Schwaketenbad','/schwaketenbad/?view=app&lang=de'],['Bodensee-Therme','/bodensee-therme/?view=app&lang=de'],['Belegungsplan','/belegungsplan/?view=app&lang=de&week=2027-01-11'],['THE SALON','/the-salon/app/?lang=de'],['Freshbites','/freshbites/app/?lang=de'],['DANCE4YOU','/dance4you/app/?lang=de']]){const p=await workPage(ctx);await p.clock.setFixedTime(new Date('2027-01-11T10:00:00Z'));await p.goto(pub.origin+url,{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);if(name!=='Belegungsplan')await p.locator('.case-immersive-actions').waitFor({state:'visible'});const shot=await p.screenshot({type:'jpeg',quality:67,animations:'disabled'});snapshots.push({name,data:shot.toString('base64')});await p.close();}
      const board=await workPage(ctx);await board.setViewportSize({width:1170,height:874});for(let batch=0;batch<2;batch++){const cards=snapshots.slice(batch*3,batch*3+3);await board.setContent('<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:repeat(3,390px);background:#fff;font:700 14px system-ui}article{text-align:center}header{height:30px;padding:5px}img{display:block;width:390px;height:844px}</style>'+cards.map(c=>'<article><header>'+c.name+'</header><img src="data:image/jpeg;base64,'+c.data+'"></article>').join(''));await board.evaluate(()=>Promise.all([...document.images].map(x=>x.decode())));const encoded=(await board.screenshot({type:'jpeg',quality:55,animations:'disabled'})).toString('base64');for(let i=0;i<encoded.length;i+=7500)console.log('DR_IMMERSIVE_HOME_'+batch+'_'+(i/7500)+' '+encoded.slice(i,i+7500));}return 'six 390×844 actual home screenshots';

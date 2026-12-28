@@ -453,6 +453,22 @@ html[data-dr-finish=dance][data-visitor-app] body main#start>section.hero.wrap[d
 html[data-dr-finish=dance][data-visitor-app] body main#start>section.hero.wrap[data-mobile-home] .poster{height:clamp(160px,24dvh,210px)!important}
 html[data-dr-finish=dance][data-visitor-app] body main#start>section.hero.wrap[data-mobile-home] .lead{max-width:none!important;line-height:1.45!important}
 }
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
+html[data-dr-finish=dance][data-visitor-app] body,html[data-dr-finish=dance][data-visitor-app] body::before{background:radial-gradient(ellipse at 87% 2%,#572145 0%,transparent 42%),linear-gradient(155deg,#1d1025,#100b18 60%,#1f1126)!important}
+html[data-dr-finish=dance][data-visitor-app] body main#start>section.hero.wrap[data-mobile-home] .headline{background:linear-gradient(115deg,#110d19,#31172e)!important;border:1px solid #a34a7d!important;border-inline-start:4px solid #ffbc72!important;border-radius:4px 24px 24px 4px!important;padding:12px!important;box-shadow:none!important}
+html[data-dr-finish=dance][data-visitor-app] body section.hero[data-mobile-home] #headline{font-weight:850!important;letter-spacing:-.06em!important}
+html[data-dr-finish=dance][data-visitor-app] body section.hero[data-mobile-home] #headline em{color:#ffbc72!important}
+html[data-dr-finish=dance][data-visitor-app] body .hero .poster::after{background:linear-gradient(145deg,#160b2c20,transparent 58%,#8c155e82)!important}
+html[data-dr-finish=dance][data-visitor-app] body main#start>section.hero.wrap[data-mobile-home] .poster{border-radius:24px 4px 24px 4px!important;border-color:#a34a7d!important;box-shadow:0 6px 24px #0005!important}
+html[data-dr-finish=dance][data-visitor-app] body .hero .poster figcaption{background:#ffbc72!important;color:#221326!important;border-radius:4px!important}
+html[data-dr-finish=dance][data-visitor-app] body .case-immersive-actions .case-action-primary,html[data-dr-finish=dance][data-visitor-app] body .app-tabs[data-project-tabs]>a[aria-current]{background:linear-gradient(145deg,#ff9ad8,#ffbc72)!important;border-color:#ff9ad8!important;color:#190f2d!important}
+html[data-dr-finish=dance][data-visitor-app][data-case-task] body #course-list .day-title{background:#3d1c36!important;color:#ffbc72!important;border-left-color:#ffbc72!important}
+html[data-dr-finish=dance][data-visitor-app][data-case-task] body #course-list .course{background:#211426!important;border:1px solid #663a5b!important;border-inline-start:3px solid #ce5fa4!important;border-radius:5px 16px 16px 5px!important}
+html[data-dr-finish=dance][data-visitor-app][data-case-task] body #course-list .course time{background:#3d263d!important;color:#ffcf99!important;border-radius:6px!important}
+html[data-dr-finish=dance][data-visitor-app][data-case-task] body #course-list .course:has(.small-action[aria-pressed=true]){background:linear-gradient(145deg,#512346,#29182f)!important;border-inline-start-color:#ffbc72!important}
+html[data-dr-finish=dance][data-visitor-app][data-case-task] body :is(.trial,.visit,#trial-form,.tariffs>div){border-top:2px solid #a34a7d!important;border-radius:6px 20px 20px 6px!important}
+html[data-dr-finish=dance][data-visitor-app][data-case-task] body .tariffs dd{color:#ffcf99!important;font-variant-numeric:tabular-nums}
+}
 
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference){
 @keyframes dr-dance-stagger{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
