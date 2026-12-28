@@ -302,7 +302,7 @@ test('Salon uses its original supplied wordmark and the pool cards use their ori
 });
 
 test('Price estimates remain inside the two independent facility apps',()=>{
- assert.doesNotMatch(html,/<dialog|id="directions"|id="adults"/);
+ assert.doesNotMatch(html,/id="directions"|id="adults"/);assert.deepEqual([...html.matchAll(/<dialog id="([^"]+)"/g)].map(m=>m[1]),["dr-intake"]);
  for(const route of ['schwaketenbad','bodensee-therme']){assert.match(read(route+'/index.html'),/pools\/engine\.js/);assert.ok(html.includes('/'+route+'/?view=app'));}
  assert.ok(!fs.existsSync(path.join(__dirname,'../dist/fares.js')));
 });
@@ -515,7 +515,7 @@ test('Direct web and app navigation covers all six cases, without submitting per
   assert.doesNotMatch(block,/<form|<input|<button|mailto:/);
  }
  assert.match(js,/#projekt article\[data-project\] a\[href\]/);
- assert.doesNotMatch(html,/Projekt planen|launchType|compareDialog|<dialog/);
+ assert.doesNotMatch(html,/Projekt planen|launchType|compareDialog/);assert.deepEqual([...html.matchAll(/<dialog id="([^"]+)"/g)].map(m=>m[1]),["dr-intake"]);assert.doesNotMatch(html,/<form[^>]+action=/);
 });
 
 test('Arbeitsleistungen consolidates six concise deliverables and separate optional technical details',()=>{
