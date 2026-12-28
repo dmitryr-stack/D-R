@@ -124,6 +124,7 @@ const freshMessages={
  "saved":["Entwurf gespeichert.","Draft saved.","Черновик сохранён."],
  "unsaved":["Änderungen noch nicht gespeichert.","Changes not saved yet.","Изменения пока не сохранены."],
  "savedDevice":["Entwurf auf diesem Gerät gespeichert. Es wurde nichts bestellt.","Draft saved on this device. No order was placed.","Черновик сохранён на устройстве. Заказ не оформлен."],
+ "draftConflict":["Der Entwurf wurde in einem anderen Tab geändert. Kopiere bei Bedarf deine Auswahl und lade die Seite neu.","The draft changed in another tab. Copy your selection if needed and reload the page.","Черновик изменён в другой вкладке. При необходимости скопируй выбор и обнови страницу."],
  "saveFailed":["Nicht gespeichert. Die Auswahl bleibt auf dieser Seite sichtbar.","Not saved. Your selection remains visible on this page.","Не сохранено. Выбор остаётся на странице."],
  "confirmReset":["Gespeicherten Entwurf auf diesem Gerät löschen?","Delete the draft saved on this device?","Удалить черновик с этого устройства?"],
  "resetFailed":["Der gespeicherte Entwurf konnte nicht gelöscht werden.","The saved draft could not be deleted.","Не удалось удалить сохранённый черновик."],
@@ -194,7 +195,7 @@ if(typeof document!=='undefined')(()=>{
  try{sessionStorage.setItem(galleryLanguage,lang)}catch{}
 
  const extras=all('[name=extras]'),addOns=[];
- let restoring=false,savedDraft=null,special=null,specialExtra=null,pendingSpecial=null,copyTurn=0;
+ let restoring=false,savedDraft=null,savedRaw,special=null,specialExtra=null,pendingSpecial=null,copyTurn=0;
  const {specialKey,extraKey,snapshot,sameOffer,sameExtra,makeDraft,parse}=freshDrafts;
  const saveButton=form.querySelector('button[type=submit]');
  const formats=new Map();
@@ -282,7 +283,8 @@ if(typeof document!=='undefined')(()=>{
  }
  const matchesSaved=v=>savedDraft!==null&&JSON.stringify(makeDraft(v,special))===JSON.stringify(savedDraft);
  try{
-  savedDraft=parse(localStorage.getItem(storage));
+  savedRaw=localStorage.getItem(storage);
+  savedDraft=parse(savedRaw);
   if(savedDraft){
    const v=savedDraft;
    ['base','protein'].forEach(key=>all('input[name="'+key+'"]').forEach(x=>{x.checked=x.value===v[key];}));
@@ -306,20 +308,24 @@ if(typeof document!=='undefined')(()=>{
   const v=render();if(!v.protein){say('chooseStyle');return;}
   const draft=makeDraft(v,special);
   try{
-   localStorage.setItem(storage,JSON.stringify(draft));
-   savedDraft=draft;pendingSpecial=null;
+   const next=JSON.stringify(draft),current=localStorage.getItem(storage);
+   if(current!==next&&current!==savedRaw){say('draftConflict');return;}
+   if(current!==next)localStorage.setItem(storage,next);
+   savedRaw=next;savedDraft=draft;pendingSpecial=null;
    say('savedDevice');
   }catch{say('saveFailed');}
  });
  form.addEventListener('reset',e=>{
   try{
    const stored=localStorage.getItem(storage);
+   if(stored!==null&&stored!==savedRaw){e.preventDefault();say('draftConflict');return;}
    if(stored!==null&&!window.confirm(t('confirmReset'))){
     e.preventDefault();
     return;
    }
+   if(localStorage.getItem(storage)!==stored){e.preventDefault();say('draftConflict');return;}
    if(stored!==null)localStorage.removeItem(storage);
-   savedDraft=null;
+   savedRaw=null;savedDraft=null;
   }catch{
    if(savedDraft!==null){
     e.preventDefault();

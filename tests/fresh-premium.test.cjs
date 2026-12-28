@@ -29,7 +29,7 @@ test('Fresh legacy live draft has no trusted offer identity, a renamed bowl or e
 // account credentials or customer orders are needed for these regressions.
 function run(saved,initialLanguage='de'){
  const inputs=[],cards=[],filters=[],nodes=new Map(),storage=new Map();
- const hooks={},formHooks={},callbacks={},session=new Map(),history=[],events=[],copies=[],window={drWatchProject(fn){callbacks.live=fn}};
+ const hooks={},formHooks={},callbacks={},session=new Map(),history=[],events=[],copies=[],writes=[],window={drWatchProject(fn){callbacks.live=fn},confirm(){return true}};
  const node=(name='',tag='div')=>({name,tag,children:[],dataset:{},hidden:false,disabled:false,checked:false,textContent:'',events:{},attrs:{},classList:{toggle(){}},
   append(...x){for(const c of x){c.parent=this;this.children.push(c);if(c.dataset?.category)cards.push(c);}},prepend(c){c.parent=this;this.children.unshift(c);cards.unshift(c)},
   replaceChildren(...x){this.children=[];this.append(...x)},addEventListener(k,v){this.events[k]=v},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},closest(q){return q==='label'?this.parent:q==='.choices'?this.parent.parent:this.parent},
@@ -60,10 +60,10 @@ function run(saved,initialLanguage='de'){
   let check=false;Object.defineProperty(el,'checked',{get:()=>check,set(v){if(v&&el.type==='radio')for(const i of inputs)if(i!==el&&i.name===el.name)i.checked=false;check=v}});
   inputs.push(el);
  }return el};
- const context={window,document:{querySelector:select,querySelectorAll(q){const m=q.match(/(?:input)?\[name="?([^"\]]+)"?\]/);if(m)return inputs.filter(x=>x.name===m[1]);if(q==='[data-filter]')return filters;if(q==='[data-category]')return cards;if(q==='[data-choose-style]')return cards.flatMap(c=>c.children.filter(n=>n.dataset.chooseStyle));return []},createElement,addEventListener(k,v){hooks[k]=v},documentElement:{dataset:{layout:'web'}},dispatchEvent(e){events.push(e)}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},navigator:{clipboard:{writeText:async text=>{copies.push(text)}}},location:{hash:'',href:'https://example.test/freshbites/?view=web&lang='+initialLanguage+'#mix',search:'?view=web&lang='+initialLanguage},sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v)},history:{replaceState:(state,title,url)=>history.push(url)},URL,URLSearchParams,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail}},Event:class{constructor(type){this.type=type}},queueMicrotask,Intl};
+ const context={window,document:{querySelector:select,querySelectorAll(q){const m=q.match(/(?:input)?\[name="?([^"\]]+)"?\]/);if(m)return inputs.filter(x=>x.name===m[1]);if(q==='[data-filter]')return filters;if(q==='[data-category]')return cards;if(q==='[data-choose-style]')return cards.flatMap(c=>c.children.filter(n=>n.dataset.chooseStyle));return []},createElement,addEventListener(k,v){hooks[k]=v},documentElement:{dataset:{layout:'web'}},dispatchEvent(e){events.push(e)}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{writes.push(k);storage.set(k,v)},removeItem:k=>storage.delete(k)},navigator:{clipboard:{writeText:async text=>{copies.push(text)}}},location:{hash:'',href:'https://example.test/freshbites/?view=web&lang='+initialLanguage+'#mix',search:'?view=web&lang='+initialLanguage},sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v)},history:{replaceState:(state,title,url)=>history.push(url)},URL,URLSearchParams,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail}},Event:class{constructor(type){this.type=type}},queueMicrotask,Intl};
  vm.runInNewContext(fs.readFileSync(path.join(root,'fresh.js'),'utf8'),context);
  hooks.DOMContentLoaded();
- return {update:callbacks.live,form,inputs,nodes,filters,cards,storage,session,history,events,copies,lang:()=>context.document.documentElement.lang,language(value){const select=nodes.get('#fresh-language');select.value=value;select.events.change()},find:(name,value)=>inputs.find(x=>x.name===name&&x.value===value),choose(name,value){const i=inputs.find(x=>x.name===name&&x.value===value);if(i.type==='radio')inputs.filter(x=>x.name===name).forEach(x=>x.checked=false);i.checked=true;i.dispatchEvent({type:'input'});return i},save:()=>formHooks.submit({preventDefault(){}})};
+ return {update:callbacks.live,form,inputs,nodes,filters,cards,storage,session,history,events,copies,writes,window,reset(){let prevented=false;formHooks.reset({preventDefault(){prevented=true}});return prevented},lang:()=>context.document.documentElement.lang,language(value){const select=nodes.get('#fresh-language');select.value=value;select.events.change()},find:(name,value)=>inputs.find(x=>x.name===name&&x.value===value),choose(name,value){const i=inputs.find(x=>x.name===name&&x.value===value);if(i.type==='radio')inputs.filter(x=>x.name===name).forEach(x=>x.checked=false);i.checked=true;i.dispatchEvent({type:'input'});return i},save:()=>formHooks.submit({preventDefault(){}})};
 }
 test('A saved special is not replaced with the default bowl while offline',()=>{
  const app=run(drafts.makeDraft(selection,live));
@@ -104,7 +104,7 @@ test('Special extra does not duplicate a generic extra; a live rename requires a
 test('Web and app consistently disclose demo-only pricing and pin assets to the cache revision',()=>{
  for(const page of ['index.html','app/index.html']){
   const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
-  for(const a of ['fresh.css?v=master-1','fresh.js?v=pilot-3']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
+  for(const a of ['fresh.css?v=master-1','fresh.js?v=pilot-4']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
   assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
   assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/26\.12\.2026/);assert.match(html,/mylightspeed\.app\/IGHWGYIR\/C-ordering\/menu/);
  }
@@ -177,4 +177,33 @@ test('mobile estimate reuses published subtotal, updates with choice and does no
  const app=run(null),total=app.nodes.get('#bowl-live-total');assert.equal(total.textContent.replace(/\s/g,''),'12,90€');
  app.choose('protein','Chicken');assert.equal(total.textContent.replace(/\s/g,''),'15,90€');
  const html=fs.readFileSync(path.join(root,'app/index.html'),'utf8');assert.match(html,/id="bowl-live-total" aria-labelledby="bowl-live-label"/);assert.match(html,/Keine Bestellung, keine Zahlung/);
+});
+
+const draftKey='freshbites-demo-bowl-v1';
+const ordinaryDraft=protein=>({base:'Quinoa',protein,extras:['Gurke'],dressing:'Balsamico'});
+test('Stale Freshbites tab cannot overwrite a newer draft from another tab',()=>{
+ const app=run(ordinaryDraft('Veggy'));app.choose('protein','Chicken');
+ const newer=JSON.stringify(ordinaryDraft('Pulled Beef'));app.storage.set(draftKey,newer);
+ app.save();assert.equal(app.storage.get(draftKey),newer);
+ assert.equal(app.form.elements.protein.value,'Chicken');assert.match(app.nodes.get('#bowl-status').textContent,/anderen (Tab|Fenster)/);
+});
+test('Repeated save of the same draft is idempotent',()=>{
+ const app=run(null);app.choose('protein','Chicken');app.save();
+ const count=app.writes.filter(k=>k===draftKey).length;app.save();
+ assert.equal(app.writes.filter(k=>k===draftKey).length,count);assert.match(app.nodes.get('#bowl-status').textContent,/gespeichert/);
+});
+test('Stale Freshbites reset cannot delete a newer draft',()=>{
+ const app=run(ordinaryDraft('Veggy')), newer=JSON.stringify(ordinaryDraft('Chicken'));
+ app.storage.set(draftKey,newer);assert.equal(app.reset(),true);assert.equal(app.storage.get(draftKey),newer);
+});
+
+test('Freshbites reset rechecks the draft after confirmation',()=>{
+ const app=run(ordinaryDraft('Veggy')), newer=JSON.stringify(ordinaryDraft('Chicken'));
+ app.window.confirm=()=>{app.storage.set(draftKey,newer);return true};
+ assert.equal(app.reset(),true);assert.equal(app.storage.get(draftKey),newer);
+});
+test('Retry with the exact same draft saved by another tab does not overwrite or falsely report conflict',()=>{
+ const app=run(ordinaryDraft('Veggy'));app.choose('protein','Chicken');
+ app.storage.set(draftKey,JSON.stringify(ordinaryDraft('Chicken')));app.save();
+ assert.equal(app.writes.filter(k=>k===draftKey).length,0);assert.match(app.nodes.get('#bowl-status').textContent,/gespeichert/);
 });
