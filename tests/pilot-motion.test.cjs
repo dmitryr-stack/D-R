@@ -24,3 +24,18 @@ test('motion compiler omits foreign keyframes without removing used or unknown e
  assert.match(aqua,/@keyframes custom/);
  assert.match(prune(css,'schwak'),/@keyframes dr-dance-stagger/);
 });
+
+test('Planner cancels an actual in-flight status tween when media preference changes',()=>{
+ const js=read('dist/belegungsplan/app.js').split('/* Preserve status motion across Planner redraws. */')[1];
+ let callback,status='planned',color='rgb(0,0,0)',listeners=[],animations=[];
+ const root={dataset:{drFinish:'plan',planApp:'true'}};
+ const row=()=>({dataset:{date:'2027-01-01',lessonId:'x'},querySelector:()=>({animate(){const e={cancelled:false,events:{},cancel(){this.cancelled=true;this.events.cancel?.()},addEventListener(n,fn){this.events[n]=fn}};animations.push(e);return e;}}),classList:{contains:x=>x===status}});
+ let rows=[row()];const calendar={querySelectorAll:()=>rows};
+ const document={documentElement:root,querySelector:s=>s==='#calendar'?calendar:{id:'week'}};
+ const media={matches:true,addEventListener(_n,fn){listeners.push(fn)}};
+ new Function('document','matchMedia','getComputedStyle','MutationObserver',js)(document,()=>media,()=>({backgroundColor:color}),class{constructor(fn){callback=fn}observe(){}});
+ status='arrived';color='rgb(0,255,0)';rows=[row()];callback();assert.equal(animations.length,1);
+ media.matches=false;for(const listener of listeners)listener();assert.equal(animations[0].cancelled,true);
+ status='noshow';color='rgb(255,0,0)';rows=[row()];callback();assert.equal(animations.length,1);
+ media.matches=true;status='arrived';color='rgb(0,255,0)';rows=[row()];callback();assert.equal(animations.length,2);
+});

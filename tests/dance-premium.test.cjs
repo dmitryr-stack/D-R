@@ -25,7 +25,7 @@ test('Both entry points load the locale before the app and support offline asset
  for(const page of ['index.html','app/index.html']){
   const html=read(page);
   assert.match(html,/id="dance-language"[^>]*>\s*<option value="de">DE<\/option><option value="en">EN<\/option><option value="ru">RU<\/option>/);
-  assert.ok(html.indexOf('dance-i18n.js?v=5')<html.indexOf('dance.js?v=master-1'));
+  assert.ok(html.indexOf('dance-i18n.js?v=5')<html.indexOf('dance.js?v=master-2'));
   assert.match(html,/id="trial-next"[^>]*aria-live="polite"/);
  }
  assert.match(read('sw.js'),/dance-i18n\.js\?v=5/);
@@ -57,9 +57,9 @@ test('Actual dance script keeps language, filters, trial draft and demo availabi
  const el=Object.fromEntries(ids.map(id=>[id,new El()]));
  const course=el['trial-course'];course.append(new El('option','default',''));
  const form=el['trial-form'];form.elements={name:{value:'Test user'},level:{value:'Noch keine Tanzerfahrung'}};
- const documentEvents={};let watch,updatedUrl,finishCopy;
+ const documentEvents={};let watch,updatedUrl,finishCopy,now=new Date("2027-01-11T13:59:00Z");
  const ctx={
-  DanceData:require('../dist/dance4you/dance-data.js'),
+  DanceData:{...require('../dist/dance4you/dance-data.js'),nextRegular:c=>nextRegular(c,now)},
   DanceI18n:{...I,bind:()=>()=>{}},
   document:{documentElement:{dataset:{compactCase:'dance4you'}},getElementById:id=>el[id],createElement:tag=>new El(tag),querySelectorAll:()=>[],addEventListener:(k,fn)=>documentEvents[k]=fn},
   location:{search:'?lang=ru',href:'https://example.test/dance4you/app/?lang=ru'},URLSearchParams,URL,
@@ -86,6 +86,11 @@ test('Actual dance script keeps language, filters, trial draft and demo availabi
  assert.equal(course.value,'hiphop8');
  assert.equal(el['course-count'].textContent,'1 class');
  assert.match(el['course-list'].children[0].children[1].children[1].children[1].textContent,/8–11 years/);
+ course.value='modernkids';form.events.submit({preventDefault(){}});
+ assert.match(el['draft-text'].value,/11\.01\.2027/);
+ now=new Date('2027-01-11T14:01:00Z');documentEvents.visibilitychange();
+ assert.equal(el['draft'].hidden,true);assert.equal(el['open-mail'].href,undefined);assert.equal(form.elements.name.value,'Test user');assert.equal(course.value,'modernkids');
+ form.events.submit({preventDefault(){}});assert.match(el['draft-text'].value,/18\.01\.2027/);
  documentEvents.DOMContentLoaded();
  el['clear-filters'].onclick();
  watch({course:'Sample',day:'Samstag',time:'13:00',slots:4,running:'Findet statt',effectiveDate:'2027-01-09'});

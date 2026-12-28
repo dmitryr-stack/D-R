@@ -104,7 +104,7 @@ test('Special extra does not duplicate a generic extra; a live rename requires a
 test('Web and app consistently disclose demo-only pricing and pin assets to the cache revision',()=>{
  for(const page of ['index.html','app/index.html']){
   const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
-  for(const a of ['fresh.css?v=master-1','fresh.js?v=pilot-2']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
+  for(const a of ['fresh.css?v=master-1','fresh.js?v=pilot-3']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
   assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
   assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/26\.12\.2026/);assert.match(html,/mylightspeed\.app\/IGHWGYIR\/C-ordering\/menu/);
  }

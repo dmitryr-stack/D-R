@@ -103,23 +103,3 @@
   query.addEventListener('change',()=>{if(!query.matches)active?.cancel()});
  }
 })();
-
-
-/* Preserve status motion across Planner redraws. */
-(()=>{
- const root=document.documentElement;if(root.dataset.drFinish!=='plan')return;
- const calendar=document.querySelector('#calendar');if(!calendar)return;
- const media=matchMedia('(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference)');
- const states=['planned','arrived','noshow','cancelled','departed'];let previous=new Map();
- function update(){
-  const scope=document.querySelector('.calendar-views button[aria-pressed=true]')?.id||'',next=new Map();
-  for(const slot of calendar.querySelectorAll('.lesson-slot[data-lesson-id]')){
-   const glyph=slot.querySelector('.glyph');if(!glyph)continue;
-   const key=JSON.stringify([scope,slot.dataset.date,slot.dataset.lessonId]),status=states.find(x=>slot.classList.contains(x)),color=getComputedStyle(glyph).backgroundColor,old=previous.get(key);
-   next.set(key,{status,color});
-   if(old&&old.status!==status&&old.color!==color&&root.dataset.planApp==='true'&&media.matches&&glyph.animate)glyph.animate([{backgroundColor:old.color},{backgroundColor:color}],{duration:180,easing:'ease-out'});
-  }
-  previous=next;
- }
- update();new MutationObserver(update).observe(calendar,{childList:true});
-})();

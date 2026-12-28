@@ -39,7 +39,7 @@
  const calendar=$('trial-calendar');
  calendar?.addEventListener('click',()=>{
   const text=DanceData.calendarEvent(course.value,lang);
-  showNext();
+  refreshNext();
   if(!text)return;
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
@@ -69,9 +69,10 @@
   return b;
  });
  weekRail.replaceChildren(...weekButtons);weekRail.hidden=false;
- let draftRevision=0;
+ let draftRevision=0,draftNext=null;
  function syncCourseChoice(){if(!independentApp)return;const value=course.value;for(const b of document.querySelectorAll('[data-select-course]')){const on=b.dataset.selectCourse===value;b.setAttribute('aria-pressed',String(on));b.textContent=tr(on?'Vorgemerkt':'Vormerken');b.setAttribute('aria-label',b.textContent+' · '+b.dataset.courseLabel);}const notice=$('course-selection'),chosen=selectedCourse();if(notice){notice.hidden=!chosen;notice.textContent=chosen?tr('Kurs für die Anfrage vorgemerkt.')+' '+localName(chosen):'';}}
- function resetDraft(){draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext();syncCourseChoice()}
+ function resetDraft(){draftNext=null;draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext();syncCourseChoice()}
+ function refreshNext(){const c=selectedCourse(),next=c&&c.id!=='pilot-managed'?nextRegular(c):null;if(!draft.hidden&&draftNext!==next){resetDraft();status.textContent=({de:'Der mögliche Termin hat sich geändert. Bitte erstelle den Entwurf erneut.',en:'The suggested date has changed. Please recreate the draft.',ru:'Предложенная дата изменилась. Создай черновик заново.'})[lang];return false}showNext();return true}
  const evening=$('evening');
  let afterWork=false;
  if(evening)evening.onclick=()=>{afterWork=!afterWork;render()};
@@ -134,15 +135,16 @@
   const name=form.elements.name.value.trim().replace(/[\r\n]/g,' ');
   const message=['Hallo DANCE4YOU-Team,','','ich interessiere mich für ein Probetraining.',c?'Wunschkurs: '+format(c)+(c.effectiveDate?' · '+c.effectiveDate.split('-').reverse().join('.'):''):'Ich freue mich über eine Kursempfehlung.',...(next?['Möglicher regulärer Termin (unverbindlich): '+i18n.date('de',next)]:[]),'Erfahrung: '+form.elements.level.value,'Könnt ihr mir bitte sagen, wann ein Platz frei ist und was das Probetraining kostet?','','Vielen Dank!'+(name?'\n'+name:'')].join('\n');
   out.value=custom?'D | R · Demo – nicht versenden\n'+message:message;mail.hidden=custom;if(custom)mail.removeAttribute('href');else mail.href='mailto:D4Y-konstanz@yogaforall.eu?subject='+encodeURIComponent('Anfrage zum Probetraining')+'&body='+encodeURIComponent(message);
-  draftRevision++;draft.hidden=false;status.textContent=tr('Entwurf bereit. Es wurde nichts versendet.');
+  draftNext=next;draftRevision++;draft.hidden=false;status.textContent=tr('Entwurf bereit. Es wurde nichts versendet.');
   $('copy-draft').focus({preventScroll:true});
   draft.scrollIntoView({block:'nearest',behavior:media.matches?'instant':'smooth'});
  });
  $('copy-draft').addEventListener('click',async()=>{
-  if(draft.hidden)return;
+  if(draft.hidden||!refreshNext())return;
   const revision=draftRevision;
   try{await navigator.clipboard.writeText(out.value);if(revision===draftRevision)status.textContent=tr('Entwurf kopiert.')}catch{if(revision!==draftRevision)return;out.focus();out.select();status.textContent=tr('Text markiert. Du kannst ihn jetzt kopieren.')}
  });
+ mail.addEventListener('click',ev=>{if(!refreshNext()||draft.hidden)ev.preventDefault()});
  function updateLanguage(){
   try{sessionStorage.setItem(galleryLanguage,lang)}catch{}try{localStorage.setItem(languageKey,lang)}catch{}
   applyLocale(lang);
@@ -153,14 +155,14 @@
   for(const link of document.querySelectorAll('.footer a.web-only,.footer a.app-only')){
    const url=new URL(link.href,location.href);url.searchParams.set('lang',lang);link.href=url.pathname+url.search+url.hash;
   }
-  renderOptions();if(draft.hidden)resetDraft();else{status.textContent=tr('Entwurf bereit. Es wurde nichts versendet.');showNext();}timed();render();
+  renderOptions();if(draft.hidden)resetDraft();else{status.textContent=tr('Entwurf bereit. Es wurde nichts versendet.');refreshNext();}timed();render();
  }
  language.addEventListener('change',()=>{
   lang=i18n.normalize(language.value);const url=new URL(location.href);url.searchParams.set('lang',lang);
   try{history.replaceState(history.state,'',url)}catch{}updateLanguage();
  });
- updateLanguage();addEventListener('pageshow',()=>{timed();render();showNext()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){timed();showNext();}});
+ updateLanguage();addEventListener('pageshow',()=>{timed();render();refreshNext()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){timed();refreshNext();}});
  document.addEventListener('DOMContentLoaded',()=>window.drWatchProject?.(x=>{
   const selected=course.value==='pilot-managed';
   const d=days.indexOf(x?.day);

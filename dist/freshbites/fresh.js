@@ -206,7 +206,7 @@ if(typeof document!=='undefined')(()=>{
  for(const item of menuItems){
   if(item.protein){const option=all('input[name=protein]').find(input=>input.value===item.protein),row=option?.closest('label');if(row){const amount=document.createElement('strong');amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);row.append(amount);}}
   const host=$('[data-menu-group="'+item.group+'"]');if(!host)continue;
-  const card=document.createElement('article');card.className='menu-card';card.dataset.category=item.group;
+  const card=document.createElement('article');card.className='menu-card';card.dataset.category=item.group;card.dataset.menuId=item.id;
   const title=document.createElement('h3'),amount=document.createElement('strong');title.textContent=item.name;amount.className='menu-price';amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);card.append(title,amount);host.append(card);
  }
  // Read-only search. Match labels in any supported language and preserve the bowl draft.
@@ -223,7 +223,9 @@ if(typeof document!=='undefined')(()=>{
     const labels=freshMessages[group.querySelector('.menu-category').dataset.i18n]||[];
     let any=false;
     for(const row of group.querySelectorAll('.menu-card')){
-     const hay=fold(labels.join(' ')+' '+row.querySelector('h3')?.textContent);
+     const item=menuIndex.get(row.dataset.menuId),aliases=item?.protein?freshMessages[freshOptionKeys[item.protein]]||[]:[];
+     const title=freshMessages[({veggy:'veggyTitle',chicken:'chickenTitle','pulled-beef':'beefTitle'})[item?.id]]||[];
+     const hay=fold([...labels,...aliases,...title,row.querySelector('h3')?.textContent||''].join(' '));
      row.hidden=!words.every(word=>hay.includes(word));
      if(!row.hidden){any=true;count++}
     }

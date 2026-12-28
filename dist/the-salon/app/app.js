@@ -15,8 +15,8 @@ function clearDraft(){revision++;draft.hidden=true;text.value='';stat.textConten
 document.querySelectorAll('[data-price]').forEach(a=>a.addEventListener('click',e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  if(a.tagName==='BUTTON')e.preventDefault();
- service.value=a.dataset.price;setPriceQuestion(true);clearDraft();
- stat.textContent=tr('Leistung ausgewählt. Der Entwurf fragt auch nach dem Preis.');
+ const enable=!(asksPrice&&service.value===a.dataset.price);service.value=a.dataset.price;setPriceQuestion(enable);clearDraft();
+ if(enable)stat.textContent=tr('Leistung ausgewählt. Der Entwurf fragt auch nach dem Preis.');
 }));
 form.addEventListener('reset',()=>{[name,phone].forEach(field=>field.setCustomValidity(''));setPriceQuestion(false);clearDraft();stat.textContent=tr('Demo zurückgesetzt.');});
 form.querySelector('[data-example]').addEventListener('click',()=>{

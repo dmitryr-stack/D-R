@@ -27,8 +27,8 @@ test('review fixes preserve cache versioning, optional theme color and accessibl
  const js=read('portfolio.js'),plan=read('belegungsplan/app.js'),sw=read('sw.js');
  assert.match(js,/if\(themeColor\)themeColor\.content/);assert.match(js,/const action=t\[link\.dataset\.label\]/);
  assert.match(plan,/short\.textContent!==x\.name\)details\.push\(x\.name\)/);assert.doesNotMatch(plan,/setAttribute\('aria-description'/);
- assert.ok(sw.includes('portfolio.js?v=classic-1'));assert.ok(sw.includes('belegungsplan/app.js?v=immersive-1'));
- assert.match(read('index.html'),/portfolio\.js\?v=classic-1/);assert.match(read('belegungsplan/index.html'),/app\.js\?v=immersive-1/);assert.match(sw,/dr-portfolio-classic-17-/);
+ assert.ok(sw.includes('portfolio.js?v=classic-1'));assert.ok(sw.includes('belegungsplan/app.js?v=immersive-2'));
+ assert.match(read('index.html'),/portfolio\.js\?v=classic-1/);assert.match(read('belegungsplan/index.html'),/app\.js\?v=immersive-2/);assert.match(sw,/dr-portfolio-classic-18-/);
 });
 
 test('Grok review preserves hidden status text, localized close label and current stylesheet cache',()=>{
