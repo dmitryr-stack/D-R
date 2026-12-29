@@ -1,7 +1,7 @@
 name: D | R isolated browser QA
 on:
   push:
-    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master, dot/dr-rc195, dot/dr-visual196, dot/dr-concept197, dot/dr-price198, dot/dr-rc199, dot/dr-rc200]
+    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master, dot/dr-rc195, dot/dr-visual196, dot/dr-concept197, dot/dr-price198, dot/dr-rc199, dot/dr-rc200, dot/dr-rc201]
 permissions:
   contents: read
 jobs:
@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '24'
       - name: Install pinned browser test client (temporary runner directory)
-        run: npm install --prefix "$RUNNER_TEMP/dr-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+        run: npm install --prefix "$RUNNER_TEMP/dr-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1 axe-core@4.14.1
       - name: Assemble local public and owner-only previews
         run: |
           node scripts/build-preview.mjs
@@ -27,6 +27,11 @@ jobs:
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           test -x "$CHROMIUM_PATH"
           node scripts/eval-browser-qa.cjs "$RUNNER_TEMP/dr-owner-qa"
+      - name: WCAG automated accessibility on 12 local screens
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          node scripts/eval-a11y.cjs
 
   webkit-phone:
     runs-on: ubuntu-latest

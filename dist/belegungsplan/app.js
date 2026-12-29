@@ -164,8 +164,8 @@ function syncPlanFocus(days){
  for(const [i,row] of days.entries()){
   const date=Plan.plus(week,i),count=row.querySelectorAll('.lesson-slot').length,button=$('plan-focus-days').querySelectorAll('button')[i];
   row.hidden=chosen!==null&&i!==chosen;total+=row.hidden?0:count;
-  button.querySelector('span').textContent=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}).format(new Date(date+'T12:00Z'));
-  button.querySelector('b').textContent=formatDate(date,true);button.setAttribute('aria-label',Plan.days[i]+' · '+formatDate(date)+' · '+count+' '+tr('Termine'));
+  const dayLabel=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}).format(new Date(date+'T12:00Z')),shortDate=formatDate(date,true);
+  button.querySelector('span').textContent=dayLabel;button.querySelector('b').textContent=shortDate;button.setAttribute('aria-label',dayLabel+' '+shortDate+' · '+Plan.days[i]+' '+formatDate(date)+' · '+count+' '+tr('Termine'));
   button.setAttribute('aria-pressed',String(chosen===i));button.setAttribute('aria-current',date===Plan.berlin?.()?.date?'date':'false');
  }
  $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan'):tr('Tagesfokus')+' · '+Plan.days[chosen])+' · '+total+' '+tr('Termine');

@@ -2846,3 +2846,15 @@ html.returning{scroll-behavior:auto}
 @media screen and (max-width:760px){html[data-dr-universal][data-mobile-only]{scrollbar-width:none}html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .case-proof{display:none}html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .show>.project-copy{align-self:end}}
 @media screen{.classic-gallery .focus-menu{left:50%;right:auto;width:min(calc(100vw - 24px),600px);max-width:100%;margin:0;transform:translateX(-50%);box-sizing:border-box}.classic-gallery #projekt .app-stage-tag small{display:none}.classic-gallery #projekt .project-app::after{content:'›';font-size:1.2rem;line-height:1}.classic-gallery #projekt .catalog-head h2{font-weight:750}}
 @media screen{html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .project-app::after{content:none!important;display:none!important}}
+/* RC201: compact capabilities and release process, readable on a phone. */
+@media screen and (forced-colors:none){
+ html[data-style][data-mobile-only][data-dr-universal] #prozess :is(.dr-services,.work){padding:clamp(16px,4vw,27px);background:#f8fafb;border:1px solid #fff9;border-radius:22px;box-shadow:0 10px 24px #172a3d18}
+ html[data-style][data-mobile-only][data-dr-universal] #prozess :is(.dr-services,.work)>div>h2,html[data-style][data-mobile-only][data-dr-universal] #prozess .dr-services>h2{font:800 clamp(1.5rem,5vw,2.4rem)/1.13 M,system-ui,sans-serif;letter-spacing:-.04em;color:#183544;margin:0}
+ html[data-style][data-mobile-only][data-dr-universal] #prozess .dr-services .services-intro{font:500 .9rem/1.5 M,system-ui,sans-serif;color:#45616c;margin:8px 0 0}
+ html[data-style][data-mobile-only][data-dr-universal] #prozess .dr-services .v187-services article{background:#fff;border:1px solid #dfe8eb;box-shadow:none;padding:12px;border-radius:14px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+ html[data-style][data-mobile-only][data-dr-universal] #prozess .dr-services .v187-services article svg{box-sizing:border-box;width:34px;height:34px;margin:0;padding:7px;background:#e4f2ee;color:#17645e;border-radius:10px}
+ html[data-style][data-mobile-only][data-dr-universal] #prozess .dr-services .v187-services article h3{font:750 1rem/1.2 M,system-ui,sans-serif;letter-spacing:-.025em;color:#183544}
+ html[data-style][data-mobile-only][data-dr-universal] #prozess .dr-services .v187-services article p{font:500 .84rem/1.38 M,system-ui,sans-serif;color:#415865;margin:4px 0 0}
+ html[data-style][data-mobile-only][data-dr-universal] #prozess #steps summary{font:650 .96rem/1.3 M,system-ui,sans-serif;min-height:44px;color:#183544}
+ @media(max-width:760px){html[data-style][data-mobile-only][data-dr-universal] #prozess .dr-services-grid.v187-services{grid-template-columns:1fr;gap:7px;margin-top:12px}html[data-style][data-mobile-only][data-dr-universal] #prozess #steps details{padding-block:3px}}
+}

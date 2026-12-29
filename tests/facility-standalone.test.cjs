@@ -298,3 +298,11 @@ test('RC199 Schwak home loads the existing visit preferences and never turns a c
 });
 
 test('RC200 pool Start puts the selected visit before today’s clock and shows one direct price action',()=>{for(const id of ['schwak','therme'])for(const lang of ['de','en','ru']){const a=app(id,'#home','?view=app&lang='+lang,{},'2027-01-11T09:00:00Z');const h=a.nodes.get('home').innerHTML;assert.ok(h.indexOf('class="thermal-visit"')<h.indexOf('class="visit-clock"'));assert.equal((h.match(/data-plan-action="prices"/g)||[]).length,1);assert.match(h,/class="today-line"/);assert.match(h,/data-current-clock/);assert.match(h,/data-countdown/);assert.match(h,/data-day="2027-01-11"/);assert.match(h,/class="visit-plan-meta"/)}});
+
+test('RC201 pool visible quote and weekday text appear in their accessible names in every locale',()=>{for(const id of ['schwak','therme'])for(const lang of ['de','en','ru']){
+ const a=app(id,'#home','?view=app&lang='+lang,{},'2027-01-11T09:00:00Z'),h=a.nodes.get('home').innerHTML;
+ const quote=h.match(/data-plan-action="prices" aria-label="([^"]+)"><small>([^<]+)<\/small><output[^>]+>([^<]+)<\/output><span[^>]+>›<\/span><small>([^<]+)<\/small>/);
+ assert.ok(quote);assert.equal(quote[1],quote.slice(2).join(' '));
+ const buttons=[...a.nodes.get('times').innerHTML.matchAll(/data-date="([^"]+)"[^>]+aria-label="([^"]+)"><small>([^<]+)<\/small>\s*<b>([^<]+)<\/b>/g)];
+ assert.equal(buttons.length,7);for(const [,date,name,weekday,number] of buttons){assert.ok(name.startsWith(weekday+' '+number+' · '));assert.ok(name.includes(new Intl.DateTimeFormat(lang,{timeZone:'UTC',dateStyle:'long'}).format(new Date(date+'T12:00Z'))))}
+}});

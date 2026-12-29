@@ -470,7 +470,7 @@ test('Right swipe goes to D | R from a demo without intercepting a scroll, slide
  assert.deepEqual(run(60,300,215,320),['/']);
  for(const result of [run(15,300,215,320),run(60,300,215,440),run(215,300,65,302),run(60,300,215,320,{excluded:true}),run(60,300,215,320,{modal:true}),run(60,300,215,320,{coarse:false}),run(60,300,215,320,{multi:true})])assert.deepEqual(result,[]);
  assert.doesNotMatch(read('index.html'),/return-swipe\.js/);
- for(const dir of ['belegungsplan','the-salon/app','freshbites/app','dance4you/app'])assert.match(read(dir+'/index.html'),/return-swipe\.js\?v=5/);
+ for(const dir of ['belegungsplan','the-salon/app','freshbites/app','dance4you/app'])assert.match(read(dir+'/index.html'),/return-swipe\.js\?v=6-rc201/);
 });
 
 test('Preview and every case allow accessible pinch zoom and preserve focus navigation',()=>{
@@ -578,7 +578,7 @@ test('The gallery hierarchy is concise and mobile service cards retain the unifi
 });
 test('Every case retains its header return without any duplicate footer badge',()=>{
  for(const page of ['belegungsplan','the-salon/app','freshbites/app','dance4you/app']){
-  const markup=read(page+'/index.html');assert.match(markup,/data-case-row/);assert.match(markup,/return-swipe\.js\?v=5/);
+  const markup=read(page+'/index.html');assert.match(markup,/data-case-row/);assert.match(markup,/return-swipe\.js\?v=6-rc201/);
   assert.doesNotMatch(markup,/class="dr-return-mark"|class="dr dr-return-mark"|<footer class="dr-return"/,page);
  }
  for(const page of ['schwaketenbad','bodensee-therme']){const markup=read(page+'/index.html');assert.equal((markup.match(/class="return"/g)||[]).length,1);assert.doesNotMatch(markup,/footer class="dr-return"/);}
