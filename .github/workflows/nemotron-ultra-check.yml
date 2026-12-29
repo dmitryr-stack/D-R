@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - name: Test exact model and zero-cost guard
         run: python3 -m unittest discover -s scripts -p 'test_nemotron_ultra.py'
-      - name: Single bounded free architectural probe
+      - name: Single bounded free architectural probe (owner-requested retry)
         if: github.event.repository.visibility == 'public' && github.run_attempt == '1'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
