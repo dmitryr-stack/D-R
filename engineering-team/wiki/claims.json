@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "claims": [
+    {"id":"RC210-CI","date":"2026-12-29","status":"verified","scope":"historical","ref":"0560cc36120f966df3c3b7acc24600f1db4a7275","sourceIds":["dr-ci"],"evidence":"release-rc210.md","fact":"737/737 scenarios, 13/13 axe screen checks; actual device and live backend NOT RUN."},
+    {"id":"STACK4-GSTACK","date":"2026-12-29","status":"verified","scope":"method","ref":"ed537af4cf2b4333a65ea691a5f096ddb052a843","sourceIds":["gstack"],"evidence":"decisions.md","fact":"Exact-diff review, test evidence and rollback adapted; upstream runtime not installed."},
+    {"id":"STACK4-PSTACK","date":"2026-12-29","status":"verified","scope":"method","ref":"572c11662fb2a377c3704d21a73bd0ab1034459f","sourceIds":["pstack"],"evidence":"decisions.md","fact":"Scoped changes and comparable performance evidence adapted; no external model panel."},
+    {"id":"STACK4-MATT","date":"2026-12-29","status":"verified","scope":"method","ref":"d1478fcb140db0b93c0c8df17bcfd311844749d0","sourceIds":["matt-skills"],"evidence":"decisions.md","fact":"Separate review axes and red-green regression method adapted."},
+    {"id":"STACK4-WIKI","date":"2026-12-29","status":"verified","scope":"method","ref":"ac46de1ad27f92b28ac95459c782c07f6b8c964a","sourceIds":["llm-wiki"],"evidence":"decisions.md","fact":"Public-safe wiki with dated source claims and lint; no original gist copied."}
+  ]
+}

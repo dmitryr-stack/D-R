@@ -13,3 +13,5 @@ Improve the process, not a model's weights. At a meaningful milestone gather onl
 4. Evaluate the new rule on a realistic test case. Use observable acceptance, e.g. a bad input must be rejected, missing evidence must remain NOT RUN, or unchanged results must not cause another call. Delete or revise stale advice only within the user's authorized scope.
 
 Use a compact decisions log: date, project/version, finding, evidence, classification, action and owner. Report only newly meaningful outcomes.
+
+For D | R, read engineering-team/STACK4-WORKFLOW.md for the selected four method adaptations and engineering-team/wiki/index.md for dated evidence. Use the actual relevant skill and do not install upstream runtimes.

@@ -13,3 +13,5 @@ Review the exact diff relative to its base, surrounding callers, data model, tes
 4. Severity: P0 catastrophic loss or confirmed critical vulnerability; P1 blocks essential behavior/release; P2 material but bounded issue; P3 low-impact polish/maintenance. State scope and actual unverified gates. PASS / CHANGES REQUIRED / NOT RUN apply only to the exact SHA and assigned scope.
 
 A strong review lets the owner reproduce each material finding. Reject unrelated rewrites and unsupported claims. Prefer simpler architecture, not additional frameworks or speculative abstractions.
+
+For D | R, read engineering-team/STACK4-WORKFLOW.md for the selected four method adaptations and engineering-team/wiki/index.md for dated evidence. Use the actual relevant skill and do not install upstream runtimes.

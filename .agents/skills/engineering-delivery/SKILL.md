@@ -14,3 +14,5 @@ Act on the user's actual product, not a new system. Read the nearest project ins
 5. Inspect the final diff, report actual test commands and terminal results and deliver the artifact the user can use. State what is unverified. For publication, deployment, deletion, expenses or outbound communication, honor the user's approval boundaries. Do not convert a candidate into a release unasked.
 
 Task packet: objective; base revision; allowed paths and protected paths; acceptance checks; data and cost limits; owner decision if required. Delivery packet: result URL/file, exact revision, changed scope, verification, limitations, one useful next step.
+
+For D | R, read engineering-team/STACK4-WORKFLOW.md for the selected four method adaptations and engineering-team/wiki/index.md for dated evidence. Use the actual relevant skill and do not install upstream runtimes.

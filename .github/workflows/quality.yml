@@ -21,3 +21,7 @@ jobs:
           node scripts/compile-schwaketenbad-css.mjs --check
       - name: Run Eval Engine (all six original checks)
         run: node scripts/eval-engine.cjs
+      - name: Validate engineering team and four-source wiki evidence
+        run: |
+          python3 -m unittest discover -s engineering-team/tests -v
+          python3 engineering-team/tools/check_stack4.py

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "D | R · Engineering Team Kit v1.2 · proposed 30-role toolkit-only overlay on RC208",
+  "scope": "D | R · Engineering Team Kit v1.2 · 30-role toolkit + four applied engineering references (RC210 baseline)",
   "policy": {
     "paidOverage": false,
     "autoInstallExternalTools": false,
@@ -539,6 +539,52 @@
       "route": "disabled",
       "input": null,
       "output": null
+    },
+    {
+      "tool": "gstack",
+      "roles": [
+        "qa",
+        "release-devops",
+        "security"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified evidence only",
+      "output": "project-local method and evidence; no upstream runtime/external inference"
+    },
+    {
+      "tool": "pstack",
+      "roles": [
+        "architecture",
+        "developer",
+        "performance",
+        "test-automation"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified evidence only",
+      "output": "project-local method and evidence; no upstream runtime/external inference"
+    },
+    {
+      "tool": "Matt Pocock Skills",
+      "roles": [
+        "product",
+        "qa",
+        "architecture",
+        "test-automation"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified evidence only",
+      "output": "project-local method and evidence; no upstream runtime/external inference"
+    },
+    {
+      "tool": "Karpathy LLM Wiki",
+      "roles": [
+        "facts",
+        "privacy-minimization",
+        "coordinator"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified evidence only",
+      "output": "project-local method and evidence; no upstream runtime/external inference"
     }
   ],
   "hubStages": [

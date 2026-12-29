@@ -168,6 +168,38 @@
       "url": "https://github.com/upscayl/upscayl",
       "flow": "optional future local image finishing for design assets only; preserve original and review output",
       "restriction": "no confirmed compatible GPU on cloud host; /dev/dri and /dev/nvidia absent in coordinator check; no CPU emulation, downloads, paid service or runtime enabled"
+    },
+    {
+      "name": "gstack",
+      "mode": "applied",
+      "url": "https://github.com/garrytan/gstack/releases/tag/v1.116.1.0",
+      "flow": "Diff review, mutation proof, evidence and rollback, release security",
+      "evidence": "Project-local STACK4-WORKFLOW.md; pinned ed537af4cf2b4333a65ea691a5f096ddb052a843; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
+    },
+    {
+      "name": "pstack",
+      "mode": "applied",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/pstack",
+      "flow": "Smallest behavior-preserving change, scope invariants and comparable measurements",
+      "evidence": "Project-local STACK4-WORKFLOW.md; pinned 572c11662fb2a377c3704d21a73bd0ab1034459f; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
+    },
+    {
+      "name": "Matt Pocock Skills",
+      "mode": "applied",
+      "url": "https://github.com/mattpocock/skills/releases/tag/v1.3.2",
+      "flow": "Contract glossary, public-seam TDD, fresh standards/spec reviewers",
+      "evidence": "Project-local STACK4-WORKFLOW.md; pinned d1478fcb140db0b93c0c8df17bcfd311844749d0; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
+    },
+    {
+      "name": "Karpathy LLM Wiki",
+      "mode": "applied",
+      "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f",
+      "flow": "Dated knowledge index, source-linked claims, supersession, lint",
+      "evidence": "Project-local STACK4-WORKFLOW.md; pinned ac46de1ad27f92b28ac95459c782c07f6b8c964a; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
     }
   ]
 }
