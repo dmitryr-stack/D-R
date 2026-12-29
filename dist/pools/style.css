@@ -433,3 +433,5 @@ html[data-pool-app=true] #home:not([hidden])>.panel{flex:none;align-content:star
 #home .thermal-visit>[data-plan-action]{display:grid;grid-template-columns:1fr auto;align-content:center;gap:3px 4px;min-width:0;padding:8px;color:#fff;background:var(--accent);border:0;border-radius:12px;text-align:left;box-shadow:none}#home .thermal-visit>[data-plan-action] small{grid-column:1/-1;color:inherit;font-size:.72rem}#home .thermal-visit>[data-plan-action] output{font-size:clamp(.85rem,4vw,1.3rem);overflow-wrap:anywhere;line-height:1.15;font-weight:780;color:inherit}#home .thermal-visit .visit-plan-meta{grid-column:1/-1;font-size:.72rem}#prices [data-reset-visit]{min-height:44px;width:100%;font-size:.8rem;margin:2px 0}
 html[data-facility=therme] #home .thermal-visit>[data-plan-action]{background:#15584e}html[data-facility=schwak] #home .thermal-visit>[data-plan-action]{background:#075463}
 @media(forced-colors:active){#home .thermal-visit>[data-plan-action]{background:Canvas!important;color:LinkText!important;border:1px solid LinkText!important}}
+
+@media(max-width:375px){html[data-pool-app=true] #home .thermal-visit{padding:8px;gap:6px}}

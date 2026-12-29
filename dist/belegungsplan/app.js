@@ -138,7 +138,7 @@ function confirmOverlap(){return confirm(tr('Mögliche Zeitüberschneidung im se
 function originalRowsFor(date){return section==='club'?Plan.clubLessons(date,data().changes):Plan.lessons(date,data().changes,pool);}
 function bounds(){return section==='club'?Plan.clubBounds:Plan.schoolBounds;}
 function suggestedTime(all){const [lo,hi]=bounds(),gap=Plan.gaps(all,lo,hi).find(x=>x.end-x.start>=10);return gap?{start:gap.start,end:Math.min(gap.end,gap.start+60)}:null;}
-let planFocusDay=null;
+let planFocusDay=null,reviewReturn=false;
 function reviewDate(){
  const today=Plan.berlin(),delta=week===weekOf(today.date)?Math.min(today.day,4):0;
  return Plan.plus(week,planFocusDay??delta);
@@ -150,7 +150,7 @@ function syncReviewDay(){
  $('plan-review-detail').textContent=first?Plan.fmt(first.start)+' · '+first.name:tr('Keine offenen Status');
  $('plan-review-button').textContent=first?tr('Status prüfen'):tr('Tagesliste öffnen');
 }
-function openReviewDay(){store=readLatest();const date=reviewDate(),{first}=Plan.reviewDay(rowsFor(date),date,Plan.berlin());openDay(date,first?.start??null,first?.id??null);}
+function openReviewDay(){store=readLatest();reviewReturn=true;const date=reviewDate(),{first}=Plan.reviewDay(rowsFor(date),date,Plan.berlin());openDay(date,first?.start??null,first?.id??null);}
 $('plan-review-button')?.addEventListener('click',openReviewDay);
 
 function syncPlanFocus(days){
@@ -191,7 +191,7 @@ function drawWeek(){const club=section==='club',now=Plan.berlin();$('calendar').
  line.append(slot);}if(all.length)row.append(line);else row.append(el('p',tr('Keine Termine. Tag öffnen zum Eintragen.'),'empty-day'));days.push(row);}replaceWeek(days);}
 function dayAnchor(){return $('calendar').querySelector('.dayhead[data-date="'+dayDate+'"]');}
 function replaceWeek(days){syncPlanFocus(days);$('calendar').replaceChildren(...days);repositionContext();}
-function closeDayPanel(){if($('dayDialog').open)$('dayDialog').close();dayAnchor()?.focus({preventScroll:true});}
+function closeDayPanel(){if($('dayDialog').open)$('dayDialog').close();const anchor=reviewReturn?$('plan-review-button'):dayAnchor();reviewReturn=false;anchor?.focus({preventScroll:true});}
 $('dayDialog').addEventListener('cancel',e=>{e.preventDefault();closeDayPanel();});
 function openDay(d,m=null,id=dayDate===d&&selectedHour===m?selectedRowId:null){const panel=$('dayDialog');dayDate=d;selectedHour=m;selectedRowId=id;if(!dayAnchor()){week=weekOf(d);if(planFocusDay!==null)planFocusDay=Plan.weekday(d);drawWeek();}else if(planFocusDay!==null&&planFocusDay!==Plan.weekday(d))setPlanFocus(Plan.weekday(d));drawDay();if(!panel.open)panel.showModal();$('closeDay').focus({preventScroll:true});syncUndo();if(m!==null){const rows=$('dayRows'),r=[...rows.children].find(x=>x.dataset.rowId===id)||rows.querySelector('[data-hour="'+m+'"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'});}}}
 function managedAttendance(x){const status=el('span',null,'managed-status');status.setAttribute('aria-label',statusLabel(canonical(x.status))+' · '+tr('Pilot'));status.append(icon(x.status),el('span',tr('Pilot')));return status;}
@@ -301,7 +301,9 @@ function updateClock(){
  }
  if(now.minute===lastClock.minute)return;
  lastClock=now;
- for(const slot of $('calendar').querySelectorAll('.slot[data-date]'))slot.classList.toggle('active',slot.dataset.date===now.date&&now.minute>=Number(slot.dataset.start)&&now.minute<Number(slot.dataset.end));}
+ for(const slot of $('calendar').querySelectorAll('.slot[data-date]'))slot.classList.toggle('active',slot.dataset.date===now.date&&now.minute>=Number(slot.dataset.start)&&now.minute<Number(slot.dataset.end));
+ syncReviewDay();
+}
 function scheduleClock(){
  clearTimeout(clockTimer);
  if(document.hidden)return;

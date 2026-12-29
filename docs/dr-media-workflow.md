@@ -12,3 +12,15 @@ Task ID, source/commit, screenshot or clip, user value, actual limitations, appr
 
 ## Current prototype
 RC199 showcases six mobile products. The engineering team verifies real routes and task flows. GitHub is the source of truth for code/test versions, Drive for decisions and approved content. External social accounts/CRM, Claude Code backend, avatar generation and voice cloning are not connected in this pilot. Do not infer access because a provider is mentioned in a video. No paid fallback, no automated public posts.
+
+## Jonny Diamonds: independent production chain
+Reference: https://www.youtube.com/shorts/PAr7kYj0Wvg (25 Dec 2026). The creator describes a chain of dedicated agents and a review/rework gate. For our small studio, assign roles only when needed: researcher → producer → scriptwriter → editorial QA → visual/motion → audio check (if used) → release QA → owner approval → distribution → measured analytics. A single coordinator maintains one task ID and versioned files; no claim that these are ten continuously active external agents. Reject drafts below the editorial quality gate; score clarity, truthful evidence, reading time, visual consistency and usefulness before requesting owner review. Analytics only after actual approved publication.
+
+### First RC199 9:16 concept (unpublished)
+- 0–3 s: D | R, *Mobile Apps. Klar. Direkt.*; show actual app catalog, no invented clients.
+- 3–7 s: visit planner and real indicative quote.
+- 7–11 s: Salon estimate → local appointment draft.
+- 11–15 s: Freshbites choose bowl → live estimate → customize.
+- 15–19 s: Belegungsplan review and Dance next-class discovery.
+- 19–22 s: six app marks and *Ein Schritt weniger.*; only a verified project intake link after owner approval.
+Use exact-build screenshots, original silent transitions or separately authorized music/audio, coherent 9:16 framing, readable captions. This is a draft storyboard, not rendered footage or published material.

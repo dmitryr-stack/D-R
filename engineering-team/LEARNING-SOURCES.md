@@ -23,3 +23,4 @@ Quality loop: read relevant primary source, apply one improvement, test baseline
 Additional references: https://github.com/pbakaus/impeccable (critique), https://github.com/Leonxlnx/cinetic (motion storyboards), https://github.com/emilkowalski/skills (UI motion and reduced-motion), and the [D | R product-to-media workflow](../docs/dr-media-workflow.md) using the existing GitHub/Drive connectors.
 
 https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me — stress-test consequential design assumptions; resolve facts in the repo/tests first, ask the owner only for genuine decisions. Use an independent reviewer, not a fictional interrogator or a reason to block routine implementation.
+https://www.youtube.com/shorts/PAr7kYj0Wvg — role-bounded content production with editorial quality gates and manual publication approval; adapted in docs/dr-media-workflow.md. No outside platform or credential access inferred.
