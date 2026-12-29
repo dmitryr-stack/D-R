@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 test('Retired umbrella is absent from active client, native and root registry; all six customer cases resolve',()=>{
  for(const location of ['','client/'])assert.ok(!fs.existsSync(path.join(root,location,'baederguide')));
  for(const f of ['index.html','portfolio.js','pilot.html','assets/return-swipe.js'])assert.doesNotMatch(read(f),/baederguide|guideProject|Konstanzer Bäder|Rheinstrandbad/i,f);
- const expected=['schwak','therme','plan','salon','fresh','dance'];assert.deepEqual([...read('index.html').matchAll(/data-project="([^"]+)"/g)].map(x=>x[1]),expected);
+ const expected=['plan','schwak','therme','salon','fresh','dance'];assert.deepEqual([...read('index.html').matchAll(/data-project="([^"]+)"/g)].map(x=>x[1]),expected);
  for(const route of ['schwaketenbad','bodensee-therme'])assert.ok(fs.existsSync(path.join(root,route,'index.html')));
  assert.match(read('sw.js'),/dr-baederguide-/);assert.doesNotMatch(read('sw.js'),/assets\/konstanzer-baeder|rhein-card|fares\.js/);
 });

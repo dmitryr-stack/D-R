@@ -29,7 +29,7 @@ test('review fixes preserve cache versioning, optional theme color and accessibl
  assert.match(read("index.html"),/name="theme-color"/);assert.match(js,/const action=t\[link\.dataset\.label\]/);
  assert.match(plan,/short\.textContent!==x\.name\)details\.push\(x\.name\)/);assert.doesNotMatch(plan,/setAttribute\('aria-description'/);
  assert.ok(sw.includes('portfolio.js?v=classic-1'));assert.ok(sw.includes('belegungsplan/app.js?v=immersive-2'));
- assert.match(read('index.html'),/portfolio\.js\?v=classic-1/);assert.match(read('belegungsplan/index.html'),/app\.js\?v=immersive-2/);assert.match(sw,/dr-portfolio-campaign-26-/);
+ assert.match(read('index.html'),/portfolio\.js\?v=classic-1/);assert.match(read('belegungsplan/index.html'),/app\.js\?v=immersive-2/);assert.match(sw,/dr-portfolio-campaign-27-/);
 });
 
 test('Retired portfolio preferences and search are absent from deployed source',()=>{const js=read('portfolio.js'),root=read('index.html');assert.doesNotMatch(js,/setupFocus|focusSearchText|knownProjects|dr\.portfolio\.v1/);assert.doesNotMatch(root,/portfolio-options|project-index|dr-intake/);});

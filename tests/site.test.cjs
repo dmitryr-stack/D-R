@@ -76,7 +76,7 @@ test('Offline installation, localized page fallback and safe cache boundaries', 
 
 test('The two standalone facility cases come first and THE SALON and Freshbites follow; archived demos remain standalone',()=>{
  const featured=[...html.matchAll(/data-project="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(featured,['schwak','therme','plan','salon','fresh','dance']);
+ assert.deepEqual(featured,['plan','schwak','therme','salon','fresh','dance']);
  assert.ok(!html.includes('hero-projects'));
  assert.equal((html.match(/class="wrap project-switch"/g)||[]).length,0);
  assert.ok(!html.includes('id="planProject" data-project="plan" aria-labelledby="titlePlan" hidden'));
@@ -355,18 +355,18 @@ test('The six project cards expose the same actions without replacing their live
  for (const [card] of cards) {
   const block=card.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1];
   assert.deepEqual([...block.matchAll(/<(?:a|button) class="([^"]+)"/g)].map(m=>m[1]),['btn primary project-open project-app']);
-  assert.ok(!block.includes('data-t="compareWeb"')&&block.includes('data-t="compareApp"')&&card.includes('data-t="caseTitle"'));
+  assert.ok(!block.includes('data-t="compareWeb"')&&block.includes('data-t="compareApp"')&&card.includes('data-t="productionLabel"'));
  }
- assert.match(cards[0][0],/pool-project-preview[\s\S]*?schwaketenbad\/\?view=app/);
- assert.match(cards[1][0],/pool-project-preview[\s\S]*?bodensee-therme\/\?view=app/);
- assert.match(cards[2][0],/<div class="phone plan-phone">/);
+ assert.match(cards[1][0],/pool-project-preview[\s\S]*?schwaketenbad\/\?view=app/);
+ assert.match(cards[2][0],/pool-project-preview[\s\S]*?bodensee-therme\/\?view=app/);
+ assert.match(cards[0][0],/<div class="phone plan-phone">/);
  assert.match(cards[3][0],/<div class="salon-handset salon-app-link">/);
 });
 
 test('Every demo card follows the same title, visual, actions, and case order',()=>{
  for (const id of ['schwakProject','thermeProject','planProject','salonProject','freshProject','danceProject']) {
   const card=html.split('id="'+id+'"')[1].split('</article>')[0];
-  const order=['<h2','class="product project-media','class="project-copy','<details class="case-proof"'].map(key=>card.indexOf(key));
+  const order=['<h2','class="product project-media','class="project-copy','<div class="case-proof"'].map(key=>card.indexOf(key));
   assert.ok(order.every((x,i)=>x>=0&&(!i||x>order[i-1])),id);
   assert.match(card,/data-t="compareApp">App öffnen/);
  }
@@ -391,9 +391,9 @@ test('Freshbites has an unambiguous direct mobile web app address',()=>{
 test('Only six projects ship; the old public gallery URL forwards to them',()=>{
  const target=path.join(__dirname,'../dist');
  const names=fs.readdirSync(target,{withFileTypes:true}).filter(x=>x.isDirectory()&&!['.openai','client','server','drizzle'].includes(x.name)).map(x=>x.name).sort();
- assert.deepEqual(names,['assets','belegungsplan','bodensee-therme','dance4you','freshbites','pools','projekte','schwaketenbad','the-salon']);
+ assert.deepEqual(names,['assets','belegungsplan','bodensee-therme','catalog','dance4you','freshbites','pools','projekte','schwaketenbad','the-salon']);
  assert.deepEqual(fs.readdirSync(path.join(target,'projekte')),['index.html']);
- assert.deepEqual([...html.matchAll(/<article[^>]*data-project="([^"]+)"/g)].map(m=>m[1]),['schwak','therme','plan','salon','fresh','dance']);
+ assert.deepEqual([...html.matchAll(/<article[^>]*data-project="([^"]+)"/g)].map(m=>m[1]),['plan','schwak','therme','salon','fresh','dance']);
  assert.doesNotMatch(html,/data-gallery-link|Alle 18 Projekte/);
  assert.match(read('projekte/index.html'),/location\.replace/);
  assert.match(read('projekte/index.html'),/\/#projekt/);
@@ -505,7 +505,7 @@ test('Client-facing gallery explains the product and preserves the six live case
 
 test('Direct mobile app navigation covers all six cases, without submitting personal data',()=>{
  const cards=[...html.matchAll(/<article id="(schwak|therme|plan|salon|fresh|dance)Project"([\s\S]*?)<\/article>/g)];
- assert.deepEqual(cards.map(x=>x[1]),['schwak','therme','plan','salon','fresh','dance']);
+ assert.deepEqual(cards.map(x=>x[1]),['plan','schwak','therme','salon','fresh','dance']);
  for(const [_,key,card] of cards){
   const block=card.match(/<div class="actions">([\s\S]*?)<\/div>/)[1];
   const links=[...block.matchAll(/href="([^"]+)"/g)].map(m=>new URL(m[1],'https://demo.test/'));

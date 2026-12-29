@@ -42,4 +42,12 @@ for link in page.urls:
   target=root/u.path.lstrip('/')
   if target.is_dir():target=target/'index.html'
   if target.suffix=='.html':assert re.search(r'\bid=[\"\']'+re.escape(u.fragment)+r'[\"\']',target.read_text()),(link,target)
+# Separate catalog shell; validate its links and installation assets as well.
+catalog=root/'catalog'
+for p in catalog.rglob('*.html'):
+ h=Parse();h.feed(p.read_text())
+ for link in h.urls:check(p,link)
+for p in catalog.rglob('*.webmanifest'):
+ d=json.loads(p.read_text())
+ for v in [d.get('start_url','./'),*[x['src'] for x in d.get('icons',[])]]:check(p,v)
 print('All gallery links, device assets, internal projects, app pages and manifests resolve')
