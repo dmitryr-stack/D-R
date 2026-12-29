@@ -6,8 +6,8 @@ const stat=document.querySelector('#booking-status'),draft=document.querySelecto
 const tr=value=>globalThis.salonTranslate?.(value)??value;
 const idle=()=>tr('Ein Entwurf wird nur hier im Browser angezeigt.');
 let asksPrice=false,priceService="",revision=0;
-const serviceSelection=document.querySelector('#service-selection');
-function syncServiceSelection(){const active=asksPrice&&service.value;for(const b of document.querySelectorAll('button[data-price]'))b.setAttribute('aria-pressed',String(!!active&&b.dataset.price===service.value));if(serviceSelection){serviceSelection.hidden=!active;serviceSelection.textContent=active?tr('Leistung ausgewählt. Der Entwurf fragt auch nach dem Preis.'):'';}}
+const serviceSelection=document.querySelector('#service-selection'),continuation=document.querySelector('.consult-continue');
+function syncServiceSelection(){const active=asksPrice&&service.value;if(continuation)continuation.hidden=!active;for(const b of document.querySelectorAll('button[data-price]'))b.setAttribute('aria-pressed',String(!!active&&b.dataset.price===service.value));if(serviceSelection){serviceSelection.hidden=!active;serviceSelection.textContent=active?tr('Leistung ausgewählt. Der Entwurf fragt auch nach dem Preis.'):'';}}
 function setPriceQuestion(enabled){asksPrice=enabled;priceService=enabled?service.value:"";hint.hidden=!enabled;
     if(enabled)service.setAttribute("aria-describedby","price-hint");
     else service.removeAttribute("aria-describedby");syncServiceSelection();}
@@ -18,6 +18,14 @@ document.querySelectorAll('[data-price]').forEach(a=>a.addEventListener('click',
  const enable=!(asksPrice&&service.value===a.dataset.price);service.value=a.dataset.price;setPriceQuestion(enable);clearDraft();
  if(enable)stat.textContent=tr('Leistung ausgewählt. Der Entwurf fragt auch nach dem Preis.');
 }));
+// The chooser is a view of the existing live service list, not a second catalog.
+const consult=[...document.querySelectorAll('[data-salon-consult]')].filter(a=>a.dataset.salonConsult!==undefined);
+function availableConsult(a){const b=document.querySelectorAll('button[data-price]')[Number(a.dataset.salonConsult)],article=b?.closest('article');return article&&!article.hidden&&[...service.options].some(o=>o.value===b.dataset.price&&!o.disabled)?b:null;}
+function syncConsult(){for(const a of consult){const b=availableConsult(a);a.hidden=!b;a.disabled=!b;if(b){const label=a.querySelector('[data-salon-title]'),name=b.closest('article').querySelector('h2').textContent;if(label.textContent!==name)label.textContent=name;}}}
+function openScreen(hash){if(document.dispatchEvent(new CustomEvent('dr:navigate',{cancelable:true,detail:{hash,focus:true}})))location.hash=hash;}
+for(const a of consult)a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const b=availableConsult(a);if(!b){e.preventDefault();syncConsult();return;}if(service.value!==b.dataset.price){service.value=b.dataset.price;setPriceQuestion(false);clearDraft();}openScreen('#termin');});
+for(const b of document.querySelectorAll('[data-salon-go]')){if(!b.dataset.salonGo)continue;b.disabled=false;b.addEventListener('click',()=>{openScreen('#'+b.dataset.salonGo);if(b.dataset.salonGo==='leistungen'){const heading=document.querySelector('#salon-prices-title');heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}});}
+if(consult.length){syncConsult();new MutationObserver(syncConsult).observe(document.querySelector('#leistungen'),{attributes:true,attributeFilter:['hidden','data-price'],childList:true,subtree:true,characterData:true});}
 form.addEventListener('reset',()=>{[name,phone].forEach(field=>field.setCustomValidity(''));setPriceQuestion(false);clearDraft();stat.textContent=tr('Demo zurückgesetzt.');});
 form.querySelector('[data-example]').addEventListener('click',()=>{
  if(!service.value)service.selectedIndex=1;
@@ -57,6 +65,6 @@ copy.addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(text.value);if(turn===revision)stat.textContent=tr('Entwurf kopiert. Es wurde nichts versendet.');}
  catch{if(turn!==revision)return;text.focus();text.select();text.setSelectionRange(0,text.value.length);stat.textContent=tr('Text markiert. Du kannst ihn jetzt kopieren.');}
 });
-document.addEventListener('dr:language',()=>{[name,phone].forEach(field=>field.setCustomValidity(''));clearDraft();syncServiceSelection();});
+document.addEventListener('dr:language',()=>{[name,phone].forEach(field=>field.setCustomValidity(''));clearDraft();syncServiceSelection();syncConsult();});
 document.querySelector('#prepare').disabled=false;
 }());

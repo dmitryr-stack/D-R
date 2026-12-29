@@ -7,6 +7,13 @@ if(!['ru','de','en'].includes(locale)){
  if(!['ru','en'].includes(locale))locale='de';
 }
 const translations={
+ "Ansicht wählen":["Choose view","Выбрать вид"],
+ "Arbeitsansicht":["Work view","Рабочий вид"],
+ "Ganze Woche":["Whole week","Вся неделя"],
+ "Tag fokussieren":["Focus a day","Выбрать день"],
+ "Wochenplan":["Week schedule","План недели"],
+ "Tagesfokus":["Day focus","План дня"],
+ "Termine":["Sessions","Занятия"],
  "Keine Termine. Tag öffnen zum Eintragen.":["No sessions. Open the day to add one.","Нет занятий. Откройте день, чтобы добавить."],
  "Keine freie Zeit im Plan. Bitte Zeit für eine mögliche Parallelbelegung prüfen.":["No free time in the schedule. Please check the time for possible parallel use.","Нет свободного времени в расписании. Проверьте время для возможного параллельного использования."],
  "Mögliche Zeitüberschneidung im selben Becken oder Vereinsplan. Parallelbelegung kann möglich sein. Trotzdem speichern?":["Possible time overlap in the same pool or club schedule. Parallel use may be possible. Save anyway?","Возможное пересечение времени в одном бассейне или расписании клуба. Параллельное использование может быть допустимо. Всё равно сохранить?"],

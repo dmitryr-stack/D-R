@@ -9,6 +9,6 @@ test('Retired umbrella is absent from active client, native and root registry; a
 test('Pool case UI is task-first, does not include decorative background images, and return is scoped',()=>{
  const s=read('pools/engine.js');assert.match(s,/function renderHome\(\)\{return panel\(/);assert.match(s,/exit.href='\/\?lang='\+language\+'#'\+\(isTherme\?'therme':'schwak'\)\+'Project'/);
  assert.match(s,/dataset.drMode!=='native'/);for(const route of ['schwaketenbad','bodensee-therme'])assert.doesNotMatch(read(route+'/index.html'),/project-admin|data-project=/);
- const rootHtml=read('index.html');for(const key of ['schwak','therme']){const card=rootHtml.split('id="'+key+'Project"')[1].split('</article>')[0];assert.equal((card.match(/class="btn primary project-open"/g)||[]).length,1);assert.equal((card.match(/class="btn outline project-app"/g)||[]).length,1);assert.match(card,/data-t="poolIllustration">Symbolbild/);}
+ const rootHtml=read('index.html');for(const key of ['schwak','therme']){const card=rootHtml.split('id="'+key+'Project"')[1].split('</article>')[0];assert.equal((card.match(/class="btn primary project-open project-app"/g)||[]).length,1);assert.doesNotMatch(card,/view=web|data-t="compareWeb"/);assert.match(card,/data-t="poolIllustration">Symbolbild/);}
 });
 test('Gallery language initialization uses only current local project paths, no stale base URL',()=>{const s=read('portfolio.js');assert.ok(!s.includes("const url=new URL('/schwaketenbad/'"));assert.ok(s.includes("const localizedProjectPaths=new Set(['/schwaketenbad/','/bodensee-therme/'"));});

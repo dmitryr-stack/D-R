@@ -372,13 +372,21 @@ html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body .mast
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body .mast :is(.return,.return .dr-letters,.pool-language-wrap,.return span[aria-hidden=true]){color:#143e36!important;-webkit-text-fill-color:#143e36!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .pool-title-name{color:#143e36!important;font:600 clamp(1.7rem,8vw,2.7rem)/1.1 Georgia,serif!important;letter-spacing:-.055em!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .pool-title-city{color:#83552d!important}
-html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .water-view{height:clamp(156px,21dvh,205px)!important;border-radius:36px 36px 12px 12px!important}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .water-view{min-height:112px!important;height:136px!important;border-radius:16px!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .case-hero-orb{background:#fff3d4!important;color:#143e36!important;border-radius:100px!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home>.panel{background:linear-gradient(145deg,#193a2a,#0b3740 58%,#15584e)!important;color:#fff!important;border:1px solid #b8955b!important;border-radius:12px 12px 28px 28px!important;box-shadow:0 8px 24px #0b374040!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home>.panel :is(h2,h3,.home-date,.home-date-day,.home-date-copy>b,.home-date-copy>span,.visit-clock strong,.visit-clock time,.visit-clock span:not(.clock-state),.facts strong,.facts small){color:#fff!important;text-shadow:none!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home>.panel .home-date-day{font:600 clamp(2rem,7.8vw,2.7rem)/1 Georgia,serif!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home>.panel :is(.clock-now,.clock-count,.facts>div){background:#e5c18b16!important;border-color:#e5c18b55!important;border-radius:16px!important}
-html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .visit-clock :is(time,strong){font-size:clamp(1.15rem,5.45vw,1.85rem)!important;font-weight:800!important;letter-spacing:-.04em!important}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .visit-clock{grid-template-columns:1fr!important}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .visit-clock .clock-count{grid-row:1;border:0!important;background:none!important}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .visit-clock .clock-count strong{font:600 clamp(2.4rem,11vw,3.2rem)/1 Georgia,serif!important;letter-spacing:-.055em}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .visit-clock .clock-now{display:flex;align-items:center;justify-content:space-between}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] .thermal-visit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;gap:12px;background:#fffaf0;border:1px solid #d6c6ae;border-radius:14px;padding:12px;color:#143e36}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] .thermal-visit>div{min-width:0;display:grid;gap:4px}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] .thermal-visit>div:last-child{text-align:right;font-size:.8rem}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] .thermal-total{font-weight:750;font-size:1.13rem;overflow-wrap:anywhere}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] .thermal-visit button{min-height:44px;width:100%}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .case-immersive-actions h2{font:600 1.22rem/1.2 Georgia,serif!important;color:#143e36!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .case-immersive-actions .case-action-primary{background:#15584e!important;color:#fff!important;border:0!important;border-radius:100px!important;box-shadow:none!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .case-immersive-actions .case-action-primary small{color:#d2f2eb!important}

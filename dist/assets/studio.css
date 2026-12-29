@@ -2724,3 +2724,36 @@ html.returning{scroll-behavior:auto}
  .classic-gallery .focus-row button svg{flex:none}
 }
 @media print{.classic-gallery .focus-feature,.classic-gallery .focus-heading{display:none!important}}
+
+/* RC197: a collection of mobile products, each with a single launch. */
+@media screen and (forced-colors:none){
+ html[data-mobile-only] #projekt article[data-project]{--app-ink:#124f58;--app-stage:#d8f4ef}
+ html[data-mobile-only] #projekt #thermeProject{--app-ink:#295d4e;--app-stage:#e8e1c9}
+ html[data-mobile-only] #projekt #planProject{--app-ink:#253f9a;--app-stage:#e1e9ff}
+ html[data-mobile-only] #projekt #salonProject{--app-ink:#58413b;--app-stage:#f0d7cd}
+ html[data-mobile-only] #projekt #freshProject{--app-ink:#1a7152;--app-stage:#e0eebc}
+ html[data-mobile-only] #projekt #danceProject{--app-ink:#70275a;--app-stage:#efdbef}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject)>.show{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;min-height:0;gap:12px;padding:clamp(13px,3vw,22px);background:#f9fbfc;border-color:#fff;box-shadow:0 10px 24px #172f4420;border-radius:26px}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject)>.show::before{display:none}
+ html[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject)>.show h2{grid-area:1/1;color:#193544;letter-spacing:-.03em}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt :is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show>.project-media{position:relative;grid-area:2/1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);grid-template-rows:1fr;align-items:center;justify-items:center;gap:0;width:100%;max-width:none;min-height:0;height:clamp(208px,61vw,280px);max-height:none;margin:0;padding:14px;background:radial-gradient(ellipse at 86% 13%,#fff9,transparent 58%),linear-gradient(140deg,var(--app-stage),#fff);border:none;overflow:hidden;border-radius:18px;isolation:isolate}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt :is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .project-media :is(.planner-brand-plate,.salon-brand-plate,.fresh-brand-plate,.pool-brand){display:none}
+ html[data-mobile-only] #projekt .app-stage-tag{grid-area:1/1;position:relative;z-index:5;align-self:start;justify-self:start;display:grid;gap:6px;max-width:100%;margin:1px;color:var(--app-ink)}
+ html[data-mobile-only] #projekt .app-stage-tag small{font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;font-weight:750}
+ html[data-mobile-only] #projekt .app-stage-tag strong{font:800 clamp(1.05rem,4.2vw,1.5rem)/1.13 M,system-ui,sans-serif;overflow-wrap:anywhere;letter-spacing:-.04em}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt :is(#planProject,#salonProject,#freshProject,#danceProject) .project-media :is(.plan-phone,.salon-app-link,.fresh-handset){grid-area:1/2;width:min(100%,clamp(85px,30vw,126px));max-width:none;align-self:center;justify-self:center;transform:none;z-index:3;box-shadow:0 12px 25px #142b4c3b}
+ html[data-mobile-only] #projekt .pool-project-preview{position:absolute;inset:14px;width:auto;height:auto;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);grid-template-rows:1fr 1fr;gap:5px}
+ html[data-mobile-only] #projekt .pool-preview-image{grid-area:2/1;width:96%;max-width:180px;border:0;border-radius:8px;transform:none;align-self:end}
+ html[data-mobile-only] #projekt .pool-phone{grid-area:1/2/3/3;width:min(100%,clamp(85px,30vw,126px));transform:none;box-shadow:0 12px 25px #142b4c3b}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt :is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show>.project-copy{grid-area:3/1;border:0;padding:0;min-width:0}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show>.project-copy>.actions{display:grid;grid-template-columns:1fr;margin:10px 0 0}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show>.project-copy>.actions>.project-app{grid-column:1;min-height:48px;color:white;background:var(--app-ink);border:0;border-radius:14px}
+ html[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .project-app::after{content:'↗';margin-left:auto}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .case-proof{grid-area:4/1}
+ html[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) figure.case-qr{display:none}
+ html[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .project-app:focus-visible{outline:3px solid #006e9d;outline-offset:3px}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-focus-theme=dark] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject)>.show{background:#162632;border-color:#3a525c}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-focus-theme=dark] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject)>.show :is(h2,.role,p,.case-proof){color:#eef5f7}
+}
+@media(min-width:761px){html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>#danceProject{grid-column:auto}html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show{padding-block:22px}}
+@media(forced-colors:active){html[data-mobile-only] #projekt .project-app{border:2px solid ButtonText;min-height:44px}}

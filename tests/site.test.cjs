@@ -89,10 +89,10 @@ test('The two standalone facility cases come first and THE SALON and Freshbites 
  }
 });
 
-test('Separate facility cards link to distinct modes and the retired umbrella is absent',()=>{
+test('Separate facility cards launch their mobile apps and the retired umbrella is absent',()=>{
  for(const [key,route] of [['schwak','schwaketenbad'],['therme','bodensee-therme']]){
   const card=html.split('id="'+key+'Project"')[1].split('</article>')[0];
-  assert.ok(card.includes('/'+route+'/?view=app'));assert.ok(card.includes('/'+route+'/?view=web'));
+  assert.ok(card.includes('/'+route+'/?view=app'));assert.ok(!card.includes('/'+route+'/?view=web'));
   assert.equal((card.match(/class="pool-project-preview/g)||[]).length,1);assert.doesNotMatch(card,/data-demo="compare"/);
  }
  assert.doesNotMatch(html,/baederguide|guideProject|Konstanzer Bäder|Rheinstrandbad|id="demo"/i);
@@ -110,15 +110,15 @@ test('Inquiry form and links removed; exactly three navigation sections',()=>{
 test('Planner portfolio has no duplicate feature cards; interactive calendar remains',()=>{
  const plan=html.slice(html.indexOf('id="planProject"'),html.indexOf('id="prozess"'));
  assert.ok(!plan.includes('class="wrap feats"'));
- assert.match(plan, /<div class="phone plan-phone"><a class="device-link" href="belegungsplan\/\?view=app" data-plan-link="app"/);
+ assert.match(plan, /<div class="phone plan-phone">/);
  assert.ok(!html.includes('id="planModal"'));
 });
 
-test('Featured projects offer direct web and app actions instead of QR/copy popups',()=>{
+test('Featured projects offer direct app actions instead of QR/copy popups',()=>{
  for(const key of ['schwak','therme','plan']){
   const card=html.split('id="'+key+'Project"')[1].split('</article>')[0];
   const actions=card.match(/<div class="actions">([\s\S]*?)<\/div>/)[1];
-  assert.match(actions,/view=web/);assert.match(actions,/view=app/);
+  assert.doesNotMatch(actions,/view=web/);assert.equal((actions.match(/view=app/g)||[]).length,1);
   assert.doesNotMatch(actions,/data-qr|data-share|<button/);
  }
 });
@@ -155,7 +155,7 @@ test('Backdrop requires pointer-down and click outside; touch navigation restore
 
 test('The hero keeps three concise distinct elements',()=>{
  const hero=html.match(/<section id="profil"[^>]*>([\s\S]*?)<\/section>/)[1];
- assert.match(hero,/<div class="hero-lockup">\s*<h1 id="name" aria-label="D \| R">.*<\/h1>\s*<\/div>\s*<\/div>\s*<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Mobile Apps<\/p>\s*<p class="dr-statement" lang="en">/);
+ assert.match(hero,/<div class="hero-lockup">\s*<h1 id="name" aria-label="D \| R">.*<\/h1>\s*<\/div>\s*<\/div>\s*<p class="hero-purpose" data-t="heroPurpose">Mobile Apps<\/p>\s*<p class="dr-statement" lang="en">/);
  assert.match(hero,/<span class="dr-statement__intro">Built around<\/span>[\s\S]*?<span class="dr-statement__you">you<\/span>/);
  assert.doesNotMatch(hero,/Reframe|dr-statement__step/);
 });
@@ -226,11 +226,10 @@ test('Navigation fades below its frame without adding a boundary line',()=>{
  assert.match(css,/height:calc\(var\(--status-area\) \+ min\(12px,var\(--status-area\) \* \.28\)\)/);
 });
 
-test('The Salon card offers separate direct site and app links', ()=>{
+test('The Salon card offers one direct app link', ()=>{
  const card=html.match(/<article id="salonProject"[\s\S]*?<\/article>/)?.[0];
  assert.ok(card);
- assert.match(card,/\/the-salon\/\?view=web" data-t="compareWeb"/);
- assert.match(card,/\/the-salon\/app\/" data-label="salonApp"/);
+ assert.doesNotMatch(card,/view=web|device-link/);
  assert.match(card,/href="\/the-salon\/app\/\?view=app"/);
  assert.doesNotMatch(card,/data-qr|data-share/);
  assert.match(css,/#bar #lang\{min-height:44px;min-width:44px/);
@@ -269,15 +268,15 @@ test('Language chooser and mobile navigation share the glass palette; card edges
 
 test('The localized product description remains available in site metadata',()=>{
  assert.match(js,/t.heroPurpose\+' · '\+t.heroBenefit/);
- assert.equal(locales.de.heroPurpose,'Websites & Mobile Apps');
+ assert.equal(locales.de.heroPurpose,'Mobile Apps');
  assert.equal(locales.de.heroBenefit,'Digitale Lösungen, die den Arbeitsalltag erleichtern.');
- assert.equal(locales.en.heroPurpose,'Websites & Mobile Apps');
+ assert.equal(locales.en.heroPurpose,'Mobile Apps');
  assert.equal(locales.en.heroBenefit,'Digital products that make work simpler.');
- assert.equal(locales.ru.heroPurpose,'Сайты и мобильные приложения');
+ assert.equal(locales.ru.heroPurpose,'Мобильные приложения');
  assert.equal(locales.ru.heroBenefit,'Цифровые решения, которые упрощают работу.');
 });
 
-test('All six cases offer translated facts without hiding their demos or QR codes',()=>{
+test('All six cases offer translated facts and retain their demos and local sharing assets',()=>{
  assert.equal(html.split('class="case-proof"').length-1,6);
  for(const l of Object.values(locales)){
   assert.ok(l.caseTitle && l.planCardAction && l.casePlanTwo && l.caseSalonTwo);
@@ -347,7 +346,7 @@ test('The restrained hero lockup shares a horizontal row at every viewport',()=>
 test('Six cards have no QR/share/copy dialogs and preserve a common visual control radius',()=>{
  assert.doesNotMatch(html,/class="inlineqr"|data-share|id="qrmodal"|id="compareDialog"|id="demo"/);
  assert.match(css,/--project-control-radius/);
- assert.equal((html.match(/class="btn outline project-app"/g)||[]).length,6);
+ assert.equal((html.match(/class="btn primary project-open project-app"/g)||[]).length,6);
 });
 
 test('The six project cards expose the same actions without replacing their live previews',()=>{
@@ -355,13 +354,13 @@ test('The six project cards expose the same actions without replacing their live
  assert.equal(cards.length,6);
  for (const [card] of cards) {
   const block=card.match(/<div class="actions">([\s\S]*?)<\/div>/)?.[1];
-  assert.deepEqual([...block.matchAll(/<(?:a|button) class="([^"]+)"/g)].map(m=>m[1]),['btn primary project-open','btn outline project-app']);
-  assert.ok(block.includes('data-t="compareWeb"')&&block.includes('data-t="compareApp"')&&card.includes('data-t="caseTitle"'));
+  assert.deepEqual([...block.matchAll(/<(?:a|button) class="([^"]+)"/g)].map(m=>m[1]),['btn primary project-open project-app']);
+  assert.ok(!block.includes('data-t="compareWeb"')&&block.includes('data-t="compareApp"')&&card.includes('data-t="caseTitle"'));
  }
  assert.match(cards[0][0],/pool-project-preview[\s\S]*?schwaketenbad\/\?view=app/);
  assert.match(cards[1][0],/pool-project-preview[\s\S]*?bodensee-therme\/\?view=app/);
- assert.match(cards[2][0],/<div class="phone plan-phone"><a class="device-link" href="belegungsplan\/\?view=app" data-plan-link="app"/);
- assert.match(cards[3][0],/<div class="salon-handset salon-app-link"><a class="device-link"[^>]+\/app\//);
+ assert.match(cards[2][0],/<div class="phone plan-phone">/);
+ assert.match(cards[3][0],/<div class="salon-handset salon-app-link">/);
 });
 
 test('Every demo card follows the same title, visual, actions, and case order',()=>{
@@ -369,9 +368,9 @@ test('Every demo card follows the same title, visual, actions, and case order',(
   const card=html.split('id="'+id+'"')[1].split('</article>')[0];
   const order=['<h2','class="product project-media','class="project-copy','<details class="case-proof"'].map(key=>card.indexOf(key));
   assert.ok(order.every((x,i)=>x>=0&&(!i||x>order[i-1])),id);
-  assert.match(card,/data-t="compareWeb">Web/);
+  assert.match(card,/data-t="compareApp">App öffnen/);
  }
- assert.equal(locales.ru.projectOpen,'Перейти к демо');
+ assert.equal(locales.ru.projectOpen,'Открыть приложение');
 });
 
 test('All process steps start collapsed and restore only user-opened state',()=>{
@@ -382,7 +381,7 @@ test('All process steps start collapsed and restore only user-opened state',()=>
 test('Freshbites has an unambiguous direct mobile web app address',()=>{
  const card=html.match(/<article id="freshProject"[\s\S]*?<\/article>/)[0];
  const app='/freshbites/app/';
- assert.ok(card.includes('href="'+app+'" data-label="freshApp"'));
+ assert.equal((card.match(/href="\/freshbites\/app\/\?view=app"/g)||[]).length,1);
  assert.ok(card.includes('href="/freshbites/app/?view=app"'));
  assert.doesNotMatch(card,/data-qr|data-share/);
  for(const l of Object.values(locales)) assert.ok(l.freshLead&&l.freshScan&&l.caseFreshTwo);
@@ -420,7 +419,7 @@ test('iPhone and installable D | R use the minimal graphite D | R icon',()=>{
 
 test('Portfolio does not show Admin; demo headers load the gated sign-in',()=>{
  assert.doesNotMatch(html,/class="case-admin"|id="local-login"/);
- for(const root of ['belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'])assert.match(read(root+'/index.html'),/project-admin\.js\?v=23/);
+ for(const root of ['belegungsplan','the-salon/app','freshbites/app','dance4you/app'])assert.match(read(root+'/index.html'),/project-admin\.js\?v=23/);
  const login=read('assets/project-admin.js');
  assert.match(login,/button.href='\/admin\/'\+key/);
  assert.doesNotMatch(login,/showModal|dr-login-form|Live-Einstellungen|Testzugang/);
@@ -430,10 +429,10 @@ test('Portfolio does not show Admin; demo headers load the gated sign-in',()=>{
  assert.match(read('assets/project-admin.css'),/#ed6427.*#a92122/);
 });
 
-test('All eight pilot pages use a single notch-aware masthead with 44 px controls',()=>{
+test('All canonical app pages use a single notch-aware masthead with 44 px controls',()=>{
  const views={
-  'belegungsplan':'plan','the-salon':'salon','the-salon/app':'salon-app',
-  'freshbites':'fresh','freshbites/app':'fresh','dance4you':'dance','dance4you/app':'dance'
+  'belegungsplan':'plan','the-salon/app':'salon-app',
+  'freshbites/app':'fresh','dance4you/app':'dance'
  };
  for(const [path,key] of Object.entries(views)){
   const html=read(path+'/index.html');
@@ -449,10 +448,10 @@ test('All eight pilot pages use a single notch-aware masthead with 44 px control
  assert.match(css,/main>\.tabs\{top:var\(--dr-safe-header\)\}/);
 });
 
-test('All six primary demo links request website mode, even from the D | R home-screen icon',()=>{
- const links=[...read('index.html').matchAll(/class="btn primary project-open"[^>]*href="([^"]+)"/g)].map(r=>r[1]);
+test('All six primary demo links request mobile app mode, even from the D | R home-screen icon',()=>{
+ const links=[...read('index.html').matchAll(/class="btn primary project-open project-app"[^>]*href="([^"]+)"/g)].map(r=>r[1]);
  assert.equal(links.length,6);
- assert.ok(links.every(link=>new URL(link,'https://example.test/').searchParams.get('view')==='web'));
+ assert.ok(links.every(link=>new URL(link,'https://example.test/').searchParams.get('view')==='app'));
  const admin=read('assets/project-admin.js');
  assert.match(admin,/projectView==='app'\|\|view==='app'\|\|\(view!=='web'&&installed\)/);
  assert.match(read('portfolio.js'),/localizedProjectPaths/);
@@ -471,11 +470,11 @@ test('Right swipe goes to D | R from a demo without intercepting a scroll, slide
  assert.deepEqual(run(60,300,215,320),['/']);
  for(const result of [run(15,300,215,320),run(60,300,215,440),run(215,300,65,302),run(60,300,215,320,{excluded:true}),run(60,300,215,320,{modal:true}),run(60,300,215,320,{coarse:false}),run(60,300,215,320,{multi:true})])assert.deepEqual(result,[]);
  assert.doesNotMatch(read('index.html'),/return-swipe\.js/);
- for(const dir of ['belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'])assert.match(read(dir+'/index.html'),/return-swipe\.js\?v=5/);
+ for(const dir of ['belegungsplan','the-salon/app','freshbites/app','dance4you/app'])assert.match(read(dir+'/index.html'),/return-swipe\.js\?v=5/);
 });
 
 test('Preview and every case allow accessible pinch zoom and preserve focus navigation',()=>{
- for(const page of ['index.html','pilot.html','projekte/index.html',...['belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app'].map(d=>d+'/index.html')]){
+ for(const page of ['index.html','pilot.html','projekte/index.html',...['belegungsplan','the-salon/app','freshbites/app','dance4you/app'].map(d=>d+'/index.html')]){
   assert.doesNotMatch(read(page),/<meta name="viewport"[^>]+(?:maximum-scale=1|user-scalable=no)/);
   assert.match(read(page),/app-scale\.js\?v=3/);
  }
@@ -488,10 +487,10 @@ test('The D | R title is unchanged by language, and every demo has its own acces
  assert.match(html,/property="og:title" content="D \| R"/);
  assert.match(read('portfolio.js'),/document.title='D \| R'/);
  for(const key of ['Plan','Salon','Fresh','Dance']){
-  assert.ok(html.includes('id="open'+key+'" aria-labelledby="open'+key+' title'+key+'"'));
+  assert.ok(html.includes('aria-labelledby="openApp-'+key.toLowerCase()+' title'+key+'"'));
   assert.ok(html.includes('id="title'+key+'"'));
  }
- for(const key of ['schwak','therme']){assert.ok(html.includes('id="open-'+key+'" aria-labelledby="open-'+key+' title-'+key+'"'));assert.ok(html.includes('id="title-'+key+'"'));}
+ for(const key of ['schwak','therme']){assert.ok(html.includes('id="openApp-'+key+'" aria-labelledby="openApp-'+key+' title-'+key+'"'));assert.ok(html.includes('id="title-'+key+'"'));}
 });
 
 test('Client-facing gallery explains the product and preserves the six live cases',()=>{
@@ -504,13 +503,13 @@ test('Client-facing gallery explains the product and preserves the six live case
  assert.ok(read('assets/share-v175.jpg').length>1000);
 });
 
-test('Direct web and app navigation covers all six cases, without submitting personal data',()=>{
+test('Direct mobile app navigation covers all six cases, without submitting personal data',()=>{
  const cards=[...html.matchAll(/<article id="(schwak|therme|plan|salon|fresh|dance)Project"([\s\S]*?)<\/article>/g)];
  assert.deepEqual(cards.map(x=>x[1]),['schwak','therme','plan','salon','fresh','dance']);
  for(const [_,key,card] of cards){
   const block=card.match(/<div class="actions">([\s\S]*?)<\/div>/)[1];
   const links=[...block.matchAll(/href="([^"]+)"/g)].map(m=>new URL(m[1],'https://demo.test/'));
-  assert.deepEqual(links.map(l=>l.searchParams.get('view')),['web','app'],key);
+  assert.deepEqual(links.map(l=>l.searchParams.get('view')),['app'],key);
   for(const link of links)assert.ok(fs.existsSync(path.join(__dirname,'../dist',link.pathname,'index.html')),link.href);
   assert.doesNotMatch(block,/<form|<input|<button|mailto:/);
  }
@@ -537,7 +536,7 @@ test('Living card motion only affects the six gallery cards and respects motion 
 });
 
 test('Remaining preview phones has a static decorative wallpaper and no pause control',()=>{
- assert.equal((html.match(/class="live-wallpaper" aria-hidden="true"/g)||[]).length,6);
+ assert.equal((html.match(/class="live-wallpaper" aria-hidden="true"/g)||[]).length,4);
  for(const name of ['plan','salon','fresh','dance'])assert.match(css,new RegExp('#'+name+'Project \\.live-wallpaper'));
  assert.match(css,/\.live-wallpaper\{[^}]*pointer-events:none;z-index:-1/);
  assert.doesNotMatch(css,/animation[^}]*infinite|dr-wall-drift|dr-wall-light|dr-wall-stage/);
@@ -545,39 +544,32 @@ test('Remaining preview phones has a static decorative wallpaper and no pause co
  assert.doesNotMatch(html,/id="wallpaperToggle"/);
 });
 
-test('Gallery has one laptop, two tablets and a salon phone trio',()=>{
- assert.equal((html.match(/class="wide-device laptop-device/g)||[]).length,1);
- assert.equal((html.match(/class="wide-device tablet-device/g)||[]).length,2);
- assert.equal((html.match(/class="live-wallpaper" aria-hidden="true"/g)||[]).length,6);
- const angles=[...css.matchAll(/#(schwak|therme|plan|salon|fresh|dance)Project [^\n]*\{transform:translateZ\((?:24|34|36|27|32)px\) rotateY\(([-\d]+)deg\) rotateZ\(([-\d]+)deg\)/g)];
- assert.ok(angles.length>=4);
- assert.ok(new Set(angles.map(m=>m[2]+','+m[3])).size>=4);
- assert.match(html,/class="wide-device laptop-device plan-wide" href="belegungsplan\/\?view=web"/);
- for(const [name,route] of [['fresh','freshbites'],['dance','dance4you']])assert.match(html,new RegExp(name+'-wide"><a class="device-link" href="/'+route+'/\\?view=web"'));
- assert.match(css,/grid-area:1\/2\/3\/3;z-index:3/);
+test('Gallery has six distinct portrait app previews with no alternative device or website links',()=>{
+ assert.doesNotMatch(html,/class="wide-device|class="device-link"|view=web/);
+ assert.equal((html.match(/class="app-stage-tag"/g)||[]).length,6);
+ assert.equal((html.match(/class="pool-phone"/g)||[]).length,2);
+ assert.equal((html.match(/class="live-wallpaper" aria-hidden="true"/g)||[]).length,4);
+ assert.match(css,/--app-stage:#d8f4ef/);
+ assert.equal(new Set([...css.matchAll(/--app-stage:(#[a-f0-9]+)/g)].map(m=>m[1])).size,6);
 });
-
-test('Salon has three distinct phone perspectives and direct section links',()=>{
+test('Salon has one portrait device and one direct app entry',()=>{
  const card=html.split('id="salonProject"')[1].split('</article>')[0];
- assert.equal((card.match(/class="salon-handset /g)||[]).length,3);
- assert.match(card,/the-salon\/app\/#leistungen/);
- assert.match(card,/the-salon\/app\/#termin/);
- assert.match(css,/salon-services-mini\{grid-area:2\/1;z-index:2/);
- assert.match(css,/salon-booking-mini\{grid-area:2\/3;z-index:3/);
- assert.match(css,/salon-app-link\{grid-area:2\/2;z-index:4/);
+ assert.equal((card.match(/class="salon-handset /g)||[]).length,1);
+ assert.equal((card.match(/href="\/the-salon\/app\/\?view=app"/g)||[]).length,1);
+ assert.doesNotMatch(card,/view=web|class="device-link"/);
 });
-
 test('Device stages retain stable height and static wallpapers',()=>{
  assert.match(css,/height:var\(--project-visual-height\);min-height:0;max-height:var\(--project-visual-height\)/);
  assert.match(css,/\.show>\.project-copy>\.actions\{margin-top:auto/);
  assert.doesNotMatch(js,/wallpaper-visible|screensInView/);
- assert.match(html,/planner-desktop-preview\.webp/);
+ assert.doesNotMatch(html,/planner-desktop-preview\.webp/);
+ assert.match(css,/height:clamp\(208px,61vw,280px\)/);
  assert.ok(fs.statSync(path.join(__dirname,'../dist/assets/planner-desktop-preview.webp')).size<fs.statSync(path.join(__dirname,'../dist/assets/planner-desktop-preview.jpg')).size);
 });
 
 test('The gallery hierarchy is concise and mobile service cards retain the unified expandable detail',()=>{
  const top=html.split('<section id="profil"')[1].split('</section>')[0];
- assert.match(top,/id="name"[\s\S]*?<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Mobile Apps<\/p>[\s\S]*?class="dr-statement"/);
+ assert.match(top,/id="name"[\s\S]*?<p class="hero-purpose" data-t="heroPurpose">Mobile Apps<\/p>[\s\S]*?class="dr-statement"/);
  assert.doesNotMatch(top,/galleryPrompt|heroBenefit|Privat(?:e)?[- ]Testversion/);
  assert.equal((html.match(/data-t="heroPurpose"/g)||[]).length,1);
  assert.doesNotMatch(css,/\.hero-purpose::before\{/);
@@ -585,7 +577,7 @@ test('The gallery hierarchy is concise and mobile service cards retain the unifi
  assert.match(css,/footer\.site-footer\.dr-footer-shell:has\(#install\[hidden\]\)\{display:none\}/);
 });
 test('Every case retains its header return without any duplicate footer badge',()=>{
- for(const page of ['belegungsplan','the-salon','the-salon/app','freshbites','freshbites/app','dance4you','dance4you/app']){
+ for(const page of ['belegungsplan','the-salon/app','freshbites/app','dance4you/app']){
   const markup=read(page+'/index.html');assert.match(markup,/data-case-row/);assert.match(markup,/return-swipe\.js\?v=5/);
   assert.doesNotMatch(markup,/class="dr-return-mark"|class="dr dr-return-mark"|<footer class="dr-return"/,page);
  }
@@ -605,7 +597,7 @@ test('DR mobile principal mark gains depth, pool previews use matching portrait 
  for(const [id,logo,route] of [['schwak','schwaketenbad-official.svg','schwaketenbad'],['therme','bodensee-therme-official.svg','bodensee-therme']]){
   const card=html.split('id="'+id+'Project"')[1].split('</article>')[0];
   assert.match(card,/class="pool-phone"><div class="pool-phone-screen">/);assert.match(card,new RegExp('assets/'+logo.replace('.','\\.')));
-  assert.ok(card.includes('/'+route+'/?view=web'));assert.ok(card.includes('/'+route+'/?view=app'));assert.ok(read('sw.js').includes(logo));
+  assert.ok(!card.includes('/'+route+'/?view=web'));assert.ok(card.includes('/'+route+'/?view=app'));assert.ok(read('sw.js').includes(logo));
   assert.match(card,/data-t="poolIllustration">Symbolbild/);
  }
 });
@@ -626,6 +618,6 @@ test('scrolled root mast has its unchanged 44px controls and one eased non-inter
 test('DR current six services and six process steps describe demonstrated value in all locales without native-store or unverified production claims',()=>{for(const lang of ['de','en','ru']){const l=locales[lang];assert.equal(l.w.length,6);for(const row of l.w){assert.equal(row.length,3);assert.ok(row.every(Boolean));}assert.equal([...Array(6).keys()].filter(i=>l['serviceTitle'+i]&&l['serviceBody'+i]).length,6);assert.match(l.serviceTitle1,/PWA/);assert.match(l.serviceBody3,/CSV/);assert.match(l.dr185Body5,/WCAG 2.2 AA/);assert.doesNotMatch(l.serviceBody1,/native Projektstruktur|native project structure|нативная структура/);}assert.match(locales.de.serviceBody2,/Preisrechner.*Kalender.*Belegungspläne/);assert.match(locales.de.serviceBody1,/Mobile Web-Apps.*Hoch-\/Querformat/);assert.match(locales.de.serviceBody3,/Kunden, Aufträge, Status, CSV/);assert.match(locales.de.w[5][2],/Veröffentlichung erst nach Hosting- und Sicherheitsprüfung; Betreuung nach Vereinbarung/);assert.match(html,/data-t="serviceTitle1">Mobile Web-Apps &amp; PWA/);assert.match(html,/data-t="how">Arbeitsweise – vom Konzept zur Übergabe/);assert.match(html,/portfolio.js\?v=classic-1/);});
 
 
-test('all six public root cards add one local quiet-zone QR without changing the existing web/app actions or exposing owner Workflow',()=>{for(const key of ['schwak','therme','plan','salon','fresh','dance']){const card=html.split('id="'+key+'Project"')[1].split('</article>')[0];assert.equal((card.match(/class="case-qr"/g)||[]).length,1);assert.match(card,new RegExp('assets/qr/'+key+'\\.svg'));const svg=read('assets/qr/'+key+'.svg');assert.match(svg,/viewBox="0 0 49 49"/);assert.match(svg,/shape-rendering="crispEdges"/);assert.match(svg,/fill="#fff"/);for(const [,x,y,n] of svg.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)){assert.ok(+x>=4&&+y>=4&&+x+(+n)<=45&&+y<45);}}for(const l of Object.values(locales))assert.ok(l.qrOpen);assert.doesNotMatch(html,/assets\/qr\/workflow|flowdesk-demo/);assert.match(css,/\.case-qr img\{display:block;width:98px;height:98px/);});
+test('all six public root cards add one local quiet-zone QR without changing the existing mobile app entry or exposing owner Workflow',()=>{for(const key of ['schwak','therme','plan','salon','fresh','dance']){const card=html.split('id="'+key+'Project"')[1].split('</article>')[0];assert.equal((card.match(/class="case-qr"/g)||[]).length,1);assert.match(card,new RegExp('assets/qr/'+key+'\\.svg'));const svg=read('assets/qr/'+key+'.svg');assert.match(svg,/viewBox="0 0 49 49"/);assert.match(svg,/shape-rendering="crispEdges"/);assert.match(svg,/fill="#fff"/);for(const [,x,y,n] of svg.matchAll(/M(\d+) (\d+)h(\d+)v1h-\d+z/g)){assert.ok(+x>=4&&+y>=4&&+x+(+n)<=45&&+y<45);}}for(const l of Object.values(locales))assert.ok(l.qrOpen);assert.doesNotMatch(html,/assets\/qr\/workflow|flowdesk-demo/);assert.match(css,/\.case-qr img\{display:block;width:98px;height:98px/);});
 
-test('v66 social metadata reflects six public cases and stable origin; owner Workflow source is opt-in only',()=>{assert.match(html,/og:description[^>]+Sechs interaktive Projekt-Demos/);assert.doesNotMatch(html,/dr-v188-studio|flowdeskPreview|flowdesk-demo/);assert.match(html,/dr-flowdesk-mobile-preview\.courageousbowl3\.chatgpt\.site/);assert.match(locales.de.bpMeta,/Sechs/);assert.match(locales.en.bpMeta,/Six/);assert.match(locales.ru.bpMeta,/Шесть/);for(const l of Object.values(locales)){assert.ok(l.flowText&&l.flowOpen)}assert.match(locales.en.flowText,/German/);assert.match(locales.ru.flowText,/немецком/);assert.ok(!fs.existsSync(path.join(__dirname,'../dist/flowdesk-demo')));});
+test('v66 social metadata reflects six public cases and stable origin; owner Workflow source is opt-in only',()=>{assert.match(html,/og:description[^>]+Sechs interaktive App-Demos/);assert.doesNotMatch(html,/dr-v188-studio|flowdeskPreview|flowdesk-demo/);assert.match(html,/dr-flowdesk-mobile-preview\.courageousbowl3\.chatgpt\.site/);assert.match(locales.de.bpMeta,/Sechs/);assert.match(locales.en.bpMeta,/Six/);assert.match(locales.ru.bpMeta,/Шесть/);for(const l of Object.values(locales)){assert.ok(l.flowText&&l.flowOpen)}assert.match(locales.en.flowText,/German/);assert.match(locales.ru.flowText,/немецком/);assert.ok(!fs.existsSync(path.join(__dirname,'../dist/flowdesk-demo')));});

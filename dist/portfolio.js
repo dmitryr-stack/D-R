@@ -10,8 +10,8 @@ const T={
     "caseSalonTwo": "Anfragen werden als E-Mail-Entwurf vorbereitet, nicht automatisch verschickt.",
     "salonRole": "Designkonzept",
     "salonLead": "Die passende Leistung finden und gezielt einen Termin anfragen.",
-    "salonUse": "Schnitt, Farbe & Barber auf Website und mobiler App entdecken.",
-    "projectOpen": "Demo öffnen",
+    "salonUse": "Schnitt, Farbe & Barber in der App entdecken.",
+    "projectOpen": "App öffnen",
     "salonApp": "Mobile App öffnen",
     "salonQr": "QR-Code zur mobilen Salon-App",
     "salonShare": "Salon-App teilen",
@@ -51,7 +51,7 @@ const T={
     "nLang": "Mehrere Sprachen",
     "nCalc": "Rechner oder Tool",
     "nMap": "Karte und Routen",
-    "nRedo": "Überarbeitung einer Seite",
+    "nRedo": "Überarbeitung einer App",
     "wSoon": "So bald wie möglich",
     "wMonths": "In 1–3 Monaten",
     "wOpen": "Noch offen",
@@ -77,21 +77,21 @@ const T={
     "bye": "Viele Grüße",
     "msgCopied": "Nachricht kopiert",
     "selectIt": "Text markiert, bitte kopieren",
-    "heroWeb": "Websites",
-    "heroApps": "& Web-Apps",
+    "heroWeb": "Mobile",
+    "heroApps": "Apps",
     "services": "Arbeitsleistungen",
-    "siteTitle": "Websites",
-    "siteBody": "Responsive Unternehmensseiten, Landingpages und Portfolios mit klarer Navigation, hochwertiger Gestaltung und optimierten Ladezeiten.",
-    "appTitle": "Web-Apps & Prozesse",
-    "appBody": "Interaktive Web-Apps für Kunden und Teams: Guides, Terminplanung und digitale Arbeitsabläufe. Datenbanken und Schnittstellen nach Bedarf.",
+    "siteTitle": "App-Konzeption",
+    "siteBody": "Mobile App-Konzepte, Nutzerszenarien und klickbare Prototypen.",
+    "appTitle": "Apps & Prozesse",
+    "appBody": "Mobile Apps für Kunden und Teams: Guides, Terminplanung und digitale Arbeitsabläufe.",
     "uiTitle": "UX/UI & Produktdesign",
     "uiBody": "Nutzerorientierte Konzeption, Interface-Design und klickbare Prototypen. Mobile-first, konsistente Gestaltung und verständliche Bedienung.",
     "automationTitle": "Routineaufgaben automatisieren",
     "automationBody": "Anfragen aus Formularen und E-Mails in Aufgaben umwandeln, Daten übertragen und Erinnerungen auslösen. Wichtige Schritte bleiben zur Freigabe beim Team.",
     "knowledgeTitle": "KI-Assistenten für Firmenwissen",
     "knowledgeBody": "Ein Assistent beantwortet Fragen zu Handbüchern, Preislisten und Abläufen. Er zeigt die passende Quelle an und sagt, wenn in den Unterlagen keine Antwort steht.",
-    "role": "D | R · Webstudio",
-    "heroPurpose": "Websites & Mobile Apps",
+    "role": "D | R · App Studio",
+    "heroPurpose": "Mobile Apps",
     "heroBenefit": "Digitale Lösungen, die den Arbeitsalltag erleichtern.",
     "own": "Eigenes Projekt",
     "how": "Arbeitsweise – vom Konzept zur Übergabe",
@@ -110,7 +110,7 @@ const T={
       [
         "Design & Umsetzung",
         "Mobile-first · Responsive · Barrierearme Bedienung",
-        "Wir gestalten und entwickeln Websites und Web-Apps für Smartphone und Desktop, mit übersichtlicher Navigation im Hoch- und Querformat."
+        "Wir gestalten und entwickeln mobile Apps mit klaren Nutzerwegen, verständlicher Navigation und flexiblen Bildschirmgrößen."
       ],
       [
         "Funktionen & Integration",
@@ -129,7 +129,7 @@ const T={
       ]
     ],
     "profile": "Start",
-    "project": "Projekte",
+    "project": "Apps",
     "method": "Arbeitsweise",
     "nav": "Navigation",
     "lang": "Sprache",
@@ -203,7 +203,7 @@ const T={
     "bpPlanned": "Geplant",
     "bpDemo": "Belegungsplan · Demo",
     "bpFull": "Vollansicht",
-    "bpMeta": "Sechs interaktive Projekt-Demos zum Ausprobieren.",
+    "bpMeta": "Sechs interaktive App-Demos zum Ausprobieren.",
     "planLaptop": "Belegungsplan am Laptop öffnen (Beispielansicht)",
     "freshTablet": "Freshbites-Website am Tablet öffnen",
     "danceTablet": "DANCE4YOU-Website am Tablet öffnen",
@@ -227,22 +227,22 @@ const T={
     "dr185Body5": "Schnittstellen, externe Dienste und KI nur nach Prüfung von Daten, Zugriffsrechten und Projektumfang. Ziele: WCAG 2.2 AA, LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1. Ziele, keine bestätigten Messergebnisse.",
     "compareOpen": "Projekte vergleichen",
     "compareTitle": "6 Projekte · direkt vergleichen",
-    "compareLead": "Wähle die passende Funktion und öffne dieselbe Demo als Website oder App.",
+    "compareLead": "Wähle die passende mobile App und teste ihren Funktionsumfang.",
     "compareWeb": "Web",
-    "compareApp": "App",
+    "compareApp": "App öffnen",
     "qrOpen": "App per QR-Code öffnen",
     "comparePlan": "Belegung, Kalender und Anwesenheit",
     "compareSalon": "Services, Preise und Terminanfrage",
     "compareFresh": "Menü, Bowl-Konfigurator und Auswahl",
     "compareDance": "Kurse, Stundenplan und Probetraining",
     "serviceIntro": "Digitale Lösungen für Kunden und Teams – von der Idee bis zum geprüften Produkt.",
-    "serviceTitle0": "Websites & Landingpages",
+    "serviceTitle0": "Mobile App-Konzeption",
     "serviceTitle1": "Mobile Web-Apps & PWA",
     "serviceTitle2": "Interaktive Werkzeuge",
     "serviceTitle3": "Workflow & Admin",
     "serviceTitle4": "UX/UI & Mehrsprachigkeit",
     "serviceTitle5": "Qualität & Betreuung",
-    "serviceBody0": "Responsive Unternehmensseiten, Landingpages und Portfolios mit klarer Navigation.",
+    "serviceBody0": "Mobile App-Konzepte, Nutzerszenarien und klickbare Prototypen.",
     "serviceBody1": "Mobile Web-Apps mit App-Navigation, Hoch-/Querformat und Offline-Funktionen nach Bedarf.",
     "serviceBody2": "Preisrechner, Kalender, digitale Speisekarten, Kurs- und Serviceauswahl sowie Belegungspläne.",
     "serviceBody3": "Kunden, Aufträge, Status, CSV und interne Dashboards; Rollen und Datenzugriff je nach Projekt.",
@@ -262,7 +262,8 @@ const T={
     "schwakProofOne": "Öffnungszeiten, Richtpreise und Kurse an einem Ort.",
     "schwakProofTwo": "Merkliste lokal, keine Kursbuchung.",
     "thermeProofOne": "Thermen- und Saunatarife sowie Wellness-Angebote.",
-    "thermeProofTwo": "Richtpreise, offizielle Hinweise und Anfahrt; keine Reservierung."
+    "thermeProofTwo": "Richtpreise, offizielle Hinweise und Anfahrt; keine Reservierung.",
+    "appPreview": "App-Vorschau"
   },
   "en": {
     "flowText": "Orders, clients and results. Demo data · stored only on this device. The demo interface is in German.",
@@ -274,8 +275,8 @@ const T={
     "caseSalonTwo": "Appointment requests are prepared as email drafts, not sent automatically.",
     "salonRole": "Design concept",
     "salonLead": "Find the right service and prepare an appointment enquiry.",
-    "salonUse": "Explore haircuts, colour and barber services on web and mobile.",
-    "projectOpen": "Open demo",
+    "salonUse": "Explore haircut, colour and barber services in the app.",
+    "projectOpen": "Open app",
     "salonApp": "Open mobile app",
     "salonQr": "QR code for the salon app",
     "salonShare": "Share salon app",
@@ -315,7 +316,7 @@ const T={
     "nLang": "Several languages",
     "nCalc": "Calculator or tool",
     "nMap": "Map and routes",
-    "nRedo": "Redesign of an existing site",
+    "nRedo": "Redesign an app",
     "wSoon": "As soon as possible",
     "wMonths": "In 1–3 months",
     "wOpen": "Not decided yet",
@@ -341,21 +342,21 @@ const T={
     "bye": "Best regards",
     "msgCopied": "Message copied",
     "selectIt": "Text selected, please copy it",
-    "heroWeb": "Websites",
-    "heroApps": "& web apps",
+    "heroWeb": "Mobile",
+    "heroApps": "Apps",
     "services": "Services & deliverables",
-    "siteTitle": "Websites",
-    "siteBody": "Responsive company websites, landing pages and portfolios with clear navigation, refined design and optimised loading times.",
-    "appTitle": "Web Apps & Workflows",
-    "appBody": "Interactive web apps for customers and teams: guides, scheduling and digital workflows. Databases and integrations as needed.",
+    "siteTitle": "App concepts",
+    "siteBody": "Mobile app concepts, user journeys and clickable prototypes.",
+    "appTitle": "Apps & workflows",
+    "appBody": "Mobile apps for customers and teams: guides, scheduling and workflows.",
     "uiTitle": "UX/UI & Product Design",
     "uiBody": "User-centred concepts, interface design and clickable prototypes. Mobile-first, consistent design and clear interaction.",
     "automationTitle": "Routine Task Automation",
     "automationBody": "Turn form and email enquiries into tasks, transfer data and trigger reminders. Your team still approves important steps.",
     "knowledgeTitle": "AI Assistants for Company Knowledge",
     "knowledgeBody": "Ask questions about manuals, price lists and procedures. The assistant shows the relevant source and says when the documents don’t contain an answer.",
-    "role": "D | R · Web studio",
-    "heroPurpose": "Websites & Mobile Apps",
+    "role": "D | R · App Studio",
+    "heroPurpose": "Mobile Apps",
     "heroBenefit": "Digital products that make work simpler.",
     "own": "Personal project",
     "how": "Our process – concept to handover",
@@ -374,7 +375,7 @@ const T={
       [
         "Design & implementation",
         "Mobile-first · Responsive · Accessible interaction",
-        "We design and build websites and web apps for phones and desktops, with clear portrait and landscape navigation."
+        "We design and build mobile apps with clear user journeys, intuitive navigation and responsive screens."
       ],
       [
         "Features & integration",
@@ -393,7 +394,7 @@ const T={
       ]
     ],
     "profile": "Home",
-    "project": "Projects",
+    "project": "Apps",
     "method": "Process",
     "nav": "Navigation",
     "lang": "Language",
@@ -467,7 +468,7 @@ const T={
     "bpPlanned": "Scheduled",
     "bpDemo": "Belegungsplan · Demo",
     "bpFull": "Full view",
-    "bpMeta": "Six interactive project demos to explore.",
+    "bpMeta": "Six interactive mobile app demos to explore.",
     "planLaptop": "Open planner on laptop (sample view)",
     "freshTablet": "Open Freshbites website on tablet",
     "danceTablet": "Open DANCE4YOU website on tablet",
@@ -491,22 +492,22 @@ const T={
     "dr185Body5": "Integrations, external services and AI depend on verified data, access rights and project scope. Targets: WCAG 2.2 AA, LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Targets, not verified measurements.",
     "compareOpen": "Compare projects",
     "compareTitle": "6 projects · compare directly",
-    "compareLead": "Choose the function and open the same demo as a website or app.",
+    "compareLead": "Choose a mobile app and explore its functionality.",
     "compareWeb": "Web",
-    "compareApp": "App",
+    "compareApp": "Open app",
     "qrOpen": "Open app via QR code",
     "comparePlan": "Allocation, calendar and attendance",
     "compareSalon": "Services, prices and appointment enquiries",
     "compareFresh": "Menu, bowl builder and selection",
     "compareDance": "Classes, timetable and trial sessions",
     "serviceIntro": "Digital solutions for customers and teams – from an idea to a tested product.",
-    "serviceTitle0": "Websites & landing pages",
+    "serviceTitle0": "Mobile app concepts",
     "serviceTitle1": "Mobile web apps & PWA",
     "serviceTitle2": "Interactive tools",
     "serviceTitle3": "Workflow & admin",
     "serviceTitle4": "UX/UI & localisation",
     "serviceTitle5": "Quality & support",
-    "serviceBody0": "Responsive business websites, landing pages and portfolios with clear navigation.",
+    "serviceBody0": "Mobile app concepts, user journeys and clickable prototypes.",
     "serviceBody1": "Mobile web apps with app-style navigation, portrait/landscape layouts and offline features as needed.",
     "serviceBody2": "Price calculators, calendars, digital menus, course and service choices, and occupancy schedules.",
     "serviceBody3": "Customers, orders, statuses, CSV and internal dashboards; roles and data access by project.",
@@ -526,7 +527,8 @@ const T={
     "schwakProofOne": "Opening hours, indicative prices and courses in one place.",
     "schwakProofTwo": "Local saved courses, no booking.",
     "thermeProofOne": "Thermal-bath and sauna rates and wellness offers.",
-    "thermeProofTwo": "Indicative rates, official information and directions; no reservation."
+    "thermeProofTwo": "Indicative rates, official information and directions; no reservation.",
+    "appPreview": "App preview"
   },
   "ru": {
     "flowText": "Заказы, клиенты и результаты. Демоданные · только на этом устройстве. Интерфейс демо на немецком.",
@@ -538,8 +540,8 @@ const T={
     "caseSalonTwo": "Запрос записи готовится как черновик письма и не отправляется автоматически.",
     "salonRole": "Дизайн-концепт",
     "salonLead": "Выбрать подходящую услугу и подготовить запрос на запись.",
-    "salonUse": "Стрижки, окрашивание и барбер на сайте и в мобильной версии.",
-    "projectOpen": "Перейти к демо",
+    "salonUse": "Стрижки, окрашивание и барбер-услуги в приложении.",
+    "projectOpen": "Открыть приложение",
     "salonApp": "Открыть приложение",
     "salonQr": "QR-код мобильного приложения салона",
     "salonShare": "Поделиться приложением салона",
@@ -579,7 +581,7 @@ const T={
     "nLang": "Несколько языков",
     "nCalc": "Калькулятор или инструмент",
     "nMap": "Карта и маршруты",
-    "nRedo": "Переделать существующий сайт",
+    "nRedo": "Редизайн приложения",
     "wSoon": "Как можно скорее",
     "wMonths": "Через 1–3 месяца",
     "wOpen": "Пока не знаю",
@@ -605,21 +607,21 @@ const T={
     "bye": "С уважением",
     "msgCopied": "Сообщение скопировано",
     "selectIt": "Текст выделен, скопируй его",
-    "heroWeb": "Сайты",
-    "heroApps": "и веб-приложения",
+    "heroWeb": "Мобильные",
+    "heroApps": "приложения",
     "services": "Услуги и работы",
-    "siteTitle": "Сайты",
-    "siteBody": "Адаптивные сайты компаний, лендинги и портфолио с понятной навигацией, качественным оформлением и оптимизированной загрузкой.",
-    "appTitle": "Веб-приложения и процессы",
-    "appBody": "Интерактивные веб-приложения для клиентов и команд: гиды, расписания и цифровые рабочие процессы. Базы данных и интеграции по необходимости.",
+    "siteTitle": "Концепция приложения",
+    "siteBody": "Концепции мобильных приложений, сценарии и интерактивные прототипы.",
+    "appTitle": "Приложения и процессы",
+    "appBody": "Мобильные приложения для клиентов и команд: справочники, расписание и рабочие процессы.",
     "uiTitle": "UX/UI и дизайн продуктов",
     "uiBody": "Проектирование под задачи пользователей, дизайн интерфейсов и интерактивные прототипы. Приоритет смартфонов, единая стилистика и понятное управление.",
     "automationTitle": "Автоматизация рутины",
     "automationBody": "Превращаем заявки из форм и писем в задачи, переносим данные и настраиваем напоминания. Важные шаги остаются на подтверждении у команды.",
     "knowledgeTitle": "ИИ-помощники по документам компании",
     "knowledgeBody": "Помощник отвечает на вопросы по инструкциям, прайсам и рабочим процессам, показывает источник и говорит, если в документах ответа нет.",
-    "role": "D | R · Веб-студия",
-    "heroPurpose": "Сайты и мобильные приложения",
+    "role": "D | R · App Studio",
+    "heroPurpose": "Мобильные приложения",
     "heroBenefit": "Цифровые решения, которые упрощают работу.",
     "own": "Свой проект",
     "how": "Подход к работе — от концепции до передачи",
@@ -638,7 +640,7 @@ const T={
       [
         "Дизайн и реализация",
         "Mobile-first · Адаптивность · Доступность",
-        "Проектируем и разрабатываем сайты и веб-приложения для смартфонов и компьютеров с понятной навигацией в обоих режимах экрана."
+        "Проектируем и разрабатываем мобильные приложения с понятными сценариями, навигацией и адаптивными экранами."
       ],
       [
         "Функции и интеграции",
@@ -657,7 +659,7 @@ const T={
       ]
     ],
     "profile": "Главная",
-    "project": "Проекты",
+    "project": "Приложения",
     "method": "Подход",
     "nav": "Навигация",
     "lang": "Язык",
@@ -731,7 +733,7 @@ const T={
     "bpPlanned": "По плану",
     "bpDemo": "Belegungsplan · Демо",
     "bpFull": "На весь экран",
-    "bpMeta": "Шесть интерактивных демо, которые можно попробовать.",
+    "bpMeta": "Шесть интерактивных демо мобильных приложений.",
     "planLaptop": "Открыть план на ноутбуке (пример)",
     "freshTablet": "Открыть сайт Freshbites на планшете",
     "danceTablet": "Открыть сайт DANCE4YOU на планшете",
@@ -755,22 +757,22 @@ const T={
     "dr185Body5": "Интеграции, внешние сервисы и ИИ зависят от проверенных данных, прав доступа и объёма проекта. Цели: WCAG 2.2 AA, LCP ≤ 2,5 с, INP ≤ 200 мс, CLS ≤ 0,1. Это цели, не подтверждённые измерения.",
     "compareOpen": "Сравнить проекты",
     "compareTitle": "6 проектов · сравнить",
-    "compareLead": "Выбери функцию и открой одну и ту же демоверсию как сайт или приложение.",
+    "compareLead": "Выбери мобильное приложение и попробуй его функции.",
     "compareWeb": "Веб",
-    "compareApp": "App",
+    "compareApp": "Открыть приложение",
     "qrOpen": "Открыть приложение по QR-коду",
     "comparePlan": "Загрузка, календарь и посещаемость",
     "compareSalon": "Услуги, цены и запрос записи",
     "compareFresh": "Меню, конструктор боулов и выбор",
     "compareDance": "Курсы, расписание и пробные занятия",
     "serviceIntro": "Цифровые решения для клиентов и команд — от идеи до проверенного продукта.",
-    "serviceTitle0": "Сайты и лендинги",
+    "serviceTitle0": "Концепции мобильных приложений",
     "serviceTitle1": "Мобильные веб-приложения и PWA",
     "serviceTitle2": "Интерактивные инструменты",
     "serviceTitle3": "Workflow и управление",
     "serviceTitle4": "UX/UI и языковые версии",
     "serviceTitle5": "Качество и поддержка",
-    "serviceBody0": "Адаптивные сайты компаний, лендинги и портфолио с понятной навигацией.",
+    "serviceBody0": "Концепции мобильных приложений, сценарии и интерактивные прототипы.",
     "serviceBody1": "Веб-приложения с удобной навигацией, портретным и альбомным режимами и офлайном при необходимости.",
     "serviceBody2": "Калькуляторы цен, календари, цифровые меню, выбор курсов и услуг, планы загрузки.",
     "serviceBody3": "Клиенты, заказы, статусы, CSV и внутренние панели; роли и доступ к данным по проекту.",
@@ -790,7 +792,8 @@ const T={
     "schwakProofOne": "Часы работы, ориентировочные цены и курсы в одном месте.",
     "schwakProofTwo": "Локальное избранное, без бронирования курсов.",
     "thermeProofOne": "Тарифы терм и сауны, предложения велнес.",
-    "thermeProofTwo": "Ориентировочные цены, официальные сведения и маршрут; без бронирования."
+    "thermeProofTwo": "Ориентировочные цены, официальные сведения и маршрут; без бронирования.",
+    "appPreview": "Вид приложения"
   }
 };
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -835,7 +838,7 @@ function setLanguage(l){
  const alternates=['de_DE','en_GB','ru_RU'].filter(value=>value!==locale);
  all('meta[property="og:locale:alternate"]').forEach((el,i)=>el.content=alternates[i]);
  $('#lang').setAttribute('aria-label',t.lang+' · '+lang.toUpperCase());
- all('[data-plan-link]').forEach(a=>a.href=planUrl(a.dataset.planLink==='app'||a.classList.contains('plan-phone')));
+ all('[data-plan-link]').forEach(a=>a.href=planUrl());
  all('#projekt article[data-project] a[href]').forEach(a=>a.href=localizeProjectHref(a.href,lang,document.baseURI));
  // The miniature screens are decorative. Name the link by the actual task.
  all('.device-link').forEach(link=>{
@@ -972,10 +975,10 @@ addEventListener('popstate',()=>{
 let expansion;
 addEventListener('beforeprint',()=>{expansion=all('details').map(d=>d.open);all('details').forEach(d=>d.open=true)});
 addEventListener('afterprint',()=>all('details').forEach((d,i)=>d.open=expansion?.[i]??d.open));
-function planUrl(app=false){
+function planUrl(){
  const target=new URL('belegungsplan/',location.href);
  target.searchParams.set('lang',lang);
- target.searchParams.set('view',app?'app':'web');
+ target.searchParams.set('view','app');
  return target.href;
 }
 function renderPlanPhone(){
@@ -1019,7 +1022,7 @@ function setupFocus(){
   de:{
    projects:'Projekte',saved:'Merkliste',recent:'Zuletzt',profile:'Profil',opened:'Geöffnet',bookmarks:'Gemerkt',
    save:'Projekt merken',open:'App öffnen',emptySaved:'Tippe neben einem Projekt auf das Lesezeichen, um es hier zu speichern.',
-   emptyRecent:'Öffne eine App oder Website. Die zuletzt geöffneten Projekte erscheinen hier.',
+   emptyRecent:'Öffne eine App. Die zuletzt geöffneten Projekte erscheinen hier.',
    search:'Projekte suchen',searchTab:'Suche',clearSearch:'Suche löschen',noMatches:'Keine passenden Projekte. Versuche eine andere Suche.',results:'Projekte in der Auswahl',
    device:'Auf diesem Gerät',session:'Nur für diese Sitzung',appearance:'Darstellung',themes:['Hell','Dunkel','System'],close:'Schließen',
    categories:['Schwimmbad','Thermalbad','Belegung','Friseursalon','Café','Tanzkurse'],featured:'Entdecken',resume:'Weiter zu deiner App',workspace:'Deine Apps',details:'Projekt ansehen',launch:'App öffnen',
@@ -1028,7 +1031,7 @@ function setupFocus(){
   en:{
    projects:'Projects',saved:'Saved',recent:'Recent',profile:'Profile',opened:'Opened',bookmarks:'Saved',
    save:'Save project',open:'Open app',emptySaved:'Use the bookmark next to a project to save it here.',
-   emptyRecent:'Open an app or website to see your most recent projects here.',
+   emptyRecent:'Open an app to see your most recent projects here.',
    search:'Search projects',searchTab:'Search',clearSearch:'Clear search',noMatches:'No matching projects. Try a different search.',results:'Projects in this view',
    device:'On this device',session:'This session only',appearance:'Appearance',themes:['Light','Dark','System'],close:'Close',
    categories:['Swimming','Thermal baths','Schedule','Hair studio','Café','Dance classes'],featured:'Discover',resume:'Continue to your app',workspace:'Your apps',details:'View project',launch:'Open app',
@@ -1037,7 +1040,7 @@ function setupFocus(){
   ru:{
    projects:'Проекты',saved:'Закладки',recent:'Недавние',profile:'Профиль',opened:'Открыто',bookmarks:'В закладках',
    save:'Сохранить проект',open:'Открыть приложение',emptySaved:'Нажми на значок закладки рядом с проектом, чтобы сохранить его здесь.',
-   emptyRecent:'Открой приложение или сайт. Здесь появятся последние просмотренные проекты.',
+   emptyRecent:'Открой приложение. Здесь появятся последние просмотренные проекты.',
    search:'Поиск проектов',searchTab:'Поиск',clearSearch:'Очистить поиск',noMatches:'Нет подходящих проектов. Попробуй другой запрос.',results:'Проекты в списке',
    device:'На этом устройстве',session:'Только на время сеанса',appearance:'Оформление',themes:['Светлое','Тёмное','Системное'],close:'Закрыть',
    categories:['Бассейн','Термы','Расписание','Салон','Кафе','Танцы'],featured:'Откройте для себя',resume:'Вернуться в приложение',workspace:'Ваши приложения',details:'О проекте',launch:'Открыть',

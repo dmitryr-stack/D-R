@@ -438,6 +438,36 @@ html[data-dr-finish=plan][data-plan-app=true] body .calendar-views :is(button,in
 html[data-dr-finish=plan][data-plan-app=true] body .calendar-views>button[aria-pressed=true]:focus-visible{outline-color:#fff!important}
 html[data-dr-finish=plan][data-plan-app=true] body :is(.whole-day,.primary){background:linear-gradient(115deg,#142447,#214cbe)!important;border-radius:12px!important}
 }
+html[data-dr-finish=plan] #plan-workspace[hidden],html[data-dr-finish=plan] #calendar .day[hidden]{display:none!important}
+html[data-dr-finish=plan][data-plan-app=true] #plan-workspace{display:grid;gap:8px;margin:6px 0 10px;padding:10px;border:1px solid;border-radius:16px;min-width:0}
+html[data-dr-finish=plan][data-plan-app=true] .workspace-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html[data-dr-finish=plan][data-plan-app=true] .workspace-top strong{font-size:.87rem;font-weight:750}
+html[data-dr-finish=plan][data-plan-app=true] #plan-focus-days{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:4px}
+html[data-dr-finish=plan][data-plan-app=true] #plan-workspace button{min-width:44px;min-height:44px;padding:5px;border:1px solid;border-radius:9px;font:inherit;font-size:.75rem;cursor:pointer}
+html[data-dr-finish=plan][data-plan-app=true] #plan-focus-days button{display:grid;place-content:center;text-align:center;gap:3px;min-height:50px;line-height:1.05}
+html[data-dr-finish=plan][data-plan-app=true] #plan-focus-days b{font-variant-numeric:tabular-nums;font-size:.85rem}
+html[data-dr-finish=plan][data-plan-app=true] #plan-focus-note{font-size:.74rem;line-height:1.25;margin:1px 0 0}
+html[data-dr-finish=plan][data-plan-app=true] #plan-workspace button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+html[data-dr-finish=plan][data-plan-app=true] #calendar[data-focus-day] .day{display:grid;grid-template-columns:minmax(0,1fr)}
+html[data-dr-finish=plan][data-plan-app=true] #calendar[data-focus-day] .lesson-strip{grid-template-columns:minmax(0,1fr)!important;gap:6px}
+html[data-dr-finish=plan][data-plan-app=true] #calendar[data-focus-day] .lesson-slot{display:grid;grid-template-columns:minmax(75px,auto) minmax(0,1fr) auto;align-items:center;gap:10px;justify-content:stretch;min-height:58px;padding:8px 10px;text-align:left}
+html[data-dr-finish=plan][data-plan-app=true] #calendar[data-focus-day] .slot-top{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px}
+html[data-dr-finish=plan][data-plan-app=true] #calendar[data-focus-day] .lesson-slot .name{display:block;font-size:.86rem;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+html[data-dr-finish=plan][data-plan-app=true] #calendar[data-focus-day] .lesson-slot .short{display:none}
+html[data-dr-finish=plan][data-plan-app=true] #calendar[data-focus-day] .lesson-slot .slot-class{font-size:.78rem}
+@media (forced-colors:none){
+html[data-dr-finish=plan][data-plan-app=true] #plan-workspace{background:linear-gradient(125deg,#142447,#234eb8);color:#fff;border-color:#26479e;box-shadow:0 6px 16px #163c7020}
+html[data-dr-finish=plan][data-plan-app=true] #plan-workspace button{background:#243e78;color:#fff;border-color:#6179ac}
+html[data-dr-finish=plan][data-plan-app=true] #plan-workspace button[aria-pressed=true]{background:#e5edff;color:#142447;border-color:#b4c6ea;font-weight:750}
+html[data-dr-finish=plan][data-plan-app=true] #plan-focus-note{color:#eaf1ff}
+}
+@media(max-width:860px) and (orientation:portrait){
+html[data-dr-finish=plan][data-plan-app=true] .plan-visual-title{margin:0 0 5px;padding:4px 0;letter-spacing:-.05em}
+html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 10px}
+html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div,html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:first-child{grid-column:auto;display:block;padding:7px 5px;text-align:left}
+html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview strong,html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:first-child strong{font-size:clamp(1.15rem,5vw,1.55rem)}
+html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview small,html[data-dr-finish=plan][data-plan-app=true] .plan-week-overview>div:first-child small{font-size:.66rem;margin:3px 0 0}
+}
 
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference){
 html[data-dr-finish=plan][data-plan-app=true] .calendar-views{--dr-active-index:0}

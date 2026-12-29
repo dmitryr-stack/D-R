@@ -22,6 +22,10 @@ for key in ('schwaketenbad','bodensee-therme','the-salon','freshbites','belegung
   h=Parse();h.feed(p.read_text())
   for link in h.urls:check(p,link)
   markup=p.read_text()
+  if key in ('the-salon','freshbites','dance4you') and p==root/key/'index.html':
+   assert 'data-dr-redirect="app"' in markup and f'href="/{key}/app/"' in markup,p
+   assert not re.search(r'<(?:nav|form|section)\b',markup),p
+   continue
   if key in ('schwaketenbad','bodensee-therme'):assert 'class="return"' in markup,p
   else:assert 'data-case-row' in markup and 'return-swipe.js' in markup,p
   assert 'dr-return-mark' not in markup and '<footer class="dr-return"' not in markup,p

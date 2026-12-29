@@ -1,5 +1,4 @@
-/* AQUA / Schwaketenbad. Case-local mobile skin, native engine and real data.
-   Web approximation of frosted glass; no extra image, font or network asset. */
+/* Aqua: case-local mobile dashboard and task surfaces. Historical art direction in git. */
 html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true]{--sw-ink:#102c40;--sw-mark:#00698b;--sw-muted:#496372;--sw-line:#d5e5ea;--sw-paper:#f2f8f9;--sw-card:#fff;--sw-shadow:0 6px 24px #153f5010;--accent:var(--sw-mark);--water-ink:var(--sw-ink);color-scheme:light}
 .sw-visit-summary,.sw-draft-tools,.sw-offline{display:none}
 html[data-pool-app=true] .sw-visit-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr) 14px;gap:8px;align-items:center;min-height:68px;padding:12px 14px;border:1px solid var(--sw-line);border-radius:18px;background:var(--sw-card);box-shadow:var(--sw-shadow);color:var(--sw-ink);text-decoration:none}
@@ -64,8 +63,6 @@ html[data-pool-app=true] .sw-offline:not([hidden]){display:block;background:#e4e
 }
 @media(forced-colors:active){.sw-visit-summary,.sw-draft-reset{background:Canvas!important;color:LinkText!important;border:1px solid LinkText!important;box-shadow:none!important}.sw-visit-summary :is(small,strong),.sw-draft-note{color:CanvasText!important}}
 
-/* Final optical pass: top-aligned content, compact first-screen actions,
-   readable holiday/closure states and a single visit summary in Profile. */
 html[data-dr-finish=schwak][data-pool-app=true] #settings .sw-visit-summary{margin:0 0 10px;background:#f2f8f9;box-shadow:none;padding:10px 12px}
 html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:has(.sw-visit-summary)>p:first-of-type{display:none}
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
@@ -83,7 +80,6 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
  @media(min-width:380px){html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #times .week{grid-template-columns:repeat(7,minmax(44px,1fr));gap:3px}}
 }
 
-/* Pilot reference pass — Tide Guide data hierarchy; Apple-like native glass depth. */
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
  html[data-dr-finish=schwak][data-pool-app=true] #home .visit-clock .clock-state{display:inline-flex;align-items:center;align-self:start;padding:4px 8px;border-radius:20px;background:#d9f4f3;color:#144a59!important;font-weight:750!important}
  html[data-dr-finish=schwak][data-pool-app=true] #home .visit-clock[data-open=false] .clock-state{background:#ffdfb6;color:#633f12!important}
@@ -93,7 +89,6 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
  html[data-dr-finish=schwak][data-pool-app=true] :is(button,a,input):focus-visible{outline:2px solid #158cba!important;outline-offset:3px}
 }
 
-/* AQUA 190: midnight instrument canvas, bright reading surfaces and wide action capsule. */
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true]{--sw-line:#bed8df;--aqua-copy:#edf9fa;--sw-shadow:0 10px 24px #03172138}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body{background:linear-gradient(160deg,#102f40,#091f2c 80%)!important;color:var(--aqua-copy)!important}
@@ -134,12 +129,10 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
 }
 
 
-/* Final rendered contrast correction: schedule text on the existing status pill. */
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock .clock-state{color:#144a59!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock[data-open=false] .clock-state{color:#633f12!important}
 }
-/* AQUA 196 — electric lagoon, deep-water cards, mint action and midnight dock. */
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true]{--imm-a:#50e8df;--imm-b:#00727a;--sw-ink:#0c3449;--sw-mark:#006b70;--sw-muted:#365e6d;--sw-line:#b9dfe1;--sw-card:#fff;--sw-shadow:none;--aqua-copy:#0c3449}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body{background:linear-gradient(155deg,#f6fcff,#d6f7fc)!important;color:#0c3449!important}
@@ -148,15 +141,18 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body .mast :is(.return,.return .dr-letters,.pool-language-wrap,.return span[aria-hidden=true]){color:#0c3449!important;-webkit-text-fill-color:#0c3449!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .pool-title-name{color:#0c3449!important;font-size:clamp(1.7rem,8vw,2.65rem)!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .pool-title-city{color:#365e6d!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .water-view{height:clamp(128px,17dvh,160px)!important;border-radius:28px 8px 28px 8px!important}
+ html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .water-view{min-height:120px!important;height:128px!important;border-radius:12px!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-hero-orb{background:#50e8df!important;color:#062e43!important;border-radius:100px!important;box-shadow:0 3px 12px #07465c40!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel{background:#07384e linear-gradient(130deg,#062a43,#075463)!important;border:1px solid #127e94!important;border-radius:26px 8px 26px 8px!important;box-shadow:0 6px 18px #07384e38!important}
+ html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel{background:#07384e linear-gradient(130deg,#062a43,#075463)!important;border:1px solid #127e94!important;border-radius:22px!important;box-shadow:0 6px 18px #07384e38!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel :is(h2,h3,.home-date,.home-date-day,.home-date-copy b,.home-date-copy span,.facts strong,.facts small){color:#fff!important;text-shadow:none!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock>div,html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel>.facts>div{background:#0f455a!important;border:1px solid #207184!important;border-radius:12px!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock :is(time,strong){color:#a8fff0!important;font-size:clamp(1.18rem,5.8vw,1.9rem)!important;font-weight:800!important;letter-spacing:-.045em!important}
+ html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock{grid-template-columns:1fr!important}
+ html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock .clock-count{grid-row:1}
+ html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock .clock-count strong{font-size:clamp(2rem,10vw,3rem)!important;color:#a8fff0!important}
+ html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock .clock-now{display:flex;justify-content:space-between;align-items:center}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel .visit-clock span:not(.clock-state){color:#bee3eb!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions h2{color:#0c3449!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions .case-action-primary{background:linear-gradient(120deg,#005878,#00727a)!important;color:#fff!important;border-radius:100px!important}
+ html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions .case-action-primary{background:linear-gradient(120deg,#005878,#00727a)!important;color:#fff!important;border-radius:14px!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions .case-action-primary small{color:#e7fffb!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions a:not(.case-action-primary){border:1px solid #a6dbe0!important;background:linear-gradient(145deg,#fff,#e7fbfa)!important;color:#0c3449!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-action-icon{background:#d9f9f4!important;color:#005d68!important;border-color:#b9dfe1!important}
@@ -179,7 +175,6 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
  @media(prefers-reduced-transparency:reduce){html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body :is(.mast,.dock){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html[data-dr-finish=schwak][data-pool-app=true] body .mast{background:#fff!important}html[data-dr-finish=schwak][data-pool-app=true] body .dock{background:#07384e!important}}
 }
 
-/* V191 verified-image polish: readable inherited text on deep water, no hero edge collisions. */
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel{color:#fff!important}
 }

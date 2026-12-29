@@ -21,8 +21,8 @@ test('Trial suggestions respect Konstanz local time, holidays and same-day class
  assert.equal(nextRegular(mon,new Date('2027-03-29T13:00:00Z')),'2027-04-05');
  assert.equal(nextRegular(null),null);
 });
-test('Both entry points load the locale before the app and support offline assets',()=>{
- for(const page of ['index.html','app/index.html']){
+test('Canonical app loads locale before interactions and supports offline assets',()=>{
+ for(const page of ['app/index.html']){
   const html=read(page);
   assert.match(html,/id="dance-language"[^>]*>\s*<option value="de">DE<\/option><option value="en">EN<\/option><option value="ru">RU<\/option>/);
   assert.ok(html.indexOf('dance-i18n.js?v=5')<html.indexOf('dance.js?v=master-2'));
@@ -119,7 +119,7 @@ test('Mobile bottom navigation includes direct prices, in document order and all
 });
 
 test('Compact mobile trial destination keeps original accessible description in all three languages',()=>{
- assert.match(read('index.html'),/<a href="#probe" aria-label="Probetraining">Probe<\/a>/);assert.match(read('app/index.html'),/<a href="#probe" aria-label="Probetraining">[\s\S]*?<span>Probe<\/span><\/a>/);
+ assert.match(read('index.html'),/data-dr-redirect="app"/);assert.match(read('app/index.html'),/<a href="#probe" aria-label="Probetraining">[\s\S]*?<span>Probe<\/span><\/a>/);
  assert.equal(I.tr('de','Probe'),'Probe');assert.equal(I.tr('en','Probe'),'Trial');assert.equal(I.tr('ru','Probe'),'Пробное');
  assert.equal(I.tr('ru','Probetraining'),'Пробное занятие');
 });

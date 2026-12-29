@@ -120,6 +120,7 @@ const freshMessages={
  "copyFallback":["Text markiert. Du kannst ihn jetzt kopieren.","Text selected. You can now copy it.","Текст выделен. Теперь его можно скопировать."],
  "pending":["Gespeichertes Tagesangebot wird online geprüft. Du kannst auch einen anderen Stil wählen.","Your saved special will be checked online. You may choose another style.","Сохранённое спецпредложение будет проверено онлайн. Можно выбрать другой вариант."],
  "loaded":["Gespeicherter Entwurf geladen.","Saved draft loaded.","Сохранённый черновик загружен."],
+ "quickPriceNote":["Menüstand · Auswahl als Entwurf, keine Bestellung.","Menu snapshot · draft only, no order.","Цены из меню · только черновик, не заказ."],
  "chooseStyle":["Bitte wähle einen Bowl-Stil.","Please choose a bowl style.","Выбери вариант боула."],
  "saved":["Entwurf gespeichert.","Draft saved.","Черновик сохранён."],
  "unsaved":["Änderungen noch nicht gespeichert.","Changes not saved yet.","Изменения пока не сохранены."],
@@ -209,6 +210,19 @@ if(typeof document!=='undefined')(()=>{
   const host=$('[data-menu-group="'+item.group+'"]');if(!host)continue;
   const card=document.createElement('article');card.className='menu-card';card.dataset.category=item.group;card.dataset.menuId=item.id;
   const title=document.createElement('h3'),amount=document.createElement('strong');title.textContent=item.name;amount.className='menu-price';amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);card.append(title,amount);host.append(card);
+ }
+ // The app home selects the same underlying bowl radio; no separate order state.
+ const quick=$('#fresh-quick-bowls');
+ if(quick)for(const item of menuItems.filter(x=>x.protein)){
+  const choice=document.createElement('button'),name=document.createElement('span'),amount=document.createElement('strong');
+  choice.type='button';name.dataset.i18n=freshOptionKeys[item.protein]||'mixYourBowl';name.textContent=t(name.dataset.i18n);
+  amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);choice.append(name,amount);quick.append(choice);
+  choice.addEventListener('click',()=>{
+   const inputs=all('input[name=protein]'),input=inputs.find(x=>x.value===item.protein&&!x.disabled);
+   if(!input)return;inputs.forEach(x=>x.checked=x===input);
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   if(document.dispatchEvent(new CustomEvent('dr:navigate',{cancelable:true,detail:{hash:'#mix',focus:true}})))location.hash='#mix';
+  });
  }
  // Read-only search. Match labels in any supported language and preserve the bowl draft.
  const query=document.getElementById?.('menu-query');

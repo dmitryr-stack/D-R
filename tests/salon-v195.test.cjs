@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const read=f=>fs.readFileSync(__dirname+'/../dist/the-salon/'+f,'utf8');
-const ids=[['salon.js','#request','#status','#copy','service','when'],['app/app.js','#booking','#booking-status','#copy-draft','price','time']];
+const ids=[['app/app.js','#booking','#booking-status','#copy-draft','price','time']];
 function el(value=''){
  const listeners={}, attrs={};
  return {value,hidden:true,textContent:'',disabled:true,attrs,listeners,
@@ -41,4 +41,16 @@ test('The Salon app gives its visible editorial image an explicit fast first-ren
  assert.ok(img);assert.match(img,/fetchpriority="high"/);assert.match(img,/loading="eager"/);assert.doesNotMatch(img,/decoding="async"/);
  assert.match(read('media/editorial.css'),/html\.salon-app\[data-dr-finish=salon\]\[data-visitor-app\] body #start \.task-editorial\s*\{[^}]*background:[^}]*!important/);
  assert.ok(fs.statSync(__dirname+'/../dist/the-salon/media/balayage.webp').size>1000);
+});
+
+test('Retired standalone Salon page no longer loads its separate scripts or stylesheet',()=>{
+ assert.match(read('index.html'),/data-dr-redirect="app"/);
+ assert.doesNotMatch(read('index.html'),/salon\.(?:js|css)/);
+ assert.equal(fs.existsSync(__dirname+'/../dist/the-salon/salon.js'),false);
+ assert.equal(fs.existsSync(__dirname+'/../dist/the-salon/salon.css'),false);
+});
+test('Only the canonical Salon app exposes a booking form; the legacy entry offers an app link',()=>{
+ assert.match(read('app/index.html'),/id="booking"/);
+ assert.doesNotMatch(read('index.html'),/<form\b/);
+ assert.match(read('index.html'),/href="\/the-salon\/app\/"/);
 });

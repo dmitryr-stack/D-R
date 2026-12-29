@@ -1,9 +1,6 @@
 const $=id=>document.getElementById(id);
-// Resolve the requested surface once. A rotate must never demote an app to a website.
-const planView=new URLSearchParams(location.search).get('view');
-const installedPlan=window.navigator?.standalone===true||window.matchMedia?.('(display-mode: standalone), (display-mode: window-controls-overlay)').matches===true;
-const planApp=planView==='app'||(planView!=='web'&&(installedPlan||window.matchMedia?.('(max-width:650px), (pointer:coarse)').matches===true));
-if(planApp)document.documentElement.dataset.planApp='true';
+// The planner is a single responsive app, including historical ?view=web links.
+document.documentElement.dataset.planApp='true';
 const initial=Plan.berlin(), monday=Plan.plus(initial.date,-initial.day);
 let batchEntries=[];let section="school",pool="demo",week=monday,pickerYear=0,dayDate=null,selectedHour=null,selectedRowId=null,editing=null,cancelTarget=null,toastTimer,quickTarget=null,returnToDay=false,editReturnDay=false,cancelReturn=false,batchReturnDay=false,gesturePending=false,flashId='',flashUntil=0,store=Plan.readStore();
 const poolNames={demo:tr("Sportbecken 2"),kurs:tr("Kursbecken"),club:tr("Sportvereine"),live:"Früherer Echtzeit-Test"};
@@ -141,6 +138,26 @@ function confirmOverlap(){return confirm(tr('Mögliche Zeitüberschneidung im se
 function originalRowsFor(date){return section==='club'?Plan.clubLessons(date,data().changes):Plan.lessons(date,data().changes,pool);}
 function bounds(){return section==='club'?Plan.clubBounds:Plan.schoolBounds;}
 function suggestedTime(all){const [lo,hi]=bounds(),gap=Plan.gaps(all,lo,hi).find(x=>x.end-x.start>=10);return gap?{start:gap.start,end:Math.min(gap.end,gap.start+60)}:null;}
+let planFocusDay=null;
+function syncPlanFocus(days){
+ const workspace=$('plan-workspace'),calendar=$('calendar');
+ const chosen=Number.isInteger(planFocusDay)&&planFocusDay>=0&&planFocusDay<5?planFocusDay:null;
+ workspace.hidden=false;
+ if(chosen===null)calendar.removeAttribute('data-focus-day');else calendar.dataset.focusDay=String(chosen);
+ $('plan-focus-week').setAttribute('aria-pressed',String(chosen===null));
+ let total=0;
+ for(const [i,row] of days.entries()){
+  const date=Plan.plus(week,i),count=row.querySelectorAll('.lesson-slot').length,button=$('plan-focus-days').querySelectorAll('button')[i];
+  row.hidden=chosen!==null&&i!==chosen;total+=row.hidden?0:count;
+  button.querySelector('span').textContent=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}).format(new Date(date+'T12:00Z'));
+  button.querySelector('b').textContent=formatDate(date,true);button.setAttribute('aria-label',Plan.days[i]+' · '+formatDate(date)+' · '+count+' '+tr('Termine'));
+  button.setAttribute('aria-pressed',String(chosen===i));
+ }
+ $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan'):tr('Tagesfokus')+' · '+Plan.days[chosen])+' · '+total+' '+tr('Termine');
+}
+function setPlanFocus(day){planFocusDay=day;syncPlanFocus([...$('calendar').children]);}
+$('plan-focus-week').addEventListener('click',()=>setPlanFocus(null));
+for(const button of $('plan-focus-days').querySelectorAll('button'))button.addEventListener('click',()=>setPlanFocus(Number(button.dataset.day)));
 function drawWeek(){const club=section==='club',now=Plan.berlin();$('calendar').classList.toggle('club-calendar',club);$('kw').textContent=tr('KW ')+weekNumber(week);$('range').textContent=formatDate(week,true)+' – '+formatDate(Plan.plus(week,4));$('today').setAttribute('aria-label',$('kw').textContent+' '+$('range').textContent+' · '+tr('Kalenderwoche auswählen'));const days=[];for(let i=0;i<5;i++){const d=Plan.plus(week,i),all=rowsFor(d),row=el('section',null,'day compact-day'+(d===now.date?' today':''));const h=el('h2'),head=btn(null,e=>openDayContext(d,e.currentTarget),'dayhead');head.dataset.date=d;head.setAttribute('aria-expanded','false');head.setAttribute('aria-controls','dayContext');head.setAttribute('aria-haspopup','dialog');const dayLabel=el('b',Plan.days[i]),chevron=el('span','›','day-chevron');
  chevron.setAttribute('aria-hidden','true');
  if(d===now.date){head.setAttribute('aria-current','date');dayLabel.append(' ',el('span',tr('Heute'),'today-tag'));}
@@ -158,10 +175,10 @@ function drawWeek(){const club=section==='club',now=Plan.berlin();$('calendar').
  slot.append(el('span',' · '+details.join(' · '),'sr-only'));
  line.append(slot);}if(all.length)row.append(line);else row.append(el('p',tr('Keine Termine. Tag öffnen zum Eintragen.'),'empty-day'));days.push(row);}replaceWeek(days);}
 function dayAnchor(){return $('calendar').querySelector('.dayhead[data-date="'+dayDate+'"]');}
-function replaceWeek(days){$('calendar').replaceChildren(...days);repositionContext();}
+function replaceWeek(days){syncPlanFocus(days);$('calendar').replaceChildren(...days);repositionContext();}
 function closeDayPanel(){if($('dayDialog').open)$('dayDialog').close();dayAnchor()?.focus({preventScroll:true});}
 $('dayDialog').addEventListener('cancel',e=>{e.preventDefault();closeDayPanel();});
-function openDay(d,m=null,id=dayDate===d&&selectedHour===m?selectedRowId:null){const panel=$('dayDialog');dayDate=d;selectedHour=m;selectedRowId=id;if(!dayAnchor()){week=weekOf(d);drawWeek();}drawDay();if(!panel.open)panel.showModal();$('closeDay').focus({preventScroll:true});syncUndo();if(m!==null){const rows=$('dayRows'),r=[...rows.children].find(x=>x.dataset.rowId===id)||rows.querySelector('[data-hour="'+m+'"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'});}}}
+function openDay(d,m=null,id=dayDate===d&&selectedHour===m?selectedRowId:null){const panel=$('dayDialog');dayDate=d;selectedHour=m;selectedRowId=id;if(!dayAnchor()){week=weekOf(d);if(planFocusDay!==null)planFocusDay=Plan.weekday(d);drawWeek();}else if(planFocusDay!==null&&planFocusDay!==Plan.weekday(d))setPlanFocus(Plan.weekday(d));drawDay();if(!panel.open)panel.showModal();$('closeDay').focus({preventScroll:true});syncUndo();if(m!==null){const rows=$('dayRows'),r=[...rows.children].find(x=>x.dataset.rowId===id)||rows.querySelector('[data-hour="'+m+'"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'});}}}
 function managedAttendance(x){const status=el('span',null,'managed-status');status.setAttribute('aria-label',statusLabel(canonical(x.status))+' · '+tr('Pilot'));status.append(icon(x.status),el('span',tr('Pilot')));return status;}
 function drawDay(){if(!dayDate)return;const priorScroll=$('dayDialog').scrollTop,club=section==='club',all=rowsFor(dayDate);$('dayTitle').textContent=(Plan.days[Plan.weekday(dayDate)]||'Tag')+' · '+formatDate(dayDate);const rows=[];for(const x of all){const row=el('div',null,'dayrow school-dayrow'+((selectedRowId?x.id===selectedRowId:x.start===selectedHour)?' target':''));row.dataset.hour=String(x.start);row.dataset.rowId=x.id;row.tabIndex=-1;row.setAttribute('role','group');row.setAttribute('aria-label',x.name+' · '+Plan.fmt(x.start)+'–'+Plan.fmt(x.end));if(x.managed){row.classList.add('managed-dayrow');const name=el('div',null,'managed-name');name.append(el('strong',x.name),el('small',tr('Nur über Administration änderbar')));row.replaceChildren(el('span',Plan.fmt(x.start)+'–'+Plan.fmt(x.end),'hour'),name,managedAttendance(x));rows.push(row);continue;}row.classList.add('attendance-row');const identity=el('div',null,'attendance-identity'),label=el('strong',x.name),sub=el('small',club?x.className:tr('Klasse ')+x.className),time=el('span',Plan.fmt(x.start)+'–'+Plan.fmt(x.end),'attendance-time');identity.append(label,sub);const edit=btn(tr('Bearbeiten'),()=>openEditor(x,x.start,x.end,true),'attendance-edit');edit.setAttribute('aria-label',tr('Termin bearbeiten')+' · '+x.name+' · '+Plan.fmt(x.start));row.replaceChildren(identity,time,attendanceButtons(x,(status,control)=>chooseAttendance(x,status,true,control)),edit);if(x.status==='cancelled')row.append(btn(tr('Grund: ')+(shownReason(x)||tr('Noch nicht dokumentiert')),()=>openCancel(x),'reason-link'));rows.push(row);}if(all.filter(x=>!x.managed).length<6){const add=btn(null,()=>{const t=suggestedTime(rowsFor(dayDate));if(!t){const [lo,hi]=bounds();openEditor(null,lo,Math.min(lo+60,hi),true);$('formError').textContent=tr('Keine freie Zeit im Plan. Bitte Zeit für eine mögliche Parallelbelegung prüfen.');return;}openEditor(null,t.start,t.end,true);},'blank-lesson');add.append(icon('free'),el('span',club?tr('Verein hinzufügen'):tr('Schule hinzufügen')));add.setAttribute('aria-label',club?tr('Verein hinzufügen'):tr('Schule hinzufügen'));rows.push(add);}$('dayRows').replaceChildren(...rows);$('dayDialog').scrollTop=priorScroll;const school=[...Plan.lessons(dayDate,store.demo.changes,'demo'),...Plan.lessons(dayDate,store.kurs.changes,'kurs')];$('clubDayNote').hidden=!club||!all.some(x=>x.status!=='cancelled'&&school.some(y=>y.status!=='cancelled'&&Plan.overlap(x,y)));}
 
@@ -259,7 +276,7 @@ if(planLanguage){
  planLanguage.value=locale;planLanguage.hidden=false;planLanguage.setAttribute('aria-label',({de:'Sprache',en:'Language',ru:'Язык'})[locale]);
  planLanguage.addEventListener('change',()=>{if(!['de','en','ru'].includes(planLanguage.value))return;const u=new URL(location.href);u.searchParams.set('lang',planLanguage.value);u.searchParams.set('week',week);u.searchParams.set('pool',selectedKey());u.hash='';location.assign(u.href);});installField(planLanguage);
 }
-switchSection(section);if(planApp&&window.matchMedia)trackPlanLayout();let lastClock=Plan.berlin(),clockTimer;
+switchSection(section);if(window.matchMedia)trackPlanLayout();let lastClock=Plan.berlin(),clockTimer;
 function updateClock(){
  const now=Plan.berlin();
  if(now.date!==lastClock.date){

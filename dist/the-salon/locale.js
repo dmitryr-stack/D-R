@@ -2,6 +2,10 @@
  "use strict";
  // Stable German service IDs are kept in form values; only their captions change.
  const entries=[
+ ["Dein Look beginnt hier","Your look starts here","Твой образ начинается здесь"],
+ ["Leistung wählen und Entwurf vorbereiten.","Choose a service and prepare a draft.","Выбери услугу и подготовь черновик."],
+ ["Preisliste & Beratung","Prices & consultation","Цены и консультация"],
+ ["Entwurf vorbereiten","Prepare draft","Подготовить черновик"],
  ["Preisliste","Price list","Прайс-лист"],
  ["Salon-Preisliste · abgeglichen 26.12.2026. Endpreis vor Termin bestätigen. Soweit angegeben gelten Preise für kurzes Haar.","Salon price list · checked 26 Dec 2026. Confirm the final price before your appointment. Where stated, prices apply to short hair.","Прайс салона · сверен 26.12.2026. Итоговую цену подтвердите до визита. Там, где указано, цены даны для коротких волос."],
  ["Damen","Women","Женщинам"],

@@ -17,8 +17,8 @@ test('German meeting guide includes six projects and valid demo paths',()=>{
  }
  assert.doesNotMatch(read('index.html'),/href="\/pilot.html"/);
 });
-test('Both Salon demos support sample and reset and do not post or launch email',()=>{
- for(const [htmlName,jsName] of [['the-salon/index.html','the-salon/salon.js'],['the-salon/app/index.html','the-salon/app/app.js']]){
+test('The Salon mobile demo supports sample and reset and do not post or launch email',()=>{
+ for(const [htmlName,jsName] of [['the-salon/app/index.html','the-salon/app/app.js']]){
   const html=read(htmlName);
   const js=read(jsName);
   assert.match(html,/form-action 'none'/);

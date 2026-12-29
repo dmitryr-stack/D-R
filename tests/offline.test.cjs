@@ -7,7 +7,7 @@ for(const [dir,pages] of Object.entries({
  '/':['/','/belegungsplan/'],'/schwaketenbad/':['/schwaketenbad/'],'/bodensee-therme/':['/bodensee-therme/'],
  '/dance4you/':['/dance4you/','/dance4you/app/'],
  '/the-salon/':['/the-salon/','/the-salon/app/'],
- '/freshbites/':['/freshbites/'],'/freshbites/app/':['/freshbites/app/']
+ '/freshbites/':['/freshbites/','/freshbites/app/'],'/freshbites/app/':['/freshbites/app/']
 }))test('Offline navigation and public resources in '+dir,async()=>{
  const scope='https://example.test'+dir,location=new URL(scope),handlers={},data=new Map();
  const url=x=>new URL(x.url||x,scope);

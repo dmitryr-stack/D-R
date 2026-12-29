@@ -153,3 +153,14 @@ html[data-layout=app]{scroll-padding-bottom:calc(68px + env(safe-area-inset-bott
 #trial-calendar svg{width:20px;height:20px;flex-shrink:0}
 #trial-form #trial-calendar:hover{background:#ffdfc8}
 #trial-calendar:focus-visible{outline:3px solid #62382e;outline-offset:3px}
+/* RC197: discover a real class before the studio story. */
+html[data-layout=app] #home-next:not([hidden]){display:grid;gap:7px;padding:14px;border:1px solid #ca7db4;border-radius:20px;background:#30213f;color:#fff;min-width:0}
+#home-next h2{font-size:clamp(1.35rem,6vw,2rem);line-height:1.13;color:#ffcf99;margin:0}
+#home-next p{margin:0;font-size:.86rem}
+#home-next .action{margin-top:5px}
+@media(max-width:860px) and (orientation:portrait){
+ html[data-layout=app] .hero .headline{order:-2!important}
+ html[data-layout=app] #home-next{order:-1}
+ html[data-layout=app] .hero .poster{order:2!important}
+}
+@media(forced-colors:active){#home-next:not([hidden]){background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}#home-next h2{color:CanvasText}}

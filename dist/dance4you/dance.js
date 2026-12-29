@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id);
- const {days:weekdays,courses,berlinDay,clock,match,nextRegular}=DanceData;
+ const {days:weekdays,courses,berlinDay,clock,match,nextRegular,nextScheduled}=DanceData;
  const days=[...weekdays,'Samstag','Sonntag'];let managed=null;const timeOf=c=>c.id==='pilot-managed'?c.time:clock(c);
  const format=c=>c.name+' · '+days[c.day]+' '+timeOf(c);
  const language=$('dance-language'),i18n=DanceI18n,applyLocale=i18n.bind(document);
@@ -23,7 +23,7 @@
   const day=berlinDay();
   const announce=day>='2026-12-21'&&day<'2027-01-11';
   $('holiday').hidden=!announce;
-  $('regular-schedule-note').hidden=!announce;
+  $('regular-schedule-note').hidden=!announce;renderHome();
  };
  const el=(tag,text,klass)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(klass)e.className=klass;return e};
  function renderOptions(){
@@ -81,6 +81,13 @@
  function syncCourseChoice(){if(!independentApp)return;const value=course.value;for(const b of document.querySelectorAll('[data-select-course]')){const on=b.dataset.selectCourse===value;b.setAttribute('aria-pressed',String(on));b.textContent=tr(on?'Vorgemerkt':'Vormerken');b.setAttribute('aria-label',b.textContent+' · '+b.dataset.courseLabel);}const notice=$('course-selection'),chosen=selectedCourse();if(notice){notice.hidden=!chosen;notice.textContent=chosen?tr('Kurs für die Anfrage vorgemerkt.')+' '+localName(chosen):'';}}
  function resetDraft(){draftNext=null;draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext();syncCourseChoice()}
  function refreshNext(now){const c=selectedCourse(),next=c&&c.id!=='pilot-managed'?nextRegular(c,now):null;if(!draft.hidden&&draftNext!==next){resetDraft();status.textContent=({de:'Der mögliche Termin hat sich geändert. Bitte erstelle den Entwurf erneut.',en:'The suggested date has changed. Please recreate the draft.',ru:'Предложенная дата изменилась. Создай черновик заново.'})[lang];return false}showNext(now);return true}
+ const ageText=c=>{
+ const sourceAge=c.age||'',age=lang==='en'?sourceAge.replace('ab ','ages ').replace(/\s*Jahren/,'+').replace('Jahre','years'):lang==='ru'?sourceAge.replace('ab ','от ').replace(/Jahre[n]?/,'лет'):sourceAge;
+ return age};
+ const home=$('home-next'),pick=$('home-pick');let active=null;
+ function renderHome(next=home&&nextScheduled()){if(!home)return;active=next;home.hidden=!next;if(!next)return;$('home-next-title').textContent=localName(next.course);$('home-date').textContent=i18n.date(lang,next.date)+' · '+timeOf(next.course)+(next.course.age?' · '+ageText(next.course):'');}
+ pick?.addEventListener('click',event=>{const next=nextScheduled();if(!active||!next||active.date!==next.date||active.course.id!==next.course.id){event.preventDefault();renderHome(next);return}course.value=next.course.id;resetDraft();location.hash="#probe"});
+ addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#start')renderHome()});
  const evening=$('evening');
  let afterWork=false;
  if(evening)evening.onclick=()=>{afterWork=!afterWork;render()};
@@ -119,7 +126,7 @@
     const row=el('article','','course'),time=el('time',timeOf(c),'time'),body=el('div','','course-copy');
     time.dateTime=timeOf(c);
     const custom=c.id==='pilot-managed';
-    const sourceAge=c.age||'',age=lang==='en'?sourceAge.replace('ab ','ages ').replace(/\s*Jahren/,'+').replace('Jahre','years'):lang==='ru'?sourceAge.replace('ab ','от ').replace(/Jahre[n]?/,'лет'):sourceAge;
+    const age=ageText(c);
     body.append(el('h4',localName(c)),el('p',custom?tr('Pilotkurs')+(c.effectiveDate?' · '+i18n.date(lang,c.effectiveDate):'')+' · '+(c.running==='Fällt aus'?tr('Fällt aus'):slotsText(c.slots)):[c.teacher,age].filter(Boolean).join(' · ')));
     if(custom&&(c.running==='Fällt aus'||!c.slots)){row.append(time,body);box.append(row);continue;}
     const link=el(independentApp?'button':'a',tr(independentApp?'Vormerken':'Probetraining'),'small-action');

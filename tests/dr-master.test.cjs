@@ -15,11 +15,12 @@ test('master keeps native routing, offline registration, local preferences and n
  for(const name of ['portfolio.js','belegungsplan/app.js','pools/engine.js','freshbites/fresh.js','dance4you/dance.js'])assert.doesNotMatch(read(name),/window\.drFiles|window\.drGo|https:\/\/dr\.invalid/);
  for(const name of ['portfolio.js','pools/engine.js','freshbites/fresh.js','dance4you/dance.js'])assert.match(read(name),/navigator\.serviceWorker\.register/);
 });
-test('master keeps six project anchors and accessible native links, with each case feature in both modes',()=>{
+test('master keeps six project anchors and accessible native links, with each case featured in its mobile app',()=>{
  const root=read('index.html');const list=root.match(/<nav class="project-index"[^>]*>([\s\S]*?)<\/nav>/)[1];assert.equal((list.match(/href="#/g)||[]).length,6);
- assert.ok((root.match(/class="device-link"[^>]*aria-label=/g)||[]).length>=8);
- for(const page of ['freshbites/index.html','freshbites/app/index.html'])assert.match(read(page),/id="menu-query" type="search"/);
- for(const page of ['dance4you/index.html','dance4you/app/index.html'])assert.match(read(page),/id="trial-calendar" hidden/);
+ assert.equal((root.match(/class="btn primary project-open project-app"[^>]*aria-labelledby=/g)||[]).length,6);assert.doesNotMatch(root,/class="device-link"|view=web/);
+ for(const page of ['freshbites/app/index.html'])assert.match(read(page),/id="menu-query" type="search"/);
+ for(const page of ['dance4you/app/index.html'])assert.match(read(page),/id="trial-calendar" hidden/);
+ for(const route of ['the-salon','freshbites','dance4you'])assert.match(read(route+'/index.html'),/app\//);
  assert.match(read('dance4you/app/index.html'),/id="evening" aria-pressed="false"/);
  assert.match(read('the-salon/app/index.html'),/<details class="tariff"><summary>/);
 });
