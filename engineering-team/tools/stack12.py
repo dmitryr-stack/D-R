@@ -4,6 +4,7 @@ import json
 import math
 import re
 import threading
+import time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -79,14 +80,16 @@ def probe(browser, origin, route, size, target, reference):
     page.on('console',lambda m: errors.append('console') if m.type=='error' else None)
     page.on('response',lambda r: errors.append(str(r.status)) if r.status>=400 else None)
     try:
-        response = page.goto(origin+route)
+        started = time.perf_counter()
+        response = page.goto(origin+route, wait_until='load')
+        elapsed_ms = (time.perf_counter() - started) * 1000
         page.evaluate('document.fonts.ready')
         page.wait_for_timeout(300)
         row = page.evaluate("""expectedWidth => ({
-            load: performance.getEntriesByType('navigation')[0].loadEventEnd,
             overflow: Math.max(0,document.documentElement.scrollWidth-expectedWidth,innerWidth-expectedWidth),
             content: document.body.innerText.trim().length>0
         })""", w)
+        row['load'] = elapsed_ms
         row['status'] = response.status
         page.screenshot(path=str(target),animations='disabled')
         if reference and reference.is_file():
