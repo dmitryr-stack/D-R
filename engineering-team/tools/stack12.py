@@ -4,6 +4,7 @@ import json
 import math
 import re
 import threading
+import time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -57,7 +58,8 @@ def difference(target,reference,size):
     a,b = [Image.open(p).convert('RGB') for p in (target,reference)]
     if a.size == b.size == size:
         diff = ImageChops.difference(a,b)
-        mask = diff.convert('L').point(lambda x: 255 if x>12 else 0)
+        red, green, blue = diff.split()
+        mask = ImageChops.lighter(ImageChops.lighter(red, green), blue).point(lambda x: 255 if x>12 else 0)
         pixels = mask.histogram()[255]/(w*h)
         if pixels>LIMITS['pixels']:
             diff.save(target.with_suffix('.diff.png'))
@@ -71,19 +73,23 @@ def probe(browser, origin, route, size, target, reference):
     ctx.route('**/*',lambda r: r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
     page = ctx.new_page()
     page.set_default_timeout(10000)
+    import datetime
+    page.clock.set_fixed_time(datetime.datetime(2026, 12, 29, 12, 0, tzinfo=datetime.timezone.utc))
     errors = []
     page.on('pageerror',lambda _: errors.append('exception'))
     page.on('console',lambda m: errors.append('console') if m.type=='error' else None)
     page.on('response',lambda r: errors.append(str(r.status)) if r.status>=400 else None)
     try:
-        response = page.goto(origin+route)
+        started = time.perf_counter()
+        response = page.goto(origin+route, wait_until='load')
+        elapsed_ms = (time.perf_counter() - started) * 1000
         page.evaluate('document.fonts.ready')
         page.wait_for_timeout(300)
-        row = page.evaluate("""() => ({
-            load: performance.getEntriesByType('navigation')[0].loadEventEnd,
-            overflow: Math.max(0,document.documentElement.scrollWidth-innerWidth),
+        row = page.evaluate("""expectedWidth => ({
+            overflow: Math.max(0,document.documentElement.scrollWidth-expectedWidth,innerWidth-expectedWidth),
             content: document.body.innerText.trim().length>0
-        })""")
+        })""", w)
+        row['load'] = elapsed_ms
         row['status'] = response.status
         page.screenshot(path=str(target),animations='disabled')
         if reference and reference.is_file():
@@ -112,7 +118,7 @@ def scan(args):
                 try:
                     row = probe(browser,origin,route,size,args.out/file,args.baseline/file if args.baseline else None)
                 except Exception as exc:
-                    row = {'exception':type(exc).__name__}
+                    row = {'exception':type(exc).__name__, 'detail':str(exc)[:600]}
                 rows[key] = row
         browser.close()
         server.shutdown()
