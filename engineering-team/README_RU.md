@@ -58,3 +58,6 @@
 ## Усиленный аудит и совместимость
 
 [Thermos и Agent Compatibility](DEEP-AUDIT.md) добавлены как методы, не как отдельные агенты. 30 шаблонов Codex, 9 Claude, 11 общих навыков. Локальная диагностика: `npm run test:team`, синтетический старт: `npm run check:startup`. Внешний Cursor scanner NOT RUN.
+
+### Stack9
+[Cursor Team Kit, Orchestrate и Teaching](STACK9-WORKFLOW.md) — проверка CI, безопасная координация задач и измеримое обучение. Три локальных валидатора, существующие роли сохранены. 32 позиции реестра, 30 Codex и 9 Claude-шаблонов; внешний Cursor SDK не установлен.

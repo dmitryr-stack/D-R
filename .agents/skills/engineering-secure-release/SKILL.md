@@ -15,3 +15,5 @@ Separate the candidate, isolated test environment and live production. Identify 
 Report: current target and revision, verified gates, unverified gates, privacy/security blockers, rollback route, and release recommendation. Use NOT RUN for missing physical devices, live auth or isolated DB evidence.
 
 For significant D | R changes, read engineering-team/DEEP-AUDIT.md and apply only impacted review checks. Local compatibility evidence never substitutes for live release authorization.
+
+For D | R, use the Team Kit-derived exact-head release evidence check in engineering-team/STACK9-WORKFLOW.md. Treat missing, stale or not-run checks as outstanding; never auto-merge or deploy.

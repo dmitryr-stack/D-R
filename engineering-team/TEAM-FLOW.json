@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "D | R · Engineering Team Kit v1.2 · 30-role toolkit + four applied engineering references (RC210 baseline)",
+  "scope": "D | R · Engineering Team Kit v1.2 · 30-role toolkit + nine applied engineering references (RC210 baseline)",
   "policy": {
     "paidOverage": false,
     "autoInstallExternalTools": false,
@@ -611,6 +611,42 @@
       "route": "method-only",
       "input": "authorized local diff, test conditions and evidence",
       "output": "scoped review or local check; no new model, provider score, or release approval"
+    },
+    {
+      "tool": "Cursor Team Kit",
+      "roles": [
+        "release-devops",
+        "qa",
+        "build-reproducibility",
+        "test-automation"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified project evidence",
+      "output": "Exact-head required check evidence, CI triage and bounded recheck; no authorization or execution of external runtime"
+    },
+    {
+      "tool": "Orchestrate",
+      "roles": [
+        "coordinator",
+        "developer",
+        "architecture",
+        "qa"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified project evidence",
+      "output": "Dependency graph, scoped writes and verified handoffs; no authorization or execution of external runtime"
+    },
+    {
+      "tool": "Teaching",
+      "roles": [
+        "coordinator",
+        "facts",
+        "test-automation",
+        "qa"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified project evidence",
+      "output": "Measured checkpoints, retrospectives and evidence-linked practice; no authorization or execution of external runtime"
     }
   ],
   "hubStages": [

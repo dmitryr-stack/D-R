@@ -74,6 +74,22 @@ class Compatibility(unittest.TestCase):
     def test_source_policy(self):
         f=self.root/"engineering-team/STACK6-SOURCES.json";d=json.loads(f.read_text());d["policy"]["autoMergeOrDeploy"]=True;f.write_text(json.dumps(d))
         self.assertIn("two-source-provenance",self.failed())
+    def test_stack9_runtime_not_allowed(self):
+        f=self.root/"engineering-team/STACK9-SOURCES.json"
+        if f.exists():
+            d=json.loads(f.read_text());d["policy"]["externalProviderExecution"]=True;f.write_text(json.dumps(d))
+        self.assertIn("three-source-provenance",self.failed())
+    def test_stack9_misrouted_tool(self):
+        f=self.root/"engineering-team/TEAM-FLOW.json"
+        d=json.loads(f.read_text())
+        for row in d["toolRoutes"]:
+            if row["tool"]=="Orchestrate":row["route"]="existing"
+        f.write_text(json.dumps(d))
+        self.assertIn("three-source-provenance",self.failed())
+    def test_stack9_missing_source(self):
+        f=self.root/"engineering-team/STACK9-SOURCES.json"
+        if f.exists():f.unlink()
+        self.assertIn("three-source-provenance",self.failed())
     def test_missing_entrypoint(self):
         (self.root/"scripts/dev-server.mjs").unlink();self.assertIn("entrypoints-exist",self.failed())
 

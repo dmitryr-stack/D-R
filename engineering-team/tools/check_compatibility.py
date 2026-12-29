@@ -71,6 +71,30 @@ def run_checks(root=ROOT):
     expected_ids={"thermos":"Thermos","agent-compatibility":"Agent Compatibility"}
     expected_policy={"upstreamRuntimeInstalled","upstreamInstallersExecuted","externalProviderExecution","paidOverage","autoMergeOrDeploy"}
     record("two-source-provenance",len(srcs)==2 and {x["id"]:x["tool"] for x in srcs}==expected_ids and set(m["policy"])==expected_policy and all(v is False for v in m["policy"].values()) and all(x.get("mode")=="method-only" and re.fullmatch(r"[a-f0-9]{40}",x.get("ref","")) and re.fullmatch(r"[a-f0-9]{64}",x.get("sha256","")) and x.get("license")=="MIT" and type(x.get("bytes")) is int and x["bytes"]>0 for x in srcs),"two pinned official source archives, method-only")
+    try:
+        extra=json.loads(read(team/"STACK9-SOURCES.json"))
+        entries=extra["sources"]
+        expected={"cursor-team-kit":("Cursor Team Kit","1.2.0","check_release_evidence.py"),
+                  "orchestrate":("Orchestrate","1.1.0","check_task_plan.py"),
+                  "teaching":("Teaching","1.0.0","check_learning.py")}
+        pinned="572c11662fb2a377c3704d21a73bd0ab1034459f"
+        ok=(extra["base"]=="8bf299a3fa1e96d9e1a93ad16caefa81d2f56d00" and
+            set(extra["policy"])==expected_policy|{"privateSessionCollection"} and
+            all(v is False for v in extra["policy"].values()) and len(entries)==3 and
+            {x["id"] for x in entries}==set(expected))
+        for x in entries:
+            name,version,script=expected[x["id"]]
+            evidence="engineering-team/tools/"+script
+            ok=ok and (x["tool"]==name and x["version"]==version and x["ref"]==pinned and
+                x["url"]=="https://github.com/cursor/plugins/tree/"+pinned+"/"+x["id"] and
+                x["mode"]=="method-only" and x["license"]=="MIT" and
+                bool(re.fullmatch(r"[a-f0-9]{64}",x["sha256"])) and
+                type(x["bytes"]) is int and x["bytes"]>0 and type(x["files"]) is int and x["files"]>0 and
+                x["evidence"]==evidence and (root/evidence).is_file() and
+                names.get(name,{}).get("mode")=="applied" and routes.get(name,{}).get("route")=="method-only" and
+                bool(routes[name].get("roles")))
+    except (OSError,ValueError,TypeError,KeyError):ok=False
+    record("three-source-provenance",ok,"three additional pinned local methods; no external runtime or expanded permissions")
     pkg=json.loads(read(root/"package.json")); scripts=pkg["scripts"]
     expected={"dev":"node scripts/dev-server.mjs","build":"node scripts/build-admin.mjs","pretest":"node scripts/build-admin.mjs","test":"node --test tests/*.test.cjs","check:startup":"python3 engineering-team/tools/check_compatibility.py --startup"}
     record("cold-test-contract",all(scripts.get(k)==v for k,v in expected.items()) and pkg.get("engines",{}).get("node")==">=24 <25","npm test builds generated server first; Node 24 declared")

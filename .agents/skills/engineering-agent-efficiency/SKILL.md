@@ -18,3 +18,5 @@ Checkpoint between phases: goal, decisions, exact revision, evidence, open block
 When a machine parses reviewer replies, include the exact envelope in the task request, not just a prose description. In a generic project use `references/HANDOFF_PROTOCOL.md` within this skill as a reference and `tools/check_handoff.py` for offline metadata validation; adapt to an existing project parser rather than introducing a second mailbox. Valid metadata is not authenticated model identity or release approval.
 
 For D | R, read engineering-team/STACK4-WORKFLOW.md for the selected four method adaptations and engineering-team/wiki/index.md for dated evidence. Use the actual relevant skill and do not install upstream runtimes.
+
+For D | R multi-task plans, apply engineering-team/STACK9-WORKFLOW.md and the local task-plan validator. Validate real dependencies and disjoint write scopes; the validator cannot dispatch agents.

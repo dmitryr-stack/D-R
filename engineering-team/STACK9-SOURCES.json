@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "captured": "2026-12-29",
+  "base": "8bf299a3fa1e96d9e1a93ad16caefa81d2f56d00",
+  "policy": {
+    "upstreamRuntimeInstalled": false,
+    "upstreamInstallersExecuted": false,
+    "externalProviderExecution": false,
+    "paidOverage": false,
+    "autoMergeOrDeploy": false,
+    "privateSessionCollection": false
+  },
+  "sources": [
+    {
+      "id": "cursor-team-kit",
+      "tool": "Cursor Team Kit",
+      "version": "1.2.0",
+      "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/cursor-team-kit",
+      "license": "MIT",
+      "archive": "cursor-team-kit-572c1166.zip",
+      "sha256": "32cb55863e59396ba2a0f6ec21ee2b59f9a1d417d15735044b5b5dae3ef817e9",
+      "bytes": 98237,
+      "files": 29,
+      "mode": "method-only",
+      "evidence": "engineering-team/tools/check_release_evidence.py"
+    },
+    {
+      "id": "orchestrate",
+      "tool": "Orchestrate",
+      "version": "1.1.0",
+      "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/orchestrate",
+      "license": "MIT",
+      "archive": "orchestrate-572c1166.zip",
+      "sha256": "f63ee5b22c53fa5b739316de71c7aa86e7ae5e7a3ff7c2639ed745189c4a0f82",
+      "bytes": 260931,
+      "files": 84,
+      "mode": "method-only",
+      "evidence": "engineering-team/tools/check_task_plan.py"
+    },
+    {
+      "id": "teaching",
+      "tool": "Teaching",
+      "version": "1.0.0",
+      "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/teaching",
+      "license": "MIT",
+      "archive": "teaching-572c1166.zip",
+      "sha256": "90cf06a4a5a5f5c90c836b2f05afeeed96ad0e8cf6bb9e0690ad793887452bd7",
+      "bytes": 60235,
+      "files": 6,
+      "mode": "method-only",
+      "evidence": "engineering-team/tools/check_learning.py"
+    }
+  ]
+}
