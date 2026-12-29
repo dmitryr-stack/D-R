@@ -1,0 +1,278 @@
+{
+  "date": "2026-12-29",
+  "purpose": "Read-only research archive of public developer tools, not installed or executable integration. Archives stored separately from D | R runtime. No credentials, paid model or external permissions.",
+  "archives": [
+    {
+      "repo": "msitarzewski/agency-agents",
+      "upstream_sha": "fd23acfd643df79c208da537d94a2ba7afc1fe6a",
+      "branch_at_capture": "main",
+      "source_url": "https://codeload.github.com/msitarzewski/agency-agents/zip/fd23acfd643df79c208da537d94a2ba7afc1fe6a",
+      "archive": "agency-agents-fd23acfd.zip",
+      "files": 389,
+      "bytes": 2069760,
+      "sha256": "80a6c385afb005d9dc9d9c40a3f6b90cec8faa02d3a0744ae65eb47af2410da5",
+      "mode": "GitHub pinned source ZIP (upstream export rules)",
+      "license_summary": "MIT"
+    },
+    {
+      "repo": "erkamyaman/sleepytoken",
+      "upstream_sha": "d0a2b37682c80b09f348c24aee894533b75f3d39",
+      "branch_at_capture": "main",
+      "source_url": "https://codeload.github.com/erkamyaman/sleepytoken/zip/d0a2b37682c80b09f348c24aee894533b75f3d39",
+      "archive": "sleepytoken-d0a2b376.zip",
+      "files": 76,
+      "bytes": 3509445,
+      "sha256": "61495a822e5d505e5c47698037fd8d9cb107f40e5196e3f23c5d9dd8b7ea024b",
+      "mode": "GitHub pinned source ZIP (upstream export rules)",
+      "license_summary": "MIT"
+    },
+    {
+      "repo": "google/elephant-goldfish-model",
+      "upstream_sha": "b3f67f34b64fa86fee6fb5998915a2f1fb5cb496",
+      "branch_at_capture": "main",
+      "source_url": "https://codeload.github.com/google/elephant-goldfish-model/zip/b3f67f34b64fa86fee6fb5998915a2f1fb5cb496",
+      "archive": "elephant-goldfish-model-b3f67f34.zip",
+      "files": 367,
+      "bytes": 2527964,
+      "sha256": "b8ff28389004a845f1e5971800c615a58158f2a1a7fea12b2404b00921fc0701",
+      "mode": "GitHub pinned source ZIP (upstream export rules)",
+      "license_summary": "Apache-2.0"
+    },
+    {
+      "repo": "Inginnng/EditHere",
+      "upstream_sha": "236548728eb64de0db8725679c4b2dcbc54bd248",
+      "branch_at_capture": "codex/native",
+      "source_url": "https://codeload.github.com/Inginnng/EditHere/zip/236548728eb64de0db8725679c4b2dcbc54bd248",
+      "archive": "edithere-23654872.zip",
+      "files": 1064,
+      "bytes": 48345854,
+      "sha256": "c81694297b290c9d52b94d2cc7219db87f92e196da070f3840363fd263086978",
+      "mode": "GitHub pinned source ZIP (upstream export rules)",
+      "license_summary": "PolyForm Noncommercial 1.0.0; personal/noncommercial reference only; commercial use requires separate permission"
+    },
+    {
+      "repo": "Graphify-Labs/graphify",
+      "upstream_sha": "1ecd1cd3829bd02332ef0f11e3ea66ded9602560",
+      "branch_at_capture": "v8",
+      "source_url": "https://codeload.github.com/Graphify-Labs/graphify/zip/1ecd1cd3829bd02332ef0f11e3ea66ded9602560",
+      "archive": "graphify-1ecd1cd3.zip",
+      "files": 1501,
+      "bytes": 16032949,
+      "sha256": "5194ef9aa745e19e000b5a4f4db115f00a2ccc5cd269d65fe1ba956d9d4ea594",
+      "mode": "GitHub pinned source ZIP (upstream export rules)",
+      "license_summary": "Apache-2.0 and MIT notices retained"
+    },
+    {
+      "repo": "obra/superpowers",
+      "upstream_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "branch_at_capture": "main",
+      "source_url": "https://codeload.github.com/obra/superpowers/zip/522986dabe61efd8bee711a6ffe30df679cf6195",
+      "archive": "superpowers-522986da.zip",
+      "files": 239,
+      "bytes": 745529,
+      "sha256": "48c03ec35a557c144e45c6ddf6f067833c24a10b04fd94af11981e9618731fb2",
+      "mode": "GitHub pinned source ZIP (upstream export rules)",
+      "license_summary": "MIT"
+    },
+    {
+      "repo": "affaan-m/ECC",
+      "upstream_sha": "b5aa19e15c8fd370319ea22f8d1104d42aa0af34",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/affaan-m/ECC/tree/b5aa19e15c8fd370319ea22f8d1104d42aa0af34",
+      "archive": "ecc-b5aa19e1-source-only.zip",
+      "files": 5180,
+      "bytes": 15541041,
+      "sha256": "3f50870dcf41bf70ba8d44138a4b1a96afbca70e49f4a4d60dfaffdb868bf577",
+      "mode": "Filtered source-only ZIP (each Git blob SHA-1 verified; no scripts executed)",
+      "license_summary": "MIT",
+      "policy": "Source-only snapshot: text source, docs, config and SVG; AV, binary weights/executables, compiled/dependency bundles, non-text and large files excluded."
+    },
+    {
+      "repo": "NVIDIA/NOCA",
+      "upstream_sha": "e95d9cdebf7e19576e6bfa991a8771b59ba02c01",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/NVIDIA/NOCA/tree/e95d9cdebf7e19576e6bfa991a8771b59ba02c01",
+      "archive": "noca-e95d9cde-source-only.zip",
+      "files": 3198,
+      "bytes": 7891241,
+      "sha256": "7e646158357e8d0f38b316f2ce360556c872c5008006c62905fc5dceeef916bf",
+      "mode": "Filtered source-only ZIP (each Git blob SHA-1 verified; no scripts executed)",
+      "license_summary": "Apache-2.0 and upstream NOTICE, third-party terms remain",
+      "policy": "Source-only project snapshot; vendored third-party implementation and AV/binaries excluded, third-party notices preserved."
+    },
+    {
+      "repo": "21ar/open-ui",
+      "upstream_sha": "0893fb620189901d166da397217be5c59f8223b1",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/21ar/open-ui/tree/0893fb620189901d166da397217be5c59f8223b1",
+      "archive": "open-ui-0893fb62-source-only.zip",
+      "files": 46,
+      "bytes": 4740439,
+      "sha256": "2a0c6634c3d05bf2f016986c20e7c672e45dadf249a345e449bda23758aaef00",
+      "mode": "Filtered source-only ZIP (each Git blob SHA-1 verified; no scripts executed)",
+      "license_summary": "MIT",
+      "policy": "Focused source/reference snapshot: root docs, actual source/build tools/design code, textual gallery indexes, selected D|R reference-app guides. Full by-app screenshot/video library (5.03 GiB including 2475 videos), all other generated guides and image binaries omitted."
+    },
+    {
+      "repo": "openclaw/openclaw",
+      "upstream_sha": "7e96e0cf2d68c75d1421791e99f40f75a003e21b",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/openclaw/openclaw/tree/7e96e0cf2d68c75d1421791e99f40f75a003e21b",
+      "archive": "openclaw-7e96e0cf-source-only.zip",
+      "files": 2562,
+      "bytes": 7337661,
+      "sha256": "ba7db3a7b23258fc80203b704c4cdbc83952717ff41010789ccdb2c1d4d978e8",
+      "mode": "Filtered source-only ZIP (each Git blob SHA-1 verified; no scripts executed)",
+      "license_summary": "MIT",
+      "policy": "Focused source/docs corpus; upstream tree truncated (>653 MiB visible). Root, selected docs, skills/.agents, source skills/system-agent/worker/acp/flows/security/plugin-sdk and matching agent orchestration/tool/session/model code; tests/fixtures and other modules excluded; 22 MiB uncompressed cap. Not a complete checkout."
+    },
+    {
+      "repo": "kalil0321/reverse-api-engineer",
+      "upstream_sha": "dca472c9d3ac82ec568c71670dd68b83a2abfd19",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/kalil0321/reverse-api-engineer/tree/dca472c9d3ac82ec568c71670dd68b83a2abfd19",
+      "archive": "reverse-api-engineer-dca472c9-source-only.zip",
+      "files": 542,
+      "bytes": 1791546,
+      "sha256": "6f9d33d7b088b07da9bab0a00eb4c38df24e34021ac8961d256c521917226987",
+      "mode": "Filtered source-only ZIP (each Git blob SHA-1 verified; no scripts executed)",
+      "license_summary": "MIT",
+      "policy": "Source-only snapshot: text source, docs, config and SVG; AV, binary weights/executables, compiled/dependency bundles, non-text and large files excluded."
+    },
+    {
+      "repo": "upscayl/upscayl",
+      "upstream_sha": "a00d55fee90e0f9435d5eaa86e76700df8199af8",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/upscayl/upscayl/tree/a00d55fee90e0f9435d5eaa86e76700df8199af8",
+      "archive": "upscayl-a00d55fe-source-only.zip",
+      "files": 222,
+      "bytes": 491427,
+      "sha256": "bcb29699136a63136188575c62af76f942e0302bbcbff00600d1a5f181e12d92",
+      "mode": "Filtered source-only ZIP (each Git blob SHA-1 verified; no scripts executed)",
+      "license_summary": "AGPL-3.0; separate tool only, review obligations before integration",
+      "policy": "Source-only snapshot: text source, docs, config and SVG; AV, binary weights/executables, compiled/dependency bundles, non-text and large files excluded."
+    },
+    {
+      "repo": "emilkowalski/skills",
+      "upstream_sha": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "branch_at_capture": "main",
+      "source_url": "https://codeload.github.com/emilkowalski/skills/zip/3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "archive": "emilkowalski-skills-3ee2f065.zip",
+      "files": 41,
+      "bytes": 184911,
+      "sha256": "919d96671d230017c833ede18f7da03a8b663720d5e53f87a53262d520735b10",
+      "mode": "Optional GitHub pinned source ZIP (upstream export rules)",
+      "license_summary": "MIT"
+    },
+    {
+      "repo": "mattpocock/skills",
+      "upstream_sha": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "branch_at_capture": "main",
+      "source_url": "https://codeload.github.com/mattpocock/skills/zip/558baad362af1352fb24c7998d758ba15ed8d581",
+      "archive": "mattpocock-skills-558baad3.zip",
+      "files": 244,
+      "bytes": 434350,
+      "sha256": "84d7d2559de5e815ea86cd7bc0fd1eb7124f18eaf00a1a1a3b9e68ada9949b1a",
+      "mode": "Optional GitHub pinned source ZIP (upstream export rules)",
+      "license_summary": "MIT"
+    }
+  ],
+  "prior_references": [
+    {
+      "repo": "mksglu/context-mode",
+      "upstream_sha": "adf7c3c05771dd3495974d67cac8937b008d6905",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/mksglu/context-mode/tree/adf7c3c05771dd3495974d67cac8937b008d6905",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "oraios/serena",
+      "upstream_sha": "8fbaa08f2eb668316f7e9261fb595fe8f255561e",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/oraios/serena/tree/8fbaa08f2eb668316f7e9261fb595fe8f255561e",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "rtk-ai/rtk",
+      "upstream_sha": "71ee8894753c3069f1d7170af8018e20cae2e998",
+      "branch_at_capture": "develop",
+      "source_url": "https://github.com/rtk-ai/rtk/tree/71ee8894753c3069f1d7170af8018e20cae2e998",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "NousResearch/hermes-agent",
+      "upstream_sha": "c44bf18ff8fda7a3dd70324c1fc1cb6161c733fd",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/NousResearch/hermes-agent/tree/c44bf18ff8fda7a3dd70324c1fc1cb6161c733fd",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "tashfeenahmed/freellmapi",
+      "upstream_sha": "5aaebe795eb9c058692f39934f2dd10d21694544",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/tashfeenahmed/freellmapi/tree/5aaebe795eb9c058692f39934f2dd10d21694544",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "pbakaus/impeccable",
+      "upstream_sha": "627cccb231eb9d83bd38ef8bcdbbae0fca7d3048",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/pbakaus/impeccable/tree/627cccb231eb9d83bd38ef8bcdbbae0fca7d3048",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "Leonxlnx/cinetic",
+      "upstream_sha": "07e41b240ad41e3831732b2257e491882b6c4ef3",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/Leonxlnx/cinetic/tree/07e41b240ad41e3831732b2257e491882b6c4ef3",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "freeCodeCamp/freeCodeCamp",
+      "upstream_sha": "404d82bc2f0ec05b9e0a6568a01daaf6afca9ef2",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/freeCodeCamp/freeCodeCamp/tree/404d82bc2f0ec05b9e0a6568a01daaf6afca9ef2",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "EbookFoundation/free-programming-books",
+      "upstream_sha": "1a2398c1148cd7e04c66b5e6d1c75e89655ad90e",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/EbookFoundation/free-programming-books/tree/1a2398c1148cd7e04c66b5e6d1c75e89655ad90e",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "kamranahmedse/developer-roadmap",
+      "upstream_sha": "07c5e6b16b73ba4120971fdfe9be0a90eb642b26",
+      "branch_at_capture": "master",
+      "source_url": "https://github.com/kamranahmedse/developer-roadmap/tree/07c5e6b16b73ba4120971fdfe9be0a90eb642b26",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "practical-tutorials/project-based-learning",
+      "upstream_sha": "ef7d016a063ac1aca33ff0ce8920566cc30c3479",
+      "branch_at_capture": "master",
+      "source_url": "https://github.com/practical-tutorials/project-based-learning/tree/ef7d016a063ac1aca33ff0ce8920566cc30c3479",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    },
+    {
+      "repo": "morluto/awesome-reverse-engineering",
+      "upstream_sha": "b52b8114486cf03cd3331c865a6fc0ae79f86c8d",
+      "branch_at_capture": "main",
+      "source_url": "https://github.com/morluto/awesome-reverse-engineering/tree/b52b8114486cf03cd3331c865a6fc0ae79f86c8d",
+      "mode": "Pinned reference only; earlier learning source, no new archive, no execution"
+    }
+  ],
+  "totals": {
+    "archives": 14,
+    "bytes": 111644117,
+    "files": 15671
+  },
+  "constraints": [
+    "Preserve upstream license and notices; no license is permission to ignore restrictions.",
+    "EditHere is noncommercial only unless independently licensed.",
+    "Upscayl runtime is not verified; source-only archive excludes weights.",
+    "OpenClaw and Open UI are limited source samples, not full checkouts; source-only selections exclude AV and binaries.",
+    "No upstream scripts/hooks were run. No automatic external connector or commercial embedding."
+  ]
+}
