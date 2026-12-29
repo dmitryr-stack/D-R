@@ -2757,3 +2757,49 @@ html.returning{scroll-behavior:auto}
 }
 @media(min-width:761px){html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>#danceProject{grid-column:auto}html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show{padding-block:22px}}
 @media(forced-colors:active){html[data-mobile-only] #projekt .project-app{border:2px solid ButtonText;min-height:44px}}
+
+/* RC199 editorial mobile catalogue: useful launch and saved/search controls before long showcases. */
+@media screen{
+ #projekt>.catalog-head{grid-column:1/-1;display:flex;align-items:end;justify-content:space-between;gap:12px;padding:10px 12px;min-width:0;color:var(--focus-ink,#183444);background:var(--focus-card,#f8fbfc);border:1px solid var(--focus-edge,#abc1ca);border-radius:16px}
+ #projekt>.catalog-head>div:first-child{min-width:0}
+ .catalog-head h2{font:800 clamp(1.36rem,5.4vw,2.4rem)/1.07 M,system-ui,sans-serif;letter-spacing:-.045em;margin:0;text-wrap:balance;color:inherit}
+ .catalog-head p{font:550 .82rem/1.35 M,system-ui,sans-serif;margin:5px 0 0;color:var(--focus-meta,#304d5b)}
+ .catalog-tools:not([hidden]){display:flex;gap:6px;flex-shrink:0}
+ .catalog-tools button,.catalog-save{display:flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:8px 11px;color:var(--focus-ink,#193544);background:var(--focus-card,#f8fbfc);border:1px solid var(--focus-edge,#abc1ca);border-radius:13px;font:700 .77rem/1.12 M,system-ui,sans-serif;cursor:pointer}
+ .catalog-tools button svg,.catalog-save svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+ html[data-mobile-only] #projekt article[data-project] .show:has(.catalog-save)>h2{padding-inline-end:52px;align-self:center;line-height:1.12;overflow-wrap:anywhere;min-height:44px;display:flex;align-items:center}
+ html[data-mobile-only] #projekt .catalog-save{grid-area:1/1;justify-self:end;align-self:start;padding:0;width:44px;height:44px;position:relative;z-index:6}
+ .catalog-save[aria-pressed=true]{color:var(--focus-accent,#12616b);background:var(--focus-soft,#deece9)}
+ .catalog-save[aria-pressed=true] svg{fill:currentColor}
+ .catalog-tools button:focus-visible,.catalog-save:focus-visible{outline:2px solid var(--focus-accent,#095f67);outline-offset:3px}
+ #projekt>.focus-heading{scroll-margin-top:calc(var(--bar) + 10px)}
+ @media(max-width:600px){
+  #projekt>.catalog-head{display:grid;grid-template-columns:1fr;gap:8px}
+  .catalog-tools:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-head h2{font-size:clamp(1.35rem,5.4vw,1.7rem)}
+ }
+}
+@media screen and (forced-colors:none){
+ html[data-mobile-only] #projekt article[data-project]{--stage-deep:#0b444b;--stage-text:#f2fcfe;--stage-rim:#5ebbb7}
+ html[data-mobile-only] #projekt #thermeProject{--stage-deep:#365f52;--stage-text:#fff8df;--stage-rim:#a79c76}
+ html[data-mobile-only] #projekt #planProject{--stage-deep:#e5e9f2;--stage-text:#253f9a;--stage-rim:#eaf1ff}
+ html[data-mobile-only] #projekt #salonProject{--stage-deep:#302526;--stage-text:#fff3ec;--stage-rim:#a28179}
+ html[data-mobile-only] #projekt #freshProject{--stage-deep:#cde4a9;--stage-text:#174a34;--stage-rim:#f6f9e4}
+ html[data-mobile-only] #projekt #danceProject{--stage-deep:#2c193d;--stage-text:#fff0ff;--stage-rim:#9c6299}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>article[data-project]>.show{gap:10px;padding:clamp(12px,3vw,20px)}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show>.project-media{background:radial-gradient(ellipse at 87% 2%,var(--stage-rim),transparent 66%),linear-gradient(147deg,var(--stage-deep) 46%,var(--app-stage));height:clamp(220px,64vw,282px)}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt #planProject .show>.project-media{background:repeating-linear-gradient(0deg,#253f9a0b 0 1px,transparent 1px 24px),radial-gradient(ellipse at 90% 15%,#fff,transparent 75%),var(--stage-deep)}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt #freshProject .show>.project-media{background:radial-gradient(ellipse at 95% 0%,var(--stage-rim),transparent 60%),linear-gradient(145deg,#c1db94,#f4f8e4)}
+ html[data-mobile-only] #projekt .app-stage-tag{align-self:start;margin:5px 0;color:var(--stage-text);gap:7px;max-width:100%;text-align:left}
+ html[data-mobile-only] #projekt .app-stage-tag small{font-size:.69rem;letter-spacing:.015em;text-transform:none;font-weight:650;opacity:1}
+ html[data-mobile-only] #projekt .app-stage-tag strong{font:800 clamp(1.2rem,4.7vw,1.8rem)/1.09 M,system-ui,sans-serif;letter-spacing:-.045em;text-wrap:balance}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show>.project-copy{border:0;padding:0}
+ html[data-mobile-only] #projekt article[data-project] .project-copy>.role{font-size:.72rem;letter-spacing:.04em}
+ html[data-mobile-only] #projekt article[data-project] .project-copy>p:not(.role){font:650 .96rem/1.42 M,system-ui,sans-serif;margin-top:8px;text-wrap:pretty}
+ html[data-mobile-only] #projekt article[data-project] .project-copy>p[data-t$=Use]{font-weight:500;font-size:.81rem}
+ html[data-mobile-only] #projekt article[data-project] .case-proof{border-top:1px solid #71898f36}
+}
+@media(prefers-reduced-motion:no-preference){.catalog-save,.catalog-tools button{transition:background-color .16s ease,transform .16s ease}.catalog-save:active,.catalog-tools button:active{transform:scale(.97)}}
+@media(prefers-reduced-motion:reduce){.catalog-save,.catalog-tools button{transition:none;transform:none}}
+@media(forced-colors:active){.catalog-tools button,.catalog-save{border:1px solid ButtonText}.catalog-save[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-3px}}
+@media print{.catalog-head,.catalog-save{display:none!important}}

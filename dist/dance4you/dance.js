@@ -97,6 +97,14 @@
   for(const id of ['style','audience'])$(id).value='';
   render();weekButtons[0].focus({preventScroll:true});
  };
+ const matchCard=$('matching-next'),matchingPick=$('matching-pick');let shownMatch=null;
+ function nextMatch(){return DanceData.nextMatching({day:selectedDay,style:$('style').value,audience:$('audience').value,evening:afterWork});}
+ function renderMatch(next=nextMatch()){
+  if(!matchCard)return;
+  shownMatch=next;matchCard.hidden=!next;if(!next)return;
+  $('matching-detail').textContent=localName(next.course)+' · '+i18n.date(lang,next.date)+' · '+timeOf(next.course);
+ }
+ matchingPick?.addEventListener('click',event=>{const next=nextMatch();if(!shownMatch||!next||shownMatch.date!==next.date||shownMatch.course.id!==next.course.id){event.preventDefault();renderMatch(next);return}course.value=next.course.id;resetDraft();location.hash="#probe"});
  function render(){
   const filters={style:$('style').value,audience:$('audience').value};
   let all=match(filters);if(managed&&!filters.style&&!filters.audience)all.push(managed);
@@ -138,7 +146,7 @@
    list.push(box);
   }
   if(!list.length)list.push(el('p',tr('Keine passenden Kurse. Wähle einen anderen Tag oder ändere die Filter.'),'empty'));
-  $('course-list').replaceChildren(...list);syncCourseChoice();
+  $('course-list').replaceChildren(...list);syncCourseChoice();if(matchCard)renderMatch();
  }
  for(const id of ['style','audience'])$(id).addEventListener('change',render);
  form.addEventListener('input',resetDraft);
@@ -181,7 +189,7 @@
   try{history.replaceState(history.state,'',url)}catch{}updateLanguage();
  });
  updateLanguage();addEventListener('pageshow',()=>{timed();render();refreshNext()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){timed();refreshNext();}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){timed();refreshNext();if(matchCard)renderMatch();}});
  document.addEventListener('DOMContentLoaded',()=>window.drWatchProject?.(x=>{
   const selected=course.value==='pilot-managed';
   const d=days.indexOf(x?.day);

@@ -252,3 +252,47 @@ test('RC198 pool group summary and named range values stay live without extra fa
  a.eventHandlers['tasks:input']({target:{matches:q=>q==='[data-count]',dataset:{count:'adult'},value:'5',parentElement:{style:{setProperty(){}}}}});
  assert.equal(out.textContent,'6');assert.notEqual(a.fixture.price(),old);
 }});
+
+test('RC199 selected-date home planner is shared by both facilities and reaches the actual price calculator in one action',()=>{
+ for(const id of ['schwak','therme'])for(const lang of ['de','en','ru']){
+  const a=app(id,'#home','?view=app&lang='+lang,{},'2027-01-11T09:00:00Z');
+  const home=()=>a.nodes.get('home').innerHTML;
+  assert.match(home(),/class="thermal-visit"[^>]+aria-label=/);
+  assert.match(home(),/data-day="2027-01-11"/);
+  assert.match(home(),/data-plan-action="prices"[^>]+aria-label=/);
+  assert.match(home(),/class="visit-plan-meta"[^>]*>[^<]+1[^<]*(?:25\.12\.2026|25 Dec 2026)/);
+  assert.ok(home().includes(a.fixture.quote()));
+  assert.equal(a.fixture.setVisitDate('2027-01-13','home'),true);
+  assert.match(home(),/data-day="2027-01-13"/);
+  assert.ok(home().includes(a.fixture.quote()));
+  a.eventHandlers['tasks:click']({target:{closest:()=>({dataset:{planAction:'prices'}})}});
+  assert.equal(a.fixture.active,'prices');assert.equal(a.location.hash,'#prices');
+  a.eventHandlers['tasks:input']({target:{dataset:{count:'adult'},value:'3',matches:k=>k==='[data-count]'}});
+  a.fixture.go('home','navigate');
+  assert.ok(home().includes(a.fixture.quote()));assert.match(home(),/class="visit-plan-meta"[^>]*>[^<]+3/);
+  assert.equal((a.nodes.get('dock').innerHTML.match(/<a href=/g)||[]).length,6);
+ }
+});
+test('RC199 thermal draft persists independently across reload and reset, rejecting malformed or foreign selections',()=>{
+ const key='dr.pool.therme.visit.v1',foreign='dr.pool.schwak.visit.v1',initial={[key]:JSON.stringify({adult:2,reduced:1,duration:1,tariff:'sauna'}),[foreign]:JSON.stringify({adult:5,reduced:10,duration:2,family:true})};
+ const a=app('therme','#home','?view=app&lang=de',initial,'2027-01-11T09:00:00Z');
+ assert.equal(a.fixture.price(),82.5);assert.match(a.nodes.get('home').innerHTML,/Sauna · 10:00–22:00/);assert.match(a.nodes.get('home').innerHTML,/82,50/);
+ a.fixture.go('prices','navigate');a.eventHandlers['tasks:input']({target:{dataset:{count:'adult'},value:'4',matches:k=>k==='[data-count]'}});
+ assert.deepEqual(JSON.parse(a.storage.get(key)),{adult:4,reduced:1,duration:1,tariff:'sauna'});
+ const restored=app('therme','#home','?view=app&lang=de',Object.fromEntries(a.storage),'2027-01-11T09:00:00Z');
+ assert.equal(restored.fixture.price(),137.5);assert.equal(restored.storage.get(foreign),initial[foreign]);
+ restored.fixture.go('prices','navigate');restored.eventHandlers['tasks:click']({target:{closest:()=>({dataset:{resetVisit:''}})}});
+ assert.equal(restored.fixture.price(),16.5);assert.deepEqual(JSON.parse(restored.storage.get(key)),{adult:1,reduced:0,duration:1,tariff:'bath'});
+ const damaged=app('therme','#home','?view=app&lang=de',{[key]:JSON.stringify({adult:999,reduced:-1,duration:4,tariff:'wrong'})},'2027-01-11T09:00:00Z');
+ assert.equal(damaged.fixture.price(),16.5);
+ const blocked=app('therme','#prices','?view=app&lang=de',{},'2027-01-11T09:00:00Z',true);
+ blocked.eventHandlers['tasks:input']({target:{dataset:{count:'adult'},value:'2',matches:k=>k==='[data-count]'}});
+ assert.equal(blocked.fixture.price(),33);assert.match(blocked.nodes.get('status').textContent,/Nur diese Sitzung/);
+});
+test('RC199 Schwak home loads the existing visit preferences and never turns a closed day into a paid estimate',()=>{
+ const a=app('schwak','#home','?view=app&lang=de',{'dr.pool.schwak.visit.v1':JSON.stringify({adult:2,reduced:0,duration:2,family:false})},'2026-12-24T09:00:00Z');
+ assert.equal(a.fixture.price(),22);assert.match(a.nodes.get('home').innerHTML,/class="sw-visit-amount">22,00/);
+ assert.equal(a.fixture.setVisitDate('2026-12-25','home'),true);
+ assert.match(a.nodes.get('home').innerHTML,/class="sw-visit-amount">Laut Plan geschlossen/);
+ assert.match(a.nodes.get('home').innerHTML,/data-day="2026-12-25"/);
+});

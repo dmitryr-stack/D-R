@@ -139,6 +139,20 @@ function originalRowsFor(date){return section==='club'?Plan.clubLessons(date,dat
 function bounds(){return section==='club'?Plan.clubBounds:Plan.schoolBounds;}
 function suggestedTime(all){const [lo,hi]=bounds(),gap=Plan.gaps(all,lo,hi).find(x=>x.end-x.start>=10);return gap?{start:gap.start,end:Math.min(gap.end,gap.start+60)}:null;}
 let planFocusDay=null;
+function reviewDate(){
+ const today=Plan.berlin(),delta=week===weekOf(today.date)?Math.min(today.day,4):0;
+ return Plan.plus(week,planFocusDay??delta);
+}
+function syncReviewDay(){
+ if(!$('plan-review'))return;
+ const date=reviewDate(),{count,overdue,first}=Plan.reviewDay(rowsFor(date),date,Plan.berlin());
+ $('plan-review-label').textContent=formatDate(date,true)+' · '+count+' '+tr('offen')+(overdue?' · '+overdue+' '+tr('überfällig'):'');
+ $('plan-review-detail').textContent=first?Plan.fmt(first.start)+' · '+first.name:tr('Keine offenen Status');
+ $('plan-review-button').textContent=first?tr('Status prüfen'):tr('Tagesliste öffnen');
+}
+function openReviewDay(){store=readLatest();const date=reviewDate(),{first}=Plan.reviewDay(rowsFor(date),date,Plan.berlin());openDay(date,first?.start??null,first?.id??null);}
+$('plan-review-button')?.addEventListener('click',openReviewDay);
+
 function syncPlanFocus(days){
  const workspace=$('plan-workspace'),calendar=$('calendar');
  const chosen=Number.isInteger(planFocusDay)&&planFocusDay>=0&&planFocusDay<5?planFocusDay:null;
@@ -154,6 +168,7 @@ function syncPlanFocus(days){
   button.setAttribute('aria-pressed',String(chosen===i));
  }
  $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan'):tr('Tagesfokus')+' · '+Plan.days[chosen])+' · '+total+' '+tr('Termine');
+ if($('plan-review'))syncReviewDay();
 }
 function setPlanFocus(day){planFocusDay=day;syncPlanFocus([...$('calendar').children]);}
 $('plan-focus-week').addEventListener('click',()=>setPlanFocus(null));

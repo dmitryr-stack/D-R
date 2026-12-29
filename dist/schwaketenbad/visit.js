@@ -51,7 +51,7 @@
  // The engine replaces panel content after date/language changes. Observe only
  // its small price subtree; no timer, app-wide observer or extra price formula.
  new MutationObserver(schedule).observe(prices,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-quote-kind']});
- for(const pane of [home,settings])new MutationObserver(()=>{if(app()&&!pane.querySelector('.sw-visit-summary'))schedule()}).observe(pane,{childList:true});
+ for(const pane of [home,settings])new MutationObserver(()=>{if(app()&&(!pane.querySelector('.sw-visit-summary')||pane===home&&!home.querySelector('.sw-offline')))schedule()}).observe(pane,{childList:true});
  new MutationObserver(()=>{start();schedule()}).observe(html,{attributes:true,attributeFilter:['lang','data-pool-app']});
  prices.addEventListener('input',schedule);prices.addEventListener('change',schedule);prices.addEventListener('pointerup',schedule);
  addEventListener('online',render);addEventListener('offline',render);addEventListener('pageshow',start);addEventListener('pagehide',commit);

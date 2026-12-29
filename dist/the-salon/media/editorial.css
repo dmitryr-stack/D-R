@@ -160,3 +160,13 @@ html.salon-app body .dr-case-header-salon>.dr-case-return{margin-inline-start:0}
  }
  html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial figcaption{z-index:1}
 }
+
+/* Luxury service journey: a clear action, then a short list of real choices. */
+html[data-dr-finish=salon] body #start .salon-consult .consult-tariffs{min-height:56px;padding:12px 14px;margin:0;background:#253d32;color:#fff6e3;border-radius:14px;font-size:1rem}
+html[data-dr-finish=salon] body #start .salon-consult .consult-choices{margin-top:5px}
+html.salon-app body #salon-estimator .estimate-total small{color:#fff4db}
+html.salon-app body #salon-estimator{background:#fffdf6;border-radius:20px}
+html.salon-app body #salon-estimator .button.primary{background:#253d32;color:#fff4db;border-radius:14px}
+html.salon-app body #salon-estimator small{color:#54483c}
+@media(min-width:740px){html.salon-app #start .salon-consult{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){html.salon-app #start .consult-tariffs{transition:filter .15s,transform .15s}html.salon-app #start .consult-tariffs:active{transform:scale(.985);filter:brightness(.93)}}

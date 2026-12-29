@@ -263,7 +263,17 @@ const T={
     "schwakProofTwo": "Merkliste lokal, keine Kursbuchung.",
     "thermeProofOne": "Thermen- und Saunatarife sowie Wellness-Angebote.",
     "thermeProofTwo": "Richtpreise, offizielle Hinweise und Anfahrt; keine Reservierung.",
-    "appPreview": "App-Vorschau"
+    "appPreview": "App-Vorschau",
+    "catalogTitle": "Mobile Anwendungen",
+    "catalogHint": "Sechs eigenständige App-Konzepte für echte Aufgaben.",
+    "catalogSearch": "Suchen",
+    "catalogSaved": "Merkliste",
+    "catalogSchwak": "Besuch planen",
+    "catalogTherme": "Auszeit planen",
+    "catalogPlan": "Belegung im Blick",
+    "catalogSalon": "Leistung & Preis",
+    "catalogFresh": "Bowl & Preis",
+    "catalogDance": "Kurs & Probetraining"
   },
   "en": {
     "flowText": "Orders, clients and results. Demo data · stored only on this device. The demo interface is in German.",
@@ -528,7 +538,17 @@ const T={
     "schwakProofTwo": "Local saved courses, no booking.",
     "thermeProofOne": "Thermal-bath and sauna rates and wellness offers.",
     "thermeProofTwo": "Indicative rates, official information and directions; no reservation.",
-    "appPreview": "App preview"
+    "appPreview": "App preview",
+    "catalogTitle": "Mobile applications",
+    "catalogHint": "Six independent app concepts for everyday tasks.",
+    "catalogSearch": "Search",
+    "catalogSaved": "Saved",
+    "catalogSchwak": "Plan a swim",
+    "catalogTherme": "Plan a retreat",
+    "catalogPlan": "Manage lanes",
+    "catalogSalon": "Service & price",
+    "catalogFresh": "Bowl & price",
+    "catalogDance": "Class & trial"
   },
   "ru": {
     "flowText": "Заказы, клиенты и результаты. Демоданные · только на этом устройстве. Интерфейс демо на немецком.",
@@ -793,7 +813,17 @@ const T={
     "schwakProofTwo": "Локальное избранное, без бронирования курсов.",
     "thermeProofOne": "Тарифы терм и сауны, предложения велнес.",
     "thermeProofTwo": "Ориентировочные цены, официальные сведения и маршрут; без бронирования.",
-    "appPreview": "Вид приложения"
+    "appPreview": "Вид приложения",
+    "catalogTitle": "Мобильные приложения",
+    "catalogHint": "Шесть самостоятельных концептов для реальных задач.",
+    "catalogSearch": "Поиск",
+    "catalogSaved": "Закладки",
+    "catalogSchwak": "План посещения",
+    "catalogTherme": "План отдыха",
+    "catalogPlan": "Загрузка бассейна",
+    "catalogSalon": "Услуга и цена",
+    "catalogFresh": "Боул и цена",
+    "catalogDance": "Курс и пробное занятие"
   }
 };
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -1067,6 +1097,7 @@ function setupFocus(){
  searchDialog.id='focus-search-dialog';searchDialog.setAttribute('aria-labelledby','focus-search-title');
  searchDialog.innerHTML='<form method="dialog"><button type="submit">'+icon('close')+'</button></form><h2 id="focus-search-title"></h2><div class="focus-search-slot"></div><div class="focus-search-results" aria-live="polite"></div>';
  const searchTrigger=menu.querySelector('[data-focus=search]'),sheetResults=searchDialog.querySelector('.focus-search-results');
+ const quickTools=document.querySelector('.catalog-tools');let searchReturn=searchTrigger;
  searchTrigger.setAttribute('aria-haspopup','dialog');
  profile.id='focus-profile';profile.setAttribute('aria-labelledby','focus-title');
  profile.innerHTML='<form method="dialog"><button>'+icon('close')+'</button></form><div class="focus-avatar">D | R</div><h2 id="focus-title"></h2><p></p><div class="focus-stats"></div><fieldset><legend></legend><button></button><button></button><button></button></fieldset><button type="button" class="focus-clear"></button><span class="focus-message" role="status"></span>';
@@ -1082,11 +1113,11 @@ function setupFocus(){
   row.firstChild.src=images[i];row.firstChild.width=48;row.firstChild.height=48;row.firstChild.loading='lazy';row.firstChild.decoding='async';row.firstChild.after(title);
   const sub=document.createElement('small');title.append(sub);
   const saveButton=row.querySelector('.focus-save'),openButton=row.querySelector('.focus-open');
-  saveButton.onclick=()=>{
-   if(saved.has(id))saved.delete(id);else saved.add(id);
-   persist();render();
-   if(row.hidden)tabs[1].focus({preventScroll:true});
-  };
+  const cardSave=document.createElement('button');cardSave.type='button';cardSave.className='catalog-save';cardSave.innerHTML=icon('saved');
+  card.querySelector('.show>h2').after(cardSave);
+  const toggleSaved=()=>{if(saved.has(id))saved.delete(id);else saved.add(id);persist();render();};
+  saveButton.onclick=()=>{toggleSaved();if(row.hidden)tabs[1].focus({preventScroll:true});};
+  cardSave.onclick=toggleSaved;
   openButton.onclick=()=>{
    try{sessionStorage.setItem(returnKey,JSON.stringify({id,filter}))}catch{}
    card.querySelector('.project-app')?.click();
@@ -1097,7 +1128,7 @@ function setupFocus(){
     persist();render();
    });
   }
-  return {row,id,a,sub,saveButton,openButton};
+  return {row,id,a,sub,saveButton,openButton,cardSave};
  });
  const byId=new Map(rows.map(r=>[r.id,r]));
  featured.setAttribute('aria-labelledby','focus-feature-title');featureTitle.id='focus-feature-title';
@@ -1152,7 +1183,7 @@ function setupFocus(){
   searchClear.setAttribute('aria-label',labels.clearSearch);searchClear.hidden=!searchInput.value;
   const query=focusSearchText(searchInput.value);let scopeCount=0,visibleCount=0;
   index.setAttribute('aria-label',labels[filter]);
-  rows.forEach(({id,row,a,sub,saveButton,openButton},i)=>{
+  rows.forEach(({id,row,a,sub,saveButton,openButton,cardSave},i)=>{
    const viewed=seen.includes(id);
    const inScope=filter==='projects'||filter==='saved'&&saved.has(id)||filter==='recent'&&viewed;
    const matches=!query||focusSearchText([a.textContent,labels.categories[i],id].join(' ')).includes(query);
@@ -1162,6 +1193,7 @@ function setupFocus(){
    row.classList.toggle('viewed',viewed);
    saveButton.setAttribute('aria-pressed',String(saved.has(id)));
    saveButton.setAttribute('aria-label',labels.save+' · '+a.textContent);
+   cardSave.setAttribute('aria-pressed',String(saved.has(id)));cardSave.setAttribute('aria-label',labels.save+' · '+a.textContent);
    openButton.setAttribute('aria-label','App · '+a.textContent+' · '+labels.open);
   });
   searchCount.textContent=visibleCount+' / '+scopeCount;searchCount.setAttribute('aria-label',labels.results+': '+visibleCount+' / '+scopeCount);
@@ -1182,8 +1214,17 @@ function setupFocus(){
   queueMeasureNavigation();
  }
  function restoreSearch(){if(searchBox.parentNode!==searchHome.parentNode)searchHome.after(searchBox)}
- searchTrigger.onclick=()=>{searchDialog.querySelector('.focus-search-slot').append(searchBox);searchDialog.showModal();render();searchInput.focus({preventScroll:true})};
- searchDialog.addEventListener('close',()=>{restoreSearch();render();if(document.hasFocus())searchTrigger.focus({preventScroll:true})});
+ function openSearch(trigger){searchReturn=trigger;searchDialog.querySelector('.focus-search-slot').append(searchBox);searchDialog.showModal();render();searchInput.focus({preventScroll:true})}
+ searchTrigger.onclick=()=>openSearch(searchTrigger);
+ searchDialog.addEventListener('close',()=>{restoreSearch();render();if(document.hasFocus())searchReturn.focus({preventScroll:true})});
+ if(quickTools){
+  quickTools.hidden=false;
+  const quickSearch=quickTools.querySelector('[data-catalog-quick=search]');
+  const quickSaved=quickTools.querySelector('[data-catalog-quick=saved]');
+  quickSearch.insertAdjacentHTML('afterbegin',icon('search'));quickSaved.insertAdjacentHTML('afterbegin',icon('saved'));
+  quickSearch.onclick=()=>{setFilter('projects');searchInput.value='';openSearch(quickSearch)};
+  quickSaved.onclick=()=>{searchInput.value='';setFilter('saved');heading.scrollIntoView({block:'start',behavior:'instant'});tabs[1].focus({preventScroll:true})};
+ }
  sheetResults.addEventListener('click',e=>{const key=e.target.closest('button[data-result]')?.dataset.result,current=byId.get(key);if(!current)return;searchDialog.close();restoreSearch();searchInput.value='';render();current.openButton.click()});
  const profileButton=menu.querySelector('[data-focus=profile]');
  profileButton.setAttribute('aria-haspopup','dialog');

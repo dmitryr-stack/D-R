@@ -27,13 +27,13 @@ test('Fresh legacy live draft has no trusted offer identity, a renamed bowl or e
 });
 // Exercise the actual browser script using a DOM/event model; no external calls,
 // account credentials or customer orders are needed for these regressions.
-function run(saved,initialLanguage='de',quick=false){
- const inputs=[],cards=[],filters=[],nodes=new Map(),storage=new Map();
+function run(saved,initialLanguage='de',quick=false,flow=false){
+ const inputs=[],cards=[],filters=[],nodes=new Map(),storage=new Map(),steps=[];
  const hooks={},formHooks={},callbacks={},session=new Map(),history=[],events=[],copies=[],writes=[],window={drWatchProject(fn){callbacks.live=fn},confirm(){return true}};
  const node=(name='',tag='div')=>({name,tag,children:[],dataset:{},hidden:false,disabled:false,checked:false,textContent:'',events:{},attrs:{},classList:{toggle(){}},
   append(...x){for(const c of x){c.parent=this;this.children.push(c);if(c.dataset?.category)cards.push(c);}},prepend(c){c.parent=this;this.children.unshift(c);cards.unshift(c)},
-  replaceChildren(...x){this.children=[];this.append(...x)},addEventListener(k,v){this.events[k]=v},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},closest(q){return q==='label'?this.parent:q==='.choices'?this.parent.parent:this.parent},
-  remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);if(this.tag==='label')for(const c of this.children){const i=inputs.indexOf(c);if(i!==-1)inputs.splice(i,1)}if(this.dataset.drPilotBowl!==undefined)cards.splice(cards.indexOf(this),1)},focus(){},select(){},scrollIntoView(){},dispatchEvent(e){formHooks[e.type]?.({target:this,preventDefault(){}})},
+  replaceChildren(...x){this.children=[];this.append(...x)},addEventListener(k,v){this.events[k]=v},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},removeAttribute(k){delete this.attrs[k]},closest(q){return q==='label'?this.parent:q==='.choices'?this.parent.parent:this.parent},
+  remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);if(this.tag==='label')for(const c of this.children){const i=inputs.indexOf(c);if(i!==-1)inputs.splice(i,1)}if(this.dataset.drPilotBowl!==undefined)cards.splice(cards.indexOf(this),1)},focus(){this.focused=true},select(){},scrollIntoView(){this.scrolled=true},dispatchEvent(e){formHooks[e.type]?.({target:this,preventDefault(){}})},
   querySelector(q){if(q==='button[type=submit]')return nodes.get('#submit');const m=q.match(/input\[value="(.*)"\]/);return m?inputs.find(x=>x.value===m[1]):null},
  });
  const radio=(name,value,checked,host)=>{const label=node('','label'),i=node(name,'input');i.type='radio';i.value=value;i.checked=checked;label.append(i);host.append(label);inputs.push(i);return i};
@@ -46,6 +46,14 @@ function run(saved,initialLanguage='de',quick=false){
  for(const category of ['all','bowls','brunch','drinks']){const filter=node();filter.dataset.filter=category;filter.setAttribute('aria-pressed',String(category==='all'));filters.push(filter)}
  nodes.set('#extras',extrasHost);if(quick)nodes.set('#fresh-quick-bowls',node());
  nodes.get('#bowl-quantity').value='1';
+ if(flow){
+  for(const id of ['#fresh-flow','#bowl-live-label','#fresh-next','#fresh-current','#fresh-group-bowlStyle','#fresh-group-base','#fresh-group-dressing','#fresh-group-extras']){
+   const n=node();nodes.set(id,n);
+   if(id.startsWith('#fresh-group-')){const group=node('','details');group.open=false;group.append(n)}
+  }
+  for(const id of ['#fresh-choice-style','#fresh-choice-base','#fresh-choice-dressing'])nodes.set(id,node());
+  for(const phase of ['0','1','2']){const n=node('','button');n.dataset.freshPhase=phase;steps.push(n)}
+ }
  const form=node();form.addEventListener=(k,v)=>formHooks[k]=v;
  const group=name=>({get value(){return inputs.find(x=>x.name===name&&x.checked)?.value||''}});
  form.elements={base:group('base'),protein:group('protein'),dressing:{value:'Zitronen-Tahini'}};
@@ -61,10 +69,10 @@ function run(saved,initialLanguage='de',quick=false){
   let check=false;Object.defineProperty(el,'checked',{get:()=>check,set(v){if(v&&el.type==='radio')for(const i of inputs)if(i!==el&&i.name===el.name)i.checked=false;check=v}});
   inputs.push(el);
  }return el};
- const context={window,document:{querySelector:select,querySelectorAll(q){const m=q.match(/(?:input)?\[name="?([^"\]]+)"?\]/);if(m)return inputs.filter(x=>x.name===m[1]);if(q==='[data-filter]')return filters;if(q==='[data-category]')return cards;if(q==='[data-choose-style]')return cards.flatMap(c=>c.children.filter(n=>n.dataset.chooseStyle));return []},createElement,addEventListener(k,v){hooks[k]=v},documentElement:{dataset:{layout:'app'}},dispatchEvent(e){events.push(e)}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{writes.push(k);storage.set(k,v)},removeItem:k=>storage.delete(k)},navigator:{clipboard:{writeText:async text=>{copies.push(text)}}},location:{hash:'',href:'https://example.test/freshbites/app/?lang='+initialLanguage+'#mix',search:'?lang='+initialLanguage},sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v)},history:{replaceState:(state,title,url)=>history.push(url)},URL,URLSearchParams,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;this.cancelable=options.cancelable}},Event:class{constructor(type){this.type=type}},queueMicrotask,Intl};
+ const context={window,document:{querySelector:select,querySelectorAll(q){const m=q.match(/(?:input)?\[name="?([^"\]]+)"?\]/);if(m)return inputs.filter(x=>x.name===m[1]);if(q==='[data-fresh-phase]')return steps;if(q==='[data-filter]')return filters;if(q==='[data-category]')return cards;if(q==='[data-choose-style]')return cards.flatMap(c=>c.children.filter(n=>n.dataset.chooseStyle));return []},createElement,addEventListener(k,v){hooks[k]=v},documentElement:{dataset:{layout:'app'}},dispatchEvent(e){events.push(e)}},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{writes.push(k);storage.set(k,v)},removeItem:k=>storage.delete(k)},navigator:{clipboard:{writeText:async text=>{copies.push(text)}}},location:{hash:'',href:'https://example.test/freshbites/app/?lang='+initialLanguage+'#mix',search:'?lang='+initialLanguage},sessionStorage:{getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v)},history:{replaceState:(state,title,url)=>history.push(url)},URL,URLSearchParams,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;this.cancelable=options.cancelable}},Event:class{constructor(type){this.type=type}},queueMicrotask,Intl};
  vm.runInNewContext(fs.readFileSync(path.join(root,'fresh.js'),'utf8'),context);
  hooks.DOMContentLoaded();
- return {quantity(n){const slider=nodes.get('#bowl-quantity');slider.value=String(n);formHooks.input({target:slider})},update:callbacks.live,form,inputs,nodes,filters,cards,storage,session,history,events,copies,writes,window,reset(){let prevented=false;formHooks.reset({preventDefault(){prevented=true}});return prevented},lang:()=>context.document.documentElement.lang,language(value){const select=nodes.get('#fresh-language');select.value=value;select.events.change()},find:(name,value)=>inputs.find(x=>x.name===name&&x.value===value),choose(name,value){const i=inputs.find(x=>x.name===name&&x.value===value);if(i.type==='radio')inputs.filter(x=>x.name===name).forEach(x=>x.checked=false);i.checked=true;i.dispatchEvent({type:'input'});return i},save:()=>formHooks.submit({preventDefault(){}})};
+ return {steps,quantity(n){const slider=nodes.get('#bowl-quantity');slider.value=String(n);formHooks.input({target:slider})},update:callbacks.live,form,inputs,nodes,filters,cards,storage,session,history,events,copies,writes,window,reset(){let prevented=false;formHooks.reset({preventDefault(){prevented=true}});return prevented},lang:()=>context.document.documentElement.lang,language(value){const select=nodes.get('#fresh-language');select.value=value;select.events.change()},find:(name,value)=>inputs.find(x=>x.name===name&&x.value===value),choose(name,value){const i=inputs.find(x=>x.name===name&&x.value===value);if(i.type==='radio')inputs.filter(x=>x.name===name).forEach(x=>x.checked=false);i.checked=true;i.dispatchEvent({type:'input'});return i},save:()=>formHooks.submit({preventDefault(){}})};
 }
 test('A saved special is not replaced with the default bowl while offline',()=>{
  const app=run(drafts.makeDraft(selection,live));
@@ -105,7 +113,7 @@ test('Special extra does not duplicate a generic extra; a live rename requires a
 test('The canonical app discloses demo-only pricing and pin assets to the cache revision',()=>{
  for(const page of ['app/index.html']){
   const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
-  for(const a of ['fresh.css?v=master-1-price198','fresh.js?v=pilot-4-price198']){assert.ok(html.includes(a));assert.ok(sw.includes(a))}
+  for(const a of ['fresh.css?v=master-1-price198-flow199','fresh.js?v=pilot-4-price198-flow199']){assert.ok(html.includes(a));assert.ok(sw.includes(a));assert.ok(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes(a))}
   assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
   assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/26\.12\.2026/);assert.match(html,/mylightspeed\.app\/IGHWGYIR\/C-ordering\/menu/);
  }
@@ -210,7 +218,8 @@ test('Retry with the exact same draft saved by another tab does not overwrite or
 });
 
 test('App home quick choices use existing real price rows and choose the existing draft without saving or ordering',()=>{
- const app=run(null,'de',true),host=app.nodes.get('#fresh-quick-bowls');
+ const app=run(null,'de',true,true),host=app.nodes.get('#fresh-quick-bowls');
+ app.steps[2].events.click();
  const options=host.children;
  assert.equal(options.length,4);
  assert.deepEqual(options.map(x=>x.children[1].dataset.menuCents),[1290,1590,1690,1390]);
@@ -218,6 +227,9 @@ test('App home quick choices use existing real price rows and choose the existin
  options[1].events.click();
  assert.equal(app.form.elements.protein.value,'Chicken');
  assert.equal(app.nodes.get('#bowl-live-total').textContent.replace(/\s/g,''),'15,90€');
+ assert.equal(app.steps[0].attrs['aria-current'],'step');
+ assert.equal(app.nodes.get('#fresh-group-bowlStyle').parent.open,true);
+ assert.equal(app.nodes.get('#fresh-current').textContent,'Chicken');
  assert.equal(app.storage.get(draftKey),undefined);
  assert.ok(app.events.some(x=>x.type==='dr:navigate'&&x.detail.hash==='#mix'&&x.detail.focus===true));
 });
@@ -238,4 +250,44 @@ test('Quantity estimate includes demo special price and disables when special is
  assert.equal(total(),'—');assert.equal(slider.disabled,true);
  app.update(live);assert.equal(slider.disabled,false);app.quantity(2);assert.equal(total(),'28,00€');
  app.update({...live,available:'Ausverkauft'});assert.equal(total(),'—');assert.equal(slider.disabled,true);
+});
+
+test('RC199 guided mobile journey opens real controls, never writes draft on navigation and keeps a unit/party distinction',()=>{
+ const app=run(null,'de',false,true),n=id=>app.nodes.get(id),draftKey='freshbites-demo-bowl-v1';
+ const next=n('#fresh-next');
+ assert.equal(n('#fresh-flow').hidden,false);
+ assert.equal(app.steps[0].attrs['aria-current'],'step');
+ assert.match(n('#fresh-current').textContent,/Veggy/);
+ assert.equal(n('#fresh-choice-base').textContent,'Süßkartoffel');
+ next.events.click();
+ assert.equal(n('#fresh-group-base').parent.open,true);
+ assert.equal(n('#fresh-group-base').focused,true);
+ assert.equal(app.steps[1].attrs['aria-current'],'step');
+ app.choose('base','Quinoa');
+ assert.equal(n('#fresh-choice-base').textContent,'Quinoa');
+ app.quantity(3);
+ assert.equal(n('#bowl-quantity-total').textContent.replace(/\s/g,''),'38,70€');
+ next.events.click();
+ assert.equal(app.steps[2].attrs['aria-current'],'step');
+ assert.equal(n('#submit').focused,true);
+ assert.equal(app.storage.has(draftKey),false);
+ app.save();
+ assert.equal(JSON.parse(app.storage.get(draftKey)).quantity,undefined);
+ app.language('ru');
+ assert.match(next.textContent,/Изменить/);
+ assert.equal(app.steps[2].attrs['aria-current'],'step');
+});
+test('RC199 pending or sold-out special never presents a zero estimate, review redirects to valid bowl selection',()=>{
+ const app=run(drafts.makeDraft(selection,live),'de',false,true),n=id=>app.nodes.get(id);
+ assert.equal(n('#bowl-live-total').textContent,'—');
+ assert.equal(n('#bowl-quantity-total').textContent,'—');
+ app.steps[2].events.click();
+ assert.equal(app.steps[0].attrs['aria-current'],'step');
+ assert.equal(n('#fresh-group-bowlStyle').focused,true);
+ assert.equal(n('#submit').disabled,true);
+ app.update(live);
+ assert.equal(n('#bowl-live-total').textContent.replace(/\s/g,''),'14,00€');
+ app.update({...live,available:'Ausverkauft'});
+ assert.equal(n('#bowl-live-total').textContent,'—');
+ assert.equal(n('#bowl-quantity').disabled,true);
 });

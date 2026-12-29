@@ -3,6 +3,8 @@
 // is drafted in German for the local studio; it is never sent by this site.
 const DanceI18n=(()=>{
  const entries=[
+ ['Passender nächster Termin (unverbindlich)','Next matching class (unconfirmed)','Ближайшее подходящее занятие (не подтверждено)'],
+ ['Anfrage vorbereiten','Prepare enquiry','Подготовить запрос'],
  ['Zum Kursplan','Skip to timetable','К расписанию'],
  ['Hauptnavigation','Main navigation','Главная навигация'],
  ['App-Navigation','App navigation','Навигация приложения'],
@@ -82,16 +84,6 @@ const DanceI18n=(()=>{
  ['Direkt zur Schule','Contact the studio','Связаться со студией'],
  ['Team','Team','Команда'],
  ['Events & Archiv','Events & archive','События и архив'],
- ['Original und Designkonzept im Vergleich','Original website and design concept compared','Оригинальный сайт и дизайн-концепт: сравнение'],
- ['Stundenplan','Timetable','Расписание'],
- ['Original: vollständiger Plan und Kursbeschreibungen. Hier: ausgewählte Kurse nach Tag, Stil und Gruppe filterbar; widersprüchliche Zeiten und geschlossene Gruppen ausgelassen.','Original: full timetable and class descriptions. Here: selected classes filterable by day, style and group; conflicting times and closed groups excluded.','Оригинал: полное расписание и описания. Здесь: выбранные занятия с фильтрами по дню, стилю и группе; противоречивые данные и закрытые группы исключены.'],
- ['Original: Einladung und Kontakt. Hier: Kurs übernimmt Tag und Uhrzeit in einen Entwurf; kein Versand und keine Buchung durch diese Seite.','Original: invitation and contact. Here: the selected class carries its day and time into a draft; no sending or booking by this site.','Оригинал: приглашение и контакты. Здесь: дата и время выбранного занятия добавляются в черновик; отправки и бронирования нет.'],
- ['Preise und Vertrag','Prices and contract','Цены и договор'],
- ['Original: Preisübersicht und Vertragsunterlagen. Hier: vier Tarife auf einen Blick; rechtlich maßgebliche Angaben verbleiben bei der Schule.','Original: prices and contract documents. Here: four rates at a glance; the studio retains the legally binding information.','Оригинал: цены и документы договора. Здесь: четыре тарифа; юридически значимые условия предоставляет студия.'],
- ['Ferien, Events und Team','Holidays, events and team','Каникулы, события и команда'],
- ['Eine datumsabhängige Feriennotiz statt falscher Terminangebote. Aktuelle Events und Trainerprofile bleiben auf den offiziellen Kanälen.','A dated holiday notice instead of misleading appointment offers. Current events and instructors are on official channels.','Уведомление о каникулах с учётом даты вместо ложных предложений. События и информация о тренерах на официальных ресурсах.'],
- ['Mobil und Datenschutz','Mobile and privacy','Мобильная версия и конфиденциальность'],
- ['Vier Hauptaktionen im App-Menü, offline lesbare Auswahl nach dem ersten Aufruf, kein Konto, keine Analyse-Tracker und kein Speichern von Namen.','Four main app actions, selected timetable readable offline after the first visit, no account, analytics trackers or stored names.','Четыре основных раздела, расписание доступно офлайн после первого посещения, без аккаунта, аналитических трекеров и хранения имён.'],
  ['Offizielle Website der Tanzschule','Official dance school website','Официальный сайт танцевальной школы'],
  ['Mobile Web-App öffnen','Open mobile web app','Открыть мобильное приложение'],
  ['Webseite öffnen','Open website','Открыть веб-сайт'],

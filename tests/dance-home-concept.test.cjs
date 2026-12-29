@@ -43,7 +43,7 @@ function start(lang='de'){
   focus(){} select(){} scrollIntoView(){}
   click(){this.events.click?.();}
  }
- const ids=['dance-language','language-label','trial-form','trial-course','draft','draft-text','form-status','open-mail','holiday','regular-schedule-note','prepare','filters','week-rail','clear-filters','style','audience','course-count','course-list','copy-draft','trial-next','trial-calendar','home-next','home-next-title','home-date','home-pick','guest-sessions','guest-total'];
+ const ids=['dance-language','language-label','trial-form','trial-course','draft','draft-text','form-status','open-mail','holiday','regular-schedule-note','prepare','filters','week-rail','clear-filters','style','audience','course-count','course-list','copy-draft','trial-next','trial-calendar','home-next','home-next-title','home-date','home-pick','guest-sessions','guest-total','matching-next','matching-detail','matching-pick'];
  const el=Object.fromEntries(ids.map(id=>[id,new El()]));
  el['guest-sessions'].value='1';
  el['trial-calendar'].append(new El('span'));
@@ -57,7 +57,7 @@ function start(lang='de'){
  }
  const context={
   Date:Clock,
-  DanceData:{...data,nextScheduled:date=>data.nextScheduled(date||now),berlinDay:date=>data.berlinDay(date||now),nextRegular:(c,date)=>data.nextRegular(c,date||now),calendarEvent:(id,l,date)=>data.calendarEvent(id,l,date||now)},
+  DanceData:{...data,nextScheduled:date=>data.nextScheduled(date||now),nextMatching:(filters,date)=>data.nextMatching(filters,date||now),berlinDay:date=>data.berlinDay(date||now),nextRegular:(c,date)=>data.nextRegular(c,date||now),calendarEvent:(id,l,date)=>data.calendarEvent(id,l,date||now)},
   DanceI18n:{...i18n,bind:()=>()=>{}},
   document:{documentElement:{dataset:{compactCase:'dance4you'}},body:new El(),getElementById:id=>el[id],createElement:tag=>new El(tag),querySelectorAll:()=>[],addEventListener(){}},
   location:{search:'?lang='+lang,href:'https://example.test/dance4you/app/?lang='+lang},URLSearchParams,URL:LocalURL,Blob,
@@ -106,3 +106,13 @@ test('Real mobile home click hands off exact course to draft; rollover is blocke
   assert.equal(el.draft.hidden,draftHidden);
  }
  });
+
+test('Real filtered suggestion hands off to the same draft, excludes mismatches and refreshes on rollover',()=>{
+ const {el,advance}=start('de');assert.equal(el['matching-next'].hidden,false);
+ assert.match(el['matching-detail'].textContent,/Move in Modern/);advance();
+ let stale=false;el['matching-pick'].events.click({preventDefault(){stale=true}});
+ assert.equal(stale,true);assert.match(el['matching-detail'].textContent,/Contemporary Teens/);assert.equal(el['trial-course'].value,'');
+ el['style'].value='street';el['audience'].value='open';el['week-rail'].children[2].onclick();assert.match(el['matching-detail'].textContent,/Afro Fusion/);
+ stale=false;el['matching-pick'].events.click({preventDefault(){stale=true}});assert.equal(stale,false);assert.equal(el['trial-course'].value,'afrofusion');assert.equal(el.draft.hidden,true);
+ el['style'].value='kids';el['audience'].value='open';el['style'].events.change();assert.equal(el['matching-next'].hidden,true);
+});

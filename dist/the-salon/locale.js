@@ -9,6 +9,7 @@
  ["Stylist / Master","Stylist / Master","Стилист / Мастер"],
  ["Personen","People","Человек"],
  ["Preisorientierung","Estimated price","Ориентировочная цена"],
+ ["Stand 26.12.2026 · Endpreis bestätigen","As of 26 Dec 2026 · confirm final price","На 26.12.2026 · уточните итоговую цену"],
  ["ab","from","от"],
  ["Dein Look beginnt hier","Your look starts here","Твой образ начинается здесь"],
  ["Leistung wählen und Entwurf vorbereiten.","Choose a service and prepare a draft.","Выбери услугу и подготовь черновик."],

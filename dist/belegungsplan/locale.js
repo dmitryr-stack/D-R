@@ -7,6 +7,11 @@ if(!['ru','de','en'].includes(locale)){
  if(!['ru','en'].includes(locale))locale='de';
 }
 const translations={
+ "Status prüfen":["Review attendance","Проверить статус"],
+ "Tagesliste öffnen":["Open day","Открыть день"],
+ "offen":["pending","ожидают отметки"],
+ "überfällig":["overdue","просрочено"],
+ "Keine offenen Status":["No pending attendance","Все статусы отмечены"],
  "Ansicht wählen":["Choose view","Выбрать вид"],
  "Arbeitsansicht":["Work view","Рабочий вид"],
  "Ganze Woche":["Whole week","Вся неделя"],

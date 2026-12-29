@@ -50,7 +50,8 @@ const DanceData=(()=>{
   }
   return null;
  };
- const nextScheduled=(now=new Date())=>courses.reduce((best,c)=>{const date=nextRegular(c,now);return date&&(!best||date+clock(c)<best.date+clock(best.course))?{course:c,date}:best},null);
+ const nextMatching=(filters={},now=new Date())=>match(filters).filter(c=>!filters.evening||c.hour>=18).reduce((best,c)=>{const date=nextRegular(c,now);return date&&(!best||date+clock(c)<best.date+clock(best.course))?{course:c,date}:best},null);
+ const nextScheduled=(now=new Date())=>nextMatching({},now);
  // RFC 5545 uses CRLF, escaped text, and folded lines of at most 75 octets.
  function fold(line){
   let bytes=0,result='';
@@ -89,6 +90,6 @@ const DanceData=(()=>{
   ].map(fold).join('\r\n');
  }
  const guestTotal=n=>Number.isInteger(n)&&n>=1&&n<=10?15*n:null;
- return {guestTotal,days,courses,berlinDay,holiday,clock,match,nextRegular,nextScheduled,calendarEvent};
+ return {guestTotal,days,courses,berlinDay,holiday,clock,match,nextRegular,nextScheduled,nextMatching,calendarEvent};
 })();
 if(typeof module!=='undefined')module.exports=DanceData;

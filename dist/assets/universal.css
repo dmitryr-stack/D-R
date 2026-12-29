@@ -47,3 +47,17 @@ html[data-dr-universal] #prozess .v187-services article{border-color:#ffffff85;b
 @media(forced-colors:active){.dr-hero-brief,#dr-intake,.dr-u-primary,.dr-u-secondary,.dr-u-close,.dr-u-example{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important;box-shadow:none!important}html[data-dr-universal] .dr-hero-brief :is(h2,p,span){color:CanvasText!important}}
 @media print{.dr-hero-brief,#dr-intake{display:none!important}}
 #dr-intake [hidden]{display:none!important}
+
+/* RC199: compact, asymmetric studio brief with quieter work sequence. */
+@media screen and (forced-colors:none){
+ html[data-dr-universal] .dr-hero-brief{background:radial-gradient(ellipse at 100% 0%,#587d8975,transparent 60%),linear-gradient(135deg,#102a42,#1f4c55);box-shadow:0 12px 30px #132f4933,inset 0 1px #ffffff57}
+ html[data-dr-universal] .dr-hero-brief h2{font-size:clamp(1.7rem,5.8vw,3.8rem);max-width:24ch}
+ .dr-hero-brief .dr-u-secondary{background:#ffffff0e}
+ .dr-univ-steps span{border-top-color:#94cbd0a0}
+ html[data-focus-theme=dark][data-dr-universal] .dr-hero-brief{background:linear-gradient(140deg,#172e3e,#1e474c);border-color:#628c9059}
+}
+@media screen and (max-width:760px){
+ html[data-dr-universal] #profil .composition.hero-composition{min-height:0;padding-bottom:12px;row-gap:6px}
+ html[data-dr-universal] .dr-hero-brief{padding:12px 14px;gap:6px;border-radius:20px}
+ .dr-univ-steps{margin-top:0}
+}

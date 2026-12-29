@@ -5,16 +5,11 @@ const freshMessages={
  "results":["Treffer","Results","Найдено"],
  "noResults":["Keine Treffer. Versuche eine andere Suche.","No matches. Try another search.","Ничего не найдено. Измени запрос."],
  "skip":["Zum Inhalt","Skip to content","К содержанию"],
- "mainNav":["Hauptmenü","Main menu","Главное меню"],
  "appNav":["App-Navigation","App navigation","Навигация приложения"],
- "homeLabel":["Freshbites & Coffee — Start","Freshbites & Coffee — Home","Freshbites & Coffee — Главная"],
- "returnLabel":["Zur D | R Startseite","Back to D | R","На главную D | R"],
  "home":["Start","Home","Главная"],
  "menu":["Karte","Menu","Меню"],
  "bowl":["Bowl","Bowl","Боул"],
  "visit":["Besuch","Visit","Как найти"],
- "mobileApp":["Mobile App ansehen","View mobile app","Мобильное приложение"],
- "appShort":["App","App","Приложение"],
  "website":["Zur Website","Website","На сайт"],
  "independent":["D | R · Unabhängiger Designentwurf","D | R · Independent design demo","D | R · Независимый дизайн-демо"],
  "language":["Sprache","Language","Язык"],
@@ -22,7 +17,6 @@ const freshMessages={
  "heroSecond":["Deine Bowl.","Your bowl.","Твой боул."],
  "heroLead":["Individuelle Bowls, Kaffee und Brunch in der Bruder-Klaus-Straße.","Custom bowls, coffee and brunch on Bruder-Klaus-Straße.","Боулы на твой вкус, кофе и бранч на Брудер-Клаус-штрассе."],
  "build":["Bowl zusammenstellen","Build your bowl","Собрать боул"],
- "discover":["Karte entdecken","Explore the menu","Посмотреть меню"],
  "caption":["Symbolbild · Designentwurf","Illustrative image · Design demo","Иллюстрация · Дизайн-демо"],
  "discoverStep":["01 · Entdecken","01 · Discover","01 · Выбрать"],
  "menuTitle":["Speisekarte","Menu","Меню"],
@@ -33,6 +27,14 @@ const freshMessages={
  "recup":["Recup / Deckel","Recup / lids","Recup / крышки"],
  "menuAddons":["Weitere Menüpositionen (optional)","Additional menu items (optional)","Дополнительные позиции меню (необязательно)"],
  "quantity":["Menge","Quantity","Количество"],
+ "quoteUnit":["1 Bowl · Richtwert","1 bowl · estimate","1 боул · расчёт"],
+ "quoteSpecial":["1 Bowl · Demo-Preis","1 bowl · demo price","1 боул · демо-цена"],
+ "phaseBowl":["1 · Bowl","1 · Bowl","1 · Боул"],
+ "phaseCustom":["2 · Anpassen","2 · Customize","2 · Настроить"],
+ "phaseReview":["3 · Prüfen","3 · Review","3 · Проверить"],
+ "nextCustom":["Anpassen →","Customize →","Настроить →"],
+ "nextReview":["Entwurf prüfen →","Review draft →","Проверить черновик →"],
+ "nextEdit":["Auswahl ändern","Edit selection","Изменить выбор"],
  "quantityNote":["Planungswert (ohne unbekannte Zutaten). Gespeichert wird nur eine Bowl.","Planning estimate (excludes unpriced ingredients). Only one bowl is saved.","Расчёт без неоценённых ингредиентов. Сохраняется лишь один боул."],
  "publishedTotal":["Richtsumme laut Menüstand (ohne Demo-Zutaten)","Published menu estimate (excludes demo ingredients)","Сумма по опубликованному меню (без демо-ингредиентов)"],
  "officialMenu":["Offizielle Speisekarte ↗","Official menu ↗","Официальное меню ↗"],
@@ -44,24 +46,10 @@ const freshMessages={
  "salatBowl":["Salat Bowl","Salad Bowl","Салат-боул"],
  "brunch":["Brunch","Brunch","Бранч"],
  "drinks":["Getränke","Drinks","Напитки"],
- "plant":["Pflanzlich","Plant-based","Растительное"],
- "hearty":["Herzhaft","Savoury","Сытное"],
  "kids":["Für Kinder","For children","Для детей"],
- "breakfast":["Frühstück","Breakfast","Завтрак"],
- "warmCold":["Warm & kalt","Hot & cold","Горячее и холодное"],
  "veggyTitle":["Veggy Bowl","Veggy Bowl","Вегетарианский боул"],
  "chickenTitle":["Chicken Bowl","Chicken Bowl","Боул с курицей"],
  "beefTitle":["Pulled Beef Bowl","Pulled Beef Bowl","Боул с говядиной"],
- "happyTitle":["Happy Bowl","Happy Bowl","Детский боул"],
- "brunchTitle":["Frühstück & Brunch","Breakfast & brunch","Завтрак и бранч"],
- "coffeeTitle":["Coffee, Smoothies & mehr","Coffee, smoothies & more","Кофе, смузи и другое"],
- "veggyBody":["Eine Bowl mit vegetarischen oder veganen Optionen.","A bowl with vegetarian or vegan options.","Боул с вегетарианскими или веганскими вариантами."],
- "chickenBody":["Für alle, die sich ihre Bowl mit Hähnchen zusammenstellen möchten.","Build your own bowl with chicken.","Собери боул с курицей по своему вкусу."],
- "beefBody":["Eine Bowl mit Pulled Beef, individuell zusammengestellt.","A custom bowl with pulled beef.","Боул с томлёной говядиной на твой вкус."],
- "happyBody":["Kleinere Bowl für Kinder bis zwölf Jahre, laut Café.","A smaller bowl for children up to 12, according to the café.","По данным кафе, небольшая порция для детей до 12 лет."],
- "brunchBody":["Frühstücks- und Brunchangebote: aktuelle Verfügbarkeit bitte beim Café erfragen.","Check current breakfast and brunch availability with the café.","Наличие завтраков и бранчей уточняйте в кафе."],
- "coffeeBody":["Kaffee und kalte Getränke ergänzen die Bowls.","Coffee and cold drinks complement the bowls.","К боулам можно выбрать кофе или прохладительные напитки."],
- "pdf":["Speisekarte des Cafés (PDF · Stand 2023)","Café menu (PDF · 2023 edition)","Меню кафе (PDF · 2023)"],
  "buildStep":["02 · Zusammenstellen","02 · Build","02 · Собрать"],
  "bowlTitle":["Deine Bowl","Your bowl","Твой боул"],
  "buildLead":["Probiere den Konfigurator aus. Basis, Extras und Dressing sind Demo-Optionen und keine verbindliche Speisekarte.","Try the builder. Bases, extras and dressings are demo options, not a confirmed menu.","Попробуй конструктор. Основа, добавки и соусы демонстрационные и не являются подтверждённым меню."],
@@ -113,7 +101,6 @@ const freshMessages={
  "closed":["Geschlossen","Closed","Закрыто"],
  "phoneBooking":["Feiertags sind Abweichungen möglich. Tischreservierungen laut Café nur telefonisch.","Holiday hours may vary. According to the café, table reservations are by phone only.","В праздники график может меняться. По данным кафе, бронирование столиков только по телефону."],
  "official":["Offizielle Website des Cafés ↗","Official café website ↗","Официальный сайт кафе ↗"],
- "credit":["Designentwurf von D | R.","Design demo by D | R.","Дизайн-демо от D | R."],
  "pleaseChoose":["Bitte wählen","Please select","Выбери вариант"],
  "myBowl":["Meine Freshbites-Bowl","My Freshbites bowl","Мой боул Freshbites"],
  "offerPrice":["Preis des Demo-Angebots","Demo offer price","Цена демо-предложения"],
@@ -224,6 +211,7 @@ if(typeof document!=='undefined')(()=>{
    const inputs=all('input[name=protein]'),input=inputs.find(x=>x.value===item.protein&&!x.disabled);
    if(!input)return;inputs.forEach(x=>x.checked=x===input);
    input.dispatchEvent(new Event('input',{bubbles:true}));
+   const style=$('#fresh-group-bowlStyle');if(style)style.closest('details').open=true;
    if(document.dispatchEvent(new CustomEvent('dr:navigate',{cancelable:true,detail:{hash:'#mix',focus:true}})))location.hash='#mix';
   });
  }
@@ -267,7 +255,18 @@ if(typeof document!=='undefined')(()=>{
  const addOnText=v=>validAddOns(v.addOns).map(id=>menuIndex.get(id).name+' '+euro.format(menuIndex.get(id).cents/100)).join(', ')||'—';
  const officialTotal=v=>euro.format(publishedSubtotal(v.protein,v.addOns)/100);
  const quantity=$('#bowl-quantity'),quantityTotal=$('#bowl-quantity-total');
- const plan=v=>{if(!quantity)return;const amount=specialAmount(v);const valid=v.protein===specialKey?amount!==null&&special.available==='Verfügbar':menuItems.some(item=>item.protein&&item.protein===v.protein);quantity.disabled=!valid;$('#bowl-quantity-count').textContent=quantity.value;quantityTotal.textContent=valid?euro.format((publishedSubtotal(v.protein,v.addOns)/100+(amount??0))*Number(quantity.value)):'—';};
+ const quote=v=>v.protein===specialKey?(special?.available==='Verfügbar'?publishedSubtotal(v.protein,v.addOns)/100+specialAmount(v):null):menuItems.some(item=>item.protein&&item.protein===v.protein)?publishedSubtotal(v.protein,v.addOns)/100:null;
+ const plan=v=>{if(!quantity)return;const amount=quote(v);quantity.disabled=amount===null;$('#bowl-quantity-count').textContent=quantity.value;quantityTotal.textContent=amount===null?'—':euro.format(amount*Number(quantity.value));};
+ const phases=all('[data-fresh-phase]'),next=$('#fresh-next'),flow=$('#fresh-flow');
+ let phase=0;
+ function setPhase(n,move=false){
+  phase=n===2&&!selected().protein?0:n;
+  for(const b of phases){if(Number(b.dataset.freshPhase)===phase)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')}
+  if(next)next.textContent=t(['nextCustom','nextReview','nextEdit'][phase]);
+  if(move){const target=phase===2?saveButton:$(phase===0?'#fresh-group-bowlStyle':'#fresh-group-base');if(target){const group=target.closest('details');if(group)group.open=true;target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'instant'})}}
+ }
+ if(flow){flow.hidden=false;for(const b of phases)b.addEventListener('click',()=>setPhase(Number(b.dataset.freshPhase),true));next.addEventListener('click',()=>setPhase((phase+1)%3,true));}
+
 
  const copyButton=$('#copy-bowl'),copyText=$('#copy-bowl-text'),copyStatus=$('#copy-bowl-status');
  const sayCopy=key=>{copyStatus.textContent=key?t(key):'';};
@@ -294,8 +293,15 @@ if(typeof document!=='undefined')(()=>{
   saveButton.disabled=copyButton.disabled=!v.protein;
   const priceNote=$('#bowl-price-note');priceNote.hidden=!price(v);
   $('#extra-duplicate-note').hidden=!duplicates.length;
-  const liveTotal=$('#bowl-live-total'),estimate=officialTotal(v);
-  if(liveTotal&&liveTotal.textContent!==estimate)liveTotal.textContent=estimate;
+  const liveTotal=$('#bowl-live-total'),estimate=officialTotal(v),amount=quote(v),value=amount===null?'—':euro.format(amount);
+  if(liveTotal&&liveTotal.textContent!==value)liveTotal.textContent=value;
+  if(flow){
+   $('#bowl-live-label').textContent=t(v.protein===specialKey?'quoteSpecial':'quoteUnit');
+   $('#fresh-current').textContent=bowlName(v);
+   for(const [id,choice] of [['style',bowlName(v)],['base',opt(v.base)],['dressing',opt(v.dressing)]])$('#fresh-choice-'+id).textContent=choice;
+   if(!v.protein)phase=0;
+   setPhase(phase);
+  }
   plan(v);
   const items=[[t('base'),opt(v.base)],[t('style'),bowlName(v)],[t('extras'),extraNames(v)],[t('dress'),opt(v.dressing)],[t('menuAddons'),addOnText(v)],[t('publishedTotal'),estimate],...(price(v)?[[t('offerPrice'),price(v)]]:[])];
   summary.replaceChildren(...items.map(([a,b])=>{let div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;div.append(dt,dd);return div;}));
@@ -319,7 +325,8 @@ if(typeof document!=='undefined')(()=>{
  form.addEventListener('input',e=>{
   if(restoring)return;
   if(e.target===quantity){plan(selected());return;}
-  if(e.target.name==='protein')pendingSpecial=null;
+  if(e.target.name==='protein'){pendingSpecial=null;phase=0}
+  else if(['base','extras','dressing','menu-addon'].includes(e.target.name))phase=1;
   clearCopy();
   const v=render();
   say(!v.protein?'chooseStyle':matchesSaved(v)?'saved':'unsaved');
@@ -354,7 +361,7 @@ if(typeof document!=='undefined')(()=>{
     return;
    }
   }
-  pendingSpecial=null;
+  pendingSpecial=null;phase=0;
   restoring=true;
   queueMicrotask(()=>{
    restoring=false;
