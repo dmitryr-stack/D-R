@@ -1,27 +1,166 @@
 {
   "schemaVersion": 1,
   "scope": "D | R public project code, synthetic local tests, and approved project documentation",
-  "policy": {"paidOverage": false, "sharePrivateSessions": false, "autoInstallExternalTools": false, "publishRequiresOwnerApproval": true},
+  "policy": {
+    "paidOverage": false,
+    "sharePrivateSessions": false,
+    "autoInstallExternalTools": false,
+    "publishRequiresOwnerApproval": true
+  },
   "tools": [
-    {"name":"Codex / internal engineering roles","mode":"active","flow":"scoped parallel code work on the existing project; independent review","evidence":"RC207 case implementation and fresh review"},
-    {"name":"GitHub connector","mode":"active","flow":"source branches, commits and exact-head CI","evidence":"project repository dmitryr-stack/D-R"},
-    {"name":"Sites connector","mode":"active","flow":"package verified source; deploy only after owner approval","evidence":"RC206 publicly deployed; existing site only"},
-    {"name":"Google Drive connector","mode":"active","flow":"record source, reviewed evidence and results in existing team journal","evidence":"project knowledge journal"},
-    {"name":"Playwright + Chromium / WebKit + axe","mode":"active","flow":"real local interaction, responsive and accessibility checks","evidence":"GitHub CI plus local browser evidence"},
-    {"name":"Graphify","mode":"active-local-pilot","url":"https://github.com/Graphify-Labs/graphify","flow":"code-only dependency graph with isolated backend none; supplement HTML routes","evidence":"0.9.137 tested, 497 nodes / 899 edges, zero LLM tokens in RC206 selected source snapshot"},
-    {"name":"Engineering Team Kit / Superpowers / Taste","mode":"applied","flow":"scope, evidence, TDD, audit-first, independent review and visual system","evidence":"project-local workflow and RC207 tests"},
-    {"name":"AffectUI","mode":"applied","url":"https://affectui.com/","flow":"depth and truthful state feedback, native CSS adaptation only","restriction":"React components not installed, no Pro material"},
-    {"name":"Arc UI","mode":"applied","url":"https://uiarc.dev/","flow":"state-aware select, tabs, focus and bounded motion","restriction":"use current controls; no React migration"},
-    {"name":"BoardUI","mode":"applied","url":"https://boardui.com/","flow":"data hierarchy, operational cards","restriction":"React/Tailwind kit not installed, no Pro components"},
-    {"name":"Grainient","mode":"applied","url":"https://grainient.supply/freebies","flow":"original gradient palette inspired by textured color","restriction":"no downloaded redistribution-restricted backgrounds"},
-    {"name":"Transitions.dev","mode":"applied","url":"https://transitions.dev/","flow":"original transform/opacity/scale recipes, reduced motion and genuine state","restriction":"no Pro code, hosted agent, or global hooks"},
-    {"name":"Open UI","mode":"applied","url":"https://github.com/21ar/open-ui","flow":"reference selection, press, anchored popup and tab response","restriction":"no third-party commercial recordings or app assets copied"},
-    {"name":"Elephant-Goldfish Model","mode":"applied","url":"https://github.com/google/elephant-goldfish-model","flow":"fresh-context reviewer after scoped design and implementation","evidence":"independent RC207 source and evidence review; external plugin not installed"},
-    {"name":"Reverse API Engineer","mode":"applied","url":"https://github.com/kalil0321/reverse-api-engineer","flow":"own local synthetic request observations via Playwright (not external private APIs)","restriction":"third-party CLI not installed; no HAR credentials, paid model or external requests"},
-    {"name":"EditHere","mode":"evaluated","url":"https://github.com/Inginnng/EditHere","flow":"annotated screenshots and exact viewport feedback can enter existing review workflow","restriction":"desktop/permissions/edition evaluation required before install; no new public review site"},
-    {"name":"NVIDIA NOCA","mode":"not-connected","url":"https://github.com/NVIDIA/NOCA","flow":"research sandbox concept; existing local browser QA already available","restriction":"no new VM, privileges, target machine credentials or model calls"},
-    {"name":"Sleepytoken","mode":"not-connected","url":"https://github.com/erkamyaman/sleepytoken","flow":"optional future scoped overnight backlog","restriction":"no private log mining, quota exhaustion, or autonomous run; requires specific allowed tasks/budget"},
-    {"name":"Figma / Context7","mode":"available-reference","flow":"design and documentation when appropriate; not required for native RC207","restriction":"do not claim a completed action unless executed"},
-    {"name":"ELEA / separate external project","mode":"not-connected","flow":"approved manual exchange only","restriction":"no confirmed autonomous API, personal data or expanded access"}
+    {
+      "name": "Codex / internal engineering roles",
+      "mode": "active",
+      "flow": "scoped parallel code work on the existing project; independent review",
+      "evidence": "RC207 case implementation and fresh review"
+    },
+    {
+      "name": "GitHub connector",
+      "mode": "active",
+      "flow": "source branches, commits and exact-head CI",
+      "evidence": "project repository dmitryr-stack/D-R"
+    },
+    {
+      "name": "Sites connector",
+      "mode": "active",
+      "flow": "package verified source; deploy only after owner approval",
+      "evidence": "RC206 publicly deployed; existing site only"
+    },
+    {
+      "name": "Google Drive connector",
+      "mode": "active",
+      "flow": "record source, reviewed evidence and results in existing team journal",
+      "evidence": "project knowledge journal"
+    },
+    {
+      "name": "Playwright + Chromium / WebKit + axe",
+      "mode": "active",
+      "flow": "real local interaction, responsive and accessibility checks",
+      "evidence": "GitHub CI plus local browser evidence"
+    },
+    {
+      "name": "Graphify",
+      "mode": "active-local-pilot",
+      "url": "https://github.com/Graphify-Labs/graphify",
+      "flow": "code-only dependency graph with isolated backend none; supplement HTML routes",
+      "evidence": "0.9.137 tested, 497 nodes / 899 edges, zero LLM tokens in RC206 selected source snapshot"
+    },
+    {
+      "name": "Engineering Team Kit / Superpowers / Taste",
+      "mode": "applied",
+      "flow": "scope, evidence, TDD, audit-first, independent review and visual system",
+      "evidence": "project-local workflow and RC207 tests"
+    },
+    {
+      "name": "AffectUI",
+      "mode": "applied",
+      "url": "https://affectui.com/",
+      "flow": "depth and truthful state feedback, native CSS adaptation only",
+      "restriction": "React components not installed, no Pro material"
+    },
+    {
+      "name": "Arc UI",
+      "mode": "applied",
+      "url": "https://uiarc.dev/",
+      "flow": "state-aware select, tabs, focus and bounded motion",
+      "restriction": "use current controls; no React migration"
+    },
+    {
+      "name": "BoardUI",
+      "mode": "applied",
+      "url": "https://boardui.com/",
+      "flow": "data hierarchy, operational cards",
+      "restriction": "React/Tailwind kit not installed, no Pro components"
+    },
+    {
+      "name": "Grainient",
+      "mode": "applied",
+      "url": "https://grainient.supply/freebies",
+      "flow": "original gradient palette inspired by textured color",
+      "restriction": "no downloaded redistribution-restricted backgrounds"
+    },
+    {
+      "name": "Transitions.dev",
+      "mode": "applied",
+      "url": "https://transitions.dev/",
+      "flow": "original transform/opacity/scale recipes, reduced motion and genuine state",
+      "restriction": "no Pro code, hosted agent, or global hooks"
+    },
+    {
+      "name": "Open UI",
+      "mode": "applied",
+      "url": "https://github.com/21ar/open-ui",
+      "flow": "reference selection, press, anchored popup and tab response",
+      "restriction": "no third-party commercial recordings or app assets copied"
+    },
+    {
+      "name": "Elephant-Goldfish Model",
+      "mode": "applied",
+      "url": "https://github.com/google/elephant-goldfish-model",
+      "flow": "fresh-context reviewer after scoped design and implementation",
+      "evidence": "independent RC207 source and evidence review; external plugin not installed"
+    },
+    {
+      "name": "Reverse API Engineer",
+      "mode": "applied",
+      "url": "https://github.com/kalil0321/reverse-api-engineer",
+      "flow": "own local synthetic request observations via Playwright (not external private APIs)",
+      "restriction": "third-party CLI not installed; no HAR credentials, paid model or external requests"
+    },
+    {
+      "name": "EditHere",
+      "mode": "evaluated",
+      "url": "https://github.com/Inginnng/EditHere",
+      "flow": "annotated screenshots and exact viewport feedback can enter existing review workflow",
+      "restriction": "desktop/permissions/edition evaluation required before install; no new public review site"
+    },
+    {
+      "name": "NVIDIA NOCA",
+      "mode": "not-connected",
+      "url": "https://github.com/NVIDIA/NOCA",
+      "flow": "research sandbox concept; existing local browser QA already available",
+      "restriction": "no new VM, privileges, target machine credentials or model calls"
+    },
+    {
+      "name": "Sleepytoken",
+      "mode": "not-connected",
+      "url": "https://github.com/erkamyaman/sleepytoken",
+      "flow": "optional future scoped overnight backlog",
+      "restriction": "no private log mining, quota exhaustion, or autonomous run; requires specific allowed tasks/budget"
+    },
+    {
+      "name": "Figma / Context7",
+      "mode": "available-reference",
+      "flow": "design and documentation when appropriate; not required for native RC207",
+      "restriction": "do not claim a completed action unless executed"
+    },
+    {
+      "name": "ELEA / separate external project",
+      "mode": "not-connected",
+      "flow": "approved manual exchange only",
+      "restriction": "no confirmed autonomous API, personal data or expanded access"
+    },
+    {
+      "name": "Agency Agents",
+      "mode": "applied",
+      "url": "https://github.com/msitarzewski/agency-agents",
+      "flow": "reuse the nine existing project-local Codex roles for scoped work, specialist review and evidence handoff; mapping in TEAM-FLOW.json",
+      "evidence": "local role map and offline validation only; upstream role format reviewed by coordinator",
+      "restriction": "original mapping only; no upstream installation, import, provider, connector or autonomous execution"
+    },
+    {
+      "name": "OpenClaw",
+      "mode": "not-connected",
+      "url": "https://github.com/openclaw/openclaw",
+      "flow": "none; existing coordinator and approved connectors already cover current workflow",
+      "restriction": "separate gateway and host tools; no verified free inference route; no service, credentials, channels, shell expansion or installer enabled"
+    },
+    {
+      "name": "Upscayl",
+      "mode": "not-connected",
+      "url": "https://github.com/upscayl/upscayl",
+      "flow": "optional future local image finishing for design assets only; preserve original and review output",
+      "restriction": "no confirmed compatible GPU on cloud host; /dev/dri and /dev/nvidia absent in coordinator check; no CPU emulation, downloads, paid service or runtime enabled"
+    }
   ]
 }

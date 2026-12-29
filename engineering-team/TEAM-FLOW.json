@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "scope": "D | R · Engineering Team Kit v1.2 · proposed toolkit-only overlay",
+  "policy": {
+    "paidOverage": false,
+    "autoInstallExternalTools": false,
+    "sharePrivateSessions": false,
+    "publishRequiresOwnerApproval": true,
+    "mergeRequiresOwnerReleaseWorkflow": true,
+    "externalProviderExecution": false
+  },
+  "roles": {
+    "coordinator": {
+      "implementation": "existing D | R Dot",
+      "task": "scope, select required roles, collect exact-head evidence, check release gates"
+    },
+    "developer": {
+      "implementation": "existing Codex implementation session",
+      "task": "edit only scoped branch and preserve previous releases"
+    },
+    "architecture": {
+      "implementation": ".codex/agents/engineering-architect.toml",
+      "task": "scope boundaries and architecture alternatives"
+    },
+    "api-data": {
+      "implementation": ".codex/agents/engineering-data-reviewer.toml",
+      "task": "contracts and synthetic data checks"
+    },
+    "facts": {
+      "implementation": ".codex/agents/engineering-fact-reviewer.toml",
+      "task": "verified primary sources"
+    },
+    "performance": {
+      "implementation": ".codex/agents/engineering-performance-reviewer.toml",
+      "task": "speed, cost and measurable performance"
+    },
+    "qa": {
+      "implementation": ".codex/agents/engineering-regression-reviewer.toml",
+      "task": "regression, edge cases and evidence"
+    },
+    "security": {
+      "implementation": ".codex/agents/engineering-security-reviewer.toml",
+      "task": "privacy, auth, migrations, safe release"
+    },
+    "silent-failure": {
+      "implementation": ".codex/agents/engineering-silent-failure-reviewer.toml",
+      "task": "hidden errors and recovery"
+    },
+    "ux": {
+      "implementation": ".codex/agents/engineering-ux-reviewer.toml",
+      "task": "actual screen, responsive and accessibility review"
+    },
+    "video": {
+      "implementation": ".codex/agents/engineering-video-reviewer.toml",
+      "task": "short video evidence review only"
+    }
+  },
+  "toolRoutes": [
+    {
+      "tool": "Codex / internal engineering roles",
+      "roles": [
+        "coordinator",
+        "developer",
+        "architecture",
+        "api-data",
+        "facts",
+        "performance",
+        "qa",
+        "security",
+        "silent-failure",
+        "ux",
+        "video"
+      ],
+      "route": "existing",
+      "input": "approved project scope",
+      "output": "branch diff or independent evidence"
+    },
+    {
+      "tool": "Agency Agents",
+      "roles": [
+        "architecture",
+        "api-data",
+        "facts",
+        "performance",
+        "qa",
+        "security",
+        "silent-failure",
+        "ux",
+        "video"
+      ],
+      "route": "method-only",
+      "input": "existing role cards",
+      "output": "role mapping only; no external execution"
+    },
+    {
+      "tool": "Graphify",
+      "roles": [
+        "architecture",
+        "api-data"
+      ],
+      "route": "local-pilot",
+      "input": "approved code-only snapshot",
+      "output": "local dependency graph"
+    },
+    {
+      "tool": "Playwright + Chromium / WebKit + axe",
+      "roles": [
+        "developer",
+        "qa",
+        "ux",
+        "performance",
+        "silent-failure"
+      ],
+      "route": "existing",
+      "input": "synthetic local fixtures and permitted browser",
+      "output": "test results and screenshots"
+    },
+    {
+      "tool": "Figma / Context7",
+      "roles": [
+        "architecture",
+        "facts",
+        "ux"
+      ],
+      "route": "reference",
+      "input": "non-sensitive design or documentation query when required",
+      "output": "reviewed design/documentation evidence"
+    },
+    {
+      "tool": "OpenClaw",
+      "roles": [],
+      "route": "disabled",
+      "input": null,
+      "output": null
+    },
+    {
+      "tool": "Upscayl",
+      "roles": [],
+      "route": "disabled",
+      "input": null,
+      "output": null
+    },
+    {
+      "tool": "Engineering Team Kit / Superpowers / Taste",
+      "roles": [
+        "coordinator",
+        "developer",
+        "qa",
+        "security",
+        "ux"
+      ],
+      "route": "method-only",
+      "input": "approved scope and exact revision",
+      "output": "existing engineering method and QA evidence"
+    },
+    {
+      "tool": "AffectUI",
+      "roles": [
+        "ux",
+        "developer"
+      ],
+      "route": "method-only",
+      "input": "existing native interface",
+      "output": "original depth and state feedback"
+    },
+    {
+      "tool": "Arc UI",
+      "roles": [
+        "ux",
+        "developer"
+      ],
+      "route": "method-only",
+      "input": "existing native select and tab controls",
+      "output": "original state, focus and motion adaptation"
+    },
+    {
+      "tool": "BoardUI",
+      "roles": [
+        "ux",
+        "developer"
+      ],
+      "route": "method-only",
+      "input": "existing operational data",
+      "output": "original visual hierarchy"
+    },
+    {
+      "tool": "Grainient",
+      "roles": [
+        "ux",
+        "developer"
+      ],
+      "route": "method-only",
+      "input": "existing theme palette",
+      "output": "original CSS gradients; no third-party artwork"
+    },
+    {
+      "tool": "Transitions.dev",
+      "roles": [
+        "ux",
+        "developer"
+      ],
+      "route": "method-only",
+      "input": "existing motion and states",
+      "output": "original bounded transform/opacity motion"
+    },
+    {
+      "tool": "Open UI",
+      "roles": [
+        "ux",
+        "developer"
+      ],
+      "route": "method-only",
+      "input": "existing interactions",
+      "output": "original native controls and actual feedback"
+    },
+    {
+      "tool": "Elephant-Goldfish Model",
+      "roles": [
+        "qa",
+        "ux",
+        "security"
+      ],
+      "route": "method-only",
+      "input": "scoped diff and supplied evidence",
+      "output": "fresh-context independent review"
+    },
+    {
+      "tool": "Reverse API Engineer",
+      "roles": [
+        "api-data",
+        "qa"
+      ],
+      "route": "method-only",
+      "input": "own local synthetic request observations",
+      "output": "review evidence; no upstream CLI"
+    },
+    {
+      "tool": "EditHere",
+      "roles": [],
+      "route": "evaluated",
+      "input": "reference only",
+      "output": "requires desktop permissions and edition evaluation"
+    },
+    {
+      "tool": "NVIDIA NOCA",
+      "roles": [],
+      "route": "disabled",
+      "input": null,
+      "output": null
+    },
+    {
+      "tool": "Sleepytoken",
+      "roles": [],
+      "route": "disabled",
+      "input": null,
+      "output": null
+    },
+    {
+      "tool": "ELEA / separate external project",
+      "roles": [],
+      "route": "disabled",
+      "input": null,
+      "output": null
+    }
+  ],
+  "hubStages": [
+    {
+      "id": "github",
+      "tool": "GitHub connector",
+      "gate": "scoped branch, no secret, exact head; no automatic merge"
+    },
+    {
+      "id": "ci",
+      "tool": "GitHub Actions / existing CI",
+      "gate": "exact-head checks and independent reviewer evidence; pending or stale is not PASS"
+    },
+    {
+      "id": "drive",
+      "tool": "Google Drive connector",
+      "gate": "coordinator records evidence and limitations in existing team journal; no private data or keys"
+    },
+    {
+      "id": "sites",
+      "tool": "Sites connector",
+      "gate": "existing site only after explicit owner approval, exact-head CI and release workflow, never automatic"
+    }
+  ],
+  "edges": [
+    {
+      "from": "tool",
+      "to": "role",
+      "kind": "role-specific scoped assignment"
+    },
+    {
+      "from": "role",
+      "to": "github",
+      "kind": "coordinator hands off reviewed diff or evidence"
+    },
+    {
+      "from": "github",
+      "to": "ci",
+      "kind": "existing exact-head checks"
+    },
+    {
+      "from": "ci",
+      "to": "drive",
+      "kind": "coordinator journal handoff; integration availability does not prove execution"
+    },
+    {
+      "from": "drive",
+      "to": "sites",
+      "kind": "documentation checkpoint, not a deployment trigger"
+    }
+  ]
+}
