@@ -3,6 +3,10 @@
 // is drafted in German for the local studio; it is never sent by this site.
 const DanceI18n=(()=>{
  const entries=[
+ ['Heute noch','Still today','Ещё сегодня'],
+ ['Keine weiteren Kurse heute. Schau in den Wochenplan.','No more classes today. Check the weekly timetable.','Сегодня больше нет занятий. Посмотри расписание недели.'],
+ ['Tanzen in Konstanz','Dance in Konstanz','Танцы в Констанце'],
+ ['Kurse · Termine · Preise','Classes · Times · Prices','Занятия · Время · Цены'],
  ['Passender nächster Termin (unverbindlich)','Next matching class (unconfirmed)','Ближайшее подходящее занятие (не подтверждено)'],
  ['Anfrage vorbereiten','Prepare enquiry','Подготовить запрос'],
  ['Zum Kursplan','Skip to timetable','К расписанию'],
@@ -18,9 +22,6 @@ const DanceI18n=(()=>{
  ['Probetraining','Trial class','Пробное занятие'],
  ['Probe','Trial','Пробное'],
  ['Tanzstudio · Petershausen','Dance studio · Petershausen','Танцевальная студия · Петерсхаузен'],
- ['Dein Takt.','Your rhythm.','Твой ритм.'],
- ['Dein Tanz.','Your dance.','Твой танец.'],
- ['Hip Hop, Contemporary und Kindertanz in Konstanz. Finde einen Kurs, der in deine Woche passt.','Hip Hop, Contemporary and children’s dance in Konstanz. Find a class that fits your week.','Хип-хоп, контемпорари и детские танцы в Констанце. Найди занятие, которое впишется в твой график.'],
  ['Kurs finden','Find a class','Найти занятие'],
  ['Vormerken','Select for enquiry','Выбрать для запроса'],
  ['Vorgemerkt','Selected','Выбрано'],

@@ -5,22 +5,12 @@ const path=require('node:path');
 const vm=require('node:vm');
 const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8');
 const source=read('portfolio.js');
-const code=source.slice(source.indexOf('function isInstalled()'),source.indexOf('function openInstallHelp()'));
-function browser(navigator, standalone=false,native=false,secure=true){
- const control={hidden:null};const ctx={navigator,installedMode:{matches:standalone},window:{isSecureContext:secure,Capacitor:{isNativePlatform:()=>native}},$:()=>control};
- vm.runInNewContext(code+'\n syncInstall();result=[isAppleTouch(),isInstalled()]',ctx);
- return {hidden:control.hidden,apple:ctx.result[0],installed:ctx.result[1]};
-}
-test('Installation guidance supports iPhone, iPad and browsers without native prompt; hides in installed apps',()=>{
- assert.deepEqual(browser({userAgent:'iPhone',platform:'iPhone'}),{hidden:false,apple:true,installed:false});
- assert.deepEqual(browser({userAgent:'Macintosh',platform:'MacIntel',maxTouchPoints:5}),{hidden:false,apple:true,installed:false});
- assert.deepEqual(browser({userAgent:'Android',platform:'Linux'}),{hidden:false,apple:false,installed:false});
- assert.equal(browser({userAgent:'iPhone',standalone:true}).hidden,true);
- assert.equal(browser({userAgent:'Chrome'},true).hidden,true);
- assert.equal(browser({userAgent:'Chrome'},false,true).hidden,true);
- assert.equal(browser({userAgent:'Chrome'},false,false,false).hidden,true);
- assert.match(source,/if\(!promptInstall\)\{openInstallHelp\(\);return;/);
- assert.match(read('index.html'),/id="installDialog"[^>]+aria-labelledby="installTitle" hidden/);
+test('Studio is a website; installation belongs to individual app manifests',()=>{
+ assert.doesNotMatch(read('index.html'),/rel="manifest"|id="installDialog"|id="install"/);
+ assert.doesNotMatch(source,/beforeinstallprompt|syncInstall\(/);
+ const plan=JSON.parse(read('belegungsplan/manifest.webmanifest'));
+ assert.equal(plan.display,'standalone');assert.equal(plan.scope,'/belegungsplan/');
+ assert.match(read('belegungsplan/index.html'),/rel="manifest"/);
 });
 test('All languages disclose illustrative fares and contain complete install guidance',()=>{
  const T=JSON.parse(source.slice(source.indexOf('const T=')+8,source.indexOf(';\nconst $=')));

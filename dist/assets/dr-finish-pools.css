@@ -1,8 +1,6 @@
-/* RC200: visit-first sheets, compact live context, separate aquatic/mineral palettes.
-   Structural rules remain in pools/style.css; load after each generated theme. */
 @media(forced-colors:none){
-html[data-facility=schwak]{--dr-accent:#075c85;--dr-bright:#6ed7ff;--dr-stage:#102b46;--dr-tint:#dff4ff;--p-bg:#f3f9fa;--p-ink:#123b51;--p-paper:#fff;--p-line:#ccdee4;--p-soft:#e4f2f4;--p-accent:#075463;--p-muted:#456675}
-html[data-facility=therme]{--dr-accent:#286c58;--dr-bright:#8ce6c5;--dr-stage:#12392f;--dr-tint:#def5eb;--p-bg:#f7f4ec;--p-ink:#243e35;--p-paper:#fffdf9;--p-line:#e0d9c9;--p-soft:#ecebdf;--p-accent:#28584a;--p-muted:#57665c}
+html[data-facility=schwak]{--dr-accent:#075c85;--dr-bright:#6ed7ff;--dr-stage:#102b46;--dr-tint:#dff4ff;--p-bg:linear-gradient(155deg,#f6fcfd,#dff3f3);--p-ink:#123b51;--p-paper:#fff;--p-line:#ccdee4;--p-soft:#e4f2f4;--p-accent:#075463;--p-muted:#456675}
+html[data-facility=therme]{--dr-accent:#286c58;--dr-bright:#8ce6c5;--dr-stage:#12392f;--dr-tint:#def5eb;--p-bg:linear-gradient(155deg,#fdfbf4,#e7e5d7);--p-ink:#243e35;--p-paper:#fffdf9;--p-line:#e0d9c9;--p-soft:#ecebdf;--p-accent:#28584a;--p-muted:#57665c}
 html[data-dr-finish][data-facility][data-pool-app=true] body{background:var(--p-bg)!important;color:var(--p-ink)!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body::before{background:none!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body :is(.mast,.dock){background:var(--p-paper)!important;box-shadow:none!important;border-color:var(--p-line)!important;backdrop-filter:none!important}
@@ -17,7 +15,7 @@ html[data-dr-finish][data-facility][data-pool-app=true] body .screen>.panel :is(
 html[data-dr-finish][data-facility][data-pool-app=true] body #home .thermal-visit{background:transparent!important;border:0!important;padding:0!important;grid-template-columns:1fr!important;gap:6px!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body #home .thermal-visit>div{display:block!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body #home .thermal-visit>div>small{display:block;color:var(--p-muted);padding:3px 0}
-html[data-dr-finish][data-facility][data-pool-app=true] body #home .thermal-visit>[data-plan-action]{margin:0!important;padding:10px 12px!important;background:var(--p-accent)!important;color:white!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
+html[data-dr-finish][data-facility][data-pool-app=true] body #home .thermal-visit>[data-plan-action]{margin:0!important;padding:10px 12px!important;background:var(--p-accent) linear-gradient(130deg,var(--p-accent),var(--dr-stage))!important;color:white!important;border:0!important;box-shadow:none!important;border-radius:12px!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body #home .thermal-visit>[data-plan-action] output{font-size:clamp(1.35rem,6.5vw,2rem)!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body #home .thermal-visit>[data-plan-action] small{color:white!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body #home .today-line{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--p-line)}
@@ -35,9 +33,12 @@ html[data-dr-finish][data-facility][data-pool-app=true] body #home .case-immersi
 html[data-dr-finish][data-facility][data-pool-app=true] body #home .case-immersive-actions h2{color:var(--p-muted)!important;font-size:.83rem!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body #home .case-immersive-actions :is(a.case-action-primary,a:not(.case-action-primary)){min-height:44px!important;background:var(--p-soft)!important;box-shadow:none!important;color:var(--p-ink)!important;border:0!important;border-radius:10px!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body #home .case-immersive-actions .case-action-primary small{color:var(--p-muted)!important}
-html[data-dr-finish][data-facility][data-pool-app=true] body #prices .price-quote{min-height:64px!important;background:linear-gradient(130deg,var(--p-accent),var(--dr-stage))!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
+html[data-dr-finish][data-facility][data-pool-app=true] body #prices .price-quote{min-height:64px!important;background:var(--p-accent) linear-gradient(130deg,var(--p-accent),var(--dr-stage))!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body #prices .quantity,html[data-dr-finish][data-facility][data-pool-app=true] body #route .arrival-list>div,html[data-dr-finish][data-facility][data-pool-app=true] body #times .timecard[data-schedule=regular]{background:var(--p-soft)!important;border-color:var(--p-line)!important;box-shadow:none!important}
 html[data-dr-finish][data-facility][data-pool-app=true] body :is(.visit-date-button,.pool-choice-button){background:var(--p-paper)!important;border-color:var(--p-line)!important;color:var(--p-ink)!important}
 }
-/* One quote entry and one set of other tasks; the photo is illustrative, not another navigation. */
 html[data-dr-finish][data-facility][data-pool-app=true] body #home a.case-hero-orb,html[data-dr-finish][data-facility][data-pool-app=true] body #home .case-immersive-actions a[data-quick-target=prices]{display:none!important}
+
+html[data-dr-finish][data-facility][data-pool-app=true] body #home .thermal-visit>.plan-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+#home .plan-fields label{min-width:0;margin:0;font:650 .76rem/1.2 system-ui;color:var(--p-ink,var(--ink))}
+#home .plan-fields select{min-width:0;width:100%;min-height:44px;padding:4px 6px;font:650 .85rem/1.2 system-ui;background:var(--p-paper,var(--paper));color:var(--p-ink,var(--ink));border:1px solid var(--p-line,var(--line));border-radius:8px}

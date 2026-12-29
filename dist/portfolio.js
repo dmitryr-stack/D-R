@@ -1050,7 +1050,7 @@ function setupFocus(){
  const icon=key=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>';
  const words={
   de:{
-   projects:'Projekte',saved:'Merkliste',recent:'Zuletzt',profile:'Profil',opened:'Geöffnet',bookmarks:'Gemerkt',
+   projects:'Projekte',saved:'Merkliste',recent:'Zuletzt',profile:'Ansicht',opened:'Geöffnet',bookmarks:'Gemerkt',
    save:'Projekt merken',open:'App öffnen',emptySaved:'Tippe neben einem Projekt auf das Lesezeichen, um es hier zu speichern.',
    emptyRecent:'Öffne eine App. Die zuletzt geöffneten Projekte erscheinen hier.',
    search:'Projekte suchen',searchTab:'Suche',clearSearch:'Suche löschen',noMatches:'Keine passenden Projekte. Versuche eine andere Suche.',results:'Projekte in der Auswahl',
@@ -1059,7 +1059,7 @@ function setupFocus(){
    clear:'Verlauf löschen',confirm:'Verlauf löschen? Merkliste und Darstellung bleiben erhalten.',cleared:'Verlauf gelöscht'
   },
   en:{
-   projects:'Projects',saved:'Saved',recent:'Recent',profile:'Profile',opened:'Opened',bookmarks:'Saved',
+   projects:'Projects',saved:'Saved',recent:'Recent',profile:'Appearance',opened:'Opened',bookmarks:'Saved',
    save:'Save project',open:'Open app',emptySaved:'Use the bookmark next to a project to save it here.',
    emptyRecent:'Open an app to see your most recent projects here.',
    search:'Search projects',searchTab:'Search',clearSearch:'Clear search',noMatches:'No matching projects. Try a different search.',results:'Projects in this view',
@@ -1068,7 +1068,7 @@ function setupFocus(){
    clear:'Clear history',confirm:'Clear your project history? Your bookmarks and appearance will stay the same.',cleared:'History cleared'
   },
   ru:{
-   projects:'Проекты',saved:'Закладки',recent:'Недавние',profile:'Профиль',opened:'Открыто',bookmarks:'В закладках',
+   projects:'Проекты',saved:'Закладки',recent:'Недавние',profile:'Вид',opened:'Открыто',bookmarks:'В закладках',
    save:'Сохранить проект',open:'Открыть приложение',emptySaved:'Нажми на значок закладки рядом с проектом, чтобы сохранить его здесь.',
    emptyRecent:'Открой приложение. Здесь появятся последние просмотренные проекты.',
    search:'Поиск проектов',searchTab:'Поиск',clearSearch:'Очистить поиск',noMatches:'Нет подходящих проектов. Попробуй другой запрос.',results:'Проекты в списке',
@@ -1263,7 +1263,7 @@ function setupFocus(){
    e.preventDefault();setFilter('projects');openSearch(searchTrigger);
   }
  });
- index.classList.add('focus-list');index.before(featured,heading,searchHome,searchBox);index.after(empty,menu);
+ index.classList.add('focus-list');index.before(featured,heading,searchHome,searchBox);document.querySelector('.catalog-head').after(menu);index.after(empty);
  root.classList.add('classic-gallery');
  document.body.append(profile,searchDialog);
  media.addEventListener('change',render);
@@ -1307,27 +1307,6 @@ document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)renderPlanPhone();
 });
 
-let promptInstall;
-const installedMode=matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: window-controls-overlay)');
-function isInstalled(){return navigator.standalone===true||installedMode.matches||window.Capacitor?.isNativePlatform?.()===true}
-function isAppleTouch(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)}
-function syncInstall(){ $('#install').hidden=isInstalled()||!window.isSecureContext }
-function openInstallHelp(){
- $('#installInstructions').textContent=isAppleTouch()?t.installApple:t.installOther;
- const panel=$('#installDialog');panel.hidden=!panel.hidden;$('#install').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)panel.scrollIntoView({block:'nearest'});
-}
-addEventListener('beforeinstallprompt',event=>{
- event.preventDefault();promptInstall=event;syncInstall();
-});
-addEventListener('appinstalled',()=>{promptInstall=null;$('#install').hidden=true});
-installedMode.addEventListener('change',syncInstall);
-$('#install').onclick=async()=>{
- if(isInstalled())return;
- if(!promptInstall){openInstallHelp();return;}
- const offer=promptInstall;promptInstall=null;
- try {await offer.prompt()} catch {openInstallHelp()}
-};
-syncInstall();
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  addEventListener('load',()=>{
   navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)

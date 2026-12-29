@@ -261,9 +261,9 @@ function drawWeekPicker(){ $('pickerYear').textContent=String(pickerYear);const 
 function closeWeek(){$('weekDialog').close();}
 $('today').addEventListener('click',()=>{pickerYear=isoYear(week);drawWeekPicker();$('weekDialog').showModal();$('weekChoices').querySelector('.selected')?.scrollIntoView({block:'nearest'});});
 const currentWeekButton=$('plan-current-week');function syncCurrentWeekButton(){if(!currentWeekButton)return;currentWeekButton.hidden=week===weekOf(Plan.berlin().date);currentWeekButton.textContent=({de:'Aktuelle Woche',en:'Current week',ru:'Текущая неделя'})[document.documentElement.lang]||'Aktuelle Woche'}
-currentWeekButton?.addEventListener('click',()=>{week=weekOf(Plan.berlin().date);drawWeek();});
+currentWeekButton?.addEventListener('click',()=>{week=weekOf(Plan.berlin().date);if(planFocusDay!==null)planFocusDay=Math.min(Plan.berlin().day,4);drawWeek();});
 if(currentWeekButton){new MutationObserver(syncCurrentWeekButton).observe($('kw'),{childList:true,subtree:true,characterData:true});new MutationObserver(syncCurrentWeekButton).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});syncCurrentWeekButton();}
-$('yearPrev').addEventListener('click',()=>{if(pickerYear>1900){pickerYear--;drawWeekPicker();}});$('yearNext').addEventListener('click',()=>{if(pickerYear<2100){pickerYear++;drawWeekPicker();}});$('closeWeek').addEventListener('click',closeWeek);$('currentWeek').addEventListener('click',()=>{week=weekOf(Plan.berlin().date);closeWeek();drawWeek();});
+$('yearPrev').addEventListener('click',()=>{if(pickerYear>1900){pickerYear--;drawWeekPicker();}});$('yearNext').addEventListener('click',()=>{if(pickerYear<2100){pickerYear++;drawWeekPicker();}});$('closeWeek').addEventListener('click',closeWeek);$('currentWeek').addEventListener('click',()=>{week=weekOf(Plan.berlin().date);if(planFocusDay!==null)planFocusDay=Math.min(Plan.berlin().day,4);closeWeek();drawWeek();});
 const tabPositions=new Map();
 const tabKey=()=>week+':'+(section==='club'?'club':pool);
 let planWideLayout=null;
@@ -288,9 +288,11 @@ if(planLanguage){
  const query=new URLSearchParams(location.search),savedWeek=query.get('week'),savedPool=query.get('pool');
  if(savedWeek&&/^\d{4}-\d{2}-\d{2}$/.test(savedWeek)&&Number.isFinite(Date.parse(savedWeek+'T12:00Z'))&&new Date(savedWeek+'T12:00Z').toISOString().slice(0,10)===savedWeek&&savedWeek>='1900-01-01'&&savedWeek<='2100-12-31')week=weekOf(savedWeek);
  if(savedPool==='kurs')pool='kurs';if(savedPool==='club')section='club';
+ if(matchMedia('(max-width:860px) and (orientation:portrait)').matches)planFocusDay=week===monday?Math.min(initial.day,4):0;
+ const requestedDay=query.get('day');if(requestedDay==='week')planFocusDay=null;else if(/^[0-4]$/.test(requestedDay))planFocusDay=Number(requestedDay);
  // A language change keeps the chosen week and pool, but not a stale dialog.
  planLanguage.value=locale;planLanguage.hidden=false;planLanguage.setAttribute('aria-label',({de:'Sprache',en:'Language',ru:'Язык'})[locale]);
- planLanguage.addEventListener('change',()=>{if(!['de','en','ru'].includes(planLanguage.value))return;const u=new URL(location.href);u.searchParams.set('lang',planLanguage.value);u.searchParams.set('week',week);u.searchParams.set('pool',selectedKey());u.hash='';location.assign(u.href);});installField(planLanguage);
+ planLanguage.addEventListener('change',()=>{if(!['de','en','ru'].includes(planLanguage.value))return;const u=new URL(location.href);u.searchParams.set('lang',planLanguage.value);u.searchParams.set('day',planFocusDay??'week');u.searchParams.set('week',week);u.searchParams.set('pool',selectedKey());u.hash='';location.assign(u.href);});installField(planLanguage);
 }
 switchSection(section);if(window.matchMedia)trackPlanLayout();let lastClock=Plan.berlin(),clockTimer;
 function updateClock(){

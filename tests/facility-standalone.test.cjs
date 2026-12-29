@@ -306,3 +306,13 @@ test('RC201 pool visible quote and weekday text appear in their accessible names
  const buttons=[...a.nodes.get('times').innerHTML.matchAll(/data-date="([^"]+)"[^>]+aria-label="([^"]+)"><small>([^<]+)<\/small>\s*<b>([^<]+)<\/b>/g)];
  assert.equal(buttons.length,7);for(const [,date,name,weekday,number] of buttons){assert.ok(name.startsWith(weekday+' '+number+' · '));assert.ok(name.includes(new Intl.DateTimeFormat(lang,{timeZone:'UTC',dateStyle:'long'}).format(new Date(date+'T12:00Z'))))}
 }});
+
+test('RC202 visit planner edits actual price state on Start without navigating to the calculator',()=>{for(const id of ['schwak','therme'])for(const lang of ['de','en','ru']){
+ const a=app(id,'#home','?view=app&lang='+lang,{},'2027-01-11T09:00:00Z'),home=()=>a.nodes.get('home').innerHTML;
+ const change=(planField,value)=>a.eventHandlers['tasks:change']({target:{dataset:{planField},value:String(value),matches:()=>false}});
+ for(const k of ['adult','reduced','duration',id==='therme'?'tariff':'family'])assert.match(home(),new RegExp('data-plan-field="'+k+'"'));
+ change('adult',2);change('reduced',1);change('duration',2);change(id==='therme'?'tariff':'family',id==='therme'?'sauna':1);
+ assert.equal(a.fixture.active,'home');assert.equal(a.fixture.price(),id==='therme'?108:25.2);assert.ok(home().includes(a.fixture.quote()));assert.ok(a.nodes.get('prices').innerHTML.includes(a.fixture.quote()));
+ const old=a.fixture.price();change('adult',999);change('duration',99);assert.equal(a.fixture.price(),old);
+ assert.equal(a.fixture.setVisitDate('2027-01-16','home'),true);assert.ok(home().includes(a.fixture.quote()));assert.notEqual(a.fixture.price(),old);
+}});

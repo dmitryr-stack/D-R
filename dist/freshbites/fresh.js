@@ -10,35 +10,34 @@ const freshMessages={
  "menu":["Karte","Menu","Меню"],
  "bowl":["Bowl","Bowl","Боул"],
  "visit":["Besuch","Visit","Как найти"],
- "website":["Zur Website","Website","На сайт"],
  "language":["Sprache","Language","Язык"],
  "heroFirst":["Frisch für","Fresh for","Свежий"],
  "heroSecond":["dich.","you.","боул."],
  "heroLead":["Bowls, Kaffee & Brunch.","Bowls, coffee & brunch.","Боулы, кофе и бранч."],
- "build":["Bowl zusammenstellen","Build your bowl","Собрать боул"],
  "caption":["Symbolbild · Designentwurf","Illustrative image · Design demo","Иллюстрация · Дизайн-демо"],
  "discoverStep":["01 · Entdecken","01 · Discover","01 · Выбрать"],
  "menuTitle":["Speisekarte","Menu","Меню"],
- "menuSnapshot":["Veröffentlichte Preise · geprüft am 26.12.2026. Aktuelle Preise und Verfügbarkeit beim Café bestätigen.","Published prices · checked 26 Dec 2026. Confirm current prices and availability with the café.","Опубликованные цены · проверено 26.12.2026. Актуальные цены и наличие уточняйте в кафе."],
+ "menuSnapshot":["Menüstand 26.12.2026 · Aktuell beim Café prüfen.","Menu snapshot 26 Dec 2026 · Confirm with café.","Меню 26.12.2026 · Актуальность уточняйте в кафе."],
  "hotDrinks":["Hot Drinks","Hot Drinks","Горячие напитки"],
  "smoothies":["Smoothies / Frozen Bowls","Smoothies / Frozen Bowls","Смузи / замороженные боулы"],
  "quickbites":["Quickbites","Quickbites","Перекусы"],
  "recup":["Recup / Deckel","Recup / lids","Recup / крышки"],
- "menuAddons":["Weitere Menüpositionen (optional)","Additional menu items (optional)","Дополнительные позиции меню (необязательно)"],
+ "menuAddons":["Optionale Menüpositionen","Optional menu items","Дополнения из меню"],
  "quantity":["Menge","Quantity","Количество"],
  "quoteUnit":["1 Bowl · Richtwert","1 bowl · estimate","1 боул · расчёт"],
  "quoteSpecial":["1 Bowl · Demo-Preis","1 bowl · demo price","1 боул · демо-цена"],
  "phaseBowl":["1 · Bowl","1 · Bowl","1 · Боул"],
  "phaseCustom":["2 · Anpassen","2 · Customize","2 · Настроить"],
  "phaseReview":["3 · Prüfen","3 · Review","3 · Проверить"],
+ "back":["Zurück","Back","Назад"],
  "nextCustom":["Anpassen →","Customize →","Настроить →"],
  "nextReview":["Entwurf prüfen →","Review draft →","Проверить черновик →"],
  "nextEdit":["Auswahl ändern","Edit selection","Изменить выбор"],
- "quantityNote":["Planungswert (ohne unbekannte Zutaten). Gespeichert wird nur eine Bowl.","Planning estimate (excludes unpriced ingredients). Only one bowl is saved.","Расчёт без неоценённых ингредиентов. Сохраняется лишь один боул."],
+ "quantityNote":["Ohne unbekannte Zutaten. Nur 1 Bowl wird gespeichert.","Excludes unpriced ingredients. Saves only 1 bowl.","Без неоценённых ингредиентов. Сохраняется 1 боул."],
  "publishedTotal":["Richtsumme laut Menüstand (ohne Demo-Zutaten)","Published menu estimate (excludes demo ingredients)","Сумма по опубликованному меню (без демо-ингредиентов)"],
  "officialMenu":["Offizielle Speisekarte ↗","Official menu ↗","Официальное меню ↗"],
  "mixYourBowl":["Mix Your Bowl","Mix Your Bowl","Mix Your Bowl"],
- "menuLead":["Eine kurze Übersicht. Preise, Zutaten, Allergene und Verfügbarkeit bitte direkt beim Café prüfen.","A quick overview. Confirm prices, ingredients, allergens and availability directly with the café.","Краткий обзор. Цены, состав, аллергены и наличие уточняйте в кафе."],
+ "menuLead":["Preise, Zutaten, Allergene und Verfügbarkeit im Café prüfen.","Check prices, ingredients, allergens and availability with café.","Цены, состав, аллергены и наличие уточняйте в кафе."],
  "all":["Alles","All","Все"],
  "bowls":["Bowls","Bowls","Боулы"],
  "salatBowl":["Salat Bowl","Salad Bowl","Салат-боул"],
@@ -76,7 +75,7 @@ const freshMessages={
  "device":["Nur auf diesem Gerät","Only on this device","Только на этом устройстве"],
  "draft":["Dein Entwurf","Your draft","Твой черновик"],
  "priceNote":["Preis nur für das Demo-Angebot und dessen Spezial-Extra. Die übrigen Demo-Zutaten werden nicht berechnet.","Price covers only the demo special and its optional special extra. Other demo ingredients are not priced.","Цена только за демо-предложение и его специальную добавку. Остальные демо-ингредиенты не оценены."],
- "draftNote":["Keine Bestellung, keine Zahlung. Deine Auswahl wird nicht an den Bestellservice übertragen. Kopiere sie bei Bedarf.","No order or payment. Your selection is not sent to the ordering service. Copy it if needed.","Без заказа и оплаты. Выбор не передаётся в сервис заказа. При необходимости скопируй его."],
+ "draftNote":["Keine Bestellung oder Zahlung. Auswahl bleibt hier.","No order or payment. Your selection stays here.","Без заказа и оплаты. Выбор остаётся здесь."],
  "copy":["Auswahl kopieren","Copy selection","Скопировать выбор"],
  "copyField":["Auswahl zum Kopieren","Selection to copy","Выбор для копирования"],
  "order":["Offiziell bestellen ↗","Order on official service ↗","Заказать через официальный сервис ↗"],
@@ -208,7 +207,7 @@ if(typeof document!=='undefined')(()=>{
    const inputs=all('input[name=protein]'),input=inputs.find(x=>x.value===item.protein&&!x.disabled);
    if(!input)return;inputs.forEach(x=>x.checked=x===input);
    input.dispatchEvent(new Event('input',{bubbles:true}));
-   const style=$('#fresh-group-bowlStyle');if(style)style.closest('details').open=true;
+   setPhase(1);
    if(document.dispatchEvent(new CustomEvent('dr:navigate',{cancelable:true,detail:{hash:'#mix',focus:true}})))location.hash='#mix';
   });
  }
@@ -254,15 +253,19 @@ if(typeof document!=='undefined')(()=>{
  const quantity=$('#bowl-quantity'),quantityTotal=$('#bowl-quantity-total');
  const quote=v=>v.protein===specialKey?(special?.available==='Verfügbar'?publishedSubtotal(v.protein,v.addOns)/100+specialAmount(v):null):menuItems.some(item=>item.protein&&item.protein===v.protein)?publishedSubtotal(v.protein,v.addOns)/100:null;
  const plan=v=>{if(!quantity)return;const amount=quote(v);quantity.disabled=amount===null;$('#bowl-quantity-count').textContent=quantity.value;quantityTotal.textContent=amount===null?'—':euro.format(amount*Number(quantity.value));};
- const phases=all('[data-fresh-phase]'),next=$('#fresh-next'),flow=$('#fresh-flow');
+ const phases=all('[data-fresh-phase]'),panels=all('[data-fresh-panel]'),next=$('#fresh-next'),back=$('#fresh-back'),flow=$('#fresh-flow');
  let phase=0;
  function setPhase(n,move=false){
-  phase=n===2&&!selected().protein?0:n;
+  const previous=phase;phase=n>0&&!selected().protein?0:n;
+  for(const panel of panels)panel.hidden=Number(panel.dataset.freshPanel)!==phase;
   for(const b of phases){if(Number(b.dataset.freshPhase)===phase)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')}
-  if(next)next.textContent=t(['nextCustom','nextReview','nextEdit'][phase]);
-  if(move){const target=phase===2?saveButton:$(phase===0?'#fresh-group-bowlStyle':'#fresh-group-base');if(target){const group=target.closest('details');if(group)group.open=true;target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'instant'})}}
+  if(next){next.textContent=t(['nextCustom','nextReview','nextEdit'][phase]);next.hidden=phase===2;}
+  if(back)back.disabled=phase===0;
+  const target=$(phase===2?'#receipt-title':phase===0?'#fresh-group-bowlStyle':'#fresh-group-base');
+  if(target&&phase!==2&&(move||previous!==phase))target.closest('details').open=true;
+  if(move&&target){target.focus({preventScroll:true});target.scrollIntoView({block:'center',behavior:'instant'})}
  }
- if(flow){flow.hidden=false;for(const b of phases)b.addEventListener('click',()=>setPhase(Number(b.dataset.freshPhase),true));next.addEventListener('click',()=>setPhase((phase+1)%3,true));}
+ if(flow){flow.hidden=false;for(const b of phases)b.addEventListener('click',()=>setPhase(Number(b.dataset.freshPhase),true));next.addEventListener('click',()=>setPhase(Math.min(2,phase+1),true));back?.addEventListener('click',()=>setPhase(Math.max(0,phase-1),true));}
 
 
  const copyButton=$('#copy-bowl'),copyText=$('#copy-bowl-text'),copyStatus=$('#copy-bowl-status');
@@ -316,7 +319,7 @@ if(typeof document!=='undefined')(()=>{
    if(v.protein===specialKey){
     pendingSpecial=v;
     say('pending');
-   }else say('loaded');
+   }else{phase=2;say('loaded');}
   }
  }catch{savedDraft=null;}
  form.addEventListener('input',e=>{

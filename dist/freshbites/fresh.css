@@ -79,7 +79,6 @@ html[data-layout=app] .tabs{bottom:0;padding:4px 10px max(5px,env(safe-area-inse
 html[data-layout=app] .tabs a{min-height:44px;font-size:.73rem;border-radius:10px}
 
 
-html body{background:radial-gradient(ellipse at 88% 5%,#f3edb4 0%,transparent 42rem),radial-gradient(ellipse at 8% 59%,#e0e9ce 0%,transparent 39rem),linear-gradient(154deg,#fffcf2 4%,#f0f3e5 58%,#d9e7d4 100%);color:#203525}
 html body .menu-card{background:linear-gradient(150deg,#fffdf5,#f4f4e3)}
 html body .receipt{background:linear-gradient(145deg,#30543b,#193422)}
 
@@ -197,6 +196,7 @@ html.fresh-task[data-visitor-app] .builder .bowl-live-estimate output{font-size:
 #fresh-flow button{font:700 .77rem/1.15 system-ui;min-height:44px;padding:4px;overflow-wrap:anywhere;border:1px solid #ffffff85;border-radius:8px;background:transparent;color:#fff}
 #fresh-flow button[aria-current=step],#fresh-flow #fresh-next{background:#e2fdb4;color:#173529;border-color:#e2fdb4}
 #fresh-flow button[aria-current=step]{text-decoration:underline;text-underline-offset:3px}
+.fresh-step-actions{display:grid;grid-template-columns:1fr 2fr;gap:6px}.fresh-step-actions:has(#fresh-next[hidden]){grid-template-columns:1fr}
 #fresh-flow button:focus-visible{outline:2px solid currentColor!important;outline-offset:-4px}
 .build-group summary small:not(#extra-count){min-width:0;max-width:48%;font-size:.73rem;line-height:1.1;overflow-wrap:anywhere;text-align:end;margin-inline-start:auto}
 .build-group[open] summary small:not(#extra-count){display:none}
@@ -214,7 +214,7 @@ html.fresh-task[data-dr-finish][data-visitor-app] #start #hero br{display:none}
 html.fresh-task[data-dr-finish][data-visitor-app] #start #hero em::before{content:" "}
 html.fresh-task[data-dr-finish][data-visitor-app] #start .hero-copy .lead{margin:0!important}
 html.fresh-task[data-dr-finish][data-visitor-app] #start .hero-copy .kicker{padding:0!important;background:none!important}
-html.fresh-task[data-dr-finish][data-visitor-app] body,html.fresh-task[data-dr-finish][data-visitor-app] body::before{background:linear-gradient(180deg,#fff 85%,#f4f8f2)!important}
+html.fresh-task[data-dr-finish][data-visitor-app] body,html.fresh-task[data-dr-finish][data-visitor-app] body::before{background:linear-gradient(165deg,#e9f4e3,#fff 52%,#f4f8f2)!important}
 html.fresh-task[data-dr-finish][data-visitor-app] body #start>.fresh-quick{padding:3px 0;border:0;background:none;color:#173529}
 html.fresh-task[data-dr-finish][data-visitor-app] body #fresh-quick-bowls button{background:#f3f6f1;border:0;border-radius:10px;min-height:48px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center}
 html.fresh-task[data-dr-finish][data-visitor-app] body #fresh-quick-bowls strong{font-size:.92rem}
@@ -231,3 +231,9 @@ html.fresh-task[data-dr-finish][data-visitor-app] body #karte .menu-grid .menu-c
 html.fresh-task[data-dr-finish][data-visitor-app] body #karte .menu-card .menu-price{background:none!important;padding:0!important}
 }
 .builder-layout{grid-template-columns:minmax(0,1fr)}
+
+@media(max-width:860px) and (orientation:portrait){
+html.fresh-task[data-dr-finish][data-visitor-app] body .builder .bowl-live-estimate{position:static}
+.fresh-quote{position:sticky;top:calc(var(--bar,64px) + 10px);z-index:2;background:#fff;border-radius:12px}
+.fresh-quote .quantity-plan{background:#f3f8f0;border:0}
+}

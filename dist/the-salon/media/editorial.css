@@ -4,29 +4,30 @@ html.salon-app[data-dr-finish=salon]{
  scroll-padding-top:72px;color-scheme:light
 }
 @media(forced-colors:none){
-html.salon-app[data-dr-finish=salon][data-visitor-app] body{color:var(--salon-ink)!important;background:linear-gradient(180deg,var(--salon-paper),#f0ebe3)!important}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body{color:var(--salon-ink)!important;background:linear-gradient(155deg,#fffcf6 8%,#f3e7d8 52%,#dbc1a7 100%)!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body::before{display:none}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body>.shell{background:transparent!important;box-shadow:none}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body header.mast[data-case-mast]{color:var(--salon-ink)!important;background:var(--salon-paper)!important;border-bottom:1px solid var(--salon-line)!important;box-shadow:none!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body header.mast[data-case-mast] :is(.case-brand-name,.case-language,.dr-case-return,.dr-case-return .dr-letters){color:var(--salon-ink)!important;-webkit-text-fill-color:currentColor!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero{background:none!important;color:var(--salon-ink)!important;padding:4px 0 0!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero::before{display:none}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero #start-title{font:500 clamp(2.5rem,10vw,4.2rem)/1 Georgia,serif!important;letter-spacing:-.06em!important;margin:3px 0!important;color:var(--salon-ink)!important;text-shadow:none!important}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero #start-title{font:500 clamp(2rem,8vw,3.8rem)/1 Georgia,serif!important;letter-spacing:-.06em!important;margin:3px 0!important;color:var(--salon-ink)!important;text-shadow:none!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero #start-title span{display:inline!important;font:italic 400 1em/1 Georgia,serif!important;color:var(--salon-gold)!important;-webkit-text-fill-color:currentColor!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero :is(.eyebrow,.hero-intro){color:var(--salon-muted)!important;text-shadow:none!important;font-size:.81rem!important;line-height:1.35}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial {
- background:linear-gradient(145deg,#2c231c,#a38264)!important;position:relative;isolation:isolate;border:0!important;border-radius:4px!important;box-shadow:none!important;height:clamp(150px,25svh,260px)!important;min-height:0!important;max-height:none!important;margin:0!important
+ background:linear-gradient(145deg,#2c231c,#a38264)!important;position:relative;isolation:isolate;border:0!important;border-radius:4px!important;box-shadow:none!important;height:clamp(118px,20svh,205px)!important;min-height:0!important;max-height:none!important;margin:0!important
 }
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial img{display:block;opacity:1!important;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;filter:none!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial figcaption{z-index:1;inset:auto 0 0!important;padding:8px 12px!important;background:linear-gradient(transparent,#21160ce6)!important;color:white!important;border-radius:0!important;text-align:start;font-size:.78rem}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-consult{padding:9px 0 0;color:var(--salon-ink);min-width:0}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-consult h2{font:600 1.3rem/1.15 Georgia,serif;margin:0 0 4px}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-consult p{color:var(--salon-muted);margin-bottom:9px}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-tariffs,.salon-app #salon-estimate-confirm{background:var(--salon-ink)!important;color:#fffaf0!important;border:0!important;min-height:48px;border-radius:8px!important;box-shadow:none!important;font-size:1rem}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-choices{border:0;background:none;border-radius:0;gap:0;padding:0;margin:6px 0}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-choices button{background:none;color:var(--salon-ink);border:0;border-bottom:1px solid var(--salon-line);border-radius:0;min-height:44px;padding:8px 2px}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-team{background:none!important;border:0!important;box-shadow:none!important;padding:18px 0!important;color:var(--salon-ink)!important;backdrop-filter:none!important}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-team :is(h2,p){color:var(--salon-ink)!important;text-shadow:none}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-tariffs{background:transparent!important;color:var(--salon-ink)!important;border-bottom:1px solid var(--salon-line)!important;min-height:44px;border-radius:0!important;box-shadow:none!important;font-size:.88rem}
+.salon-app #salon-estimate-confirm{background:linear-gradient(140deg,#49362a,#211d19)!important;color:#fffaf0!important;border:0!important;min-height:48px;border-radius:12px!important;font-size:1rem}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-choices{border:0;background:none;border-radius:0;gap:7px;padding:0;margin:6px 0}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-choices button{background:linear-gradient(120deg,#fffdf8,#eee0ce);color:var(--salon-ink);border:1px solid #d5c4af;border-radius:12px;min-height:50px;padding:8px 12px;box-shadow:inset 0 1px #fff8}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #kontakt .salon-team{background:none!important;border:0!important;box-shadow:none!important;padding:18px 0!important;color:var(--salon-ink)!important;backdrop-filter:none!important}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #kontakt .salon-team :is(h2,p){color:var(--salon-ink)!important;text-shadow:none}
 .salon-team-photo{margin:8px 0 0;border-radius:4px;overflow:hidden}
 .salon-team-photo img{width:100%;height:auto;object-fit:contain;filter:none}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body .heading{background:none!important;border:0!important;padding:4px 0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;color:var(--salon-ink)!important}
@@ -61,7 +62,7 @@ html.salon-app[data-dr-finish=salon][data-visitor-app] body #start>.salon-team{o
 #salon-estimator :is(select,.dr-picker){width:100%;min-height:44px;padding:8px;font:inherit}
 #salon-estimator input[type=range]{width:100%;min-height:44px;accent-color:var(--salon-ink);padding:0}
 #salon-count{float:right;font-weight:700;font-variant-numeric:tabular-nums}
-.estimate-total{display:grid;gap:2px;background:var(--salon-tint);color:var(--salon-ink);padding:9px 12px;border-radius:6px}
+.estimate-total{display:grid;gap:2px;background:linear-gradient(140deg,#f9f1e4,#ddc4a8);color:var(--salon-ink);padding:9px 12px;border-radius:12px}
 #salon-total{font-size:clamp(1.7rem,8vw,2.4rem);font-weight:750;line-height:1.11;font-variant-numeric:tabular-nums}
 #salon-estimator [hidden]{display:none!important}
 html.salon-app body #salon-estimator small{color:#665d53}
@@ -79,5 +80,5 @@ html.salon-app .form :is(input,textarea,select){scroll-margin-block-start:12px;s
 html.salon-app #draft{scroll-margin-bottom:calc(86px + env(safe-area-inset-bottom))}
 html.salon-app .form .button:disabled{opacity:.55;cursor:not-allowed}
 html:not(.salon-app) .booking #draft label{color:#30231d}
-@media(min-width:740px){html.salon-app #start .salon-consult{grid-column:1/-1}html.salon-app #start .task-editorial{height:250px!important}}
+@media(min-width:740px){html.salon-app #start .salon-consult{grid-column:1/-1}html.salon-app #start .task-editorial{height:190px!important}}
 @media(prefers-reduced-motion:no-preference){html.salon-app #start .consult-tariffs{transition:filter .15s,transform .15s}html.salon-app #start .consult-tariffs:active{transform:scale(.985);filter:brightness(.93)}}

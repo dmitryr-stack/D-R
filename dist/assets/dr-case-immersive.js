@@ -5,11 +5,11 @@
  const box=document.createElement('section');box.className='plan-week-overview';calendar.before(box);
  const labels={de:['Termine','Anwesend','Fehlt','Abgesagt'],en:['Sessions','Arrived','No-show','Cancelled'],ru:['Занятия','Пришли','Не пришли','Отменено']};
  function update(){
-  const rows=[...calendar.querySelectorAll('.lesson-slot')],words=labels[root.lang]||labels.de,values=[rows.length,rows.filter(x=>x.classList.contains('arrived')).length,rows.filter(x=>x.classList.contains('noshow')).length,rows.filter(x=>x.classList.contains('cancelled')).length];
-  box.hidden=root.dataset.planApp!=='true';box.setAttribute('aria-label',({de:'Zusammenfassung dieser Woche',en:'This week summary',ru:'Итоги этой недели'})[root.lang]||'Week summary');
+  const rows=[...calendar.querySelectorAll('.day:not([hidden]) .lesson-slot')],words=labels[root.lang]||labels.de,values=[rows.length,rows.filter(x=>x.classList.contains('arrived')).length,rows.filter(x=>x.classList.contains('noshow')).length,rows.filter(x=>x.classList.contains('cancelled')).length];
+  box.hidden=root.dataset.planApp!=='true';box.setAttribute('aria-label',(calendar.hasAttribute('data-focus-day')?{de:'Tagesübersicht',en:'Day summary',ru:'Итоги дня'}:{de:'Zusammenfassung dieser Woche',en:'This week summary',ru:'Итоги этой недели'})[root.lang]||'Summary');
   box.replaceChildren(...values.map((n,i)=>{const a=document.createElement('div'),b=document.createElement('strong'),c=document.createElement('small');b.textContent=n;c.textContent=words[i];a.append(b,c);return a}))
  }
- update();new MutationObserver(update).observe(calendar,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['lang','data-plan-app']});
+ update();new MutationObserver(update).observe(calendar,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['lang','data-plan-app']});
 })();
 /* Optional drag handle only for selection sheets, never an editor/save window. */
 (()=>{

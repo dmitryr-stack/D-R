@@ -1,6 +1,4 @@
 'use strict';
-// Selected entries checked against https://www.d4y-konstanz.com/stundenplan.
-// House is omitted because the site's two times differ; closed/monthly groups are not guessed.
 const DanceData=(()=>{
  const days=['','Montag','Dienstag','Mittwoch','Donnerstag','Freitag'];
  const rows=[
@@ -37,8 +35,6 @@ const DanceData=(()=>{
  const holiday=day=>day>='2026-12-23'&&day<'2027-01-11';
  const clock=c=>String(c.hour).padStart(2,'0')+':00';
  const match=(filters={})=>courses.filter(c=>(!filters.day||c.day===Number(filters.day))&&(!filters.style||c.style===filters.style)&&(!filters.audience||c.audience===filters.audience));
- // Find the next scheduled class in the studio's timezone, skipping the
- // published holiday period. This is a timetable suggestion, not a reservation.
  const nextRegular=(course,now=new Date())=>{
   if(!course||!Number.isInteger(course.day)||course.day<1||course.day>7||!Number.isInteger(course.hour))return null;
   const today=berlinDay(now);
@@ -50,9 +46,13 @@ const DanceData=(()=>{
   }
   return null;
  };
- const nextMatching=(filters={},now=new Date())=>match(filters).filter(c=>!filters.evening||c.hour>=18).reduce((best,c)=>{const date=nextRegular(c,now);return date&&(!best||date+clock(c)<best.date+clock(best.course))?{course:c,date}:best},null);
+ const todayClasses=(filters={},now=new Date())=>{
+  const date=berlinDay(now),day=new Date(date+'T12:00Z').getUTCDay()||7;
+  const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+  return holiday(date)?[]:match({...filters,day}).filter(c=>clock(c)>time&&(!filters.evening||c.hour>=18));
+ };
+ const nextMatching=(filters={},now=new Date())=> (filters.today?todayClasses(filters,now):match(filters)).filter(c=>!filters.evening||c.hour>=18).reduce((best,c)=>{const date=nextRegular(c,now);return date&&(!best||date+clock(c)<best.date+clock(best.course))?{course:c,date}:best},null);
  const nextScheduled=(now=new Date())=>nextMatching({},now);
- // RFC 5545 uses CRLF, escaped text, and folded lines of at most 75 octets.
  function fold(line){
   let bytes=0,result='';
   const encoder=new TextEncoder();
@@ -66,7 +66,6 @@ const DanceData=(()=>{
  const stamp=date=>date.toISOString().replace(/[-:]|\.\d{3}/g,'');
  const escapeText=text=>text.replace(/[\\;,]/g,'\\$&').replace(/\r\n?|\n/g,'\\n');
  function calendarEvent(id,lang,now=new Date()){
-  // Only public classes have regular times. Never embed guest or pilot data.
   const course=courses.find(c=>c.id===id);
   const iso=nextRegular(course,now);
   if(!iso)return null;
@@ -75,12 +74,10 @@ const DanceData=(()=>{
    en:'Unconfirmed. Confirm attendance with the studio.',
    ru:'Участие не подтверждено. Уточни время и наличие мест в студии.'
   }[lang]||'Unconfirmed';
-  // All published sessions are in the afternoon or evening, after DST changes.
   const start=new Date(iso+'T'+clock(course)+':00Z');
   const berlinHour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',hour:'2-digit',hourCycle:'h23'}).format(start));
   const offset=(berlinHour-course.hour+24)%24;
   start.setUTCHours(course.hour-offset);
-  // No duration was published. Export just the start as a tentative event.
   return [
    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//D R//DANCE4YOU//EN',
    'BEGIN:VEVENT','UID:'+id+'-'+iso+'@dance4you.dr.invalid',
@@ -90,6 +87,6 @@ const DanceData=(()=>{
   ].map(fold).join('\r\n');
  }
  const guestTotal=n=>Number.isInteger(n)&&n>=1&&n<=10?15*n:null;
- return {guestTotal,days,courses,berlinDay,holiday,clock,match,nextRegular,nextScheduled,nextMatching,calendarEvent};
+ return {todayClasses,guestTotal,days,courses,berlinDay,holiday,clock,match,nextRegular,nextScheduled,nextMatching,calendarEvent};
 })();
 if(typeof module!=='undefined')module.exports=DanceData;

@@ -123,10 +123,10 @@ test('Featured projects offer direct app actions instead of QR/copy popups',()=>
  }
 });
 
-test('Unified footer retains installation only: no brand return or print button',()=>{
+test('Website footer is discreet, with no installation or duplicate navigation',()=>{
  const footer=html.slice(html.indexOf('<footer class="wrap site-footer dr-footer-shell">'),html.indexOf('</footer>'));
  assert.doesNotMatch(footer,/dr-return|footmark|href="#profil"|data-label="top"/);
- assert.match(footer, /id="install"/);
+ assert.doesNotMatch(footer, /id="install"/);
  assert.match(html,/<a class="brand" href="#profil"/);
  assert.ok(!footer.includes('id="print"'));
  assert.ok(!js.includes("$('#print')"));
@@ -181,9 +181,9 @@ test('Indigo signature, glass and print keep the shared palette',()=>{
  assert.match(css, /background:var\(--indigo-signature\)!important/);
 });
 
-test('Installed iPhone preview can paint the status-area inset without hiding the clock',()=>{
+test('Portfolio website retains safe area without standalone app metadata',()=>{
  assert.match(html, /viewport-fit=cover/);
- assert.match(html, /name="apple-mobile-web-app-status-bar-style" content="black-translucent"/);
+ assert.doesNotMatch(html, /name="apple-mobile-web-app-status-bar-style"/);
  assert.match(css, /--status-area:env\(safe-area-inset-top,0px\)/);
  assert.match(css, /padding-top:var\(--status-area\)/);
  assert.match(css, /height:calc\(var\(--status-area\) \+ min\(12px,var\(--status-area\) \* \.28\)\)/);

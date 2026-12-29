@@ -2365,12 +2365,6 @@ html.returning{scroll-behavior:auto}
 }
 
 /* Install help uses the existing glass palette, without changing the hero. */
-#installDialog{color-scheme:light;color:#183349;background:linear-gradient(135deg,#f8f2e9,#e2e8e8 55%,#c3d6d6);border:1px solid #fff9;border-radius:20px;box-shadow:0 20px 70px #112c4c88;padding:24px;width:min(470px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow-y:auto;text-align:left;overscroll-behavior:contain}
-#installDialog h2{font:500 1.65rem/1.14 Georgia,serif;padding-right:38px;margin-bottom:12px}
-#installDialog .close{position:absolute;top:10px;right:10px;background:#fff8;color:#234357;border-color:#7893a366}
-#installDialog p{color:#365462;font-size:1rem;line-height:1.55}
-#installDialog .note{margin-top:12px;font-size:.875rem}
-@media print{#installDialog{display:none!important}}
 
 
 /* v187: compact, direct project comparison and one services system. */
@@ -2808,8 +2802,8 @@ html.returning{scroll-behavior:auto}
 @media screen{
  #projekt [hidden]{display:none!important}
  #projekt>.catalog-head{background:none;border:0;padding:4px 2px;box-shadow:none}
- .classic-gallery .focus-menu{position:fixed;inset:auto max(12px,calc((100vw - 600px)/2)) calc(8px + env(safe-area-inset-bottom,0px));z-index:60;backdrop-filter:blur(16px);border:1px solid #ffffff94;box-shadow:0 10px 24px #172a3d35}
- .classic-gallery main{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ .classic-gallery .focus-menu{position:static;inset:auto;z-index:auto;max-width:none;border:1px solid #ffffff94;box-shadow:none;background:linear-gradient(115deg,#edf2f8,#e0efed)}
+ .classic-gallery main{padding-bottom:0}
  html[data-style][data-mobile-only][data-dr-universal] #projekt{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  html[data-style][data-mobile-only][data-dr-universal] #projekt>article[data-project]>.show{position:relative;grid-template-rows:auto auto 1fr auto;gap:7px;padding:10px;border-radius:20px;box-shadow:0 5px 16px #173a5517}
  html[data-style][data-mobile-only][data-dr-universal] #projekt>article[data-project] .show>.project-media{grid-area:1/1;display:grid;grid-template-columns:1fr;align-items:end;justify-items:start;height:clamp(110px,29vw,220px);padding:10px;border-radius:14px;background:linear-gradient(0deg,#080f19cf,transparent 85%),var(--tile-art) center/cover;max-height:none;min-height:0}
@@ -2844,7 +2838,7 @@ html.returning{scroll-behavior:auto}
  html[data-style][data-mobile-only][data-dr-universal] #projekt .catalog-save{position:absolute;top:15px;right:15px;grid-area:auto;z-index:8}
 }
 @media screen and (max-width:760px){html[data-dr-universal][data-mobile-only]{scrollbar-width:none}html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .case-proof{display:none}html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .show>.project-copy{align-self:end}}
-@media screen{.classic-gallery .focus-menu{left:50%;right:auto;width:min(calc(100vw - 24px),600px);max-width:100%;margin:0;transform:translateX(-50%);box-sizing:border-box}.classic-gallery #projekt .app-stage-tag small{display:none}.classic-gallery #projekt .project-app::after{content:'›';font-size:1.2rem;line-height:1}.classic-gallery #projekt .catalog-head h2{font-weight:750}}
+@media screen{.classic-gallery .focus-menu{width:100%;max-width:100%;margin:0;transform:none;box-sizing:border-box}.classic-gallery #projekt .app-stage-tag small{display:none}.classic-gallery #projekt .project-app::after{content:'›';font-size:1.2rem;line-height:1}.classic-gallery #projekt .catalog-head h2{font-weight:750}}
 @media screen{html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .project-app::after{content:none!important;display:none!important}}
 /* RC201: compact capabilities and release process, readable on a phone. */
 @media screen and (forced-colors:none){
@@ -2857,4 +2851,20 @@ html.returning{scroll-behavior:auto}
  html[data-style][data-mobile-only][data-dr-universal] #prozess .dr-services .v187-services article p{font:500 .84rem/1.38 M,system-ui,sans-serif;color:#415865;margin:4px 0 0}
  html[data-style][data-mobile-only][data-dr-universal] #prozess #steps summary{font:650 .96rem/1.3 M,system-ui,sans-serif;min-height:44px;color:#183544}
  @media(max-width:760px){html[data-style][data-mobile-only][data-dr-universal] #prozess .dr-services-grid.v187-services{grid-template-columns:1fr;gap:7px;margin-top:12px}html[data-style][data-mobile-only][data-dr-universal] #prozess #steps details{padding-block:3px}}
+}
+
+/* RC202: editorial portfolio website; each card is a campaign for an app. */
+@media screen and (forced-colors:none){
+ html.classic-gallery:not([data-focus-theme=dark]) body main{background:radial-gradient(ellipse at 87% 4%,#e0e9f2,transparent 36%),linear-gradient(155deg,#f9faf9,#eef3f1 75%,#f9faf9)!important}
+ .classic-gallery .focus-menu button{color:#263f52;min-height:44px;flex-direction:row;gap:4px;padding:4px 2px}.classic-gallery .focus-menu button[aria-pressed=true]{background:#fff;color:#20394b}.classic-gallery .focus-menu button:focus-visible{outline-color:#263f52}
+ .classic-gallery .focus-menu svg{width:16px;height:16px}
+ .classic-gallery .focus-menu [data-focus=search] svg{width:18px;height:18px;padding:0;background:none;color:inherit}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .show>.project-media{height:clamp(128px,34vw,255px);border-radius:16px}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .project-app{background:linear-gradient(125deg,#2c425b,#275760);color:white}
+ .classic-gallery .site-footer{color:var(--focus-meta);border:0;padding:16px 0}
+ .classic-gallery #profil .dr-statement__intro{color:#334a5a;text-shadow:none}
+ .classic-gallery #profil .dr-statement__you{filter:none;transform:none;color:#945037;background:none}
+ .classic-gallery #profil .dr-statement__underline{display:none}
+ .classic-gallery #profil #name .hero-letter{text-shadow:none;filter:none}
+ @media(max-width:500px){.classic-gallery .focus-menu button{flex-direction:column;gap:2px}.classic-gallery .focus-menu button span{font-size:.64rem}}
 }

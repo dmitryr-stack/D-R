@@ -2,6 +2,12 @@
  "use strict";
  // Stable German service IDs are kept in form values; only their captions change.
  const entries=[
+ ["01 / 03 · Leistung wählen","01 / 03 · Choose service","01 / 03 · Выбор услуги"],
+ ["02 / 03 · Preisorientierung","02 / 03 · Price estimate","02 / 03 · Расчёт цены"],
+ ["03 / 03 · Termin-Entwurf","03 / 03 · Appointment draft","03 / 03 · Черновик записи"],
+ ["Leistung wählen","Choose service","Выбрать услугу"],
+ ["Deine Auswahl","Your selection","Твой выбор"],
+ ["Alle Preise & Beratung","All prices & guidance","Все цены и консультация"],
  ["Damen · Schnitt & Styling","Women · cut & styling","Женская стрижка и укладка"],
  ["Preisrechner & Beratung","Price estimate & guidance","Расчёт и консультация"],
  ["Lokale Entscheidungshilfe · keine KI-Verbindung","Local guidance · no AI connection","Локальный подбор · без подключения к ИИ"],

@@ -9,7 +9,7 @@ test('mobile catalogue introduces six localized task outcomes without adding dup
  for(const lang of ['de','en','ru'])for(const key of ['catalogTitle','catalogHint','catalogSearch','catalogSaved',...stages])assert.ok(T[lang][key]?.trim(),`${lang}/${key}`);
  assert.equal([...html.matchAll(/class="app-stage-tag"/g)].length,6);
  assert.equal([...html.matchAll(/class="[^"]*project-app[^"]*"/g)].length,6);
- assert.equal((html.match(/data-catalog-quick=/g)||[]).length,0); // one floating navigator, no duplicate quick buttons
+ assert.equal((html.match(/data-catalog-quick=/g)||[]).length,0); // one inline website toolbar, no duplicate quick buttons
  for(const stage of stages)assert.match(html,new RegExp(`data-t="${stage}"`));
  assert.ok(html.indexOf('class="catalog-head"')<html.indexOf('id="schwakProject"'));
 });
@@ -20,7 +20,7 @@ test('gallery saves are keyboard-reachable native buttons sharing persistent sta
  assert.match(js,/cardSave\.setAttribute\('aria-pressed',String\(saved\.has\(id\)\)\)/);
  assert.match(js,/cardSave\.setAttribute\('aria-label',labels\.save/);
 });
-test('single dock opens native search and saved filters, with restored focus',()=>{
+test('inline toolbar opens native search and saved filters, with restored focus',()=>{
  assert.match(js,/searchTrigger\.onclick=\(\)=>\{setFilter\('projects'\);searchInput\.value='';openSearch\(searchTrigger\)\}/);
  assert.match(js,/index\.hidden=!listMode/);assert.match(js,/card\.hidden=listMode/);
  assert.match(js,/searchReturn=trigger/);assert.match(js,/searchReturn\.focus\(\{preventScroll:true\}\)/);
@@ -31,7 +31,7 @@ test('portfolio stage cache and native controls respect touch, reduced motion an
  assert.match(css,/\(prefers-reduced-motion:reduce\)\{\.catalog-save,\.catalog-tools button\{transition:none;transform:none/);
  assert.match(css,/\(forced-colors:active\)\{\.catalog-tools button,\.catalog-save\{border:1px solid ButtonText/);
  for(const asset of ['studio.css','portfolio.js','universal.css']){
-  const url=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]).find(v=>v.includes(asset)&&v.includes('studio201'));
+  const url=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]).find(v=>v.includes(asset)&&v.includes('showcase202'));
   assert.ok(url,asset);assert.ok(sw.includes(url),url);
  }
 });

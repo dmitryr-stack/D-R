@@ -7,7 +7,6 @@ html[data-pool-app=true] .sw-draft-tools{display:flex;align-items:center;justify
 html[data-pool-app=true] .sw-offline:not([hidden]){display:block;background:#e4edf0;border:1px solid #bdcdd5;border-radius:12px;color:#294a5c;font-size:.75rem;padding:8px 10px;margin:0}
 @media (max-width:860px) and (orientation:portrait) and (forced-colors:none){
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body{background:linear-gradient(155deg,#f9fcfd,#e5f1f3)!important;color:var(--sw-ink)!important;background-attachment:scroll!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body::before{background:radial-gradient(ellipse at 93% 5%,#c6e8ed 0,transparent 58%),linear-gradient(155deg,#f9fcfd,#e5f1f3)!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body .mast{background:#f8fcfdeb!important;border-bottom:1px solid #dfeaec!important;color:var(--sw-ink)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body .mast :is(.return,.return .dr-letters,.pool-language-wrap,.return span[aria-hidden=true]){color:var(--sw-ink)!important;-webkit-text-fill-color:var(--sw-ink)!important;text-shadow:none!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body .pool-logo{background:none!important;padding:0;max-height:36px}
@@ -19,21 +18,11 @@ html[data-pool-app=true] .sw-offline:not([hidden]){display:block;background:#e4e
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .water-view img{opacity:1!important;display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .water-view::before{inset:0;height:auto;border-radius:0;background:linear-gradient(90deg,transparent 35%,#07283c60 100%);z-index:1}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .water-view figcaption{z-index:2;inset:auto auto 9px 10px;background:#0d344ce0!important;font-size:.64rem!important;color:#fff!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-hero-orb{z-index:3;inset:auto 10px 10px auto!important;width:clamp(112px,29vw,128px)!important;min-height:112px!important;border-radius:28px!important;background:linear-gradient(145deg,#e7fcff,#b8e4ed)!important;border:1px solid #ffffffbd;box-shadow:0 5px 20px #052d4960,inset 0 1px #fff!important;color:#0d4358!important;transform:none!important;animation:none!important;font-size:.83rem!important;text-shadow:none}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-hero-orb:active{transform:scale(.97)!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel{background:linear-gradient(145deg,#103952,#075f79)!important;border:0!important;border-radius:22px!important;padding:12px!important;gap:6px!important;box-shadow:0 8px 24px #10395225!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel>h2{font-size:.88rem!important;font-weight:700!important;color:#f0f9fc!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel .home-date{display:flex!important;gap:6px!important;align-items:center!important;min-height:0!important;padding:0!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel .home-date-day{font-size:1.58rem!important;color:#fff!important;font-weight:700!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel .home-date-copy :is(b,span){color:#e8f7ff!important;font-size:.72rem!important;line-height:1.2}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock{display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;gap:6px!important;margin:0!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock>div,html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel>.facts>div{border:1px solid #ffffff2c!important;background:#ffffff13!important;border-radius:14px!important;padding:8px 10px!important;box-shadow:none!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock .clock-count{border-left:3px solid #9de8ef!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock :is(time,strong){color:#fff!important;font-size:clamp(1rem,5.6vw,1.55rem)!important;font-variant-numeric:tabular-nums;font-weight:700!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock .clock-state{color:#c6eff6!important;font-weight:700!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel>.facts>div{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel>.facts strong{font-size:1.07rem!important;color:#fff!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel>.facts small{color:#e4f6fa!important;font-size:.74rem!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions{margin:0 0 6px!important;gap:7px!important;color:var(--sw-ink)!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions h2{color:var(--sw-ink)!important;text-shadow:none;font-size:1rem!important;margin:6px 0 2px}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions a:not(.case-action-primary){background:#fff!important;color:var(--sw-ink)!important;border:1px solid var(--sw-line)!important;box-shadow:var(--sw-shadow)!important;min-height:54px!important;border-radius:16px!important;backdrop-filter:none!important}
@@ -93,10 +82,7 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true]{--aqua-copy:#edf9fa}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body .pool-logo{background:#ffffff!important;border-radius:8px;padding:4px 6px}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .water-view figcaption{inset:10px auto auto 10px!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-hero-orb{display:flex!important;align-items:center;justify-content:center;gap:8px;inset:auto 10px 10px auto!important;width:auto!important;max-width:calc(100% - 20px);min-height:48px!important;height:auto!important;aspect-ratio:auto!important;padding:10px 14px!important;border-radius:16px!important;background:#b9f4f2!important;color:#09303b!important;font-size:clamp(.83rem,3.8vw,1rem)!important;box-shadow:0 3px 14px #04262e66,inset 0 1px #fff!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-hero-orb span{max-width:none;overflow-wrap:normal;word-break:normal;white-space:nowrap;hyphens:none}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-hero-orb svg{width:22px;height:22px;flex-shrink:0}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body .dock{background:#0e2a38f5!important;border-color:#6ab3c15c!important;border-radius:22px!important;box-shadow:0 8px 24px #0005,inset 0 1px #ffffff1a!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body #times .timecard{padding:14px!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body #times .timecard strong{font-size:clamp(1.34rem,6.2vw,2rem)!important;line-height:1.14;font-variant-numeric:tabular-nums}
  @media(max-width:389px){html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #times .week{grid-template-columns:repeat(4,minmax(44px,1fr));gap:5px}}
@@ -104,17 +90,11 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
 
 
 @media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock .clock-state{color:#144a59!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .visit-clock[data-open=false] .clock-state{color:#633f12!important}
-}
-@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true]{--imm-a:#50e8df;--imm-b:#00727a;--sw-ink:#0c3449;--sw-mark:#006b70;--sw-muted:#365e6d;--sw-line:#b9dfe1;--sw-card:#fff;--sw-shadow:none;--aqua-copy:#0c3449}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body .mast :is(.return,.return .dr-letters,.pool-language-wrap,.return span[aria-hidden=true]){color:#0c3449!important;-webkit-text-fill-color:#0c3449!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .pool-title-name{color:#0c3449!important;font-size:clamp(1.7rem,8vw,2.65rem)!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .pool-title-city{color:#365e6d!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .water-view{min-height:120px!important;height:128px!important;border-radius:12px!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-hero-orb{background:#50e8df!important;color:#062e43!important;border-radius:100px!important;box-shadow:0 3px 12px #07465c40!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel :is(h2,h3,.home-date,.home-date-day,.home-date-copy b,.home-date-copy span,.facts strong,.facts small){color:#fff!important;text-shadow:none!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions h2{color:#0c3449!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions .case-action-primary{background:linear-gradient(120deg,#005878,#00727a)!important;color:#fff!important;border-radius:14px!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home .case-immersive-actions .case-action-primary small{color:#e7fffb!important}
@@ -125,7 +105,6 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body .screen:not(#home)>h1::after{background:#006b70!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body #times .timecard[data-schedule=regular]{background:linear-gradient(155deg,#edfcfa,#d9f9f4)!important;border-color:#b9dfe1!important;border-left-color:#0c3449!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #times .week .day[data-schedule=regular][aria-pressed=true]{background:#00727a!important;color:#fff!important;border-color:#00727a!important}
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body #prices .price-quote{min-height:84px!important;background:linear-gradient(120deg,#062a43,#00727a)!important;box-shadow:inset 0 1px #ffffff38!important;border-radius:20px!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body #prices .price-quote :is(.estimate,.data-caption){color:#fff!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body #prices .price-quote>.estimate{font-size:clamp(1.5rem,6.6vw,2.2rem)!important}
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body :is(#prices .quantity,#route .arrival-list>div){background:#e5fbf7!important;border-color:#b9dfe1!important}
@@ -134,6 +113,3 @@ html[data-dr-finish=schwak][data-pool-app=true] #settings>.panel:first-of-type:h
  html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] body .screen:not(#home)>.source-note{color:#365e6d!important}
 }
 
-@media(max-width:860px) and (orientation:portrait) and (forced-colors:none){
- html[data-dr-finish=schwak][data-facility=schwak][data-pool-app=true] #home>.panel{color:#fff!important}
-}
