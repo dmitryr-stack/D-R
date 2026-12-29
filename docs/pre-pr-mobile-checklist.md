@@ -1,0 +1,11 @@
+# D | R · mobile PR acceptance gate
+
+Keep the six independent product identities and working application logic. D | R is the web portfolio; the PWA catalogue is separate. Shared engineering standards do not mean identical typography, color palettes or component styling.
+
+1. Regenerate case CSS with `node scripts/compile-pilot-case-css.mjs`; check Aqua with `node scripts/compile-schwaketenbad-css.mjs --check`. Commit generated files when source changes. CI checks both compilers with `--check`; never manually edit compiled bundles.
+2. Run the existing visual/browser suite at 320, 390, 430 px and the new `node scripts/pre-pr-mobile-qa.cjs` after building the preview. Require no horizontal overflow and primary touch targets at least 44 × 44 CSS px. Verify relevant loading, empty and error states (including validation and unavailable storage/network when applicable); state NOT APPLICABLE with reason for a purely local operation with no loading state.
+3. Keyboard: Tab, Enter/Space, selected state, dialog focus containment and return; system reduced motion and forced colors. Keep original case-specific motion; short panel feedback and clearly marked, readable state have priority over ornamental animation.
+4. Offline and persistence: verify a previously loaded shell and relevant local drafts/choices after reload. Do not equate catalogue shell caching with offline capability for never-loaded embedded apps or a live server.
+5. Record exact head, branch `dot/<task>` or `claude/<task>`, changed scope, browser/viewport, evidence, PASS/FAIL/NOT RUN and specific limits. Link CI runs. Do not reuse stale reviews. Physical iOS/Android, live backend/booking and payment are separate gates; never mark them passed from emulation.
+
+Existing RC204 release baseline: `660ab585087ba2fb609801700dfc8f17d241461c`; 420 regressions, 145 Chromium, 28 WebKit, 13 axe screens with no detected violations; 38 fresh public resources match. The supplementary gate covers seven navigation surfaces (six apps and catalogue) at three widths under forced colors/reduced motion, including keyboard activation, without network actions. It complements, not replaces, existing route/task/validation/offline tests. No claims about real hardware or all manual scenarios.

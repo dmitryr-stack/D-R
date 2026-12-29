@@ -14,3 +14,5 @@
 - Bounded mobile motion lives in styles/pilot-motion.css and the existing case-local compiled CSS; no external runtime. Respect reduced motion, forced colors, actual state and touch geometry. Keep animated output tied to real data, never substitute fabricated values.
 - For multi-agent work, use the existing task-board, evidence routing, learning and recovery process in docs/team-operating-loop.md. Reuse verified checkpoints and report actual mode/results; no external model execution or permissions expansion by default.
 - Universal work: route web, app, research, documents, design, media and operations through the same verified handoff/checkpoint method in docs/universal-workflow.md. Keep the existing interfaces, authorized tool scopes, and separate demo/production.
+
+- Before each PR, apply [the mobile acceptance checklist](docs/pre-pr-mobile-checklist.md) to the exact head; run generated CSS checks, 320/390/430 layout, keyboard/focus, reduced motion and forced colors, failure/empty states, offline reload and local persistence for the affected scenarios. Record any NOT RUN checks; do not treat emulation as physical device evidence.

@@ -1,7 +1,7 @@
 name: D | R isolated browser QA
 on:
   push:
-    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master, dot/dr-rc195, dot/dr-visual196, dot/dr-concept197, dot/dr-price198, dot/dr-rc199, dot/dr-rc200, dot/dr-rc201, dot/dr-rc202, dot/dr-rc203, dot/dr-rc204]
+    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master, dot/dr-rc195, dot/dr-visual196, dot/dr-concept197, dot/dr-price198, dot/dr-rc199, dot/dr-rc200, dot/dr-rc201, dot/dr-rc202, dot/dr-rc203, dot/dr-rc204, dot/dr-rc204-qa]
 permissions:
   contents: read
 jobs:
@@ -27,6 +27,11 @@ jobs:
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           test -x "$CHROMIUM_PATH"
           node scripts/eval-browser-qa.cjs "$RUNNER_TEMP/dr-owner-qa"
+      - name: Pre-PR mobile navigation in forced colors and reduced motion (320/390/430)
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          node scripts/pre-pr-mobile-qa.cjs
       - name: WCAG automated accessibility on 13 local screens
         run: |
           export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"
