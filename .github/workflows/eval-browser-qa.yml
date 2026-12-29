@@ -1,7 +1,7 @@
 name: D | R isolated browser QA
 on:
   push:
-    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master, dot/dr-rc195, dot/dr-visual196, dot/dr-concept197, dot/dr-price198, dot/dr-rc199, dot/dr-rc200, dot/dr-rc201, dot/dr-rc202, dot/dr-rc203, dot/dr-rc204, dot/dr-rc204-qa, dot/dr-rc205, dot/dr-rc206, dot/dr-rc207, dot/dr-rc208]
+    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master, dot/dr-rc195, dot/dr-visual196, dot/dr-concept197, dot/dr-price198, dot/dr-rc199, dot/dr-rc200, dot/dr-rc201, dot/dr-rc202, dot/dr-rc203, dot/dr-rc204, dot/dr-rc204-qa, dot/dr-rc205, dot/dr-rc206, dot/dr-rc207, dot/dr-rc208, dot/dr-rc209]
 permissions:
   contents: read
 jobs:
@@ -40,6 +40,7 @@ jobs:
           node scripts/rc208-mobile-motion-qa.cjs .
           QA_FORCED_COLORS=active node scripts/rc208-mobile-motion-qa.cjs .
           node scripts/qa-pool-motion.cjs preview
+          node scripts/rc209-spatial-touch-qa.cjs preview
       - name: WCAG automated accessibility on 13 local screens
         run: |
           export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"

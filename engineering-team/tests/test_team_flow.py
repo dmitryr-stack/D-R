@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import unittest
@@ -21,14 +22,15 @@ class TeamFlow(unittest.TestCase):
         modes = {"active", "active-local-pilot", "applied", "evaluated", "available-reference", "not-connected"}
         self.assertTrue(all(tool["mode"] in modes for tool in TOOLS.values()))
 
-    def test_all_fifteen_role_files(self):
+    def test_all_thirty_role_files(self):
         mapped = [r["implementation"] for r in FLOW["roles"].values()
                   if r["implementation"].startswith(".codex/agents/")]
-        self.assertEqual(len(mapped), 15)
+        self.assertEqual(len(mapped), 30)
         self.assertEqual(set(mapped), set(ROLE_CARDS))
         for rel in mapped:
             card = tomllib.loads(ROLE_CARDS[rel].read_text())
-            self.assertIn("developer_instructions", card)
+            self.assertEqual(set(card), {"name", "description", "developer_instructions"})
+            self.assertEqual(card["name"], Path(rel).stem)
             self.assertNotIn("model", card)
             self.assertIn("no", card["developer_instructions"].lower())
 
@@ -40,10 +42,25 @@ class TeamFlow(unittest.TestCase):
             "motion-assets": "actual 3D geometry",
             "accessibility": "VoiceOver/TalkBack",
             "release-devops": "explicit owner release gate",
+            "frontend-state": "stable node identity",
+            "backend-contract": "request schema",
+            "migration-history": "ordered D1 migrations",
+            "pwa-cache": "cache name/version",
+            "localization": "DE/EN/RU",
+            "product-copy": "drafts do not imply submitted orders/bookings",
+            "usability-research": "consent-safe task protocols",
+            "brand-identity": "six case identity separation",
+            "pixel-layout": "320/390/430px",
+            "test-automation": "deterministic fixture construction",
+            "privacy-minimization": "minimization and privacy-by-design",
+            "license-governance": "SOURCE-INDEX.json",
+            "observability": "synthetic traces",
+            "build-reproducibility": "source-to-output parity",
+            "customer-handoff": "tested-versus-not-tested statements",
         }
-        self.assertEqual(FLOW["roleTemplates"]["existing"], 9)
-        self.assertEqual(FLOW["roleTemplates"]["new"], 6)
-        self.assertEqual(FLOW["roleTemplates"]["total"], 15)
+        self.assertEqual(FLOW["roleTemplates"]["existing"], 15)
+        self.assertEqual(FLOW["roleTemplates"]["new"], 15)
+        self.assertEqual(FLOW["roleTemplates"]["total"], 30)
         self.assertFalse(FLOW["roleTemplates"]["runtimeExecutionVerified"])
         self.assertFalse(FLOW["roleTemplates"]["autonomousProvider"])
         generated = {key for key, role in FLOW["roles"].items() if role.get("mode") == "local-role-template"}
@@ -61,10 +78,30 @@ class TeamFlow(unittest.TestCase):
                 self.assertIn(marker, instr, key)
             self.assertNotIn("api_key", instr.lower())
 
+    def test_exact_rc208_base_and_original_new_cards(self):
+        manifest = json.loads((TEAM / "ROLE-EXTENSION-RC208.json").read_text())
+        self.assertEqual(len(manifest["priorRoles"]), 15)
+        self.assertEqual(len(manifest["newRoles"]), 15)
+        prior = set(manifest["priorRoles"])
+        for rel, expected in manifest["priorRoles"].items():
+            self.assertEqual(hashlib.sha256(ROLE_CARDS[rel].read_bytes()).hexdigest(), expected,
+                             "prior role changed: "+rel)
+        new = {r["path"] for r in manifest["newRoles"]}
+        self.assertEqual(len(new), 15)
+        self.assertFalse(prior & new)
+        self.assertEqual(prior | new, set(ROLE_CARDS))
+        for r in manifest["newRoles"]:
+            self.assertEqual(FLOW["roles"][r["id"]]["implementation"], r["path"])
+            self.assertIn("no upstream code imported", r["origin"])
+            self.assertIn("runtime execution not verified", r["status"])
+        index = manifest["sourceIndex"]
+        self.assertEqual(hashlib.sha256((ROOT / index["path"]).read_bytes()).hexdigest(), index["sha256"],
+                         "SOURCE-INDEX provenance changed")
+
     def test_role_templates_status_consistent(self):
         entry = TOOLS["Codex / internal engineering roles"]["roleTemplates"]
-        self.assertEqual(entry["total"], 15)
-        self.assertEqual(entry["existing"] + entry["proposedLocal"], 15)
+        self.assertEqual(entry["total"], 30)
+        self.assertEqual(entry["existing"] + entry["proposedLocal"], 30)
         self.assertEqual(entry["mode"], "local-role-templates")
         self.assertFalse(entry["newRuntimeExecutionVerified"])
         self.assertIn("no new autonomous providers", TOOLS["Agency Agents"]["evidence"])

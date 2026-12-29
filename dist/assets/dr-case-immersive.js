@@ -104,3 +104,6 @@
   query.addEventListener('change',()=>{if(!query.matches)active?.cancel()});
  }
 })();
+
+/* Spatial press; native events unchanged. */
+(()=>{const root=document.documentElement;if(!root.hasAttribute("data-dr-finish"))return;const mq=matchMedia("(prefers-reduced-motion:no-preference) and (forced-colors:none)");let hit,id,x,y,at,t;const clear=()=>{clearTimeout(t);hit?.removeAttribute("data-dr-press");hit=null};addEventListener("pointerdown",e=>{if(!mq.matches||!e.isPrimary||e.button!==0)return;const el=e.target.closest?.("button,a[href],[role=button],input[type=range],label:has(input:is([type=radio],[type=checkbox]))");if(!el||el.matches(":disabled,[aria-disabled=true],.dr-sheet-handle"))return;clear();hit=el;id=e.pointerId;x=e.clientX;y=e.clientY;at=performance.now();hit.setAttribute("data-dr-press","")},{passive:true});addEventListener("pointermove",e=>{if(hit&&id===e.pointerId&&!hit.matches("input[type=range]")&&Math.hypot(e.clientX-x,e.clientY-y)>12)clear()},{passive:true});addEventListener("pointerup",e=>{if(id===e.pointerId&&hit)t=setTimeout(clear,Math.max(0,80-(performance.now()-at)))},{passive:true});addEventListener("pointercancel",clear);addEventListener("blur",clear);addEventListener("pagehide",clear);mq.addEventListener("change",clear)})();

@@ -18,9 +18,9 @@ test('Filter controls are before the resulting schedule recommendation and trial
 test('Stage finish switches to dark plum editorial surfaces with real course panels, hides redundant trial link only when there is a specific upcoming class',()=>{
  const css=read('assets/dr-finish-dance.css');
  assert.match(css,/:has\(#home-next:not\(\[hidden\]\)\).*\[data-quick-target=probe\]\{display:none!important\}/);
- assert.match(css,/--stage-200:#170e22/);
- assert.match(css,/--stage-cta:#ffc47a/);
- assert.match(css,/\.course\{background:#241a31!important/);
+ assert.match(css,/--stage-200:#160f24/);
+ assert.match(css,/--stage-cta:#ffc18d/);
+ assert.match(css,/\.course\{background:#2a1b37 linear-gradient/);
  assert.match(css,/forced-colors:none/);
  assert.match(read('dance4you/sw.js'),/dr-finish-dance.css\?v=foundation-1-stage200/);
 });
