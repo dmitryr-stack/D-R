@@ -115,7 +115,7 @@ def scan(args):
                 try:
                     row = probe(browser,origin,route,size,args.out/file,args.baseline/file if args.baseline else None)
                 except Exception as exc:
-                    row = {'exception':type(exc).__name__}
+                    row = {'exception':type(exc).__name__, 'detail':str(exc)[:600]}
                 rows[key] = row
         browser.close()
         server.shutdown()
