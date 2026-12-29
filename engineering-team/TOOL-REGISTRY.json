@@ -240,6 +240,30 @@
       "flow": "Measured checkpoints, retrospectives and evidence-linked practice",
       "evidence": "STACK9-WORKFLOW.md; check_learning.py; source pinned; upstream runtime not installed",
       "restriction": "Offline method only; no Cursor SDK, external provider, Slack mirror, private sessions, auto merge or deploy"
+    },
+    {
+      "name": "BMAD Method",
+      "mode": "applied",
+      "url": "https://github.com/bmad-code-org/BMAD-METHOD/tree/2047f07bc848a1f92fa28790237092cf3d260427",
+      "flow": "Small product brief, limits, scenarios and measurable acceptance",
+      "evidence": "STACK15-WORKFLOW.md; check_product_brief.py; source pinned; upstream runtime not installed",
+      "restriction": "Offline method only; no external model/agent SDK, cloud runner, private sessions, auto merge or deploy"
+    },
+    {
+      "name": "GitHub Spec Kit",
+      "mode": "applied",
+      "url": "https://github.com/github/spec-kit/tree/571736d35db0f0611f2faf90bc0703f2eb632670",
+      "flow": "Requirement-to-task-to-exact-head evidence and contract trace",
+      "evidence": "STACK15-WORKFLOW.md; check_spec_trace.py; source pinned; upstream runtime not installed",
+      "restriction": "Offline method only; no external model/agent SDK, cloud runner, private sessions, auto merge or deploy"
+    },
+    {
+      "name": "OpenHands SDK",
+      "mode": "applied",
+      "url": "https://github.com/OpenHands/software-agent-sdk/tree/de083aaac0ffa744f25bca5ff09adcd10b892a57",
+      "flow": "Isolated scoped execution envelope and bounded tool/evidence policy",
+      "evidence": "STACK15-WORKFLOW.md; check_agent_envelope.py; source pinned; upstream runtime not installed",
+      "restriction": "Offline method only; no external model/agent SDK, cloud runner, private sessions, auto merge or deploy"
     }
   ]
 }

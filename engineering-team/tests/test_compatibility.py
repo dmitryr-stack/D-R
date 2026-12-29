@@ -16,7 +16,7 @@ class Compatibility(unittest.TestCase):
         self.root=Path(self.temp.name)
         for folder in (".codex/agents",".agents/skills",".claude",".github/workflows","drizzle","engineering-team"):
             shutil.copytree(ROOT/folder,self.root/folder,ignore=shutil.ignore_patterns("__pycache__"))
-        for rel in ["README.md","AGENTS.md","CLAUDE.md","package.json","scripts/dev-server.mjs","scripts/build-admin.mjs","scripts/eval-engine.cjs","tests/case-shell.test.cjs"]:
+        for rel in ["README.md","AGENTS.md","CLAUDE.md","package.json","scripts/dev-server.mjs","scripts/build-admin.mjs","scripts/eval-engine.cjs","tests/case-shell.test.cjs","docs/superpowers-six-case-workflow.md"]:
             f=self.root/rel;f.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/rel,f)
     def tearDown(self):self.temp.cleanup()
     def failed(self):return {r["id"] for r in mod.run_checks(self.root) if r["status"]!="PASS"}
@@ -90,6 +90,27 @@ class Compatibility(unittest.TestCase):
         f=self.root/"engineering-team/STACK9-SOURCES.json"
         if f.exists():f.unlink()
         self.assertIn("three-source-provenance",self.failed())
+    def test_stack15_missing_method(self):
+        f=self.root/"engineering-team/STACK15-SOURCES.json"
+        if f.exists():
+            d=json.loads(f.read_text());d["sources"].pop();f.write_text(json.dumps(d))
+        self.assertIn("seven-stack-provenance",self.failed())
+    def test_stack15_paid_runtime(self):
+        f=self.root/"engineering-team/STACK15-SOURCES.json"
+        if f.exists():
+            d=json.loads(f.read_text());d["policy"]["paidOverage"]=True;f.write_text(json.dumps(d))
+        self.assertIn("seven-stack-provenance",self.failed())
+    def test_stack15_misrouted_sdk(self):
+        f=self.root/"engineering-team/TEAM-FLOW.json"
+        d=json.loads(f.read_text())
+        for row in d["toolRoutes"]:
+            if row["tool"]=="OpenHands SDK":row["route"]="existing"
+        f.write_text(json.dumps(d))
+        self.assertIn("seven-stack-provenance",self.failed())
+    def test_stack15_missing_existing_reference(self):
+        f=self.root/"engineering-team/PROVENANCE.json"
+        f.unlink()
+        self.assertIn("seven-stack-provenance",self.failed())
     def test_missing_entrypoint(self):
         (self.root/"scripts/dev-server.mjs").unlink();self.assertIn("entrypoints-exist",self.failed())
 

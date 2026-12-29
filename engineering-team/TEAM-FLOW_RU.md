@@ -96,3 +96,5 @@ DR_ROLE_BASE=/path/to/D-R python3 -m unittest discover -s engineering-team/tests
 SOURCE-INDEX.json RC208 неизменён. ROLE-EXTENSION-RC208.json фиксирует SHA-256 исходных 15 TOML-карточек и SOURCE-INDEX и происхождение 15 новых собственных шаблонов. Ни один сторонний архив не исполнен и не импортирован. Офлайн-тест проверяет форматы, границы ответственности, соответствие карте, точные хеши исходных карточек и SOURCE-INDEX, но не делает сетевых вызовов и не доказывает runtime-discovery или автономность.
 
 Stack9: Cursor Team Kit, Orchestrate и Teaching — три метода на существующих ролях. Проверка точного head, граф зависимостей задач и измеримые контрольные точки обучения. [Протокол](STACK9-WORKFLOW.md).
+
+Stack15: одна цепочка BMAD → Spec Kit → существующие роли/ограничения OpenHands → Superpowers, gstack, pstack, ECC → Stack12 quality gate. [Протокол](STACK15-WORKFLOW.md).

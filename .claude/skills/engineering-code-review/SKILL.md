@@ -17,3 +17,5 @@ A strong review lets the owner reproduce each material finding. Reject unrelated
 For D | R, read engineering-team/STACK4-WORKFLOW.md for the selected four method adaptations and engineering-team/wiki/index.md for dated evidence. Use the actual relevant skill and do not install upstream runtimes.
 
 For significant D | R changes, read engineering-team/DEEP-AUDIT.md and apply only impacted review checks. Local compatibility evidence never substitutes for live release authorization.
+
+Use engineering-team/STACK15-WORKFLOW.md to trace acceptance IDs to the actual exact-head tests and contract evidence. Keep independent review and existing security/release gates.

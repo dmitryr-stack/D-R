@@ -95,6 +95,38 @@ def run_checks(root=ROOT):
                 bool(routes[name].get("roles")))
     except (OSError,ValueError,TypeError,KeyError):ok=False
     record("three-source-provenance",ok,"three additional pinned local methods; no external runtime or expanded permissions")
+    try:
+        combined=json.loads(read(team/"STACK15-SOURCES.json"))
+        entries=combined["sources"]
+        existing={"gstack":("gstack","ed537af4cf2b4333a65ea691a5f096ddb052a843","engineering-team/STACK4-WORKFLOW.md","gstack"),
+                  "pstack":("pstack","572c11662fb2a377c3704d21a73bd0ab1034459f","engineering-team/STACK4-WORKFLOW.md","pstack"),
+                  "ecc":("ECC","2.2.3","engineering-team/PROVENANCE.json","Engineering Team Kit / Superpowers / Taste"),
+                  "superpowers":("Superpowers","522986dabe61efd8bee711a6ffe30df679cf6195","docs/superpowers-six-case-workflow.md","Engineering Team Kit / Superpowers / Taste")}
+        added={"bmad":("BMAD Method","2047f07bc848a1f92fa28790237092cf3d260427","check_product_brief.py","https://github.com/bmad-code-org/BMAD-METHOD"),
+               "spec-kit":("GitHub Spec Kit","571736d35db0f0611f2faf90bc0703f2eb632670","check_spec_trace.py","https://github.com/github/spec-kit"),
+               "openhands":("OpenHands SDK","de083aaac0ffa744f25bca5ff09adcd10b892a57","check_agent_envelope.py","https://github.com/OpenHands/software-agent-sdk")}
+        ok=(combined["base"]=="7605327628c8ff7d31be15afe0f799a136a0b0c2" and
+            set(combined["policy"])==expected_policy|{"privateSessionCollection"} and
+            all(v is False for v in combined["policy"].values()) and len(entries)==7 and
+            {x["id"] for x in entries}==set(existing)|set(added))
+        for x in entries:
+            if x["id"] in existing:
+                name,ref,evidence,registry=existing[x["id"]]
+                ok=ok and (x["tool"]==name and x["ref"]==ref and x["evidence"]==evidence and
+                    x["registry"]==registry and x["mode"]=="existing-method" and (root/evidence).is_file() and
+                    names.get(registry,{}).get("mode")=="applied" and routes.get(registry,{}).get("route")=="method-only")
+            else:
+                name,ref,script,url=added[x["id"]]
+                evidence="engineering-team/tools/"+script
+                ok=ok and (x["tool"]==name and x["ref"]==ref and x["url"]==url+"/tree/"+ref and
+                    x["mode"]=="method-only" and x["license"]=="MIT" and x["registry"]==name and
+                    bool(re.fullmatch(r"[a-f0-9]{64}",x["sha256"])) and
+                    type(x["bytes"]) is int and x["bytes"]>0 and type(x["files"]) is int and x["files"]>0 and
+                    x["evidence"]==evidence and (root/evidence).is_file() and
+                    names.get(name,{}).get("mode")=="applied" and routes.get(name,{}).get("route")=="method-only" and
+                    bool(routes[name].get("roles")))
+    except (OSError,ValueError,TypeError,KeyError):ok=False
+    record("seven-stack-provenance",ok,"four reused + three new pinned engineering methods, no SDK execution")
     pkg=json.loads(read(root/"package.json")); scripts=pkg["scripts"]
     expected={"dev":"node scripts/dev-server.mjs","build":"node scripts/build-admin.mjs","pretest":"node scripts/build-admin.mjs","test":"node --test tests/*.test.cjs","check:startup":"python3 engineering-team/tools/check_compatibility.py --startup"}
     record("cold-test-contract",all(scripts.get(k)==v for k,v in expected.items()) and pkg.get("engines",{}).get("node")==">=24 <25","npm test builds generated server first; Node 24 declared")

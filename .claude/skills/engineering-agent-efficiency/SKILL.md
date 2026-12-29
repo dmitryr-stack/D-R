@@ -20,3 +20,5 @@ When a machine parses reviewer replies, include the exact envelope in the task r
 For D | R, read engineering-team/STACK4-WORKFLOW.md for the selected four method adaptations and engineering-team/wiki/index.md for dated evidence. Use the actual relevant skill and do not install upstream runtimes.
 
 For D | R multi-task plans, apply engineering-team/STACK9-WORKFLOW.md and the local task-plan validator. Validate real dependencies and disjoint write scopes; the validator cannot dispatch agents.
+
+Use engineering-team/STACK15-WORKFLOW.md for isolated agent envelopes. These local checks are not a runtime, a permission grant, or an external SDK setup.
