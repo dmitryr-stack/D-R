@@ -31,7 +31,7 @@ test('portfolio stage cache and native controls respect touch, reduced motion an
  assert.match(css,/\(prefers-reduced-motion:reduce\)\{\.catalog-save,\.catalog-tools button\{transition:none;transform:none/);
  assert.match(css,/\(forced-colors:active\)\{\.catalog-tools button,\.catalog-save\{border:1px solid ButtonText/);
  for(const asset of ['studio.css','portfolio.js','universal.css']){
-  const url=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]).find(v=>v.includes(asset)&&v.includes('showcase202'));
+  const url=[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]).find(v=>v.includes(asset)&&v.includes('campaign203'));
   assert.ok(url,asset);assert.ok(sw.includes(url),url);
  }
 });

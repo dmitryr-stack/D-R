@@ -1349,3 +1349,8 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   motion.addEventListener('change',()=>{reset();if(!motion.matches)item.classList.remove('case-arrived')});fine.addEventListener('change',reset);
  }
 }
+
+document.querySelectorAll('.campaign-share').forEach(button=>button.addEventListener('click',async()=>{
+ const card=button.closest('[data-project]'),link=card.querySelector('.project-app'),title=card.querySelector('h2').textContent;
+ try{if(navigator.share)await navigator.share({title,url:link.href});else if(navigator.clipboard){await navigator.clipboard.writeText(link.href);button.querySelector('span').textContent=t.copied;setTimeout(()=>button.querySelector('span').textContent=t.shareAction,2000)}else window.prompt(t.shareAction,link.href)}catch(e){if(e.name!=='AbortError')window.prompt(t.shareAction,link.href)}
+}));
