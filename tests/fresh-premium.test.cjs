@@ -324,3 +324,10 @@ test('RC208 quantity planning and one-bowl save remain explicit, with localized 
  const app=run(null,'de',false,true);app.quantity(3);assert.equal(app.nodes.get('#bowl-quantity-total').textContent.replace(/\s/g,''),'38,70€');
  assert.equal(app.storage.has(draftKey),false);
 });
+test('RC210 compact menu keeps all seven native disclosure groups and actual search expansion',()=>{
+ const html=fs.readFileSync(path.join(root,'app/index.html'),'utf8'),js=fs.readFileSync(path.join(root,'fresh.js'),'utf8');
+ assert.equal((html.match(/<details class="menu-group"/g)||[]).length,7);
+ assert.equal((html.match(/<details class="menu-group"[^>]+ open>/g)||[]).length,1);
+ assert.match(js,/if\(words.length\)group.open=any;else if\(beforeSearch\)group.open=beforeSearch.get\(group\)/);
+ assert.match(html,/id="menu-query"/);
+});

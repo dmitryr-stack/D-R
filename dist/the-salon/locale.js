@@ -110,6 +110,7 @@
  ["Text kopieren","Copy text","Копировать текст"],
  ["Kontakt & Anfahrt","Contact & directions","Контакты и маршрут"],
  ["Route planen","Get directions","Построить маршрут"],
+ ["Schema · keine Live-Karte","Schematic · not a live map","Схема · не онлайн-карта"],
  ["Präzise Schnitte, weiche Farbübergänge und Barber-Service in Petershausen.","Precision cuts, soft colour blends and barber services in Petershausen.","Точные стрижки, мягкие переходы цвета и барбер-услуги в Петерсхаузене."],
  ["Den aktuellen Preis erfährst du direkt beim Salon.","Ask the salon directly about the current price.","Актуальную цену уточняй непосредственно в салоне."],
  ["Damen- und Herrenschnitte, Beratung und Styling für einen Look, der zu dir passt.","Women's and men's cuts, consultation and styling for a look that suits you.","Женские и мужские стрижки, консультация и укладка для подходящего тебе образа."],

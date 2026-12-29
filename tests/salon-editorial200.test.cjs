@@ -11,3 +11,11 @@ test('Salon leads with its existing editorial photograph, then one direct estima
  assert.match(css,/--salon-ink:#211d19/);
  assert.match(css,/#salon-estimator input\[type=range\][^}]*accent-color:var\(--salon-ink\)/);
 });
+test('RC210 Salon keeps the calculator primary, service and team details available on demand',()=>{
+ const html=read('app/index.html');
+ assert.ok(html.indexOf('id="salon-estimator"')<html.indexOf('class="salon-service-list"'));
+ assert.match(html,/<details class="salon-service-list"><summary>Leistungen<\/summary>/);
+ assert.match(html,/<details class="pane salon-team" aria-labelledby="team-title"><summary id="team-title">Unser Team<\/summary>/);
+ assert.equal((html.match(/<article class="pane service"/g)||[]).length,3);
+ assert.match(html,/id="salon-prices-title"/);
+});

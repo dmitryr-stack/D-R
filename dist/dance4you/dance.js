@@ -72,7 +72,7 @@ course.disabled=false;$('prepare').disabled=false;$('filters').hidden=false;
 let selectedDay=0,todayMode=false;
 const todayButton=$('today-schedule'),homeToday=$('home-today');
 if(todayButton){todayButton.hidden=false;todayButton.onclick=()=>{todayMode=!todayMode;selectedDay=0;render(true)}}
-if(homeToday){homeToday.hidden=false;homeToday.onclick=()=>{todayMode=true;selectedDay=0;afterWork=false;for(const id of ['style','audience'])$(id).value='';render();location.hash='#kurse'}}
+if(homeToday){homeToday.onclick=()=>{todayMode=false;selectedDay=0;afterWork=false;for(const id of ['style','audience'])$(id).value='';render();location.hash='#kurse'}}
 const weekRail=$('week-rail');
 const weekButtons=[0,1,2,3,4,5,6,7].map(i=>{
 const b=el('button','','week-day');b.type='button';
@@ -90,7 +90,7 @@ const ageText=c=>{
 const sourceAge=c.age||'',age=lang==='en'?sourceAge.replace('ab ','ages ').replace(/\s*Jahren/,'+').replace('Jahre','years'):lang==='ru'?sourceAge.replace('ab ','от ').replace(/Jahre[n]?/,'лет'):sourceAge;
 return age};
 const home=$('home-next'),pick=$('home-pick');let active=null;
-function renderHome(next=home&&nextScheduled()){if(homeToday)homeToday.textContent=tr('Heute noch')+' · '+i18n.count(lang,DanceData.todayClasses({},new Date()).length);if(!home)return;active=next;home.hidden=!next;if(!next)return;$('home-next-title').textContent=localName(next.course);$('home-date').textContent=i18n.date(lang,next.date)+' · '+timeOf(next.course)+(next.course.age?' · '+ageText(next.course):'');}
+function renderHome(next=home&&nextScheduled()){if(homeToday){homeToday.hidden=!!next;homeToday.textContent=tr('Kurs finden')}if(!home)return;active=next;home.hidden=!next;if(!next)return;$('home-next-title').textContent=localName(next.course);$('home-date').textContent=i18n.date(lang,next.date)+' · '+timeOf(next.course)+(next.course.age?' · '+ageText(next.course):'');}
 pick?.addEventListener('click',event=>{const next=nextScheduled();if(!active||!next||active.date!==next.date||active.course.id!==next.course.id){event.preventDefault();renderHome(next);return}course.value=next.course.id;resetDraft();location.hash="#probe"});
 addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#start')renderHome()});
 const evening=$('evening');

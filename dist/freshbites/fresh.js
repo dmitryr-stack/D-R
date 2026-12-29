@@ -83,6 +83,7 @@ const freshMessages={
  "visitTitle":["Bis gleich","See you soon","До встречи"],
  "address":["Adresse","Address","Адрес"],
  "route":["Route in Google Maps ↗","Directions in Google Maps ↗","Маршрут в Google Maps ↗"],
+ "routeSchematic":["Schema · keine Live-Karte","Schematic · not a live map","Схема · не онлайн-карта"],
  "hoursSource":["Reguläre Zeiten laut Café","Regular hours according to the café","Обычные часы работы по данным кафе"],
  "demoHours":["Öffnungszeiten · Demo-Einstellungen","Opening hours · demo settings","Часы работы · демо-настройки"],
  "hours":["Öffnungszeiten","Opening hours","Часы работы"],
@@ -215,10 +216,12 @@ if(typeof document!=='undefined')(()=>{
  if(query){
   const clear=$('#menu-clear'),counter=query.parentElement.querySelector('output'),groups=all('.menu-group');
   const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/ё/g,'е');
+  let beforeSearch=null;
   function filterMenu(){
    query.placeholder=t('lookup');query.setAttribute('aria-label',t('lookup'));
    clear.setAttribute('aria-label',t('clearQuery'));clear.hidden=!query.value;
    const words=fold(query.value).split(/\s+/).filter(Boolean);
+   if(words.length&&!beforeSearch)beforeSearch=new Map(groups.map(g=>[g,g.open]));
    let count=0;
    for(const group of groups){
     const labels=freshMessages[group.querySelector('.menu-category').dataset.i18n]||[];
@@ -231,7 +234,9 @@ if(typeof document!=='undefined')(()=>{
      if(!row.hidden){any=true;count++}
     }
     group.hidden=!any;
+    if(words.length)group.open=any;else if(beforeSearch)group.open=beforeSearch.get(group);
    }
+   if(!words.length)beforeSearch=null;
    counter.textContent=words.length?(count?t('results')+' · '+count:t('noResults')):'';
   }
   query.parentElement.hidden=false;
