@@ -585,6 +585,32 @@
       "route": "method-only",
       "input": "authorized scoped task and verified evidence only",
       "output": "project-local method and evidence; no upstream runtime/external inference"
+    },
+    {
+      "tool": "Thermos",
+      "roles": [
+        "security",
+        "backend-contract",
+        "pwa-cache",
+        "architecture",
+        "qa",
+        "release-devops"
+      ],
+      "route": "method-only",
+      "input": "authorized local diff, test conditions and evidence",
+      "output": "scoped review or local check; no new model, provider score, or release approval"
+    },
+    {
+      "tool": "Agent Compatibility",
+      "roles": [
+        "test-automation",
+        "build-reproducibility",
+        "release-devops",
+        "coordinator"
+      ],
+      "route": "method-only",
+      "input": "authorized local diff, test conditions and evidence",
+      "output": "scoped review or local check; no new model, provider score, or release approval"
     }
   ],
   "hubStages": [

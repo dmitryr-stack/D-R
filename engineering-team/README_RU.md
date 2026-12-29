@@ -54,3 +54,7 @@
 ## Четыре инженерных источника
 
 Добавлены методы gstack, pstack, Matt Pocock Skills и Karpathy LLM Wiki. Пакеты не запускаются и не меняют провайдеров. Существующие 30 ролей и 11 навыков сохранены; [рабочий протокол](STACK4-WORKFLOW.md), [пинованные источники](STACK4-SOURCES.json), [wiki](wiki/index.md).
+
+## Усиленный аудит и совместимость
+
+[Thermos и Agent Compatibility](DEEP-AUDIT.md) добавлены как методы, не как отдельные агенты. 30 шаблонов Codex, 9 Claude, 11 общих навыков. Локальная диагностика: `npm run test:team`, синтетический старт: `npm run check:startup`. Внешний Cursor scanner NOT RUN.

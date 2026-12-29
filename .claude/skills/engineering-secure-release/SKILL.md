@@ -13,3 +13,5 @@ Separate the candidate, isolated test environment and live production. Identify 
 - If publication, deployment, deletion, spending, communication or data migration needs approval, prepare the exact target and scope and stop before the irreversible step. Existing green CI and an earlier approval for another version are not permission. After approved action verify the live result using non-destructive checks.
 
 Report: current target and revision, verified gates, unverified gates, privacy/security blockers, rollback route, and release recommendation. Use NOT RUN for missing physical devices, live auth or isolated DB evidence.
+
+For significant D | R changes, read engineering-team/DEEP-AUDIT.md and apply only impacted review checks. Local compatibility evidence never substitutes for live release authorization.

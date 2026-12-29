@@ -200,6 +200,22 @@
       "flow": "Dated knowledge index, source-linked claims, supersession, lint",
       "evidence": "Project-local STACK4-WORKFLOW.md; pinned ac46de1ad27f92b28ac95459c782c07f6b8c964a; upstream runtime not installed",
       "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
+    },
+    {
+      "name": "Thermos",
+      "mode": "applied",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/thermos",
+      "flow": "Affected-diff review of gate leakage, developer experience, complexity and atomicity",
+      "evidence": "DEEP-AUDIT.md; pinned source; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, external models, mutable scanner installation, automatic merge or production access"
+    },
+    {
+      "name": "Agent Compatibility",
+      "mode": "applied",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/agent-compatibility",
+      "flow": "Deterministic local discovery, mirrored instructions, startup, validation and docs checks",
+      "evidence": "DEEP-AUDIT.md; pinned source; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, external models, mutable scanner installation, automatic merge or production access"
     }
   ]
 }

@@ -9,3 +9,5 @@ A small source-linked index of shared engineering facts. The source of truth rem
 - [Engineering workflow](../STACK4-WORKFLOW.md)
 
 Each claim has a stable ID, date, status, exact ref and evidence. Use `verified`, `proposed`, `contradicted`, or `superseded`. For a contradiction add a new dated entry and supersede the old one; do not silently rewrite history. A historical check is not present-day proof or release authorization. Run `python3 engineering-team/tools/check_stack4.py` before updating the index.
+
+- [Deep audit and compatibility](../DEEP-AUDIT.md)

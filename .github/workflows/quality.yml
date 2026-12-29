@@ -25,3 +25,5 @@ jobs:
         run: |
           python3 -m unittest discover -s engineering-team/tests -v
           python3 engineering-team/tools/check_stack4.py
+      - name: Verify local agent compatibility and synthetic startup
+        run: python3 engineering-team/tools/check_compatibility.py --startup
