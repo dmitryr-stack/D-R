@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "D | R · Engineering Team Kit v1.2 · proposed toolkit-only overlay",
+  "scope": "D | R · Engineering Team Kit v1.2 · proposed 15-role toolkit-only overlay",
   "policy": {
     "paidOverage": false,
     "autoInstallExternalTools": false,
@@ -53,6 +53,42 @@
     "video": {
       "implementation": ".codex/agents/engineering-video-reviewer.toml",
       "task": "short video evidence review only"
+    },
+    "product": {
+      "implementation": ".codex/agents/engineering-product-reviewer.toml",
+      "task": "Read-only product and user journey reviewer focused on business acceptance.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "mobile-platform": {
+      "implementation": ".codex/agents/engineering-mobile-platform-reviewer.toml",
+      "task": "Read-only iOS, Android, PWA and Capacitor platform readiness reviewer.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "design-system": {
+      "implementation": ".codex/agents/engineering-design-system-reviewer.toml",
+      "task": "Read-only design system and visual consistency reviewer for six distinct cases.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "motion-assets": {
+      "implementation": ".codex/agents/engineering-motion-assets-reviewer.toml",
+      "task": "Read-only motion and local relief/3D asset reviewer.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "accessibility": {
+      "implementation": ".codex/agents/engineering-accessibility-reviewer.toml",
+      "task": "Read-only assistant specializing in keyboard, contrast, semantics, motion preference and assistive technology.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "release-devops": {
+      "implementation": ".codex/agents/engineering-release-devops-reviewer.toml",
+      "task": "Read-only exact-head CI, packaging, rollback and owner-gated release reviewer.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
     }
   },
   "toolRoutes": [
@@ -69,11 +105,17 @@
         "security",
         "silent-failure",
         "ux",
-        "video"
+        "video",
+        "product",
+        "mobile-platform",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "release-devops"
       ],
       "route": "existing",
       "input": "approved project scope",
-      "output": "branch diff or independent evidence"
+      "output": "existing branch diff or evidence; six additional role templates not executed"
     },
     {
       "tool": "Agency Agents",
@@ -86,17 +128,25 @@
         "security",
         "silent-failure",
         "ux",
-        "video"
+        "video",
+        "product",
+        "mobile-platform",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "release-devops"
       ],
       "route": "method-only",
       "input": "existing role cards",
-      "output": "role mapping only; no external execution"
+      "output": "15-role mapping only; six new cards are local templates, no external execution"
     },
     {
       "tool": "Graphify",
       "roles": [
         "architecture",
-        "api-data"
+        "api-data",
+        "mobile-platform",
+        "release-devops"
       ],
       "route": "local-pilot",
       "input": "approved code-only snapshot",
@@ -109,7 +159,13 @@
         "qa",
         "ux",
         "performance",
-        "silent-failure"
+        "silent-failure",
+        "product",
+        "mobile-platform",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "release-devops"
       ],
       "route": "existing",
       "input": "synthetic local fixtures and permitted browser",
@@ -120,7 +176,12 @@
       "roles": [
         "architecture",
         "facts",
-        "ux"
+        "ux",
+        "product",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "mobile-platform"
       ],
       "route": "reference",
       "input": "non-sensitive design or documentation query when required",
@@ -147,7 +208,13 @@
         "developer",
         "qa",
         "security",
-        "ux"
+        "ux",
+        "product",
+        "mobile-platform",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "release-devops"
       ],
       "route": "method-only",
       "input": "approved scope and exact revision",
@@ -157,7 +224,9 @@
       "tool": "AffectUI",
       "roles": [
         "ux",
-        "developer"
+        "developer",
+        "design-system",
+        "motion-assets"
       ],
       "route": "method-only",
       "input": "existing native interface",
@@ -167,7 +236,10 @@
       "tool": "Arc UI",
       "roles": [
         "ux",
-        "developer"
+        "developer",
+        "design-system",
+        "motion-assets",
+        "accessibility"
       ],
       "route": "method-only",
       "input": "existing native select and tab controls",
@@ -177,7 +249,9 @@
       "tool": "BoardUI",
       "roles": [
         "ux",
-        "developer"
+        "developer",
+        "product",
+        "design-system"
       ],
       "route": "method-only",
       "input": "existing operational data",
@@ -187,7 +261,9 @@
       "tool": "Grainient",
       "roles": [
         "ux",
-        "developer"
+        "developer",
+        "design-system",
+        "motion-assets"
       ],
       "route": "method-only",
       "input": "existing theme palette",
@@ -197,7 +273,9 @@
       "tool": "Transitions.dev",
       "roles": [
         "ux",
-        "developer"
+        "developer",
+        "motion-assets",
+        "accessibility"
       ],
       "route": "method-only",
       "input": "existing motion and states",
@@ -207,7 +285,11 @@
       "tool": "Open UI",
       "roles": [
         "ux",
-        "developer"
+        "developer",
+        "product",
+        "mobile-platform",
+        "motion-assets",
+        "accessibility"
       ],
       "route": "method-only",
       "input": "existing interactions",
@@ -218,7 +300,13 @@
       "roles": [
         "qa",
         "ux",
-        "security"
+        "security",
+        "product",
+        "mobile-platform",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "release-devops"
       ],
       "route": "method-only",
       "input": "scoped diff and supplied evidence",
@@ -228,7 +316,9 @@
       "tool": "Reverse API Engineer",
       "roles": [
         "api-data",
-        "qa"
+        "qa",
+        "mobile-platform",
+        "release-devops"
       ],
       "route": "method-only",
       "input": "own local synthetic request observations",
@@ -311,5 +401,13 @@
       "to": "sites",
       "kind": "documentation checkpoint, not a deployment trigger"
     }
-  ]
+  ],
+  "roleTemplates": {
+    "existing": 9,
+    "new": 6,
+    "total": 15,
+    "mode": "local-role-templates",
+    "runtimeExecutionVerified": false,
+    "autonomousProvider": false
+  }
 }

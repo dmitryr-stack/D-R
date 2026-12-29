@@ -5,7 +5,11 @@ from pathlib import Path
 import tomllib
 
 TEAM = Path(__file__).resolve().parents[1]
-ROOT = Path(os.environ.get("DR_ROLE_BASE", TEAM.parent)).resolve()
+OVERLAY_ROOT = TEAM.parent
+ROOT = Path(os.environ.get("DR_ROLE_BASE", OVERLAY_ROOT)).resolve()
+ROLE_CARDS = {p.relative_to(ROOT).as_posix():p for p in (ROOT / ".codex/agents").glob("*.toml")}
+for p in (OVERLAY_ROOT / ".codex/agents").glob("*.toml"):
+    ROLE_CARDS[p.relative_to(OVERLAY_ROOT).as_posix()] = p
 REGISTRY = json.loads((TEAM / "TOOL-REGISTRY.json").read_text())
 FLOW = json.loads((TEAM / "TEAM-FLOW.json").read_text())
 TOOLS = {tool["name"]: tool for tool in REGISTRY["tools"]}
@@ -17,17 +21,53 @@ class TeamFlow(unittest.TestCase):
         modes = {"active", "active-local-pilot", "applied", "evaluated", "available-reference", "not-connected"}
         self.assertTrue(all(tool["mode"] in modes for tool in TOOLS.values()))
 
-    def test_existing_nine_role_files(self):
+    def test_all_fifteen_role_files(self):
         mapped = [r["implementation"] for r in FLOW["roles"].values()
                   if r["implementation"].startswith(".codex/agents/")]
-        expected = {p.relative_to(ROOT).as_posix() for p in (ROOT / ".codex/agents").glob("*.toml")}
-        self.assertEqual(len(mapped), 9)
-        self.assertEqual(set(mapped), expected)
+        self.assertEqual(len(mapped), 15)
+        self.assertEqual(set(mapped), set(ROLE_CARDS))
         for rel in mapped:
-            card = tomllib.loads((ROOT / rel).read_text())
+            card = tomllib.loads(ROLE_CARDS[rel].read_text())
             self.assertIn("developer_instructions", card)
             self.assertNotIn("model", card)
             self.assertIn("no", card["developer_instructions"].lower())
+
+    def test_new_role_scope_and_safety(self):
+        required = {
+            "product": "business acceptance",
+            "mobile-platform": "safe-area",
+            "design-system": "six distinct identities",
+            "motion-assets": "actual 3D geometry",
+            "accessibility": "VoiceOver/TalkBack",
+            "release-devops": "explicit owner release gate",
+        }
+        self.assertEqual(FLOW["roleTemplates"]["existing"], 9)
+        self.assertEqual(FLOW["roleTemplates"]["new"], 6)
+        self.assertEqual(FLOW["roleTemplates"]["total"], 15)
+        self.assertFalse(FLOW["roleTemplates"]["runtimeExecutionVerified"])
+        self.assertFalse(FLOW["roleTemplates"]["autonomousProvider"])
+        generated = {key for key, role in FLOW["roles"].items() if role.get("mode") == "local-role-template"}
+        self.assertEqual(generated, set(required))
+        for key, phrase in required.items():
+            role = FLOW["roles"][key]
+            self.assertFalse(role["runtimeExecutionVerified"])
+            card = tomllib.loads(ROLE_CARDS[role["implementation"]].read_text())
+            self.assertEqual(set(card), {"name", "description", "developer_instructions"})
+            self.assertEqual(card["name"], Path(role["implementation"]).stem)
+            instr = card["developer_instructions"]
+            for marker in (phrase,"PASS / CHANGES REQUIRED / NOT RUN","exact revision/scope",
+                           "Do not switch provider/model","read-only by instruction",
+                           "parent permissions still apply"):
+                self.assertIn(marker, instr, key)
+            self.assertNotIn("api_key", instr.lower())
+
+    def test_role_templates_status_consistent(self):
+        entry = TOOLS["Codex / internal engineering roles"]["roleTemplates"]
+        self.assertEqual(entry["total"], 15)
+        self.assertEqual(entry["existing"] + entry["proposedLocal"], 15)
+        self.assertEqual(entry["mode"], "local-role-templates")
+        self.assertFalse(entry["newRuntimeExecutionVerified"])
+        self.assertIn("no new autonomous providers", TOOLS["Agency Agents"]["evidence"])
 
     def test_routes_match_registry_modes(self):
         expected = {"existing": "active", "method-only": "applied", "local-pilot": "active-local-pilot",
