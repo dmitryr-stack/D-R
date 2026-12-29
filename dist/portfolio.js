@@ -265,6 +265,7 @@ const T={
     "thermeProofTwo": "Richtpreise, offizielle Hinweise und Anfahrt; keine Reservierung.",
     "appPreview": "App-Konzept",
     "catalogTitle": "6 App-Konzepte",
+    "portfolioOptions": "Weitere Optionen",
     "catalogHint": "Sechs eigenständige App-Konzepte für echte Aufgaben.",
     "catalogSearch": "Suchen",
     "catalogSaved": "Merkliste",
@@ -540,6 +541,7 @@ const T={
     "thermeProofTwo": "Indicative rates, official information and directions; no reservation.",
     "appPreview": "App concept",
     "catalogTitle": "6 App Concepts",
+    "portfolioOptions": "More options",
     "catalogHint": "Six independent app concepts for everyday tasks.",
     "catalogSearch": "Search",
     "catalogSaved": "Saved",
@@ -815,6 +817,7 @@ const T={
     "thermeProofTwo": "Ориентировочные цены, официальные сведения и маршрут; без бронирования.",
     "appPreview": "Концепт",
     "catalogTitle": "6 приложений",
+    "portfolioOptions": "Другие возможности",
     "catalogHint": "Шесть самостоятельных концептов для реальных задач.",
     "catalogSearch": "Поиск",
     "catalogSaved": "Закладки",
@@ -1248,7 +1251,7 @@ function setupFocus(){
  }
  tabs.filter(b=>filters.includes(b.dataset.focus)).forEach(b=>b.onclick=()=>{
   searchInput.value='';setFilter(b.dataset.focus);
-  const target=filter==='projects'?document.querySelector('.catalog-head'):heading;
+  const target=filter==='projects'?document.querySelector('#projekt'):heading;
   if(target.getBoundingClientRect().top<$('#bar').getBoundingClientRect().bottom||target.getBoundingClientRect().top>innerHeight*.45)target.scrollIntoView({block:'start',behavior:'instant'});
  });
  searchInput.addEventListener('input',render);
@@ -1260,10 +1263,10 @@ function setupFocus(){
  });
  document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')){
-   e.preventDefault();setFilter('projects');openSearch(searchTrigger);
+   e.preventDefault();document.querySelector('#portfolio-options').open=true;setFilter('projects');openSearch(searchTrigger);
   }
  });
- index.classList.add('focus-list');index.before(featured,heading,searchHome,searchBox);document.querySelector('.catalog-head').after(menu);index.after(empty);
+ index.classList.add('focus-list');index.before(featured,heading,searchHome,searchBox);document.querySelector('#portfolio-options').append(menu);index.after(empty);
  root.classList.add('classic-gallery');
  document.body.append(profile,searchDialog);
  media.addEventListener('change',render);
