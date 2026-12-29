@@ -18,7 +18,6 @@ html[data-layout=app] .tabs{position:fixed;z-index:6;left:50%;bottom:max(7px,env
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button:active{transform:none}}
 @media(prefers-reduced-transparency:reduce){.mast,html[data-layout=app] .tabs{background:var(--ivory);backdrop-filter:none}}
 
-/* Fresh Market: lemon, basil and oat. */
 :root{--ivory:#fcf8ed;--paper:#fffdf6;--ink:#172b20;--quiet:#395643;--moss:#245438;--fern:#e6ecd9;--amber:#9a4f30;--hair:#dbe1cd}
 html{background:var(--ivory)}
 body{background:radial-gradient(ellipse 760px 450px at 100% 11%,#f0f3db,transparent),var(--ivory)}
@@ -64,11 +63,9 @@ html[data-layout=app] .tabs a[aria-current=location]{background:#e5ef93;color:#1
 
 @media(max-width:440px){main>section:not(#start){padding-block:26px}.section-head{margin-bottom:15px}.hero-copy .lead{max-width:38ch}}
 
-/* Tabs anchor to real sections instead of hiding the rest of the app. */
 html[data-layout=app] [data-screen]+[data-screen]{margin-block-start:clamp(24px,6svh,48px)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* Keep small labels clear on both paper and the olive receipt. */
 :root{--quiet:#324838}
 .kicker,.demo-note{color:#324838}
 .hero-media figcaption>span{color:#fffaf0;background:#28392c;border-radius:.4em;padding:.2em .45em}
@@ -78,17 +75,14 @@ html[data-layout=app] .tabs a[aria-current=location]{background:#e5ef93;color:#1
 
 .actions.narrow-links{display:none}
 @media(max-width:900px){.actions.narrow-links{display:flex}}
-/* Bottom navigation: familiar icon + label, tuned to the café's palette. */
 html[data-layout=app] .tabs{bottom:0;padding:4px 10px max(5px,env(safe-area-inset-bottom));width:min(498px,100%);gap:4px;border-radius:16px 16px 0 0;background:#f8f6e8fa;box-shadow:0 -5px 20px #21372218}
 html[data-layout=app] .tabs a{min-height:44px;font-size:.73rem;border-radius:10px}
 
 
-/* Morning light: ivory, citrus and sage, shared by web and app. */
 html body{background:radial-gradient(ellipse at 88% 5%,#f3edb4 0%,transparent 42rem),radial-gradient(ellipse at 8% 59%,#e0e9ce 0%,transparent 39rem),linear-gradient(154deg,#fffcf2 4%,#f0f3e5 58%,#d9e7d4 100%);color:#203525}
 html body .menu-card{background:linear-gradient(150deg,#fffdf5,#f4f4e3)}
 html body .receipt{background:linear-gradient(145deg,#30543b,#193422)}
 
-/* Continuous project light: no abrupt background stops. */
 html body{background:linear-gradient(153deg,#fffaf0,#edf2e4)}
 @media not (prefers-reduced-transparency:reduce){
  .mast{background:linear-gradient(#fff8e9f4 0%,#faf2dcef 55%,#faf2dc95 76%,#faf2dc00 100%);-webkit-mask-image:linear-gradient(#000 62%,#000b 82%,transparent);mask-image:linear-gradient(#000 62%,#000b 82%,transparent)}
@@ -112,14 +106,12 @@ html[data-layout=app] #mix{scroll-margin-bottom:calc(85px + env(safe-area-inset-
  html body .menu-grid .menu-card p{font-size:.91rem;line-height:1.45}
 }
 
-/* The receipt remains readable and reachable with a fixed navigation bar. */
 html{scroll-padding-top:calc(95px + env(safe-area-inset-top,0px))}
 html[data-layout=app]{scroll-padding-top:calc(78px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 .receipt textarea{width:100%;min-width:0;max-width:100%;font:400 1rem/1.45 var(--sans);padding:.75rem;color:#203525;background:#fffdf6;border:1px solid #adba9b;border-radius:12px;resize:vertical}
 #bowl-price-note{padding:.75rem;border-radius:10px;background:#ffffff0d;line-height:1.55}
 .receipt :focus-visible{outline-color:#e8efa0}
 
-/* Small language selector; the original visual hierarchy and stable input values are kept. */
 .demo-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .demo-meta .demo-note{padding-top:0;line-height:1.35}
 .locale-control{position:relative;display:flex;align-items:center;flex:none}
@@ -137,9 +129,9 @@ html body .dr-case-header-fresh .button .short-app-text,.short-app-text{display:
 
 .menu-results{font-size:.875rem;line-height:1.4;margin:0 0 10px;color:var(--ink)}
 
-/* DR signature: botanical lime crest over the fresh menu dock. */
 @media(max-width:650px){
  html[data-layout=app] .tabs{background:#f8f6e8fa;box-shadow:0 -5px 20px #21372228}
+ /* DR signature: botanical lime crest over the fresh menu dock. */
  html[data-layout=app] .tabs a{position:relative;min-height:52px;padding-top:9px;border-radius:24px 24px 12px 12px;transition:color .2s ease,background-color .2s ease}
  html[data-layout=app] .tabs a::before{content:"";position:absolute;top:0;left:calc(50% - 17px);width:34px;height:7px;border-radius:26px 26px 4px 4px;background:linear-gradient(90deg,#779e48,#a4c65f);opacity:0;transform:scaleX(.55);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
  html[data-layout=app] .tabs a[aria-current=location]::before{opacity:1;transform:scaleX(1)}
@@ -148,7 +140,6 @@ html body .dr-case-header-fresh .button .short-app-text,.short-app-text{display:
  @media(prefers-reduced-motion:reduce){html[data-layout=app] .tabs a,html[data-layout=app] .tabs a::before{transition:none}}
 }
 
-/* Native hidden state takes priority over project layout selectors. */
 [data-mobile-home][hidden], [data-screen][hidden], main>section[hidden]{display:none!important}
 
 @media (max-width:860px) and (orientation:portrait){html[data-layout=app]{scroll-behavior:auto}}
@@ -168,8 +159,6 @@ html body .dr-case-header-fresh .button .short-app-text,.short-app-text{display:
 .build-group fieldset{margin:0;padding:4px 0;border:0!important}.build-group .dressing{display:block;margin:4px 0}
 
 
-/* Top bowl steps use the same compact selectable rows as the optional menu.
-   Native radios/checkboxes remain real, focusable controls; the whole row toggles. */
 html .builder .build-group fieldset .choices{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 html .builder .build-group fieldset .choices>label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;grid-column:auto;align-items:center;gap:8px;min-height:44px;padding:5px 0;border-bottom:1px solid #dfe5d6;position:relative;cursor:pointer}
 html .builder .build-group fieldset .choices>label:last-child{border-bottom:0}
@@ -181,16 +170,12 @@ html .builder .build-group fieldset .choices>label:has(input:focus-visible){outl
 html .builder .build-group fieldset .choices>label:has(input:disabled){opacity:.58;cursor:default}
 html .builder .build-group fieldset .choices>label>strong{font-variant-numeric:tabular-nums;white-space:nowrap;color:#29422d;font-size:.88rem}
 
-/* Karte is read-only. Same left-name/right-price line for every official item
-   in both web and app, independent of the Bowl draft. */
 html.fresh-task body #karte .menu-group .menu-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid #dfe5d6;border-radius:15px;background:#fffdf5;overflow:hidden}
 html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price){display:grid;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid #dfe5d6;border-radius:0;background:#fffdf5;box-shadow:none}
 html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price):last-child{border-bottom:0}
 html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price)>h3{grid-column:1!important;grid-row:1;min-width:0;margin:0;font:700 1rem/1.25 system-ui;letter-spacing:-.01em;overflow-wrap:anywhere;color:#29422d}
 html.fresh-task body #karte .menu-grid .menu-card:has(.menu-price)>.menu-price{grid-column:2;grid-row:1;margin:0;white-space:nowrap;justify-self:end;font:730 1rem/1.25 system-ui;font-variant-numeric:tabular-nums;color:#29422d}
 
-/* A visibly active accordion header in the Bowl builder; no change to the
-   bottom navigation or native details expansion/selection semantics. */
 html .builder .build-group>summary,html .builder #menu-addons details>summary{min-height:44px;padding:8px 10px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;line-height:1.2}
 html .builder #menu-addons details>summary::-webkit-details-marker{display:none}html .builder #menu-addons details>summary::after{content:"⌄";flex:none}html .builder #menu-addons details[open]>summary::after{content:"⌃"}
 html .builder .build-group[open]>summary,html .builder #menu-addons details[open]>summary{background:#245438;color:#fff;box-shadow:inset 4px 0 #9ed0a4;font-weight:780}
@@ -209,3 +194,5 @@ html .builder .build-group>summary:focus-visible,html .builder #menu-addons deta
  html.fresh-task[data-compact-case] body #start .hero-media{border-radius:24px;box-shadow:0 12px 22px -14px #25391e88}
  html.fresh-task[data-compact-case] body #start #hero em{font-family:Georgia,serif;font-weight:400;font-size:1.13em}
 }
+
+.quantity-plan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;padding:12px;border:1px solid #34745750;border-radius:16px;margin-bottom:12px}.quantity-plan output{font-size:1.35rem;font-weight:750}.quantity-plan input,.quantity-plan small{grid-column:1/-1}.quantity-plan input{width:100%;height:44px;accent-color:#278451}

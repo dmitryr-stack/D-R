@@ -1,0 +1,26 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=f=>fs.readFileSync(__dirname+'/../dist/the-salon/'+f,'utf8');
+const html=read('app/index.html');
+function harness(){
+ const el=(value='')=>({value,hidden:true,textContent:'',disabled:false,attrs:{},listeners:{},addEventListener(k,fn){this.listeners[k]=fn},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},querySelector(){},setCustomValidity(){},reportValidity(){},focus(){},scrollIntoView(){}});
+ const service=el(''),name=el('Demo'),phone=el('030 23125 000'),time=el(),note=el(),form=el(),hint=el(),draft=el(),preview=el(),stat=el(),copy=el(),prepare=el(),selection=el(),example=el();
+ const ids=['Schnitt & Styling','Farbe & Balayage','Barber & Bart','Beratung'];
+ service.options=ids.map(value=>({value,disabled:false}));
+ const source=ids.slice(0,3).map(value=>{const title=el();title.textContent=value;const article={hidden:false,querySelector:()=>title};return {...el(),tagName:'BUTTON',dataset:{price:value},closest:()=>article,article};});
+ const goal=el('0'),tier=el('0'),people=el('1'),total=el(),count=el(),result=el(),confirm=el(),panel=el(),label=el();
+ const rows=['<th scope="row">Beratung · Waschen · Schneiden · Styling</th>','<th scope="row">Balayage</th>','<th scope="row">Herrenschnitt klassisch</th>','<th scope="row">Flaunt Extensions / Verdichtung</th>'].map(head=>{
+   const tail=html.slice(html.indexOf(head)+head.length).split('</tr>')[0];return {querySelectorAll:()=>[...tail.matchAll(/<td[^>]*>([^<]+)<\/td>/g)].map(x=>({textContent:x[1]}))};
+ });
+ let route=null;const nodes={'#booking':form,'#draft':draft,'#draft-text':preview,'#price-hint':hint,'#booking-status':stat,'#copy-draft':copy,'#prepare':prepare,'#service-selection':selection,'#salon-estimator':panel,'#salon-goal':goal,'#salon-tier':tier,'#salon-people':people,'#salon-total':total,'#salon-count':count,'#salon-recommendation':result,'#salon-estimate-confirm':confirm,'#salon-tier-label':label};
+ const doc={documentElement:{lang:'de'},dispatchEvent:e=>{route=e.detail.hash;return false;},querySelector:s=>nodes[s],querySelectorAll:s=>s==='[data-salon-consult]'||s==='[data-salon-go]'?[]:s==='[data-estimate]'?rows:source,addEventListener(){}};
+ form.elements={name,phone,service,time,note};form.querySelector=()=>example;class FormData{constructor(form){this.form=form}get(k){return this.form.elements[k].value}}
+ class CustomEvent{constructor(name,options){this.name=name;this.detail=options.detail}}
+ vm.runInNewContext(read('app/app.js'),{document:doc,CustomEvent,FormData,navigator:{}});
+ return {goal,tier,people,total,count,result,confirm,source,service,form,preview,route:()=>route,change:()=>people.listeners.input(),submit:()=>form.listeners.submit({preventDefault(){}})};
+}
+test('Estimator accurately multiplies published minimum and fixed prices; unknown is not zero',()=>{const t=harness();assert.match(t.total.textContent,/ab.*48/);t.people.value='3';t.change();assert.match(t.total.textContent,/ab.*144/);t.goal.value='1';t.tier.value='1';t.change();assert.match(t.total.textContent,/ab.*495/);t.goal.value='2';t.change();assert.match(t.total.textContent,/99/);assert.doesNotMatch(t.total.textContent,/ab/);t.goal.value='3';t.change();assert.equal(t.total.textContent,'auf Anfrage');});
+test('Estimator confirms a real recommendation into unsent booking draft and asks for current price',()=>{const t=harness();t.goal.value='1';t.change();assert.match(t.result.textContent,/Farbe & Balayage/);t.confirm.listeners.click();assert.equal(t.route(),'#termin');assert.equal(t.service.value,'Farbe & Balayage');t.submit();assert.match(t.preview.value,/Preis nennen/);assert.match(t.preview.value,/Balayage/);});
+test('Managed replacement prevents stale service recommendation',()=>{const t=harness();t.source[0].dataset.price='salon-live-service';t.service.options[0].value='salon-live-service';t.change();assert.equal(t.confirm.disabled,true);});
+test('Estimator lives in the existing tariff section with labeled range and explicit local-only disclaimer',()=>{assert.match(html,/<section[^>]*id="salon-estimator"/);assert.match(html,/<input[^>]*id="salon-people"[^>]*type="range"[^>]*min="1"[^>]*max="4"/);assert.match(html,/Lokale Entscheidungshilfe · keine KI-Verbindung/);assert.match(html,/<output[^>]*id="salon-total"/);});
+test('Estimator watches only managed service buttons and articles, never its own hidden output controls',()=>{const js=read('app/app.js');assert.match(js,/watch.observe\(b,\{attributes:true,attributeFilter:\['data-price'\]\}\)/);assert.match(js,/watch.observe\(b.closest\('article'\),\{attributes:true,attributeFilter:\['hidden'\]\}\)/);});

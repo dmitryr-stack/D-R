@@ -160,6 +160,10 @@
   try{await navigator.clipboard.writeText(out.value);if(revision===draftRevision)status.textContent=tr('Entwurf kopiert.')}catch{if(revision!==draftRevision)return;out.focus();out.select();status.textContent=tr('Text markiert. Du kannst ihn jetzt kopieren.')}
  });
  mail.addEventListener('click',ev=>{if(!refreshNext()||draft.hidden)ev.preventDefault()});
+ const guest=$('guest-sessions');
+ function renderGuestPrice(){if(!guest)return;const total=DanceData.guestTotal(Number(guest.value));if(total===null)return;$('guest-total').textContent=guest.value+' × 15 € = '+total+' €'}
+ guest?.addEventListener('input',renderGuestPrice);
+ renderGuestPrice();
  function updateLanguage(){
   try{sessionStorage.setItem(galleryLanguage,lang)}catch{}try{localStorage.setItem(languageKey,lang)}catch{}
   applyLocale(lang);

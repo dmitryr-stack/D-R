@@ -22,7 +22,6 @@ html[data-layout=app] .wrap{width:min(570px,calc(100% - 28px))}html[data-layout=
 html[data-layout=app] .app-tabs{position:fixed;inset:auto 0 0;margin-inline:auto;z-index:5;width:min(598px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px 7px max(5px,env(safe-area-inset-bottom));background:#271c20fa;border-radius:13px 13px 0 0}.app-tabs a{min-height:45px;padding:3px;display:grid;place-items:center;text-align:center;font-size:.79rem;text-decoration:none;font-weight:760;border-radius:8px}.app-tabs a[aria-current=location]{background:#ffb284;color:#321e1c}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
 
-/* Monochrome studio base, with the original poster’s copper as a spotlight. */
 :root{--ink:#fbf8f4;--muted:#ded8d2;--black:#141416;--peach:#e5a078;--line:#f9eee53b;--focus:#ffdabd}
 body{background:radial-gradient(ellipse at 86% 9%,#623c30 0%,transparent 36rem),linear-gradient(152deg,#121214 4%,#242426 58%,#121214)}
 .bar{background:linear-gradient(to bottom,#141416f7 65%,#14141600)}
@@ -43,7 +42,6 @@ html[data-layout=app] .app-tabs{background:#181719fa}
 html[data-layout=app] .app-tabs a[aria-current=location]{background:linear-gradient(142deg,#f2d5bf,#e1a47d)}
 @media(max-width:390px){.week-board{padding-inline:7px}.week-board .course{grid-template-columns:2.9rem minmax(0,1fr) auto}.week-board .small-action{padding-inline:3px}}
 
-/* Continuous project light: no abrupt background stops. */
 body{background:linear-gradient(151deg,#171719,#302529)}
 .bar{background:linear-gradient(180deg,#161416fa 0%,#1d191bf2 54%,#221b1d9e 78%,#221b1d00 100%)}
 .week-board{background:linear-gradient(148deg,#322a2bf8,#271f22f8 55%,#211d20fa)}
@@ -69,7 +67,6 @@ html body :is(#filters,#trial-form) :is(select,input,textarea){font-size:1rem}
 }
 @media(max-width:410px){html body #filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}html body #filters select{width:100%;min-width:0;padding-inline:6px;text-overflow:ellipsis}}
 
-/* Accessible language control and comfortable controls at phone widths. */
 .hero-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .language{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.875rem}
 .language select{min-height:44px;background:#1e1a1ce6;color:var(--ink);border:1px solid #fff4ea43;border-radius:8px;padding:5px 8px;min-width:60px;font-size:1rem}
@@ -77,8 +74,6 @@ html body :is(#filters,#trial-form) :is(select,input,textarea){font-size:1rem}
 .trial-next,.draft-language{font-size:.89rem;line-height:1.45;color:#52392f}
 .trial-next{padding:10px 12px;border:1px solid #8a634f55;border-radius:7px;background:#fff9f27a}
 .draft-language{margin-bottom:6px}
-/* Six standard choices in one row on common phones; balance the smallest screens.
-   A weekend pilot adds a second row without shrinking tap targets. */
 @media(max-width:480px){
  .week-rail{grid-template-columns:repeat(6,minmax(0,1fr))}
  .week-rail:has(.week-day:nth-child(7):not([hidden])),.week-rail:has(.week-day:nth-child(8):not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -88,12 +83,11 @@ html body :is(#filters,#trial-form) :is(select,input,textarea){font-size:1rem}
 }
 .schedule-source{margin-top:7px;color:var(--muted);font-size:.875rem}
 
-/* Four task destinations, each at least 44px tall, without hidden prices. */
 html[data-layout=app] .app-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
 html[data-layout=app] .app-tabs a{min-width:0;min-height:44px;overflow-wrap:anywhere;text-align:center;padding:5px 3px}
 html[data-layout=app]{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 
-/* DR signature: warm studio spotlight and a softer copper crest. */
+/* DR signature: */
 @media(max-width:650px){
  html[data-layout=app] .app-tabs{background:linear-gradient(180deg,#352529fa,#181719);box-shadow:0 -5px 24px #150b1670}
  html[data-layout=app] .app-tabs a{position:relative;min-height:52px;padding:9px 3px 5px;border-radius:17px 17px 8px 8px;transition:color .2s ease,background-color .2s ease}
@@ -104,12 +98,10 @@ html[data-layout=app]{scroll-padding-bottom:calc(68px + env(safe-area-inset-bott
  @media(prefers-reduced-motion:reduce){html[data-layout=app] .app-tabs a,html[data-layout=app] .app-tabs a::before{transition:none}}
 }
 
-/* Native hidden state takes priority over project layout selectors. */
 [data-mobile-home][hidden], [data-screen][hidden], main>section[hidden]{display:none!important}
 
 @media (max-width:860px) and (orientation:portrait){html[data-layout=app]{scroll-behavior:auto}}
 
-/* Task navigation: visible current destination, same action across screen sizes. */
 @media (max-width:860px) and (orientation:portrait){
  html[data-layout=app] .app-tabs{grid-template-columns:repeat(5,minmax(0,1fr));min-height:64px;gap:2px;background:#282127;border-top:1px solid #6a4e47;box-shadow:none;padding:5px 5px max(5px,env(safe-area-inset-bottom))}
  html[data-layout=app] .app-tabs a{position:relative;display:grid;grid-template-rows:33px auto;align-content:center;justify-items:center;gap:0;min-height:54px;padding:2px 0;font-size:clamp(.65rem,2.7vw,.75rem);border-radius:8px;line-height:1.15;background:none;color:#f5ddcc;transition:none}
@@ -153,7 +145,6 @@ html[data-layout=app]{scroll-padding-bottom:calc(68px + env(safe-area-inset-bott
 #trial-calendar svg{width:20px;height:20px;flex-shrink:0}
 #trial-form #trial-calendar:hover{background:#ffdfc8}
 #trial-calendar:focus-visible{outline:3px solid #62382e;outline-offset:3px}
-/* RC197: discover a real class before the studio story. */
 html[data-layout=app] #home-next:not([hidden]){display:grid;gap:7px;padding:14px;border:1px solid #ca7db4;border-radius:20px;background:#30213f;color:#fff;min-width:0}
 #home-next h2{font-size:clamp(1.35rem,6vw,2rem);line-height:1.13;color:#ffcf99;margin:0}
 #home-next p{margin:0;font-size:.86rem}
@@ -164,3 +155,5 @@ html[data-layout=app] #home-next:not([hidden]){display:grid;gap:7px;padding:14px
  html[data-layout=app] .hero .poster{order:2!important}
 }
 @media(forced-colors:active){#home-next:not([hidden]){background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}#home-next h2{color:CanvasText}}
+
+.tariffs .guest-price{grid-column:1/-1;gap:8px}.guest-price input{width:100%;min-height:44px;accent-color:#724b64}.guest-price output{font-size:1.35rem;font-weight:750}.guest-price label{font-weight:700}

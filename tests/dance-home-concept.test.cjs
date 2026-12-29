@@ -43,8 +43,9 @@ function start(lang='de'){
   focus(){} select(){} scrollIntoView(){}
   click(){this.events.click?.();}
  }
- const ids=['dance-language','language-label','trial-form','trial-course','draft','draft-text','form-status','open-mail','holiday','regular-schedule-note','prepare','filters','week-rail','clear-filters','style','audience','course-count','course-list','copy-draft','trial-next','trial-calendar','home-next','home-next-title','home-date','home-pick'];
+ const ids=['dance-language','language-label','trial-form','trial-course','draft','draft-text','form-status','open-mail','holiday','regular-schedule-note','prepare','filters','week-rail','clear-filters','style','audience','course-count','course-list','copy-draft','trial-next','trial-calendar','home-next','home-next-title','home-date','home-pick','guest-sessions','guest-total'];
  const el=Object.fromEntries(ids.map(id=>[id,new El()]));
+ el['guest-sessions'].value='1';
  el['trial-calendar'].append(new El('span'));
  el['trial-course'].append(new El('option','default',''));
  el['trial-form'].elements={name:{value:''},level:{value:'Noch keine Tanzerfahrung'}};
@@ -90,3 +91,18 @@ test('Real mobile home click hands off exact course to draft; rollover is blocke
  assert.equal(el['trial-course'].value,'contemporaryteens');
  assert.equal(el.draft.hidden,true);
 });
+
+ test('Guest-only pricing changes instantly on user input and leaves draft state untouched',()=>{
+ for(const lang of ['de','en','ru']){
+  const {el}=start(lang);const slider=el['guest-sessions'];const draftHidden=el.draft.hidden;
+  assert.equal(el['guest-total'].textContent,'1 × 15 € = 15 €');
+  slider.value='10';slider.events.input();
+  assert.equal(el['guest-total'].textContent,'10 × 15 € = 150 €');
+  slider.value='0';slider.events.input();
+  assert.equal(el['guest-total'].textContent,'10 × 15 € = 150 €');
+  slider.value='3';slider.events.input();
+  assert.equal(el['guest-total'].textContent,'3 × 15 € = 45 €');
+  assert.equal(el['trial-course'].value,'');
+  assert.equal(el.draft.hidden,draftHidden);
+ }
+ });

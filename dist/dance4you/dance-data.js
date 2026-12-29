@@ -88,6 +88,7 @@ const DanceData=(()=>{
    'DESCRIPTION:'+escapeText(note),'END:VEVENT','END:VCALENDAR',''
   ].map(fold).join('\r\n');
  }
- return {days,courses,berlinDay,holiday,clock,match,nextRegular,nextScheduled,calendarEvent};
+ const guestTotal=n=>Number.isInteger(n)&&n>=1&&n<=10?15*n:null;
+ return {guestTotal,days,courses,berlinDay,holiday,clock,match,nextRegular,nextScheduled,calendarEvent};
 })();
 if(typeof module!=='undefined')module.exports=DanceData;

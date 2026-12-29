@@ -71,6 +71,8 @@ const DanceI18n=(()=>{
  ['60 Min. pro Woche · Vertrag','60 min/week · membership','60 мин. в неделю · договор'],
  ['Showgruppe · 90 Min. pro Woche','Show group · 90 min/week','Шоу-группа · 90 мин. в неделю'],
  ['Alle Kurse · Vertrag','All classes · membership','Все занятия · договор'],
+ ['Einzelstunden für Gäste','Guest single classes','Разовые занятия для гостей'],
+ ['Nur Rechenbeispiel · kein Vertrag oder Rabatt','Estimate only · no membership or discount','Пример расчёта · без договора или скидки'],
  ['/ Monat','/ month','/ месяц'],
  ['Originalpreise und Vertragsinformationen','Official prices and contract details','Официальные цены и условия договора'],
  ['04 · Das Studio','04 · The studio','04 · Студия'],
@@ -124,7 +126,6 @@ const DanceI18n=(()=>{
   return n+' '+(lang==='en'?(n===1?'class':'classes'):(n===1?'Kurs':'Kurse'));
  };
  const date=(lang,iso)=>new Intl.DateTimeFormat({de:'de-DE',en:'en-GB',ru:'ru-RU'}[normalize(lang)],{dateStyle:'medium',timeZone:'UTC'}).format(new Date(iso+'T12:00Z'));
- // Static text nodes only: preserve links, labels, fields, option values, line breaks.
  function bind(doc){
   const nodes=[],attrs=[];
   const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
