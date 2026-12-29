@@ -1,0 +1,28 @@
+name: D | R Nemotron Ultra free check
+on:
+  push:
+    branches: [dot/nemotron-ultra-check]
+    paths:
+      - 'scripts/nemotron_ultra.py'
+      - 'scripts/test_nemotron_ultra.py'
+      - '.github/workflows/nemotron-ultra-check.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dr-nemotron-ultra-check
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test exact model and zero-cost guard
+        run: python3 -m unittest discover -s scripts -p 'test_nemotron_ultra.py'
+      - name: Single bounded free architectural probe
+        if: github.event.repository.visibility == 'public' && github.run_attempt == '1'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 scripts/nemotron_ultra.py
