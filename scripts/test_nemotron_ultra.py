@@ -1,4 +1,8 @@
 import unittest
+import io
+import json
+from urllib.error import HTTPError
+from nemotron_ultra import classify_http
 from nemotron_ultra import MODEL, PROMPT, EXPECTED, probe
 from free_team import ORIGIN
 
@@ -43,5 +47,17 @@ class UltraTest(unittest.TestCase):
             self.assertEqual(self.run_probe(answer=answer)[0]["status"],"NO_VALID_ANSWER")
     def test_absent_secret_no_network(self):
         r=probe("",lambda *a: self.fail("network"));self.assertEqual(r["status"],"NOT_RUN")
+
+    def test_upstream_function_diagnostic_never_logs_raw(self):
+        blob={"error":{"code":404,"message":"Provider returned error","metadata":{"provider_name":"Nvidia","raw":"Function not found for account private-marker"}},"openrouter_metadata":{"attempt":1,"endpoints":{"total":1}}}
+        err=HTTPError("https://openrouter.ai/api/v1/chat/completions",404,"Not Found",{},io.BytesIO(json.dumps(blob).encode()))
+        r=classify_http(err)
+        self.assertEqual(r,{"http_status":404,"reason":"NVIDIA_FUNCTION_UNAVAILABLE","provider":"NVIDIA","routing_attempt":1,"endpoint_count":1})
+        self.assertNotIn("private-marker",str(r))
+    def test_routing_filter_diagnostic(self):
+        blob={"error":{"code":404,"message":"No allowed providers are available"},"openrouter_metadata":{"attempt":0,"endpoints":{"total":1}}}
+        r=classify_http(HTTPError("https://openrouter.ai",404,"Not Found",{},io.BytesIO(json.dumps(blob).encode())))
+        self.assertEqual(r["reason"],"NO_ELIGIBLE_ENDPOINT")
+        self.assertEqual(r["routing_attempt"],0)
 
 if __name__=="__main__":unittest.main()
