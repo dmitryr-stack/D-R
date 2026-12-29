@@ -61,3 +61,6 @@ html[data-dr-universal] #prozess .v187-services article{border-color:#ffffff85;b
  html[data-dr-universal] .dr-hero-brief{padding:12px 14px;gap:6px;border-radius:20px}
  .dr-univ-steps{margin-top:0}
 }
+
+/* RC200: brand lockup and one primary action, no repeated workflow banner. */
+@media screen{html[data-dr-universal] .dr-hero-brief{display:block;background:none;border:0;box-shadow:none;padding:0;border-radius:0;color:inherit}html[data-dr-universal] .dr-hero-brief .dr-hero-actions{display:block;width:100%}html[data-dr-universal] #dr-intake-open{width:100%;min-height:44px;background:linear-gradient(135deg,#223d58,#17646b);color:white;box-shadow:none;border:0}html[data-dr-universal] #profil .composition.hero-composition{padding-bottom:12px;row-gap:8px;min-height:0}}

@@ -1,6 +1,6 @@
 'use strict';
 // Only public static files. No API responses, accounts or submitted forms.
-const prefix='dr-the-salon-public-', version=prefix+'price-10-visual196-2-concept197-mobile-only197-estimate199';
+const prefix='dr-the-salon-public-', version=prefix+'price-10-visual196-2-concept197-mobile-only197-editorial200';
 const pages=["/the-salon/", "/the-salon/app/"];
 const files=[
   "/assets/app-scale.css?v=3","/assets/dr-native-foundation.css?v=2","/the-salon/pilot.css?v=9-visual196-2-concept197","/assets/dr-inter-400.woff2","/assets/dr-inter-700.woff2","/assets/dr-case-immersive.js?v=12","/assets/dr-finish-salon.css?v=foundation-1",
@@ -17,7 +17,7 @@ const files=[
   "/the-salon/app/icon-512.png",
   "/the-salon/app/icon.svg",
   "/the-salon/dr-return.css?v=6",
-  "/the-salon/media/editorial.css?v=12-estimate199",
+  "/the-salon/media/editorial.css?v=12-editorial200-1",
   "/the-salon/media/mark.svg",
   "/the-salon/media/balayage.webp",
   "/the-salon/media/monochrome.css?v=5",

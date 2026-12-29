@@ -263,8 +263,8 @@ const T={
     "schwakProofTwo": "Merkliste lokal, keine Kursbuchung.",
     "thermeProofOne": "Thermen- und Saunatarife sowie Wellness-Angebote.",
     "thermeProofTwo": "Richtpreise, offizielle Hinweise und Anfahrt; keine Reservierung.",
-    "appPreview": "App-Vorschau",
-    "catalogTitle": "Mobile Anwendungen",
+    "appPreview": "App-Konzept",
+    "catalogTitle": "6 App-Konzepte",
     "catalogHint": "Sechs eigenständige App-Konzepte für echte Aufgaben.",
     "catalogSearch": "Suchen",
     "catalogSaved": "Merkliste",
@@ -538,8 +538,8 @@ const T={
     "schwakProofTwo": "Local saved courses, no booking.",
     "thermeProofOne": "Thermal-bath and sauna rates and wellness offers.",
     "thermeProofTwo": "Indicative rates, official information and directions; no reservation.",
-    "appPreview": "App preview",
-    "catalogTitle": "Mobile applications",
+    "appPreview": "App concept",
+    "catalogTitle": "6 App Concepts",
     "catalogHint": "Six independent app concepts for everyday tasks.",
     "catalogSearch": "Search",
     "catalogSaved": "Saved",
@@ -813,8 +813,8 @@ const T={
     "schwakProofTwo": "Локальное избранное, без бронирования курсов.",
     "thermeProofOne": "Тарифы терм и сауны, предложения велнес.",
     "thermeProofTwo": "Ориентировочные цены, официальные сведения и маршрут; без бронирования.",
-    "appPreview": "Вид приложения",
-    "catalogTitle": "Мобильные приложения",
+    "appPreview": "Концепт",
+    "catalogTitle": "6 приложений",
     "catalogHint": "Шесть самостоятельных концептов для реальных задач.",
     "catalogSearch": "Поиск",
     "catalogSaved": "Закладки",
@@ -1097,7 +1097,7 @@ function setupFocus(){
  searchDialog.id='focus-search-dialog';searchDialog.setAttribute('aria-labelledby','focus-search-title');
  searchDialog.innerHTML='<form method="dialog"><button type="submit">'+icon('close')+'</button></form><h2 id="focus-search-title"></h2><div class="focus-search-slot"></div><div class="focus-search-results" aria-live="polite"></div>';
  const searchTrigger=menu.querySelector('[data-focus=search]'),sheetResults=searchDialog.querySelector('.focus-search-results');
- const quickTools=document.querySelector('.catalog-tools');let searchReturn=searchTrigger;
+ let searchReturn=searchTrigger;
  searchTrigger.setAttribute('aria-haspopup','dialog');
  profile.id='focus-profile';profile.setAttribute('aria-labelledby','focus-title');
  profile.innerHTML='<form method="dialog"><button>'+icon('close')+'</button></form><div class="focus-avatar">D | R</div><h2 id="focus-title"></h2><p></p><div class="focus-stats"></div><fieldset><legend></legend><button></button><button></button><button></button></fieldset><button type="button" class="focus-clear"></button><span class="focus-message" role="status"></span>';
@@ -1128,7 +1128,8 @@ function setupFocus(){
     persist();render();
    });
   }
-  return {row,id,a,sub,saveButton,openButton,cardSave};
+  a.addEventListener('click',()=>{searchInput.value='';setFilter('projects')});
+  return {row,id,a,sub,saveButton,openButton,cardSave,card};
  });
  const byId=new Map(rows.map(r=>[r.id,r]));
  featured.setAttribute('aria-labelledby','focus-feature-title');featureTitle.id='focus-feature-title';
@@ -1164,7 +1165,7 @@ function setupFocus(){
   featured.dataset.case=current.id;featureLabel.textContent=seen.length?labels.resume:labels.featured;
   featureTitle.textContent=current.a.textContent;featureImage.src=images[rows.indexOf(current)];
   featureButton.textContent=labels.launch;featureButton.setAttribute('aria-label',labels.launch+' · '+current.a.textContent);
-  featured.hidden=filter!=='projects'||!!focusSearchText(searchInput.value);
+  featured.hidden=true;
   heading.querySelector('h2').textContent=filter==='projects'?labels.workspace:labels[filter];
   heading.querySelector('span').textContent=String(filter==='saved'?saved.size:filter==='recent'?seen.length:rows.length);
   profile.querySelector('form button').setAttribute('aria-label',labels.close);
@@ -1181,9 +1182,13 @@ function setupFocus(){
   menu.setAttribute('aria-label','D | R');
   searchBox.setAttribute('aria-label',labels.search);searchInput.setAttribute('aria-label',labels.search);searchInput.placeholder=labels.search;
   searchClear.setAttribute('aria-label',labels.clearSearch);searchClear.hidden=!searchInput.value;
-  const query=focusSearchText(searchInput.value);let scopeCount=0,visibleCount=0;
+  const query=focusSearchText(searchInput.value),listMode=filter!=='projects'||!!query;let scopeCount=0,visibleCount=0;
+  index.hidden=!listMode;heading.hidden=!listMode;
+  searchBox.hidden=!searchDialog.open && filter==='projects' && !query;
+  document.querySelector('.catalog-head').hidden=listMode;
   index.setAttribute('aria-label',labels[filter]);
-  rows.forEach(({id,row,a,sub,saveButton,openButton,cardSave},i)=>{
+  rows.forEach(({id,row,a,sub,saveButton,openButton,cardSave,card},i)=>{
+   card.hidden=listMode;
    const viewed=seen.includes(id);
    const inScope=filter==='projects'||filter==='saved'&&saved.has(id)||filter==='recent'&&viewed;
    const matches=!query||focusSearchText([a.textContent,labels.categories[i],id].join(' ')).includes(query);
@@ -1215,16 +1220,8 @@ function setupFocus(){
  }
  function restoreSearch(){if(searchBox.parentNode!==searchHome.parentNode)searchHome.after(searchBox)}
  function openSearch(trigger){searchReturn=trigger;searchDialog.querySelector('.focus-search-slot').append(searchBox);searchDialog.showModal();render();searchInput.focus({preventScroll:true})}
- searchTrigger.onclick=()=>openSearch(searchTrigger);
+ searchTrigger.onclick=()=>{setFilter('projects');searchInput.value='';openSearch(searchTrigger)};
  searchDialog.addEventListener('close',()=>{restoreSearch();render();if(document.hasFocus())searchReturn.focus({preventScroll:true})});
- if(quickTools){
-  quickTools.hidden=false;
-  const quickSearch=quickTools.querySelector('[data-catalog-quick=search]');
-  const quickSaved=quickTools.querySelector('[data-catalog-quick=saved]');
-  quickSearch.insertAdjacentHTML('afterbegin',icon('search'));quickSaved.insertAdjacentHTML('afterbegin',icon('saved'));
-  quickSearch.onclick=()=>{setFilter('projects');searchInput.value='';openSearch(quickSearch)};
-  quickSaved.onclick=()=>{searchInput.value='';setFilter('saved');heading.scrollIntoView({block:'start',behavior:'instant'});tabs[1].focus({preventScroll:true})};
- }
  sheetResults.addEventListener('click',e=>{const key=e.target.closest('button[data-result]')?.dataset.result,current=byId.get(key);if(!current)return;searchDialog.close();restoreSearch();searchInput.value='';render();current.openButton.click()});
  const profileButton=menu.querySelector('[data-focus=profile]');
  profileButton.setAttribute('aria-haspopup','dialog');
@@ -1240,14 +1237,18 @@ function setupFocus(){
   profile.querySelector('form button').focus({preventScroll:true});
  };
  choices.forEach((b,i)=>b.onclick=()=>{theme=i;persist();render()});
+ function revealProject(){searchInput.value='';setFilter('projects');}
+ document.querySelector('#dr-intake-example')?.addEventListener('click',revealProject);
+ document.querySelector('#links a[href="#projekt"]')?.addEventListener('click',revealProject);
+ addEventListener('hashchange',()=>{if(rows.some(r=>r.a.hash===location.hash)&&index.hidden===false)revealProject()});
  function setFilter(key){
   filter=filters.includes(key)?key:'projects';
   try{history.replaceState({...history.state,focusFilter:filter},'')}catch{}
   render();
  }
  tabs.filter(b=>filters.includes(b.dataset.focus)).forEach(b=>b.onclick=()=>{
-  setFilter(b.dataset.focus);
-  const target=featured.hidden?heading:featured;
+  searchInput.value='';setFilter(b.dataset.focus);
+  const target=filter==='projects'?document.querySelector('.catalog-head'):heading;
   if(target.getBoundingClientRect().top<$('#bar').getBoundingClientRect().bottom||target.getBoundingClientRect().top>innerHeight*.45)target.scrollIntoView({block:'start',behavior:'instant'});
  });
  searchInput.addEventListener('input',render);
@@ -1259,7 +1260,7 @@ function setupFocus(){
  });
  document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')){
-   e.preventDefault();searchBox.scrollIntoView({block:'center',behavior:'instant'});searchInput.focus({preventScroll:true});
+   e.preventDefault();setFilter('projects');openSearch(searchTrigger);
   }
  });
  index.classList.add('focus-list');index.before(featured,heading,searchHome,searchBox);index.after(empty,menu);
@@ -1286,9 +1287,8 @@ function setupFocus(){
   history.replaceState(history.state,'','#projekt');
   setFilter(back.filter);
   if(current.row.hidden)setFilter('projects');
-  current.openButton.focus({preventScroll:true});
-  window.scrollTo({top:0,behavior:'instant'});
-  current.openButton.scrollIntoView({block:'nearest',behavior:'instant'});
+  const target=index.hidden?current.card.querySelector('.project-app'):current.openButton;
+  target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',behavior:'instant'});
  }else setFilter(history.state?.focusFilter);
  return render;
 }

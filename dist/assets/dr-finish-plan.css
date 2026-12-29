@@ -1,15 +1,39 @@
-/* D | R SIGNATURE: neutral reading surfaces, graphite chrome, brand-specific optical accent. */
+/* D | R SIGNATURE: calm operational planner. */
+@media (forced-colors:none){:root{--dr-accent:#5941a0;--dr-bright:#c7b9ef;--dr-stage:#252a28;--dr-tint:#eee9f8}}
+/* RC200 · quiet operational workspace, not a marketing dashboard. */
 @media (forced-colors:none){
-:root{--dr-accent:#17636e;--dr-bright:#7ee6d7;--dr-stage:#172f3a;--dr-tint:#def4f0}
-
-html[data-compact-case=plan][data-plan-app=true] body{background:linear-gradient(145deg,#ecf2f7,#cad8e5)!important}
-html[data-compact-case=plan] body #calendar{background:linear-gradient(150deg,#fff,#edf3f7)!important;box-shadow:var(--dr-sh);border:1px solid var(--dr-line);border-radius:16px}
-html[data-compact-case=plan] body .week-nav button{background:#fff;box-shadow:0 3px 12px #172b4015;border-color:var(--dr-line)}
-html[data-compact-case=plan] body .week-nav #today{background:linear-gradient(130deg,var(--dr-stage),#245463);color:#fff;box-shadow:inset 0 1px #ffffff32;font-weight:750}
-html[data-compact-case=plan] body .week-nav #today span{color:#fff}html[data-compact-case=plan] body .week-nav #today b{color:#193245!important;background:#d6f1f1!important}
-html[data-compact-case=plan] body #calendar .dayhead{background:linear-gradient(125deg,#243748,#182b38);color:#fff;box-shadow:inset 3px 0 var(--dr-bright);border-radius:8px}
-html[data-compact-case=plan] body #calendar .dayhead[aria-current=date]{background:linear-gradient(125deg,#135762,#1c7d79);box-shadow:inset 4px 0 var(--dr-bright)}
-html[data-compact-case=plan] body #calendar .lesson-slot{box-shadow:inset 0 0 0 1px #18384b22;border-radius:8px}
-html[data-compact-case=plan] body #calendar .slot.planned{background:linear-gradient(150deg,#fff,#eaf0f6);color:#243647}
-
+html[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan]{--operator-paper:#f7f6f2;--operator-action:#5941a0;--operator-ink:#252a28;--operator-muted:#5d655e;--operator-line:#e1e0e4;--case-task-bg:var(--operator-paper);--case-ink:var(--operator-ink);--case-muted:var(--operator-muted);--case-edge:var(--operator-line);--plan-ink:var(--operator-ink);--ink:var(--operator-ink)}
+html[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] body{background:linear-gradient(180deg,#f7f6f2,#faf9f7)!important;color:var(--operator-ink)}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] body header[data-case-mast]{color:var(--operator-ink)!important;background:#fff!important;border-color:var(--operator-line)!important;box-shadow:none!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] body header[data-case-mast]::before{background:#fff!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body header[data-case-mast] :is(.dr-case-return,.dr-case-return span,.case-language,.brand,.brand strong,.brand small){color:var(--operator-ink)!important;-webkit-text-fill-color:currentColor!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] body .plan-visual-title{color:var(--operator-ink)!important;font-size:clamp(1.7rem,7vw,2.4rem)!important;border:0;margin:4px 0 8px;padding:2px 0;letter-spacing:-.05em}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body .week-nav button{background:#fff!important;color:var(--operator-action)!important;border-color:var(--operator-line)!important;border-radius:12px!important;box-shadow:none!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body .week-nav #today{min-height:56px;padding:6px 10px;background:#fff!important;border-color:var(--operator-line)!important;color:var(--operator-ink)!important;box-shadow:none!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body .week-nav #today #kw{background:#eee9f8!important;color:var(--operator-action)!important;-webkit-text-fill-color:var(--operator-action)!important;font-size:1.04rem;padding:4px 8px}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body .week-nav :is(#range,.week-chevron){color:var(--operator-muted)!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] #plan-workspace{background:transparent!important;color:var(--operator-ink)!important;box-shadow:none;border:0;padding:0;gap:6px;margin:6px 0 10px}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] #plan-workspace button{background:#fff;color:var(--operator-ink);border-color:var(--operator-line)}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] #plan-focus-days button[aria-current=date]{border-color:#9582c5}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] #plan-workspace button[aria-pressed=true]{background:#e8e1f7;color:#49357d;border-color:#b9aad9}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] #plan-focus-note{color:var(--operator-muted)}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] #plan-review{background:#fff!important;border:1px solid var(--operator-line);border-radius:13px;padding:8px 10px}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] #plan-workspace #plan-review-button{min-height:44px;background:var(--operator-action)!important;color:#fff!important;border:0!important;border-radius:10px;font-weight:700}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] #plan-review[data-review-state=overdue] strong{color:#8f2f28}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] .plan-week-overview{gap:0;margin:8px 0 12px;border-block:1px solid var(--operator-line);padding:4px 0}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] .plan-week-overview>div{border:0;border-radius:0;background:transparent!important;box-shadow:none;padding:6px;min-width:0}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] .plan-week-overview>div:first-child :is(strong,small){color:var(--operator-ink)!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body #calendar{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:7px!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body #calendar .day{background:#fff!important;border-color:var(--operator-line)!important;border-radius:12px!important;box-shadow:none}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body #calendar .dayhead{background:#fff!important;color:var(--operator-ink)!important;border:0!important;box-shadow:none!important;border-radius:10px!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body #calendar .dayhead[aria-current=date]{background:#eee9f8!important;color:var(--operator-action)!important;box-shadow:none!important}
+/* Dates and disclosure arrows are not white on the light today surface. */
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body #calendar .dayhead :is(small,.day-chevron){color:var(--operator-muted)!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body #calendar .dayhead[aria-current=date] :is(small,.day-chevron){color:var(--operator-action)!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body #calendar .lesson-slot{border-radius:9px!important;box-shadow:none}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body .calendar-views{background:#fffffff5!important;border-color:var(--operator-line)!important;box-shadow:0 6px 20px #211a2914!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body .calendar-views>button{color:var(--operator-muted)!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan][data-case-task] body .calendar-views>button[aria-pressed=true]{background:#e8e1f7!important;color:#49357d!important;box-shadow:none!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] body .calendar-views :is(button,input,select,a):focus-visible{outline-color:var(--operator-action)!important}
+:root[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] body :is(.whole-day,.primary){background:var(--operator-action)!important;border-radius:12px!important}
 }

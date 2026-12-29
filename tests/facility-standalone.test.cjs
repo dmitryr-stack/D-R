@@ -296,3 +296,5 @@ test('RC199 Schwak home loads the existing visit preferences and never turns a c
  assert.match(a.nodes.get('home').innerHTML,/class="sw-visit-amount">Laut Plan geschlossen/);
  assert.match(a.nodes.get('home').innerHTML,/data-day="2026-12-25"/);
 });
+
+test('RC200 pool Start puts the selected visit before today’s clock and shows one direct price action',()=>{for(const id of ['schwak','therme'])for(const lang of ['de','en','ru']){const a=app(id,'#home','?view=app&lang='+lang,{},'2027-01-11T09:00:00Z');const h=a.nodes.get('home').innerHTML;assert.ok(h.indexOf('class="thermal-visit"')<h.indexOf('class="visit-clock"'));assert.equal((h.match(/data-plan-action="prices"/g)||[]).length,1);assert.match(h,/class="today-line"/);assert.match(h,/data-current-clock/);assert.match(h,/data-countdown/);assert.match(h,/data-day="2027-01-11"/);assert.match(h,/class="visit-plan-meta"/)}});

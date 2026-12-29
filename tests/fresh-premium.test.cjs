@@ -113,7 +113,7 @@ test('Special extra does not duplicate a generic extra; a live rename requires a
 test('The canonical app discloses demo-only pricing and pin assets to the cache revision',()=>{
  for(const page of ['app/index.html']){
   const html=fs.readFileSync(path.join(root,page),'utf8'),sw=fs.readFileSync(path.join(root,page.replace('index.html','sw.js')),'utf8');
-  for(const a of ['fresh.css?v=master-1-price198-flow199','fresh.js?v=pilot-4-price198-flow199']){assert.ok(html.includes(a));assert.ok(sw.includes(a));assert.ok(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes(a))}
+  for(const a of ['fresh.css?v=master-1-price198-flow200','fresh.js?v=pilot-4-price198-flow200']){assert.ok(html.includes(a));assert.ok(sw.includes(a));assert.ok(fs.readFileSync(path.join(root,'sw.js'),'utf8').includes(a))}
   assert.match(html,/id="bowl-price-note" hidden/);assert.match(html,/name="protein" value="Veggy" required/);
   assert.match(html,/Tischreservierungen laut Café nur telefonisch/);assert.match(html,/26\.12\.2026/);assert.match(html,/mylightspeed\.app\/IGHWGYIR\/C-ordering\/menu/);
  }
@@ -290,4 +290,12 @@ test('RC199 pending or sold-out special never presents a zero estimate, review r
  app.update({...live,available:'Ausverkauft'});
  assert.equal(n('#bowl-live-total').textContent,'—');
  assert.equal(n('#bowl-quantity').disabled,true);
+});
+
+test('RC200 review is integrated into the form before its explicit save and home presents the illustrative food first',()=>{
+ const html=fs.readFileSync(path.join(root,'app/index.html'),'utf8');
+ assert.ok(html.indexOf('<figure class="hero-media"')<html.indexOf('<div class="hero-copy"'));
+ assert.ok(html.indexOf('<aside class="receipt"')<html.indexOf('type="submit" class="button primary"'));
+ assert.ok(html.indexOf('type="submit" class="button primary"')<html.indexOf('</form>'));
+ assert.match(html,/data-i18n="caption">Symbolbild/);
 });

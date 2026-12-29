@@ -146,6 +146,7 @@ function reviewDate(){
 function syncReviewDay(){
  if(!$('plan-review'))return;
  const date=reviewDate(),{count,overdue,first}=Plan.reviewDay(rowsFor(date),date,Plan.berlin());
+ $('plan-review').setAttribute?.('data-review-state',overdue?'overdue':count?'pending':'complete');
  $('plan-review-label').textContent=formatDate(date,true)+' · '+count+' '+tr('offen')+(overdue?' · '+overdue+' '+tr('überfällig'):'');
  $('plan-review-detail').textContent=first?Plan.fmt(first.start)+' · '+first.name:tr('Keine offenen Status');
  $('plan-review-button').textContent=first?tr('Status prüfen'):tr('Tagesliste öffnen');
@@ -165,7 +166,7 @@ function syncPlanFocus(days){
   row.hidden=chosen!==null&&i!==chosen;total+=row.hidden?0:count;
   button.querySelector('span').textContent=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}).format(new Date(date+'T12:00Z'));
   button.querySelector('b').textContent=formatDate(date,true);button.setAttribute('aria-label',Plan.days[i]+' · '+formatDate(date)+' · '+count+' '+tr('Termine'));
-  button.setAttribute('aria-pressed',String(chosen===i));
+  button.setAttribute('aria-pressed',String(chosen===i));button.setAttribute('aria-current',date===Plan.berlin?.()?.date?'date':'false');
  }
  $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan'):tr('Tagesfokus')+' · '+Plan.days[chosen])+' · '+total+' '+tr('Termine');
  if($('plan-review'))syncReviewDay();

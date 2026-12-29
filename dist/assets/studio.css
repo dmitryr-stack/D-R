@@ -2803,3 +2803,46 @@ html.returning{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){.catalog-save,.catalog-tools button{transition:none;transform:none}}
 @media(forced-colors:active){.catalog-tools button,.catalog-save{border:1px solid ButtonText}.catalog-save[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-3px}}
 @media print{.catalog-head,.catalog-save{display:none!important}}
+
+/* RC200: one catalogue view, one navigation, compact editorial tiles. */
+@media screen{
+ #projekt [hidden]{display:none!important}
+ #projekt>.catalog-head{background:none;border:0;padding:4px 2px;box-shadow:none}
+ .classic-gallery .focus-menu{position:fixed;inset:auto max(12px,calc((100vw - 600px)/2)) calc(8px + env(safe-area-inset-bottom,0px));z-index:60;backdrop-filter:blur(16px);border:1px solid #ffffff94;box-shadow:0 10px 24px #172a3d35}
+ .classic-gallery main{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt>article[data-project]>.show{position:relative;grid-template-rows:auto auto 1fr auto;gap:7px;padding:10px;border-radius:20px;box-shadow:0 5px 16px #173a5517}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt>article[data-project] .show>.project-media{grid-area:1/1;display:grid;grid-template-columns:1fr;align-items:end;justify-items:start;height:clamp(110px,29vw,220px);padding:10px;border-radius:14px;background:linear-gradient(0deg,#080f19cf,transparent 85%),var(--tile-art) center/cover;max-height:none;min-height:0}
+ #projekt #schwakProject{--tile-art:url(../pools/schwimmbad.webp)}#projekt #thermeProject{--tile-art:url(../pools/therme.webp)}#projekt #planProject{--tile-art:url(../belegungsplan/water.webp)}#projekt #salonProject{--tile-art:url(salon-cover.webp)}#projekt #freshProject{--tile-art:url(fresh-cover.webp)}#projekt #danceProject{--tile-art:url(dance-cover.webp)}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt .project-media>:not(.app-stage-tag){display:none!important}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt .app-stage-tag{align-self:end;color:white;margin:0;gap:2px;max-width:100%;text-shadow:0 1px 5px #000}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt .app-stage-tag small{font-size:.64rem;letter-spacing:0}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt .app-stage-tag strong{font:750 clamp(.9rem,3.8vw,1.35rem)/1.12 M,system-ui,sans-serif;letter-spacing:-.02em}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .show:has(.catalog-save)>h2{grid-area:2/1;padding:0;min-height:0;font:750 clamp(.92rem,3.5vw,1.5rem)/1.18 M,system-ui,sans-serif;letter-spacing:-.025em;overflow-wrap:anywhere;align-self:start}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .catalog-save{position:absolute;top:15px;right:15px;grid-area:auto;background:#fffc;color:#173248;border:0;border-radius:50%;box-shadow:0 2px 6px #0003}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .catalog-save[aria-pressed=true]{background:#e2f5ee;color:#12615e}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .project-copy>p{display:none}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .project-copy>.actions{margin:0}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .project-copy>.actions>.project-app{min-height:44px;font-size:.81rem;padding:6px 9px;border-radius:12px;line-height:1.15}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .case-proof{border:0;font-size:.72rem;padding:0;margin:0}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .case-proof summary{min-height:44px;font-size:.72rem;line-height:1.15;padding:6px 0}
+ #projekt>.project-index,#projekt>.focus-heading,#projekt>.focus-search,#projekt>.focus-empty,#projekt>#flowdeskPreview{grid-column:1/-1}
+ @media(min-width:1000px){html[data-style][data-mobile-only][data-dr-universal] #projekt{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ @media(max-width:350px){html[data-style][data-mobile-only][data-dr-universal] #projekt>article[data-project]>.show{padding:7px}.catalog-save{width:44px;height:44px}}
+}
+@media(forced-colors:active){#projekt article[data-project] .catalog-save{border:1px solid ButtonText!important}#projekt .app-stage-tag{background:Canvas;color:CanvasText!important;text-shadow:none!important}}
+/* RC200 compact cards override the retired handset stage, including the classic tone selectors. */
+@media screen and (forced-colors:none){
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show>.project-media{grid-area:1/1;height:clamp(112px,28vw,210px);min-height:0;max-height:none;grid-template-columns:1fr;padding:9px;justify-items:start;align-items:end;background:linear-gradient(0deg,#0b1524e8 0%,#0b152433 52%,transparent 100%),var(--tile-art) center/cover;border-radius:13px}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show:has(.catalog-save)>h2{grid-area:2/1;padding:0;min-height:0;align-items:start;justify-content:start;line-height:1.16;font:750 clamp(.93rem,3.8vw,1.35rem)/1.16 M,system-ui,sans-serif;overflow-wrap:anywhere}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject)>.show{padding:9px;gap:7px;grid-template-rows:auto auto 1fr auto;border-radius:20px}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show>.project-copy>p{display:none}
+ html[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article:is(#schwakProject,#thermeProject,#planProject,#salonProject,#freshProject,#danceProject) .show>.project-copy>.actions{margin:0}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt .app-stage-tag{align-self:end;justify-self:start;display:grid;max-width:100%;margin:0;color:white;gap:2px}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt .app-stage-tag strong{font:750 clamp(.8rem,3.3vw,1.15rem)/1.1 M,system-ui,sans-serif;max-width:none;letter-spacing:0}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt .app-stage-tag small{white-space:nowrap;letter-spacing:0}
+ html[data-style][data-mobile-only][data-dr-universal] #projekt .catalog-save{position:absolute;top:15px;right:15px;grid-area:auto;z-index:8}
+}
+@media screen and (max-width:760px){html[data-dr-universal][data-mobile-only]{scrollbar-width:none}html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .case-proof{display:none}html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .show>.project-copy{align-self:end}}
+@media screen{.classic-gallery .focus-menu{left:50%;right:auto;width:min(calc(100vw - 24px),600px);max-width:100%;margin:0;transform:translateX(-50%);box-sizing:border-box}.classic-gallery #projekt .app-stage-tag small{display:none}.classic-gallery #projekt .project-app::after{content:'›';font-size:1.2rem;line-height:1}.classic-gallery #projekt .catalog-head h2{font-weight:750}}
+@media screen{html[data-style][data-mobile-only][data-dr-universal] #projekt article[data-project] .project-app::after{content:none!important;display:none!important}}
