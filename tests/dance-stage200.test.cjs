@@ -15,12 +15,12 @@ test('Filter controls are before the resulting schedule recommendation and trial
  assert.ok(h.indexOf('id="evening"')<h.indexOf('id="matching-next"'));
  assert.ok(h.indexOf('id="matching-next"')<h.indexOf('id="course-list"'));
 });
-test('Stage finish switches to flat warm editorial surfaces, hides redundant trial link only when there is a specific upcoming class',()=>{
+test('Stage finish switches to dark plum editorial surfaces with real course panels, hides redundant trial link only when there is a specific upcoming class',()=>{
  const css=read('assets/dr-finish-dance.css');
  assert.match(css,/:has\(#home-next:not\(\[hidden\]\)\).*\[data-quick-target=probe\]\{display:none!important\}/);
- assert.match(css,/--stage-200:#111111/);
- assert.match(css,/--stage-cta:#ffb65c/);
- assert.match(css,/\.course\{background:none!important/);
+ assert.match(css,/--stage-200:#170e22/);
+ assert.match(css,/--stage-cta:#ffc47a/);
+ assert.match(css,/\.course\{background:#241a31!important/);
  assert.match(css,/forced-colors:none/);
  assert.match(read('dance4you/sw.js'),/dr-finish-dance.css\?v=foundation-1-stage200/);
 });

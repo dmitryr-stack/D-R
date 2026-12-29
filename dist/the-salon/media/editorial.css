@@ -1,10 +1,10 @@
 /* RC200 · Salon editorial. Last case-local layer: no broad palette overrides or duplicate task cards. */
 html.salon-app[data-dr-finish=salon]{
- --salon-paper:#faf7f1;--salon-ink:#211d19;--salon-muted:#665d53;--salon-line:#d9d0c3;--salon-tint:#eee6db;--salon-gold:#73513b;--task-paper:var(--salon-paper);--task-ink:var(--salon-ink);--task-accent-soft:var(--salon-tint);--task-line:var(--salon-line);
+ --salon-paper:#faf6ee;--salon-ink:#211d19;--salon-muted:#68564b;--salon-line:#d7c6b7;--salon-tint:#eee1d4;--salon-gold:#80513d;--task-paper:var(--salon-paper);--task-ink:var(--salon-ink);--task-accent-soft:var(--salon-tint);--task-line:var(--salon-line);
  scroll-padding-top:72px;color-scheme:light
 }
 @media(forced-colors:none){
-html.salon-app[data-dr-finish=salon][data-visitor-app] body{color:var(--salon-ink)!important;background:linear-gradient(155deg,#fffcf6 8%,#f3e7d8 52%,#dbc1a7 100%)!important}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body{color:var(--salon-ink)!important;background:linear-gradient(160deg,#fcf8f2,#f2e7db 65%,#e0c6b1)!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body::before{display:none}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body>.shell{background:transparent!important;box-shadow:none}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body header.mast[data-case-mast]{color:var(--salon-ink)!important;background:var(--salon-paper)!important;border-bottom:1px solid var(--salon-line)!important;box-shadow:none!important}
@@ -13,19 +13,19 @@ html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero{backgro
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero::before{display:none}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero #start-title{font:500 clamp(2rem,8vw,3.8rem)/1 Georgia,serif!important;letter-spacing:-.06em!important;margin:3px 0!important;color:var(--salon-ink)!important;text-shadow:none!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero #start-title span{display:inline!important;font:italic 400 1em/1 Georgia,serif!important;color:var(--salon-gold)!important;-webkit-text-fill-color:currentColor!important}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero :is(.eyebrow,.hero-intro){color:var(--salon-muted)!important;text-shadow:none!important;font-size:.81rem!important;line-height:1.35}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero :is(.eyebrow,.hero-intro){color:var(--salon-muted)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;opacity:1;font-size:.81rem!important;line-height:1.35}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial {
  background:linear-gradient(145deg,#2c231c,#a38264)!important;position:relative;isolation:isolate;border:0!important;border-radius:4px!important;box-shadow:none!important;height:clamp(118px,20svh,205px)!important;min-height:0!important;max-height:none!important;margin:0!important
 }
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial img{display:block;opacity:1!important;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;filter:none!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial figcaption{z-index:1;inset:auto 0 0!important;padding:8px 12px!important;background:linear-gradient(transparent,#21160ce6)!important;color:white!important;border-radius:0!important;text-align:start;font-size:.78rem}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-consult{padding:9px 0 0;color:var(--salon-ink);min-width:0}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-consult h2{font:600 1.3rem/1.15 Georgia,serif;margin:0 0 4px}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-consult h2{font-family:Georgia,serif!important;font:600 1.3rem/1.15 Georgia,serif;margin:0 0 4px}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-consult p{color:var(--salon-muted);margin-bottom:9px}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-tariffs{background:transparent!important;color:var(--salon-ink)!important;border-bottom:1px solid var(--salon-line)!important;min-height:44px;border-radius:0!important;box-shadow:none!important;font-size:.88rem}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-tariffs{background:#3e2c25!important;color:#fff4e8!important;border:1px solid #3e2c25!important;min-height:48px;border-radius:14px!important;box-shadow:none!important;font-size:.88rem}
 .salon-app #salon-estimate-confirm{background:linear-gradient(140deg,#49362a,#211d19)!important;color:#fffaf0!important;border:0!important;min-height:48px;border-radius:12px!important;font-size:1rem}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-choices{border:0;background:none;border-radius:0;gap:7px;padding:0;margin:6px 0}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-choices button{background:linear-gradient(120deg,#fffdf8,#eee0ce);color:var(--salon-ink);border:1px solid #d5c4af;border-radius:12px;min-height:50px;padding:8px 12px;box-shadow:inset 0 1px #fff8}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-choices button{background:#fffaf4;color:var(--salon-ink);border:1px solid var(--salon-line);border-radius:14px;min-height:56px;padding:8px 12px;box-shadow:none}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #kontakt .salon-team{background:none!important;border:0!important;box-shadow:none!important;padding:18px 0!important;color:var(--salon-ink)!important;backdrop-filter:none!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body #kontakt .salon-team :is(h2,p){color:var(--salon-ink)!important;text-shadow:none}
 .salon-team-photo{margin:8px 0 0;border-radius:4px;overflow:hidden}
@@ -45,7 +45,7 @@ html.salon-app[data-dr-finish=salon][data-visitor-app] body :is(#booking .button
 html.salon-app[data-dr-finish=salon][data-visitor-app] body :is(#booking .hint,#booking small,.row small,.tip p){color:var(--salon-muted)!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body .shell>.tabs[data-project-tabs]{background:#fffaf4f5!important;border:1px solid var(--salon-line)!important;border-radius:26px!important;box-shadow:0 8px 24px #211d191f!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] body .shell>.tabs[data-project-tabs]>a{color:var(--salon-muted)!important}
-html.salon-app[data-dr-finish=salon][data-visitor-app] body .shell>.tabs[data-project-tabs]>a[aria-current]{background:#e8ddd7!important;color:#211d19!important;border-radius:18px!important;box-shadow:none!important}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body .shell>.tabs[data-project-tabs]>a[aria-current]{background:#3e2c25!important;color:#fff4e8!important;border-radius:18px!important;box-shadow:none!important}
 html.salon-app[data-dr-finish=salon][data-visitor-app] :is(button,input,a,textarea,select):focus-visible{outline:2px solid #91613a!important;outline-offset:3px}
 }
 @media(prefers-reduced-transparency:reduce){html.salon-app[data-dr-finish=salon][data-visitor-app] body .shell>.tabs[data-project-tabs]{background:#fffaf4!important;backdrop-filter:none;-webkit-backdrop-filter:none}}
@@ -62,11 +62,11 @@ html.salon-app[data-dr-finish=salon][data-visitor-app] body #start>.salon-team{o
 #salon-estimator :is(select,.dr-picker){width:100%;min-height:44px;padding:8px;font:inherit}
 #salon-estimator input[type=range]{width:100%;min-height:44px;accent-color:var(--salon-ink);padding:0}
 #salon-count{float:right;font-weight:700;font-variant-numeric:tabular-nums}
-.estimate-total{display:grid;gap:2px;background:linear-gradient(140deg,#f9f1e4,#ddc4a8);color:var(--salon-ink);padding:9px 12px;border-radius:12px}
-#salon-total{font-size:clamp(1.7rem,8vw,2.4rem);font-weight:750;line-height:1.11;font-variant-numeric:tabular-nums}
+.estimate-total{display:grid;gap:4px;background:linear-gradient(145deg,#54382d,#2e211d),#3e2c25;color:#fff7e8;padding:14px 14px 12px;border-radius:14px;box-shadow:inset 0 3px #c29d79}
+#salon-total{font:600 clamp(2rem,9vw,2.7rem)/1.08 Georgia,serif;color:#fff7e8!important;-webkit-text-fill-color:currentColor;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 #salon-estimator [hidden]{display:none!important}
 html.salon-app body #salon-estimator small{color:#665d53}
-#salon-estimator .estimate-total small{color:#665d53}
+html.salon-app body #salon-estimator .estimate-total small{color:#efdcc5!important;-webkit-text-fill-color:currentColor}
 .estimate-note{font-size:.84rem;background:var(--salon-tint);color:var(--salon-ink);padding:10px;border-radius:8px;overflow-wrap:anywhere}
 .salon-prices{grid-column:1/-1;min-width:0;color:var(--salon-ink);margin:14px 0}
 .salon-prices table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.88rem;text-align:left;background:#fffdfa;color:#281d18}
@@ -82,3 +82,21 @@ html.salon-app .form .button:disabled{opacity:.55;cursor:not-allowed}
 html:not(.salon-app) .booking #draft label{color:#30231d}
 @media(min-width:740px){html.salon-app #start .salon-consult{grid-column:1/-1}html.salon-app #start .task-editorial{height:190px!important}}
 @media(prefers-reduced-motion:no-preference){html.salon-app #start .consult-tariffs{transition:filter .15s,transform .15s}html.salon-app #start .consult-tariffs:active{transform:scale(.985);filter:brightness(.93)}}
+
+/* RC206 mobile editorial spread, actual salon photograph and existing service choices. */
+@media(max-width:739px) and (orientation:portrait) and (forced-colors:none){
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start[data-mobile-home]:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px 0!important;align-content:start}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero{grid-column:1;align-self:stretch;background:linear-gradient(155deg,#49362d,#271a16),#3e2c25!important;border-radius:18px 0 0 18px!important;min-height:190px!important;padding:17px 12px!important;display:grid;align-content:center;gap:8px}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero #start-title{font-size:clamp(1.82rem,7.6vw,2.65rem)!important;color:#fff4e8!important;-webkit-text-fill-color:currentColor;overflow-wrap:anywhere}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero #start-title span{display:block!important;color:#e3ba94!important}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .hero .eyebrow{color:#ecd7bf!important;letter-spacing:.06em;font-size:.67rem!important}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial{grid-column:2;align-self:stretch;height:auto!important;min-height:190px!important;border-radius:0 18px 18px 0!important}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .task-editorial img{position:absolute;inset:0;object-position:58% center}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-consult{grid-column:1/-1;padding:12px 0 0}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .salon-consult h2{font-family:Georgia,serif!important;font:600 1.65rem/1.1 Georgia,serif;letter-spacing:-.035em;margin:0 0 8px}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-choices svg{padding:7px;box-sizing:content-box;background:var(--salon-tint);border-radius:10px}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start .consult-choices button{grid-template-columns:38px minmax(0,1fr) 12px}
+html.salon-app[data-dr-finish=salon][data-visitor-app] body #start>.salon-team{grid-column:1/-1}
+html.salon-app[data-dr-finish=salon][data-visitor-app][data-case-task] body #screen .heading{background:#fffaf4!important;border:0!important;border-inline-start:3px solid #ba906e!important;border-radius:4px 16px 16px 4px!important;box-shadow:none!important;padding:12px!important}
+html.salon-app[data-dr-finish=salon][data-visitor-app][data-case-task] body #screen .heading h1,html.salon-app[data-dr-finish=salon][data-visitor-app] body #salon-estimate-title{font:500 clamp(1.6rem,6.8vw,2.4rem)/1.1 Georgia,serif!important;color:var(--salon-ink)!important;letter-spacing:-.035em}
+}

@@ -2,9 +2,9 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const css=fs.readFileSync('dist/assets/dr-finish-plan.css','utf8'),html=fs.readFileSync('dist/belegungsplan/index.html','utf8');
 const lum=h=>h.match(/../g).map(s=>parseInt(s,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
 test('native workspace uses an explicit quiet paper surface and selection colors with WCAG AA contrast',()=>{
- assert.match(css,/--operator-paper:#f7f6f2/);assert.match(css,/--operator-action:#5941a0/);
- for(const [a,b] of [['252a28','f7f6f2'],['fffFFF','5941a0'],['5d655e','f7f6f2']])assert.ok((Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05)>4.5);
- assert.match(css,/#plan-workspace\{[^}]*background:transparent!important/);
+ assert.match(css,/--operator-paper:#f3f6f4/);assert.match(css,/--operator-action:#205b52/);
+ for(const [a,b] of [['172e2d','f3f6f4'],['fffFFF','205b52'],['526b65','f3f6f4'],['173c36','a9e3ce'],['ffffff','172e2d']])assert.ok((Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05)>4.5);
+ assert.match(css,/#plan-workspace\{[^}]*background:#e2f0eb!important/);
  assert.match(css,/#plan-review\{[^}]*background:#fff!important/);
 });
 test('date selection and real next task appear before attendance table while all existing modes remain',()=>{
@@ -25,4 +25,4 @@ test('today marker is independent of selected focus and pending indicator never 
  assert.equal(buttons[0].attrs['aria-pressed'],'true');assert.equal(buttons[0].attrs['aria-current'],'false');assert.equal(buttons[1].attrs['aria-current'],'date');assert.equal(fields['plan-review']['data-review-state'],'overdue');assert.equal(rows[0].status,'planned');
 });
 
-test('weekday date and disclosure use dark accessible ink on light surfaces',()=>{assert.match(css,/\.dayhead :is\(small,\.day-chevron\)\{color:var\(--operator-muted\)!important/);assert.match(css,/\.dayhead\[aria-current=date\] :is\(small,\.day-chevron\)\{color:var\(--operator-action\)!important/);assert.ok((lum('eee9f8')+.05)/(lum('5941a0')+.05)>4.5)});
+test('weekday date and disclosure use dark accessible ink on light surfaces',()=>{assert.match(css,/\.dayhead :is\(small,\.day-chevron\)\{color:var\(--operator-muted\)!important/);assert.match(css,/\.dayhead\[aria-current=date\] :is\(small,\.day-chevron\)\{color:var\(--operator-action\)!important/);assert.ok((lum('dff0e9')+.05)/(lum('205b52')+.05)>4.5)});
