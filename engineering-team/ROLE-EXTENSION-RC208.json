@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "base": "RC208 local project role kit",
+  "sourceIndex": {
+    "path": "engineering-team/SOURCE-INDEX.json",
+    "sha256": "b807294e23a850fabb84a3cddcc15210d5d61f44e763f821993220d2a95f5a35",
+    "status": "unchanged; pinned archives are references, not executable integrations"
+  },
+  "priorRoles": {
+    ".codex/agents/engineering-accessibility-reviewer.toml": "9b5086049937bf88e443f61ebc970ca4fa0cc07c057ad4197e584de96fb0c468",
+    ".codex/agents/engineering-architect.toml": "a7f0aaf0dbfe3d5314c5121ef5db2d6008f7985aad741c906d1feaff8f8d3b14",
+    ".codex/agents/engineering-data-reviewer.toml": "f6b655099b9fbd22360fff2c8595c132b0724634f2885835c6b863c6844aacc2",
+    ".codex/agents/engineering-design-system-reviewer.toml": "526bf18426660c70f53792df1a6207fdc2754bc07a628e1ca86c573717a8d84d",
+    ".codex/agents/engineering-fact-reviewer.toml": "ce6a0ee006ec8f1e8efb5de4939a9022027ea1fbc8c9027e72afc96446ce6c1e",
+    ".codex/agents/engineering-mobile-platform-reviewer.toml": "af9d4e6a7f3225791723aac2e87e3ca9f9314ee147c87f1fcdc4c114f1c0df30",
+    ".codex/agents/engineering-motion-assets-reviewer.toml": "c4aed1f111945235642fe7232328888eae69ebc018d47cc852953dd04c8ca1ea",
+    ".codex/agents/engineering-performance-reviewer.toml": "eab79ca91873ee3a7238d969a24bd8857d3436e5dcd48d2b2efa53ae56541b2f",
+    ".codex/agents/engineering-product-reviewer.toml": "12e27e0b1e3a6a9d1d35c5466755d9945eb857586a8ba5f7a502ebff3ccac615",
+    ".codex/agents/engineering-regression-reviewer.toml": "197af4df913b6c6fcb2d5798613a18d1baa8bc7d67b21264efcc57ebfaa304fc",
+    ".codex/agents/engineering-release-devops-reviewer.toml": "df117b47dd3d1fa530680e81da91256dc0e43e52760f582941b8cc6fdf3743ed",
+    ".codex/agents/engineering-security-reviewer.toml": "cc4e392f11d6a4928c86c726d53a68133f2aded41d908eb10b1cf6509d116ba5",
+    ".codex/agents/engineering-silent-failure-reviewer.toml": "d5cc9387080852b02948651b1b21dfcd57efc2c81128c38d1755832027864608",
+    ".codex/agents/engineering-ux-reviewer.toml": "88587cc2a138e27b579999d098ebb0c211bfb2186b1fb9de901f2cbd9376a7b7",
+    ".codex/agents/engineering-video-reviewer.toml": "6abdbca21f21ebf6615c00731e06d97e424bf455c0a2af7053c89754f83498d2"
+  },
+  "newRoles": [
+    {
+      "id": "frontend-state",
+      "path": ".codex/agents/engineering-frontend-state-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "backend-contract",
+      "path": ".codex/agents/engineering-backend-contract-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "migration-history",
+      "path": ".codex/agents/engineering-migration-history-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "pwa-cache",
+      "path": ".codex/agents/engineering-pwa-cache-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "localization",
+      "path": ".codex/agents/engineering-localization-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "product-copy",
+      "path": ".codex/agents/engineering-product-copy-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "usability-research",
+      "path": ".codex/agents/engineering-usability-research-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "brand-identity",
+      "path": ".codex/agents/engineering-brand-identity-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "pixel-layout",
+      "path": ".codex/agents/engineering-pixel-layout-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "test-automation",
+      "path": ".codex/agents/engineering-test-automation-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "privacy-minimization",
+      "path": ".codex/agents/engineering-privacy-minimization-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "license-governance",
+      "path": ".codex/agents/engineering-license-governance-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "observability",
+      "path": ".codex/agents/engineering-observability-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "build-reproducibility",
+      "path": ".codex/agents/engineering-build-reproducibility-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    },
+    {
+      "id": "customer-handoff",
+      "path": ".codex/agents/engineering-customer-handoff-reviewer.toml",
+      "origin": "original project-local template; no upstream code imported",
+      "status": "local role template; runtime execution not verified"
+    }
+  ]
+}

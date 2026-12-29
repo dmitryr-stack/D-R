@@ -14,9 +14,9 @@
       "flow": "scoped parallel code work on the existing project; independent review",
       "evidence": "RC207 case implementation and fresh review",
       "roleTemplates": {
-        "existing": 9,
-        "proposedLocal": 6,
-        "total": 15,
+        "existing": 15,
+        "proposedLocal": 15,
+        "total": 30,
         "mode": "local-role-templates",
         "newRuntimeExecutionVerified": false
       }
@@ -151,9 +151,9 @@
       "name": "Agency Agents",
       "mode": "applied",
       "url": "https://github.com/msitarzewski/agency-agents",
-      "flow": "local role map: nine existing Codex cards plus six original proposed local templates; scoped specialist review and evidence handoff",
-      "evidence": "local role map and offline validation only; 15 role cards, no new autonomous providers",
-      "restriction": "no upstream install/import, provider, connector or execution; six proposed role templates not yet verified by an actual Codex discovery session"
+      "flow": "local role map: fifteen existing Codex cards plus fifteen original proposed local templates; scoped specialist review and evidence handoff",
+      "evidence": "local role map and offline validation only; 30 role cards, no new autonomous providers",
+      "restriction": "no upstream install/import, provider, connector or execution; fifteen proposed role templates not yet verified by an actual Codex discovery session"
     },
     {
       "name": "OpenClaw",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "D | R · Engineering Team Kit v1.2 · proposed 15-role toolkit-only overlay",
+  "scope": "D | R · Engineering Team Kit v1.2 · proposed 30-role toolkit-only overlay on RC208",
   "policy": {
     "paidOverage": false,
     "autoInstallExternalTools": false,
@@ -89,6 +89,96 @@
       "task": "Read-only exact-head CI, packaging, rollback and owner-gated release reviewer.",
       "mode": "local-role-template",
       "runtimeExecutionVerified": false
+    },
+    "frontend-state": {
+      "implementation": ".codex/agents/engineering-frontend-state-reviewer.toml",
+      "task": "Review native frontend DOM, event handling and state consistency in existing case apps.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "backend-contract": {
+      "implementation": ".codex/agents/engineering-backend-contract-reviewer.toml",
+      "task": "Review HTTP and application boundary contracts with synthetic requests.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "migration-history": {
+      "implementation": ".codex/agents/engineering-migration-history-reviewer.toml",
+      "task": "Review schema evolution, history preservation and retention mechanics.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "pwa-cache": {
+      "implementation": ".codex/agents/engineering-pwa-cache-reviewer.toml",
+      "task": "Review offline/cache lifecycle, static asset coherence and local recovery.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "localization": {
+      "implementation": ".codex/agents/engineering-localization-reviewer.toml",
+      "task": "Review DE, EN and RU locale behavior and accurate terminology.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "product-copy": {
+      "implementation": ".codex/agents/engineering-product-copy-reviewer.toml",
+      "task": "Review truthful product language, labels and user-facing instructional content.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "usability-research": {
+      "implementation": ".codex/agents/engineering-usability-research-reviewer.toml",
+      "task": "Review evidence and design of consent-safe usability research.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "brand-identity": {
+      "implementation": ".codex/agents/engineering-brand-identity-reviewer.toml",
+      "task": "Review D | R and separate case brand identities and approved visual language.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "pixel-layout": {
+      "implementation": ".codex/agents/engineering-pixel-layout-reviewer.toml",
+      "task": "Review measurable viewport geometry and screenshot-to-render alignment.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "test-automation": {
+      "implementation": ".codex/agents/engineering-test-automation-reviewer.toml",
+      "task": "Review reproducible test automation, synthetic fixtures and coverage quality.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "privacy-minimization": {
+      "implementation": ".codex/agents/engineering-privacy-minimization-reviewer.toml",
+      "task": "Review minimization of private data, consent boundaries and safe information handling.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "license-governance": {
+      "implementation": ".codex/agents/engineering-license-governance-reviewer.toml",
+      "task": "Review source provenance, dependency and asset-license governance.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "observability": {
+      "implementation": ".codex/agents/engineering-observability-reviewer.toml",
+      "task": "Review redacted logging, runtime diagnostics and operational observability.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "build-reproducibility": {
+      "implementation": ".codex/agents/engineering-build-reproducibility-reviewer.toml",
+      "task": "Review developer tooling, deterministic builds and artifact reproducibility.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "customer-handoff": {
+      "implementation": ".codex/agents/engineering-customer-handoff-reviewer.toml",
+      "task": "Review deliverables, documentation and clear customer acceptance handoff.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
     }
   },
   "toolRoutes": [
@@ -111,11 +201,26 @@
         "design-system",
         "motion-assets",
         "accessibility",
-        "release-devops"
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "migration-history",
+        "pwa-cache",
+        "localization",
+        "product-copy",
+        "usability-research",
+        "brand-identity",
+        "pixel-layout",
+        "test-automation",
+        "privacy-minimization",
+        "license-governance",
+        "observability",
+        "build-reproducibility",
+        "customer-handoff"
       ],
       "route": "existing",
       "input": "approved project scope",
-      "output": "existing branch diff or evidence; six additional role templates not executed"
+      "output": "existing branch diff or evidence; fifteen additional role templates not executed"
     },
     {
       "tool": "Agency Agents",
@@ -134,11 +239,26 @@
         "design-system",
         "motion-assets",
         "accessibility",
-        "release-devops"
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "migration-history",
+        "pwa-cache",
+        "localization",
+        "product-copy",
+        "usability-research",
+        "brand-identity",
+        "pixel-layout",
+        "test-automation",
+        "privacy-minimization",
+        "license-governance",
+        "observability",
+        "build-reproducibility",
+        "customer-handoff"
       ],
       "route": "method-only",
       "input": "existing role cards",
-      "output": "15-role mapping only; six new cards are local templates, no external execution"
+      "output": "30-role mapping only; fifteen new cards are local templates, no external execution"
     },
     {
       "tool": "Graphify",
@@ -146,7 +266,12 @@
         "architecture",
         "api-data",
         "mobile-platform",
-        "release-devops"
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "migration-history",
+        "pwa-cache",
+        "build-reproducibility"
       ],
       "route": "local-pilot",
       "input": "approved code-only snapshot",
@@ -165,7 +290,16 @@
         "design-system",
         "motion-assets",
         "accessibility",
-        "release-devops"
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "pwa-cache",
+        "localization",
+        "usability-research",
+        "pixel-layout",
+        "test-automation",
+        "privacy-minimization",
+        "observability"
       ],
       "route": "existing",
       "input": "synthetic local fixtures and permitted browser",
@@ -181,7 +315,14 @@
         "design-system",
         "motion-assets",
         "accessibility",
-        "mobile-platform"
+        "mobile-platform",
+        "brand-identity",
+        "pixel-layout",
+        "localization",
+        "product-copy",
+        "usability-research",
+        "license-governance",
+        "customer-handoff"
       ],
       "route": "reference",
       "input": "non-sensitive design or documentation query when required",
@@ -214,7 +355,22 @@
         "design-system",
         "motion-assets",
         "accessibility",
-        "release-devops"
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "migration-history",
+        "pwa-cache",
+        "localization",
+        "product-copy",
+        "usability-research",
+        "brand-identity",
+        "pixel-layout",
+        "test-automation",
+        "privacy-minimization",
+        "license-governance",
+        "observability",
+        "build-reproducibility",
+        "customer-handoff"
       ],
       "route": "method-only",
       "input": "approved scope and exact revision",
@@ -226,7 +382,10 @@
         "ux",
         "developer",
         "design-system",
-        "motion-assets"
+        "motion-assets",
+        "frontend-state",
+        "brand-identity",
+        "pixel-layout"
       ],
       "route": "method-only",
       "input": "existing native interface",
@@ -239,7 +398,9 @@
         "developer",
         "design-system",
         "motion-assets",
-        "accessibility"
+        "accessibility",
+        "frontend-state",
+        "pixel-layout"
       ],
       "route": "method-only",
       "input": "existing native select and tab controls",
@@ -251,7 +412,10 @@
         "ux",
         "developer",
         "product",
-        "design-system"
+        "design-system",
+        "frontend-state",
+        "brand-identity",
+        "pixel-layout"
       ],
       "route": "method-only",
       "input": "existing operational data",
@@ -263,7 +427,9 @@
         "ux",
         "developer",
         "design-system",
-        "motion-assets"
+        "motion-assets",
+        "brand-identity",
+        "license-governance"
       ],
       "route": "method-only",
       "input": "existing theme palette",
@@ -275,7 +441,9 @@
         "ux",
         "developer",
         "motion-assets",
-        "accessibility"
+        "accessibility",
+        "frontend-state",
+        "pixel-layout"
       ],
       "route": "method-only",
       "input": "existing motion and states",
@@ -289,7 +457,9 @@
         "product",
         "mobile-platform",
         "motion-assets",
-        "accessibility"
+        "accessibility",
+        "frontend-state",
+        "usability-research"
       ],
       "route": "method-only",
       "input": "existing interactions",
@@ -306,7 +476,22 @@
         "design-system",
         "motion-assets",
         "accessibility",
-        "release-devops"
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "migration-history",
+        "pwa-cache",
+        "localization",
+        "product-copy",
+        "usability-research",
+        "brand-identity",
+        "pixel-layout",
+        "test-automation",
+        "privacy-minimization",
+        "license-governance",
+        "observability",
+        "build-reproducibility",
+        "customer-handoff"
       ],
       "route": "method-only",
       "input": "scoped diff and supplied evidence",
@@ -318,7 +503,10 @@
         "api-data",
         "qa",
         "mobile-platform",
-        "release-devops"
+        "release-devops",
+        "backend-contract",
+        "observability",
+        "privacy-minimization"
       ],
       "route": "method-only",
       "input": "own local synthetic request observations",
@@ -403,9 +591,9 @@
     }
   ],
   "roleTemplates": {
-    "existing": 9,
-    "new": 6,
-    "total": 15,
+    "existing": 15,
+    "new": 15,
+    "total": 30,
     "mode": "local-role-templates",
     "runtimeExecutionVerified": false,
     "autonomousProvider": false
