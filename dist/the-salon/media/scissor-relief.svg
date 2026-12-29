@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" fill="none">
+<!-- Original decorative salon-tool illustration: layered, static vector relief. -->
+<defs><linearGradient id="tray" x1="20" y1="8" x2="95" y2="85" gradientUnits="userSpaceOnUse"><stop stop-color="#f8eadd"/><stop offset="1" stop-color="#bb967e"/></linearGradient><linearGradient id="metal" x1="35" y1="4" x2="96" y2="77" gradientUnits="userSpaceOnUse"><stop stop-color="#fffcef"/><stop offset=".34" stop-color="#eee1cd"/><stop offset=".53" stop-color="#9f7d68"/><stop offset=".7" stop-color="#e4d3bf"/><stop offset="1" stop-color="#7d5f4e"/></linearGradient><linearGradient id="handle" x1="21" y1="13" x2="87" y2="82" gradientUnits="userSpaceOnUse"><stop stop-color="#a87051"/><stop offset=".5" stop-color="#563526"/><stop offset="1" stop-color="#392218"/></linearGradient></defs>
+<ellipse cx="60" cy="79" rx="50" ry="7" fill="#60442d" opacity=".16"/><rect x="10" y="12" width="100" height="67" rx="16" fill="#a68169"/><rect x="10" y="7" width="100" height="67" rx="16" fill="url(#tray)" stroke="#faefe5"/>
+<g transform="rotate(-12 60 43)">
+<path d="M56 46 94 18l-6 14-30 20-20 9-5-7 23-8Z" fill="#634637" transform="translate(0 3)"/><path d="M55 46 40 14l-7-8 9 36 11 13 7 6 6-7-11-8Z" fill="#634637" transform="translate(0 3)"/>
+<path d="M56 46 94 18l-6 14-30 20-20 9-5-7 23-8Z" fill="url(#metal)" stroke="#9e7b66" stroke-linejoin="round"/><path d="M55 46 40 14l-7-8 9 36 11 13 7 6 6-7-11-8Z" fill="url(#metal)" stroke="#9e7b66" stroke-linejoin="round"/>
+<path d="M58 48 89 22M50 46 35 13" stroke="#fff9ee" stroke-width="1.7" stroke-linecap="round"/>
+<ellipse cx="29" cy="65" rx="10" ry="9" stroke="#4b3023" stroke-width="7" transform="translate(0 2)"/><ellipse cx="69" cy="66" rx="10" ry="9" stroke="#4b3023" stroke-width="7" transform="translate(0 2)"/><ellipse cx="29" cy="65" rx="10" ry="9" stroke="url(#handle)" stroke-width="7"/><ellipse cx="69" cy="66" rx="10" ry="9" stroke="url(#handle)" stroke-width="7"/><path d="M23 58q6-5 12 0m28 0q6-5 12 0" stroke="#ce9d79" stroke-width="1.7" stroke-linecap="round"/>
+<circle cx="55" cy="47" r="5" fill="#6d4e3e"/><circle cx="55" cy="46" r="3.3" fill="url(#metal)"/><path d="m53 45 4 2" stroke="#6b4c3b" stroke-width="1.2"/>
+</g></svg>
