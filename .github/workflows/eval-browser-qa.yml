@@ -1,7 +1,7 @@
 name: D | R isolated browser QA
 on:
   push:
-    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master, dot/dr-rc195, dot/dr-visual196, dot/dr-concept197, dot/dr-price198, dot/dr-rc199, dot/dr-rc200, dot/dr-rc201, dot/dr-rc202, dot/dr-rc203, dot/dr-rc204, dot/dr-rc204-qa, dot/dr-rc205, dot/dr-rc206, dot/dr-rc207]
+    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master, dot/dr-rc195, dot/dr-visual196, dot/dr-concept197, dot/dr-price198, dot/dr-rc199, dot/dr-rc200, dot/dr-rc201, dot/dr-rc202, dot/dr-rc203, dot/dr-rc204, dot/dr-rc204-qa, dot/dr-rc205, dot/dr-rc206, dot/dr-rc207, dot/dr-rc208]
 permissions:
   contents: read
 jobs:
@@ -32,6 +32,14 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           node scripts/pre-pr-mobile-qa.cjs
+      - name: RC208 independent mobile motion and state QA
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          export QA_EXPECT_POOL_COMPARE=1 QA_EXPECT_PLAN_MINUTES=1 QA_EXPECT_FRESH_MOTION=1 QA_EXPECT_DANCE_STALE_FIX=1
+          node scripts/rc208-mobile-motion-qa.cjs .
+          QA_FORCED_COLORS=active node scripts/rc208-mobile-motion-qa.cjs .
+          node scripts/qa-pool-motion.cjs preview
       - name: WCAG automated accessibility on 13 local screens
         run: |
           export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"

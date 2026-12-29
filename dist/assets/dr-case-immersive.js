@@ -96,6 +96,7 @@
  const query=matchMedia('(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference)');
  for(const [selector,frames] of [
   ['#bowl-live-total',[{transform:'scale(.98)'},{transform:'scale(1.025)',offset:.55},{transform:'scale(1)'}]],
+  ['#bowl-quantity-total',[{opacity:.7},{opacity:1}]],
   ['#bowl-status',[{opacity:.7,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}]]
  ]){
   const el=document.querySelector(selector);if(!el)continue;let last=el.textContent,active;

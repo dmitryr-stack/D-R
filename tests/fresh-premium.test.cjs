@@ -315,3 +315,12 @@ test('RC202 Back reopens only the previous step, preserves choices and estimates
  n('#fresh-back').events.click();assert.deepEqual(app.panels.map(p=>p.hidden),[false,true,true]);
  assert.equal(n('#fresh-back').disabled,true);assert.equal(app.storage.has(draftKey),false);
 });
+
+test('RC208 quantity planning and one-bowl save remain explicit, with localized allergen and non-order limits',()=>{
+ const m=drafts.messages;
+ for(const [i,bowl,allergy,order] of [[0,/1 Bowl/i,/Allergene/i,/Bestellung/i],[1,/1 bowl/i,/allergens/i,/order/i],[2,/1 боул/i,/аллерген/i,/заказ/i]]){
+  assert.match(m.quantityNote[i],bowl);assert.match(m.savedDevice[i],bowl);assert.match(m.savedDevice[i],order);assert.match(m.draftNote[i],allergy);assert.match(m.draftNote[i],order);
+ }
+ const app=run(null,'de',false,true);app.quantity(3);assert.equal(app.nodes.get('#bowl-quantity-total').textContent.replace(/\s/g,''),'38,70€');
+ assert.equal(app.storage.has(draftKey),false);
+});

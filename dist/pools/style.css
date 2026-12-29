@@ -14,7 +14,7 @@ html[data-pool-app=true] .mast-inner{display:grid;grid-template-columns:minmax(4
 html[data-pool-app=true] .return{grid-column:1;grid-row:1;justify-self:start}
 html[data-pool-app=true] .pool-language{grid-column:2;grid-row:1;min-width:64px;min-height:44px;font-size:16px;font-weight:650;padding:7px 8px;max-width:84px;cursor:pointer}
 html[data-pool-app=true] .brand{grid-column:3;grid-row:1;text-align:right;justify-self:stretch}
-html[data-pool-app=true] .brand b{font-size:clamp(.72rem,3.8vw,1.05rem);overflow-wrap:anywhere;line-height:1.15}
+html[data-pool-app=true] .brand b{overflow-wrap:anywhere;}
 html[data-pool-app=true] .brand small{display:none}
 html[data-pool-app=true] main{flex:1;display:flex;flex-direction:column;padding-top:14px}
 html[data-pool-app=true] .screen:not([hidden]){flex:1;display:flex;flex-direction:column;min-width:0}
@@ -25,7 +25,7 @@ html[data-pool-app=true] .screen>.source-note:last-child{margin-top:auto!importa
 
 html[data-pool-app=true]{--head:44px}
 html[data-pool-app=true] .mast{isolation:isolate;border:0;background:transparent}
-html[data-pool-app=true] .mast::before{content:"";position:absolute;inset:0 0 -7px;z-index:-1;pointer-events:none;background:linear-gradient(150deg,var(--pale),color-mix(in srgb,var(--pale) 86%,var(--paper)));mask-image:linear-gradient(#000 calc(100% - 7px),transparent);-webkit-mask-image:linear-gradient(#000 calc(100% - 7px),transparent)}
+html[data-pool-app=true] .mast::before{content:"";position:absolute;inset:0 0 -7px;z-index:-1;pointer-events:none;mask-image:linear-gradient(#000 calc(100% - 7px),transparent);-webkit-mask-image:linear-gradient(#000 calc(100% - 7px),transparent)}
 html[data-pool-app=true] .return{border:0;font:400 1.15rem/1 Georgia,serif;background:transparent}
 html[data-pool-app=true] .pool-language{border:0;background:transparent;color:var(--ink)}
 html[data-pool-app=true] .brand b{font-size:clamp(.72rem,3.5vw,1rem);line-height:1.04}
@@ -33,7 +33,7 @@ html[data-pool-app=true] main{padding-block-end:calc(65px + env(safe-area-inset-
 
 /* Short overview content fills the space with its actual visit information.
    Growing panels retain normal minimum content height; long forms scroll. */
-html[data-pool-app=true] #home:not([hidden])>.panel{flex:1 0 auto;display:grid;align-content:space-evenly;gap:8px}
+html[data-pool-app=true] #home:not([hidden])>.panel{flex:1 0 auto;display:grid;align-content:space-evenly;}
 html[data-pool-app=true] #home:not([hidden])>.panel>.actions{margin-block:4px}
 
 /* Explicit app mode is independent of viewport orientation. Wide and landscape
@@ -44,10 +44,10 @@ html[data-pool-app=true] #home:not([hidden])>.panel>.actions{margin-block:4px}
  html[data-pool-app=true] .mast{grid-column:2;grid-row:1;align-self:start;padding-inline:12px max(12px,env(safe-area-inset-right,0px));min-width:0}
  html[data-pool-app=true] .mast-inner{min-height:44px}
  html[data-pool-app=true] main{grid-column:2;grid-row:2;min-width:0;width:min(840px,100%);margin-inline:auto;padding-inline:14px max(14px,env(safe-area-inset-right,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
- html[data-pool-app=true] .dock{grid-column:1;grid-row:1/span 2;position:sticky;top:0;bottom:auto;left:auto;right:auto;align-self:start;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;border:0;border-right:1px solid var(--line);border-radius:0;background:linear-gradient(150deg,var(--pale),color-mix(in srgb,var(--paper) 85%,var(--pale)))}
- html[data-pool-app=true] .dock a{flex:0 0 auto;min-height:44px;min-width:0;display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;justify-content:start;gap:7px;padding:5px 7px;text-align:left;font-size:.82rem;white-space:normal;overflow-wrap:anywhere;border-radius:10px}
- html[data-pool-app=true] .dock a[aria-current]{background:var(--paper)}
- html[data-pool-app=true] .dock a[aria-current] svg{box-shadow:none;background:transparent}
+ html[data-pool-app=true] .dock{grid-column:1;grid-row:1/span 2;position:sticky;top:0;bottom:auto;left:auto;right:auto;align-self:start;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;border-right:1px solid var(--line);}
+ html[data-pool-app=true] .dock a{flex:0 0 auto;min-height:44px;min-width:0;display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;justify-content:start;gap:7px;padding:5px 7px;text-align:left;font-size:.82rem;white-space:normal;overflow-wrap:anywhere;}
+
+
  html[data-pool-app=true] #status{inset:auto max(14px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) calc(var(--rail) + 12px)}
  html[data-pool-app=true] #home:not([hidden])>.panel{flex:0 0 auto;align-content:start}
  html[data-pool-app=true] .screen>.source-note:last-child{margin-top:16px!important;padding-top:0}
@@ -56,7 +56,7 @@ html[data-pool-app=true] #home:not([hidden])>.panel>.actions{margin-block:4px}
 /* Match DR's root wordmark and language presentation, with a real native select. */
 .return .dr-letters{display:inline-flex;align-items:center;gap:.22em;font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1;letter-spacing:-.05em;white-space:nowrap}
 .return .dr-letters i{display:block;width:max(1px,.014em);height:1.04em;background:currentColor;flex:none}
-html[data-pool-app=true] .return .dr-letters{font-size:1.15rem}
+
 html[data-pool-app=true] .pool-language-wrap{position:relative;grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:76px;padding:4px 5px;color:var(--ink);font-size:.875rem;font-weight:650;cursor:pointer}
 .pool-language-wrap svg{width:18px;height:18px;flex:none;pointer-events:none}
 .pool-language-wrap #pool-language-code{pointer-events:none}
@@ -77,34 +77,34 @@ html[data-pool-app=true][data-facility=schwak]{--water-wash:#c8edf4;--water-ligh
 html[data-pool-app=true][data-facility=therme]{--water-wash:#dcece3;--water-light:#fffdf6;--water-depth:#b9d8c8;--water-rim:#ffffffe0;--water-ink:#316354;--water-shadow:#3b625417;--pool-canvas:radial-gradient(ellipse at 5% 2%,#fff5dfa6 0%,transparent 54%),radial-gradient(ellipse at 94% 80%,#97c6ba63 0%,transparent 59%),linear-gradient(146deg,#f5f2e7 0%,#edf6ec 48%,#cce2d5 100%);--pool-hero:linear-gradient(136deg,#fff9e9ec,#f7fcf6ef 48%,#d1e8dbe0)}
 html[data-pool-app=true] body{background:var(--pool-canvas);background-attachment:fixed;background-size:100vw 100dvh;background-repeat:no-repeat}
 html[data-pool-app=true] .mast::before{inset-block-end:-19px;background:var(--pool-canvas);background-attachment:fixed;background-size:100vw 100dvh;-webkit-mask-image:linear-gradient(#000 calc(100% - 19px),#000a calc(100% - 9px),transparent);mask-image:linear-gradient(#000 calc(100% - 19px),#000a calc(100% - 9px),transparent)}
-html[data-pool-app=true] .panel{border:1px solid var(--water-rim);background:linear-gradient(145deg,#ffffffed,#ffffffaa);border-radius:22px;box-shadow:0 6px 20px var(--water-shadow);overflow-wrap:anywhere}
-html[data-pool-app=true] #home>.panel{background:var(--pool-hero);border-radius:clamp(20px,7vw,32px);box-shadow:0 10px 24px var(--water-shadow)}
-html[data-pool-app=true] #home>.panel>h2{font-size:clamp(1.25rem,5vw,1.7rem);color:var(--water-ink);letter-spacing:-.035em;margin-bottom:0}
+html[data-pool-app=true] .panel{overflow-wrap:anywhere}
+
+html[data-pool-app=true] #home>.panel>h2{margin-bottom:0}
 html[data-pool-app=true] .facts>div{background:linear-gradient(145deg,#ffffffd8,#ffffff8f);border:1px solid var(--water-rim);border-radius:17px;box-shadow:inset 0 1px 0 #fff8}
 html[data-pool-app=true] .facts strong{color:var(--water-ink)}
 html[data-pool-app=true] .panel :is(input,select),html[data-pool-app=true] .panel .action,html[data-pool-app=true] :is(.seg,.week) button{border-color:color-mix(in srgb,var(--water-depth) 78%,white);border-radius:14px;background:#ffffffc9}
 html[data-pool-app=true] .panel .action{background:linear-gradient(135deg,#fff, color-mix(in srgb,var(--water-wash) 42%,white));border-color:transparent;box-shadow:inset 0 1px 0 #fff,0 2px 6px var(--water-shadow)}
 html[data-pool-app=true] .seg button[aria-pressed=true],html[data-pool-app=true] .week button[aria-pressed=true]{background:var(--accent);border-color:transparent;color:#fff;box-shadow:0 3px 8px var(--water-shadow)}
 html[data-pool-app=true] .estimate{background:linear-gradient(130deg,var(--water-wash),#ffffffb5);border-radius:18px;border:1px solid var(--water-rim)}
-html[data-pool-app=true] .dock{background:color-mix(in srgb,var(--water-light) 91%,transparent);border:0;box-shadow:0 -4px 24px var(--water-shadow);border-radius:20px 20px 0 0}
+html[data-pool-app=true] .dock{border-radius:20px 20px 0 0}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html[data-pool-app=true] .dock{background:color-mix(in srgb,var(--water-light) 83%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}}
 html[data-pool-app=true] .dock a[aria-current] svg{background:var(--water-wash);border-radius:50%;box-shadow:0 0 0 4px var(--water-wash),0 0 0 5px var(--water-rim)}
-@media (min-width:861px), (min-width:568px) and (orientation:landscape){html[data-pool-app=true] .dock{background:linear-gradient(155deg,var(--water-wash),var(--water-light));border:0;border-radius:0 20px 20px 0;box-shadow:3px 0 18px var(--water-shadow);backdrop-filter:none;-webkit-backdrop-filter:none}html[data-pool-app=true] .dock a{border-radius:15px}html[data-pool-app=true] .dock a[aria-current]{background:linear-gradient(140deg,#fff,#ffffff87);box-shadow:inset 0 1px 0 #fff,0 3px 9px var(--water-shadow)}html[data-pool-app=true] .dock a[aria-current] svg{background:none;box-shadow:none}}
+@media (min-width:861px), (min-width:568px) and (orientation:landscape){html[data-pool-app=true] .dock{border-radius:0 20px 20px 0;backdrop-filter:none;-webkit-backdrop-filter:none}html[data-pool-app=true] .dock a{border-radius:15px}html[data-pool-app=true] .dock a[aria-current]{background:linear-gradient(140deg,#fff,#ffffff87);box-shadow:inset 0 1px 0 #fff,0 3px 9px var(--water-shadow)}html[data-pool-app=true] .dock a[aria-current] svg{background:none;box-shadow:none}}
 @media(prefers-reduced-transparency:reduce){html[data-pool-app=true] .dock,html[data-pool-app=true] .panel{background:var(--water-light);backdrop-filter:none;-webkit-backdrop-filter:none}}
-@media(forced-colors:active){html[data-pool-app=true] .dock,html[data-pool-app=true] .panel,html[data-pool-app=true] .facts>div{border:1px solid CanvasText;box-shadow:none}html[data-pool-app=true] .dock a[aria-current]{outline:2px solid Highlight;outline-offset:-3px}}
+@media(forced-colors:active){html[data-pool-app=true] .dock,html[data-pool-app=true] .panel,html[data-pool-app=true] .facts>div{border:1px solid CanvasText;box-shadow:none}html[data-pool-app=true] .dock a[aria-current]{outline-offset:-3px}}
 /* One glance at today's hours, not an oversized empty glass rectangle. */
 html[data-pool-app=true] #home:not([hidden])>.panel{flex:0 0 auto;align-content:normal;gap:12px;padding:clamp(16px,5vw,26px);margin-block:auto}
-html[data-pool-app=true] #home:not([hidden])>.panel>p{margin:0;color:var(--muted);font-size:.92rem}
+
 html[data-pool-app=true] #home>.panel>.facts:has(>div:only-child){grid-template-columns:minmax(0,1fr)}
 html[data-pool-app=true] #home>.panel>.facts>div{padding:clamp(14px,4vw,20px);gap:8px;align-content:center}
 html[data-pool-app=true] #home>.panel>.facts strong{font-size:clamp(1.45rem,6.8vw,2.1rem);letter-spacing:-.04em;line-height:1.12}
-html[data-pool-app=true] #home>.panel>.facts:has(>div:only-child) strong{font-size:clamp(2rem,10vw,3rem)}
+
 html[data-pool-app=true] #home>.source-note:last-child{margin-block:16px 3px!important;padding-top:0}
 @media (min-width:861px), (min-width:568px) and (orientation:landscape){html[data-pool-app=true] #home:not([hidden])>.panel{margin-block:0 12px}html[data-pool-app=true] #home>.panel>.facts strong{font-size:clamp(1.5rem,3vw,2.1rem)}}
 /* The clock and countdown reflect the source schedule, never a live access feed. */
 html[data-pool-app=true] #home .visit-clock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
 html[data-pool-app=true] #home .visit-clock>div{display:grid;gap:6px;align-content:center;min-width:0;background:#ffffffa8;border:1px solid var(--water-rim);border-radius:18px;padding:12px 10px;color:var(--water-ink)}
-html[data-pool-app=true] #home .visit-clock .clock-count{background:linear-gradient(145deg,var(--water-wash),#ffffffaa)}
+
 html[data-pool-app=true] .visit-clock :is(time,strong){font-size:clamp(1.05rem,5.6vw,1.66rem);font-variant-numeric:tabular-nums;letter-spacing:-.045em;line-height:1.04;white-space:nowrap;font-weight:800}
 html[data-pool-app=true] .visit-clock :is(span,small){font-size:.73rem;line-height:1.2;overflow-wrap:anywhere}
 html[data-pool-app=true] .visit-clock .clock-state{font-weight:750;color:#28566a}
@@ -145,13 +145,13 @@ html[data-pool-app=true] #settings .panel>.source-note{margin:10px 0 0!important
 @media (min-width:861px), (min-width:568px) and (orientation:landscape){html[data-pool-app=true] #home:not([hidden])>.panel{margin-block:0 12px}}
 /* One stable task dock, two individual identities. The active state changes
    instantly, with no transition delay; all existing link hit regions stay. */
-html[data-pool-app=true][data-facility=schwak] .dock a[aria-current] svg{background:#d2f3fa;box-shadow:0 0 0 4px #d2f3fa,0 0 0 5px #fff9;border-radius:50%;color:#0d6683}
-html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]::after{content:"";position:absolute;bottom:2px;left:calc(50% - 9px);width:18px;height:2px;border-radius:2px;background:#0d6683;pointer-events:none}
-html[data-pool-app=true][data-facility=therme] .dock a[aria-current]{background:linear-gradient(145deg,#fff8e8,#dcece3);border-radius:16px;box-shadow:inset 0 1px 0 #fff8}
+html[data-pool-app=true][data-facility=schwak] .dock a[aria-current] svg{border-radius:50%;}
+html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]::after{content:"";position:absolute;bottom:2px;left:calc(50% - 9px);width:18px;height:2px;border-radius:2px;pointer-events:none}
+html[data-pool-app=true][data-facility=therme] .dock a[aria-current]{border-radius:16px;}
 html[data-pool-app=true][data-facility=therme] .dock a[aria-current] svg{background:none;box-shadow:none;border-radius:0;color:#316354}
 html[data-pool-app=true][data-facility=therme] .dock a[aria-current]::after{content:"";position:absolute;top:3px;left:calc(50% - 8px);width:16px;height:2px;border-radius:3px;background:#9c7351;pointer-events:none}
 @media (min-width:861px), (min-width:568px) and (orientation:landscape){
- html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]{background:linear-gradient(100deg,#e1f7fc,#ffffffa6);border-radius:0 16px 16px 0}
+ html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]{background:linear-gradient(100deg,#e1f7fc,#ffffffa6);}
  html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]::after{left:0;top:9px;bottom:9px;width:3px;height:auto}
  html[data-pool-app=true][data-facility=schwak] .dock a[aria-current] svg{background:none;box-shadow:none}
  html[data-pool-app=true][data-facility=therme] .dock a[aria-current]{border-radius:16px;background:linear-gradient(135deg,#fff8e8,#e1eee1);box-shadow:inset 0 0 0 1px #b798795c,0 2px 6px var(--water-shadow)}
@@ -212,7 +212,7 @@ html[data-pool-app=true] #home>h1{display:flex;flex-direction:column;align-items
 html[data-pool-app=true] #home .pool-title-city{font-size:.46em;line-height:1.2;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 html[data-pool-app=true][data-facility=therme] #home>h1{font-family:Georgia,serif;font-weight:650;letter-spacing:-.045em}
 html[data-pool-app=true][data-facility=therme] #home .pool-title-city{font-family:system-ui,sans-serif}
-html[data-pool-app=true] #home .home-date{display:flex;align-items:center;gap:12px;min-width:0;color:var(--water-ink);line-height:1.05}
+html[data-pool-app=true] #home .home-date{display:flex;align-items:center;gap:12px;min-width:0;line-height:1.05}
 .home-date-day{font-size:clamp(2.7rem,11vw,3.8rem);font-weight:750;line-height:.95;letter-spacing:-.065em;font-variant-numeric:tabular-nums;color:var(--accent)}
 .home-date-copy{display:grid;min-width:0;gap:4px;font-size:clamp(.89rem,3.9vw,1.12rem);line-height:1.15}.home-date-copy b{font-size:1.14em}.home-date-copy>span{color:var(--muted)}
 html[data-facility=therme] .home-date-day{font-family:Georgia,serif;font-weight:650;letter-spacing:-.045em}
@@ -223,7 +223,7 @@ html[data-facility=therme] .home-date-day{font-family:Georgia,serif;font-weight:
 html[data-pool-app=true][data-facility=schwak]{--pool-canvas:radial-gradient(ellipse at 113% 18%,transparent 0 29%,#ffffffa8 29.3% 29.7%,transparent 30% 35%,#ffffff70 35.3% 35.7%,transparent 36% 42%,#ffffff52 42.3% 42.7%,transparent 43%),radial-gradient(ellipse at 6% 96%,#85cde2a8,transparent 58%),linear-gradient(151deg,#d9f1f8 0%,#f5fcfd 48%,#b4dce9 100%);--pool-hero:radial-gradient(ellipse at 110% -10%,#b0e3ef 0%,transparent 52%),linear-gradient(140deg,#f9feff 0%,#e0f2f8 61%,#d1ebf3);--surface-ink:#124e66;--surface-line:#abd3e0;--surface-warm:#d8f1f7;--surface-glass:linear-gradient(143deg,#faffff,#eaf6fa 72%,#d8edf4);--surface-shadow:#14577221;--surface-radius:19px;--dark-glass:linear-gradient(135deg,#123f5c,#09677d);--accent-line:linear-gradient(90deg,#0f6985,#6abbce,transparent)}
 html[data-pool-app=true][data-facility=therme]{--pool-canvas:radial-gradient(ellipse at 4% 0%,#fff3d4d9 0%,transparent 56%),radial-gradient(ellipse at 100% 92%,#87b6a48c,transparent 65%),linear-gradient(150deg,#f5eddf,#f9faf3 48%,#c9e2d4);--pool-hero:radial-gradient(ellipse at 110% 0%,#ebd4a970,transparent 63%),linear-gradient(140deg,#fffdf5,#f0f5e9 59%,#deeee3);--surface-ink:#285344;--surface-line:#d5c9b3;--surface-warm:#e8dbbd;--surface-glass:linear-gradient(144deg,#fffdf8,#f3f6eb 70%,#e4f0e5);--surface-shadow:#4d665426;--surface-radius:25px;--dark-glass:linear-gradient(136deg,#244c42,#316655);--accent-line:linear-gradient(90deg,#96734e,#c9ad84,transparent)}
 html[data-pool-app=true] .screen:not(#home)>h1{color:var(--surface-ink);margin:4px 0 15px;line-height:1.12}
-html[data-pool-app=true] .screen:not(#home)>h1::after{content:"";display:block;width:clamp(56px,23vw,94px);height:3px;margin-top:8px;border-radius:4px;background:var(--accent-line);pointer-events:none}
+html[data-pool-app=true] .screen:not(#home)>h1::after{content:"";display:block;margin-top:8px;border-radius:4px;pointer-events:none}
 html[data-pool-app=true][data-facility=therme] .screen:not(#home)>h1{font-family:Georgia,serif;font-weight:650;letter-spacing:-.04em}
 html[data-pool-app=true] .panel{background:var(--surface-glass);border:1px solid var(--surface-line);border-radius:var(--surface-radius);box-shadow:inset 0 1px 0 #ffffffda,0 6px 21px var(--surface-shadow)}
 html[data-pool-app=true] .panel>h2{color:var(--surface-ink);font-weight:770;letter-spacing:-.015em}
@@ -237,8 +237,8 @@ html[data-pool-app=true] #home .visit-clock .clock-count{background:var(--dark-g
 html[data-pool-app=true] #home .visit-clock .clock-count :is(span,strong){color:#fff}
 html[data-pool-app=true] #home .visit-clock .clock-count .clock-state{font-size:.68rem;color:#e3f7f5}
 html[data-pool-app=true] #home .visit-clock[data-open=true] .clock-count .clock-state{color:#d1f6c9}
-html[data-pool-app=true] #home>.panel>.facts>div{border:1px solid var(--surface-line);background:#ffffffb8;box-shadow:inset 3px 0 0 var(--water-depth);border-radius:calc(var(--surface-radius) - 5px)}
-html[data-pool-app=true][data-facility=therme] #home>.panel>.facts>div{background:linear-gradient(150deg,#fffdf6,#edf3e6);box-shadow:inset 0 2px 0 #d9c6a1}
+html[data-pool-app=true] #home>.panel>.facts>div{border:1px solid var(--surface-line);border-radius:calc(var(--surface-radius) - 5px)}
+
 /* Opening hours: calendar is crisp; regular days only get the local accent. */
 html[data-pool-app=true] #times .timecard[data-schedule=regular]{padding:10px 12px;border:1px solid var(--surface-line);border-radius:calc(var(--surface-radius) - 5px);background:#ffffffa8}
 html[data-pool-app=true] #times .timecard[data-schedule=regular] strong{color:var(--surface-ink)}
@@ -249,7 +249,7 @@ html[data-pool-app=true] #prices .estimate{background:var(--dark-glass);color:#f
 html[data-pool-app=true] :is(#prices,#times) .visit-date-button,html[data-pool-app=true] .pool-choice-button{background:#fffdf5d9;border-color:var(--surface-line)}
 html[data-pool-app=true] :is(.visit-calendar,.pool-choice){background:var(--surface-glass);border-color:var(--surface-line)}
 /* The two unique experience tabs have separate compositions, not a copied card. */
-html[data-pool-app=true][data-facility=schwak] #courses>.panel{background:linear-gradient(138deg,#fff 0%,#e5f5f9 73%,#d6ecf3);border-inline-start:4px solid #65b4c6}
+html[data-pool-app=true][data-facility=schwak] #courses>.panel{border-inline-start:4px solid #65b4c6}
 html[data-pool-app=true][data-facility=schwak] #courses>.panel .price{color:#0f5267;background:#d9eef4;padding:4px 9px;border-radius:9px;font-weight:780}
 html[data-pool-app=true][data-facility=therme] #offers>.panel{background:radial-gradient(ellipse at 100% 0%,#e9d8b49e,transparent 60%),linear-gradient(138deg,#fffdf6,#eef4e8 65%,#e2efe5);border-radius:29px}
 html[data-pool-app=true][data-facility=therme] #offers>.panel:nth-of-type(2){background:linear-gradient(145deg,#fff8eb,#f2e7d4 70%,#e3e7d7)}
@@ -258,8 +258,8 @@ html[data-pool-app=true][data-facility=therme] #offers>.panel:nth-of-type(3){bac
 html[data-pool-app=true] #route .arrival-list>div{background:#fffdf7b8;border:1px solid var(--surface-line);border-radius:calc(var(--surface-radius) - 7px)}
 html[data-pool-app=true] #route .contact-methods a{color:var(--surface-ink);text-underline-offset:3px}
 html[data-pool-app=true] #settings>.panel{background:#fffff4c9;border-color:var(--surface-line);box-shadow:0 4px 13px var(--surface-shadow)}
-html[data-pool-app=true] .dock{border-top:1px solid #ffffffc0;box-shadow:0 -4px 22px var(--surface-shadow)}
-@media (min-width:861px),(min-width:568px) and (orientation:landscape){html[data-pool-app=true] .dock{border-top:0;border-inline-end:1px solid #ffffffd0;box-shadow:3px 0 18px var(--surface-shadow)}html[data-pool-app=true] #home .home-date{padding-block:2px 7px}}
+html[data-pool-app=true] .dock{border-top:1px solid #ffffffc0;}
+@media (min-width:861px),(min-width:568px) and (orientation:landscape){html[data-pool-app=true] .dock{border-top:0;border-inline-end:1px solid #ffffffd0;}html[data-pool-app=true] #home .home-date{padding-block:2px 7px}}
 @media(prefers-reduced-transparency:reduce){html[data-pool-app=true] .panel,html[data-pool-app=true] #home>.panel,html[data-pool-app=true] .dock{background:var(--water-light);box-shadow:none}html[data-pool-app=true] #home .visit-clock .clock-count,html[data-pool-app=true] #prices .estimate{background:var(--surface-ink);color:#fff}}
 @media(forced-colors:active){html[data-pool-app=true] .panel,html[data-pool-app=true] #home>.panel,html[data-pool-app=true] .dock{background:Canvas;border:1px solid CanvasText;box-shadow:none}html[data-pool-app=true] #home .visit-clock .clock-count,html[data-pool-app=true] #prices .estimate{background:Canvas;color:CanvasText;border:1px solid CanvasText}html[data-pool-app=true] #home .visit-clock .clock-count :is(span,strong){color:CanvasText}}
 
@@ -297,7 +297,7 @@ html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]::after{back
 html[data-pool-app=true][data-facility=therme] .dock a[aria-current]{background:linear-gradient(140deg,#f8eaca,#e3e5cf);color:#285344;box-shadow:inset 0 0 0 1px #b6986d95,0 3px 9px #78674926}
 @media (min-width:861px),(min-width:568px) and (orientation:landscape){html[data-pool-app=true] .screen:not(#home)>h1{padding-block:8px;margin-block:0 10px}html[data-pool-app=true][data-facility=schwak] .dock a[aria-current]{border-radius:0 14px 14px 0}}
 @media(prefers-reduced-transparency:reduce){html[data-pool-app=true] #home>.panel,html[data-pool-app=true] .screen:not(#home)>h1,html[data-pool-app=true] #prices .estimate{background:var(--signature-solid);box-shadow:none}html[data-pool-app=true] #home .visit-clock .clock-count{background:var(--surface-ink);box-shadow:none}}
-@media(forced-colors:active){html[data-pool-app=true] #home>.panel,html[data-pool-app=true] .screen:not(#home)>h1,html[data-pool-app=true] #prices .estimate,html[data-pool-app=true] #home .visit-clock .clock-count{background:Canvas;color:CanvasText;box-shadow:none;border:1px solid CanvasText}html[data-pool-app=true] #home>.panel :is(h2,.home-date,.home-date-day,.home-date-copy>span),html[data-pool-app=true] #home .visit-clock .clock-count :is(span,strong){color:CanvasText;text-shadow:none}html[data-pool-app=true] .dock a[aria-current]{background:Highlight;color:HighlightText;outline:2px solid Highlight}html[data-pool-app=true] .dock a[aria-current] svg{color:HighlightText}}
+@media(forced-colors:active){html[data-pool-app=true] #home>.panel,html[data-pool-app=true] .screen:not(#home)>h1,html[data-pool-app=true] #prices .estimate,html[data-pool-app=true] #home .visit-clock .clock-count{background:Canvas;color:CanvasText;box-shadow:none;border:1px solid CanvasText}html[data-pool-app=true] #home>.panel :is(h2,.home-date,.home-date-day,.home-date-copy>span),html[data-pool-app=true] #home .visit-clock .clock-count :is(span,strong){color:CanvasText;text-shadow:none}html[data-pool-app=true] .dock a[aria-current]{outline:2px solid Highlight}html[data-pool-app=true] .dock a[aria-current] svg{}}
 
 /* Saturated mirror-like dock/rail, with static specular bands rather than a
    blur or a reflection of moving content. The native navigation stays intact. */
@@ -316,19 +316,19 @@ html[data-pool-app=true] .dock a:focus-visible{outline:2px solid currentColor;ou
 /* v58 price calculator: single canonical amount first, compact form rows,
    stable 44px native-backed controls. No duplicated price or changed math. */
 #prices>.panel:first-of-type{padding:clamp(10px,3vw,16px)}
-#prices .price-quote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;min-height:54px;padding:8px 11px;margin:0 0 9px;border-radius:15px;background:var(--signature-glass,var(--accent));color:#fff;box-shadow:inset 0 2px var(--signature-line,#abd3e0),0 4px 10px var(--surface-shadow,#17372f18)}
+#prices .price-quote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;margin:0 0 9px;background:var(--signature-glass,var(--accent));color:#fff;}
 #prices .price-quote .data-caption{font-size:.72rem;line-height:1.28;color:#fff;margin:0;overflow-wrap:anywhere}
 html #prices .price-quote>.estimate,html[data-pool-app=true] #prices .price-quote>.estimate{display:block;min-width:0;padding:0;margin:0;border:0;border-radius:0;background:none;color:#fff;box-shadow:none;text-align:right;font-size:clamp(1.05rem,5vw,1.65rem);font-weight:780;line-height:1.14;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 html[data-pool-app=true] #prices:not([hidden])>.panel:first-of-type{margin-top:0}
 html[data-pool-app=true] #prices>.panel:first-of-type>h2{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html[data-pool-app=true] #prices .price-quote{position:sticky;top:calc(var(--head) + env(safe-area-inset-top,0px) + 2px);z-index:3}
-#prices .visit-date-control,#prices .price-field{display:grid;grid-template-columns:minmax(68px,.72fr) minmax(0,1.5fr);align-items:center;gap:7px;min-height:44px;margin:0 0 7px;font-size:.88rem;font-weight:650}
+#prices .visit-date-control,#prices .price-field{display:grid;grid-template-columns:minmax(68px,.72fr) minmax(0,1.5fr);align-items:center;margin:0 0 7px;font-size:.88rem;font-weight:650}
 #prices .price-field .pool-choice-button,#prices .visit-date-button{min-height:44px;padding:6px 9px;font-size:.86rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere;text-align:left}
 #prices .visit-date-button>span{min-width:0;overflow-wrap:anywhere}#prices .visit-date-button svg{width:18px;height:18px}
-#prices .quantities{gap:7px;margin:8px 0}#prices .quantity{padding:6px 9px;margin:0;gap:0}#prices .quantity>span:first-child{min-height:24px;font-size:.88rem}#prices .quantity output{min-width:28px;min-height:24px;font-size:1rem}#prices .quantity .range-pill,#prices .quantity input[type=range]{height:44px;min-height:44px}
-#prices .quantity .range-scale{font-size:.69rem;line-height:1.12}#prices .check{min-height:44px;margin:2px 0 0;gap:6px;font-size:.82rem}
+#prices .quantities{}#prices .quantity{margin:0;}#prices .quantity>span:first-child{font-size:.88rem}#prices .quantity output{}#prices .quantity .range-pill,#prices .quantity input[type=range]{}
+#prices .quantity .range-scale{}#prices .check{gap:6px;}
 html[data-pool-app=true] #prices :is(.price-field,.visit-date-control,.quantity,.check,.price-field>button,.visit-date-button,.quantity input){scroll-margin-top:calc(var(--head) + env(safe-area-inset-top,0px) + 85px)}
-@media (min-width:861px),(min-width:568px) and (orientation:landscape){#prices>.panel:first-of-type{padding:12px}#prices .price-quote{min-height:48px;padding-block:6px}#prices .quantities{margin:6px 0}}
+@media (min-width:861px),(min-width:568px) and (orientation:landscape){#prices>.panel:first-of-type{padding:12px}#prices .price-quote{padding-block:6px}#prices .quantities{margin:6px 0}}
 @media(prefers-reduced-transparency:reduce){html[data-pool-app=true] #prices .price-quote{background:var(--signature-solid);box-shadow:none}}
 @media(forced-colors:active){html #prices .price-quote,html[data-pool-app=true] #prices .price-quote{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}html #prices .price-quote :is(.data-caption,.estimate),html[data-pool-app=true] #prices .price-quote :is(.data-caption,.estimate){color:CanvasText;background:none;box-shadow:none;border:0}}
 
@@ -357,7 +357,7 @@ html[data-pool-app=true][data-facility=schwak] #courses>.panel.course-list,#cour
 html[data-pool-app=true] body:has(#prices:not([hidden])) main{padding-top:8px;padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom,0px) + 5px)}
 html[data-pool-app=true][data-facility] #prices>h1{padding-block:3px 4px;margin-bottom:6px}
 html[data-pool-app=true] #prices:not([hidden])>.panel:first-of-type{margin:0;padding:9px;border-radius:17px}
-#prices .price-quote{min-height:48px;padding:6px 9px;margin-bottom:5px;border-radius:12px}
+#prices .price-quote{padding:6px 9px;margin-bottom:5px;border-radius:12px}
 #prices .visit-date-control,#prices .price-field{gap:6px;min-height:44px;margin-bottom:4px}
 #prices .visit-date-button,#prices .price-field>.pool-choice-button{min-height:44px;padding:5px 8px}
 #prices .quantities{gap:5px;margin:5px 0}#prices .quantity{padding:4px 8px;gap:0;border-radius:12px}#prices .quantity>span:first-child{min-height:23px}#prices .quantity output{min-height:23px}#prices .quantity .range-scale{line-height:1.04;font-size:.69rem}#prices .quantity .range-pill,#prices .quantity input[type=range]{height:44px;min-height:44px}#prices .check{min-height:44px;margin:0;font-size:.79rem;line-height:1.22}

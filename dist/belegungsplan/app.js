@@ -1,5 +1,4 @@
 const $=id=>document.getElementById(id);
-// The planner is a single responsive app, including historical ?view=web links.
 document.documentElement.dataset.planApp='true';
 const initial=Plan.berlin(), monday=Plan.plus(initial.date,-initial.day);
 let batchEntries=[];let section="school",pool="demo",week=monday,pickerYear=0,dayDate=null,selectedHour=null,selectedRowId=null,editing=null,cancelTarget=null,toastTimer,quickTarget=null,returnToDay=false,editReturnDay=false,cancelReturn=false,batchReturnDay=false,gesturePending=false,flashId='',flashUntil=0,store=Plan.readStore();
@@ -83,9 +82,6 @@ function chooseAttendance(x,status,fromDay,control){
  if(result&&fromDay){const replacement=Array.from($('dayRows').querySelectorAll('[data-attendance-id]')).find(el=>el.dataset.attendanceId===x.id&&el.dataset.attendanceStatus===status);replacement?.focus({preventScroll:true});}
  return result;
 }
-// A contextual top-layer dialog is positioned beside its trigger in the visual
-// viewport, not in the document flow or the old bottom sheet. Coordinates are
-// client/layout viewport coordinates, including visualViewport offsets on iOS.
 let contextTarget=null;
 function calendarTrigger(date,id){const c=$('calendar');return id?[...c.querySelectorAll('[data-lesson-id]')].find(e=>e.dataset.lessonId===id&&e.dataset.date===date):c.querySelector('.dayhead[data-date="'+date+'"]');}
 function contextPlacement(a,v,w,h,point){const pad=8,gap=7,left=v.left+pad,right=v.left+v.width-pad,top=v.top+pad,bottom=v.top+v.height-pad,mid=point?.x??(a.left+a.right)/2;let x=Math.max(left,Math.min(right-w,mid-w/2));const low=point?.y??a.bottom,high=point?.y??a.top;let y=low+gap;if(y+h>bottom&&high-gap-h>=top)y=high-gap-h;else if(y+h>bottom)y=Math.max(top,Math.min(bottom-h,high-gap-h));return {x,y:Math.max(top,Math.min(bottom-h,y))};}
@@ -160,18 +156,23 @@ function syncPlanFocus(days){
  workspace.hidden=false;
  if(chosen===null)calendar.removeAttribute('data-focus-day');else calendar.dataset.focusDay=String(chosen);
  $('plan-focus-week').setAttribute('aria-pressed',String(chosen===null));
- let total=0;
+ let total=0,minutes=0;
  for(const [i,row] of days.entries()){
   const date=Plan.plus(week,i),count=row.querySelectorAll('.lesson-slot').length,button=$('plan-focus-days').querySelectorAll('button')[i];
   row.hidden=chosen!==null&&i!==chosen;total+=row.hidden?0:count;
+  if(!row.hidden)for(const slot of row.querySelectorAll('.lesson-slot:not(.cancelled)'))minutes+=Number(slot?.dataset?.end||0)-Number(slot?.dataset?.start||0);
   const dayLabel=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}).format(new Date(date+'T12:00Z')),shortDate=formatDate(date,true);
   button.querySelector('span').textContent=dayLabel;button.querySelector('b').textContent=shortDate;button.setAttribute('aria-label',dayLabel+' '+shortDate+' · '+Plan.days[i]+' '+formatDate(date)+' · '+count+' '+tr('Termine'));
   button.setAttribute('aria-pressed',String(chosen===i));button.setAttribute('aria-current',date===Plan.berlin?.()?.date?'date':'false');
  }
- $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan'):tr('Tagesfokus')+' · '+Plan.days[chosen])+' · '+total+' '+tr('Termine');
+ $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan'):tr('Tagesfokus')+' · '+Plan.days[chosen])+' · '+total+' '+tr('Termine')+' · '+minutes+' '+({de:'Min. Terminzeit',en:'min session time',ru:'мин занятий'})[locale];
  if($('plan-review'))syncReviewDay();
 }
-function setPlanFocus(day){planFocusDay=day;syncPlanFocus([...$('calendar').children]);}
+function planMotion(){
+ if(!matchMedia('(prefers-reduced-motion:no-preference) and (forced-colors:none)').matches)return;
+ for(const id of ['calendar','plan-focus-note'])$(id).animate?.([{opacity:.78,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
+}
+function setPlanFocus(day){if(planFocusDay===day)return;planFocusDay=day;syncPlanFocus([...$('calendar').children]);planMotion();}
 $('plan-focus-week').addEventListener('click',()=>setPlanFocus(null));
 for(const button of $('plan-focus-days').querySelectorAll('button'))button.addEventListener('click',()=>setPlanFocus(Number(button.dataset.day)));
 function drawWeek(){const club=section==='club',now=Plan.berlin();$('calendar').classList.toggle('club-calendar',club);$('kw').textContent=tr('KW ')+weekNumber(week);$('range').textContent=formatDate(week,true)+' – '+formatDate(Plan.plus(week,4));$('today').setAttribute('aria-label',$('kw').textContent+' '+$('range').textContent+' · '+tr('Kalenderwoche auswählen'));const days=[];for(let i=0;i<5;i++){const d=Plan.plus(week,i),all=rowsFor(d),row=el('section',null,'day compact-day'+(d===now.date?' today':''));const h=el('h2'),head=btn(null,e=>openDayContext(d,e.currentTarget),'dayhead');head.dataset.date=d;head.setAttribute('aria-expanded','false');head.setAttribute('aria-controls','dayContext');head.setAttribute('aria-haspopup','dialog');const dayLabel=el('b',Plan.days[i]),chevron=el('span','›','day-chevron');
@@ -238,9 +239,6 @@ function openBatch(){batchReturnDay=$('dayDialog').open;const all=originalRowsFo
 function closeBatch(){$('batchDialog').close();if(batchReturnDay)openDay(dayDate,selectedHour);else restoreContextFocus();}
 $('editWholeDay').addEventListener('click',openBatch);$('closeBatch').addEventListener('click',closeBatch);$('batchDialog').addEventListener('cancel',e=>{e.preventDefault();closeBatch();});
 $('batchForm').addEventListener('submit',e=>{e.preventDefault();const updates=[],proposed=[];for(let i=0;i<batchEntries.length;i++){const x=batchEntries[i],field=$('batch-'+i),name=field.value.trim(),className=$('batchclass-'+i).value.trim()||'–',rawStart=$('batchtime-'+i).value,rawEnd=$('batchend-'+i).value;if(field.disabled){if(x)proposed.push(x);continue;}if(!name){if(x)updates.push({x,after:{...x,removed:true}});continue;}if(!rawStart||!rawEnd){$('batchError').textContent=tr('Bitte Beginn und Ende für ')+name+tr(' wählen.');return;}const after={id:x?.id||'new:'+crypto.randomUUID(),date:dayDate,start:Plan.parseTime(rawStart),end:Plan.parseTime(rawEnd),name,className,status:'planned'};proposed.push(after);if(!x||x.name!==name||x.className!==className||x.start!==after.start||x.end!==after.end)updates.push({x,after});}if(proposed.length>Math.max(6,batchEntries.filter(Boolean).length)){$('batchError').textContent=tr('Maximal sechs Termine pro Tag.');return;}for(const {after:x} of updates){if(x.removed)continue;if(!Plan.validTime(x)){$('batchError').textContent=tr('Ungültige Zeit: ')+x.name;return;}if(!Plan.withinSchedule(x,section==='club')){$('batchError').textContent=tr(section==='club'?'Sportvereine: 14:00–20:00 Uhr.':'Schulschwimmen: 08:00–15:00 Uhr.');return;}}if(!updates.length){closeBatch();return;}
- // A day editor represents a complete snapshot, not an independent row update.
- // Reject stale edits instead of silently reverting another tab's saved attendance,
- // changed time/name, deleted row or newly added appointment.
  const snapshot=batchEntries.filter(Boolean);
  const isCurrentDay=()=>{
   store=readLatest();
@@ -252,12 +250,11 @@ $('batchForm').addEventListener('submit',e=>{e.preventDefault();const updates=[]
  if(!isCurrentDay()){stale();return;}
  const managed=advisoryRows(dayDate,selectedKey()).filter(x=>x.managed);
  if(updates.some(({after})=>Plan.potentialOverlap(after,[...proposed,...managed]))&&!confirmOverlap())return;
- // Another tab can write while the confirmation dialog is open.
  if(!isCurrentDay()){stale();return;}
  $('batchDialog').close();for(const {after} of updates)writeRecord(selectedKey(),after);const ok=persist();drawWeek();announce(ok?tr('Tagesplan gespeichert.'):tr('Speicherung im Browser nicht verfügbar.'));if(batchReturnDay)openDay(dayDate,selectedHour);else restoreContextFocus();});
-$('prev').addEventListener('click',()=>{week=Plan.plus(week,-7);drawWeek();});$('next').addEventListener('click',()=>{week=Plan.plus(week,7);drawWeek();});function isoYear(d){return Number(Plan.plus(weekOf(d),3).slice(0,4));}
+$('prev').addEventListener('click',()=>{week=Plan.plus(week,-7);drawWeek();planMotion();});$('next').addEventListener('click',()=>{week=Plan.plus(week,7);drawWeek();planMotion();});function isoYear(d){return Number(Plan.plus(weekOf(d),3).slice(0,4));}
 function weekStart(year,number){return Plan.plus(weekOf(String(year)+'-01-04'),(number-1)*7);}
-function drawWeekPicker(){ $('pickerYear').textContent=String(pickerYear);const current=weekOf(Plan.berlin().date),max=weekNumber(String(pickerYear)+'-12-28'),items=[];for(let i=1;i<=max;i++){const start=weekStart(pickerYear,i),b=btn(null,()=>{week=start;$('weekDialog').close();drawWeek();},'week-choice'+(start===week?' selected':'')+(start===current?' current':''));b.append(el('b',tr('KW ')+i),el('small',formatDate(start,true)));b.setAttribute('aria-label',tr('KW ')+i+' · '+formatDate(start,true)+' – '+formatDate(Plan.plus(start,4)));b.setAttribute('aria-pressed',String(start===week));if(start===current)b.setAttribute('aria-current','date');items.push(b);}$('weekChoices').replaceChildren(...items); }
+function drawWeekPicker(){ $('pickerYear').textContent=String(pickerYear);const current=weekOf(Plan.berlin().date),max=weekNumber(String(pickerYear)+'-12-28'),items=[];for(let i=1;i<=max;i++){const start=weekStart(pickerYear,i),b=btn(null,()=>{week=start;$('weekDialog').close();drawWeek();planMotion();},'week-choice'+(start===week?' selected':'')+(start===current?' current':''));b.append(el('b',tr('KW ')+i),el('small',formatDate(start,true)));b.setAttribute('aria-label',tr('KW ')+i+' · '+formatDate(start,true)+' – '+formatDate(Plan.plus(start,4)));b.setAttribute('aria-pressed',String(start===week));if(start===current)b.setAttribute('aria-current','date');items.push(b);}$('weekChoices').replaceChildren(...items); }
 function closeWeek(){$('weekDialog').close();}
 $('today').addEventListener('click',()=>{pickerYear=isoYear(week);drawWeekPicker();$('weekDialog').showModal();$('weekChoices').querySelector('.selected')?.scrollIntoView({block:'nearest'});});
 const currentWeekButton=$('plan-current-week');function syncCurrentWeekButton(){if(!currentWeekButton)return;currentWeekButton.hidden=week===weekOf(Plan.berlin().date);currentWeekButton.textContent=({de:'Aktuelle Woche',en:'Current week',ru:'Текущая неделя'})[document.documentElement.lang]||'Aktuelle Woche'}
@@ -290,7 +287,6 @@ if(planLanguage){
  if(savedPool==='kurs')pool='kurs';if(savedPool==='club')section='club';
  if(matchMedia('(max-width:860px) and (orientation:portrait)').matches)planFocusDay=week===monday?Math.min(initial.day,4):0;
  const requestedDay=query.get('day');if(requestedDay==='week')planFocusDay=null;else if(/^[0-4]$/.test(requestedDay))planFocusDay=Number(requestedDay);
- // A language change keeps the chosen week and pool, but not a stale dialog.
  planLanguage.value=locale;planLanguage.hidden=false;planLanguage.setAttribute('aria-label',({de:'Sprache',en:'Language',ru:'Язык'})[locale]);
  planLanguage.addEventListener('change',()=>{if(!['de','en','ru'].includes(planLanguage.value))return;const u=new URL(location.href);u.searchParams.set('lang',planLanguage.value);u.searchParams.set('day',planFocusDay??'week');u.searchParams.set('week',week);u.searchParams.set('pool',selectedKey());u.hash='';location.assign(u.href);});installField(planLanguage);
 }
@@ -311,19 +307,15 @@ function scheduleClock(){
  clearTimeout(clockTimer);
  if(document.hidden)return;
  updateClock();
- // A day change can be deferred while a dialog or gesture is active.
  clockTimer=setTimeout(scheduleClock,60025-Date.now()%60000);
 }
 document.addEventListener('visibilitychange',scheduleClock);
 document.addEventListener('close',scheduleClock,true);
 window.addEventListener('pageshow',scheduleClock);
 scheduleClock();
-// Treat a real outside tap like the corresponding close control; never close on a drag.
 const modalClosers={weekDialog:closeWeek,dayContext:closeDayContext,dayDialog:closeDayPanel,statusDialog:closeStatus,editDialog:closeEditor,cancelDialog:closeCancel,batchDialog:closeBatch};
 function outsideDialog(dialog,event){const r=dialog.getBoundingClientRect();return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;}
 for(const [id,close] of Object.entries(modalClosers)){const dialog=$(id);let startedOutside=false;dialog.addEventListener('pointerdown',e=>{startedOutside=e.target===dialog&&outsideDialog(dialog,e);});dialog.addEventListener('pointercancel',()=>{startedOutside=false;});dialog.addEventListener('click',e=>{if(startedOutside&&e.target===dialog&&outsideDialog(dialog,e)){startedOutside=false;close();}else startedOutside=false;});}
-
-// A portfolio action can open a specific part of the current demo week.
 const view=location.hash.slice(1);
 if(view==='picker')$('today').click();
 if(view==='day')openDay(monday);

@@ -5,6 +5,7 @@ const {name,phone,service,time}=form.elements;
 const stat=document.querySelector('#booking-status'),draft=document.querySelector('#draft'),text=document.querySelector('#draft-text'),hint=document.querySelector('#price-hint'),copy=document.querySelector('#copy-draft');
 const tr=value=>globalThis.salonTranslate?.(value)??value;
 const idle=()=>tr('Ein Entwurf wird nur hier im Browser angezeigt.');
+const pulse=e=>{if(e.getClientRects?.().length&&globalThis.matchMedia?.('(prefers-reduced-motion:no-preference) and (forced-colors:none)')?.matches){e.getAnimations().forEach(a=>a.cancel());e.animate({opacity:[.78,1],transform:['translateY(3px)','none']},160)}};
 let asksPrice=false,priceService="",revision=0,estimateNote="";
 const estimateSummary=document.querySelector("#salon-estimate-note");
 const formatQuote=(amount,min)=>amount===null?tr('auf Anfrage'):(min?tr('ab')+' ':'')+new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'EUR'}).format(amount);
@@ -22,7 +23,7 @@ document.querySelectorAll('[data-price]').forEach(a=>a.addEventListener('click',
  const enable=!(asksPrice&&service.value===a.dataset.price);service.value=a.dataset.price;setPriceQuestion(enable);clearDraft();
  if(enable)stat.textContent=tr('Leistung ausgewählt. Der Entwurf fragt auch nach dem Preis.');
 }));
-// The chooser is a view of the existing live service list, not a second catalog.
+// Reuse the live service list.
 const consult=[...document.querySelectorAll('[data-salon-consult]')].filter(a=>a.dataset.salonConsult!==undefined);
 function availableConsult(a){const b=document.querySelectorAll('button[data-price]')[Number(a.dataset.salonConsult)],article=b?.closest('article');return article&&!article.hidden&&[...service.options].some(o=>o.value===b.dataset.price&&!o.disabled)?b:null;}
 function syncConsult(){for(const a of consult){const b=availableConsult(a);a.hidden=!b;a.disabled=!b;if(b){const label=a.querySelector('[data-salon-title]'),name=b.closest('article').querySelector('h2').textContent;if(label.textContent!==name)label.textContent=name;}}}
@@ -36,15 +37,19 @@ const estimator=document.querySelector('#salon-estimator');
 if(estimator){
  const $=id=>document.querySelector('#salon-'+id),goal=$('goal'),tier=$('tier'),people=$('people'),total=$('total'),count=$('count'),recommendation=$('recommendation'),confirm=$('estimate-confirm');
  const ids=['Schnitt & Styling','Farbe & Balayage','Barber & Bart','Beratung'],titles=['Damen · Schnitt & Styling','Balayage','Herrenschnitt klassisch','Flaunt Extensions / Verdichtung'];
- function update(){
+ function update(e){
   const index=Number(goal.value),row=document.querySelectorAll('[data-estimate]')[index],cells=row?.querySelectorAll('td')??[];
   tier.hidden=$('tier-label').hidden=cells.length<2;
   const amount=cells[cells.length>1?Number(tier.value):0]?.textContent.trim()??'',digits=amount.match(/\d+(?:[.,]\d+)?/);
   const n=Math.max(1,Math.min(4,Math.round(Number(people.value)||1))),min=/^(ab|from|от)/.test(amount);
   count.textContent=n;
-  const quote=digits?Number(digits[0].replace(',','.'))*n:null;total.textContent=formatQuote(quote,min);
+  const unit=digits?Number(digits[0].replace(',','.')):null,quote=unit===null?null:unit*n,next=formatQuote(quote,min);
+  if(total.textContent!==next){
+   total.textContent=next;
+   if(e?.type==='input')pulse(total);
+  }
   const expected=ids[index],button=document.querySelectorAll('button[data-price]')[index],valid=[...service.options].some(o=>o.value===expected&&!o.disabled)&&(index===3||button?.dataset.price===expected&&!button.closest('article').hidden);
-  recommendation.textContent=valid?tr(expected):tr('auf Anfrage');confirm.disabled=!valid;
+  recommendation.textContent=valid?[tr(expected),cells.length>1&&tr(['Stylist','Master'][Number(tier.value)]),n>1&&unit!==null&&n+' × '+formatQuote(unit,min)].filter(Boolean).join(' · '):tr('auf Anfrage');confirm.disabled=!valid;
   return valid?{expected,n,cells,quote,min}:null;
  }
  chooseEstimate=(index,id)=>{if(ids[index]!==id)return false;service.value=id;setPriceQuestion(false);clearDraft();goal.value=String(index);tier.value='0';people.value='1';if(!update())return false;showEstimate();return true;};
@@ -85,7 +90,7 @@ form.addEventListener('submit',e=>{
  const body=[tr('DEMO · Nicht versenden'),tr('Hallo THE SALON Konstanz,'),'',tr('ich möchte einen Termin anfragen.'),tr('Name')+': '+value('name'),tr('Telefon')+': '+number,tr('Leistung')+': '+(service.selectedOptions?.[0]?.textContent?.trim()||tr(value('service'))),tr('Wunschzeit')+': '+(value('time')||tr('flexibel')),...(asksPrice?[tr('Könnt ihr mir bitte auch den aktuellen Preis nennen?')]:[]),...(estimateNote?[estimateText()]:[]),...(value('note')?['',tr('Hinweis')+': '+value('note')]:[]),'',tr('Vielen Dank!')].join('\n');
  revision++;
  text.value=body;
- draft.hidden=false;stat.textContent=tr('Entwurf bereit. Deine Anfrage ist noch nicht versendet.');
+ draft.hidden=false;pulse(draft);stat.textContent=tr('Entwurf bereit. Deine Anfrage ist noch nicht versendet.');
  copy.focus({preventScroll:true});draft.scrollIntoView({block:'nearest'});
 });
 copy.addEventListener('click',async()=>{

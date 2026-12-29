@@ -33,7 +33,7 @@ const freshMessages={
  "nextCustom":["Anpassen →","Customize →","Настроить →"],
  "nextReview":["Entwurf prüfen →","Review draft →","Проверить черновик →"],
  "nextEdit":["Auswahl ändern","Edit selection","Изменить выбор"],
- "quantityNote":["Ohne unbekannte Zutaten. Nur 1 Bowl wird gespeichert.","Excludes unpriced ingredients. Saves only 1 bowl.","Без неоценённых ингредиентов. Сохраняется 1 боул."],
+ "quantityNote":["Nur Menüpreise · gespeichert wird 1 Bowl.","Menu prices only · saves 1 bowl.","Только цены меню · сохраняется 1 боул."],
  "publishedTotal":["Richtsumme laut Menüstand (ohne Demo-Zutaten)","Published menu estimate (excludes demo ingredients)","Сумма по опубликованному меню (без демо-ингредиентов)"],
  "officialMenu":["Offizielle Speisekarte ↗","Official menu ↗","Официальное меню ↗"],
  "mixYourBowl":["Mix Your Bowl","Mix Your Bowl","Mix Your Bowl"],
@@ -75,7 +75,7 @@ const freshMessages={
  "device":["Nur auf diesem Gerät","Only on this device","Только на этом устройстве"],
  "draft":["Dein Entwurf","Your draft","Твой черновик"],
  "priceNote":["Preis nur für das Demo-Angebot und dessen Spezial-Extra. Die übrigen Demo-Zutaten werden nicht berechnet.","Price covers only the demo special and its optional special extra. Other demo ingredients are not priced.","Цена только за демо-предложение и его специальную добавку. Остальные демо-ингредиенты не оценены."],
- "draftNote":["Keine Bestellung oder Zahlung. Auswahl bleibt hier.","No order or payment. Your selection stays here.","Без заказа и оплаты. Выбор остаётся здесь."],
+ "draftNote":["Keine Bestellung/Zahlung · Allergene im Café klären.","No order/payment · check allergens with café.","Без заказа/оплаты · аллергены уточняйте в кафе."],
  "copy":["Auswahl kopieren","Copy selection","Скопировать выбор"],
  "copyField":["Auswahl zum Kopieren","Selection to copy","Выбор для копирования"],
  "order":["Offiziell bestellen ↗","Order on official service ↗","Заказать через официальный сервис ↗"],
@@ -109,7 +109,7 @@ const freshMessages={
  "chooseStyle":["Bitte wähle einen Bowl-Stil.","Please choose a bowl style.","Выбери вариант боула."],
  "saved":["Entwurf gespeichert.","Draft saved.","Черновик сохранён."],
  "unsaved":["Änderungen noch nicht gespeichert.","Changes not saved yet.","Изменения пока не сохранены."],
- "savedDevice":["Entwurf auf diesem Gerät gespeichert. Es wurde nichts bestellt.","Draft saved on this device. No order was placed.","Черновик сохранён на устройстве. Заказ не оформлен."],
+ "savedDevice":["1 Bowl lokal gespeichert. Keine Bestellung.","1 bowl saved locally. No order.","1 боул сохранён локально. Заказ не оформлен."],
  "draftConflict":["Der Entwurf wurde in einem anderen Tab geändert. Kopiere bei Bedarf deine Auswahl und lade die Seite neu.","The draft changed in another tab. Copy your selection if needed and reload the page.","Черновик изменён в другой вкладке. При необходимости скопируй выбор и обнови страницу."],
  "saveFailed":["Nicht gespeichert. Die Auswahl bleibt auf dieser Seite sichtbar.","Not saved. Your selection remains visible on this page.","Не сохранено. Выбор остаётся на странице."],
  "confirmReset":["Gespeicherten Entwurf auf diesem Gerät löschen?","Delete the draft saved on this device?","Удалить черновик с этого устройства?"],
@@ -124,7 +124,7 @@ const freshMessages={
  "outOfStock":["Ausverkauft","Sold out","Распродано"],
  "notice":["Hinweis","Notice","Примечание"]
 };
-// Published ordering menu checked on 26.12.2026; no availability or live-price guarantee.
+// Menu snapshot 26.12.2026; no live-price/availability guarantee.
 const menuItems=[["bowls","veggy","Veggy",1290,"Veggy"],["bowls","chicken","Chicken",1590,"Chicken"],["bowls","pulled-beef","Pulled Beef",1690,"Pulled Beef"],["bowls","mix-your-bowl","Mix Your Bowl",1390,"Mix Your Bowl"],["bowls","small-salad","Kleine Salatbowl",490],["bowls","large-salad","Große Salatbowl",690],["hotDrinks","espresso","Espresso einfach",250],["hotDrinks","espresso-double","Espresso Doppel",350],["hotDrinks","milk-coffee","Milchkaffee",450],["hotDrinks","latte","Latte Macchiato",390],["hotDrinks","chai","Chai Latte",390],["hotDrinks","moccachino","Moccachino",490],["drinks","water-naturelle","Mineralwasser Naturelle 0.5l",420],["drinks","water-classic","Mineralwasser Classic 0.5l",420],["drinks","iced-peach","Eistee Wild Peach 0.4l",450],["drinks","grape-spritz","fritz-spritz bio-traubenschorle",390],["drinks","mischmasch","mischmasch fritz-kola mit orange",390],["drinks","fritz-kola","fritz-kola",390],["drinks","fritz-orange","fritz-limo orange",390],["smoothies","pink-punch","Pink Punch Smoothie 0.3l",590],["smoothies","green-cleanse","Green Cleanse Smoothie 0.3l",590],["smoothies","yellow-dream","Yellow Dream Smoothie 0.3l",590],["smoothies","tripple-berry","Tripple Berry Bowl",990],["smoothies","tropical-mango","Tropical Mango Bowl",990],["brunch","croissant-cheese","Croissant Käse",430],["brunch","croissant-poultry","Croissant Geflügel",450],["quickbites","fruit-vegetarian","Früchtebecher Vegetarisch",520],["quickbites","fruit-vegan","Früchtebecher Vegan",550],["quickbites","banana-muffin","Bananabread-Muffin",290],["quickbites","apple-muffin","Apfel-Streusel Muffin",290],["quickbites","croissant","Croissant",220],["recup","rebowl","Rebowl",500],["recup","recup-lid","Recup Deckel",150],["recup","recup","Recup",100]].map(([group,id,name,cents,protein])=>({group,id,name,cents,protein}));
 const menuAddOns=menuItems.filter(item=>!item.protein);
 const menuIndex=new Map(menuItems.map(item=>[item.id,item]));
@@ -134,8 +134,7 @@ const freshLanguages=['de','en','ru'];
 const freshText=(lang,key,params={})=>(freshMessages[key]?.[Math.max(0,freshLanguages.indexOf(lang))]||key).replace(/\{(\w+)\}/g,(m,k)=>Object.hasOwn(params,k)?params[k]:m);
 const freshOptionKeys={Basmatireis:'rice',Quinoa:'quinoa',Süßkartoffel:'sweetPotato',Veggy:'veggy',Chicken:'chicken','Pulled Beef':'pulledBeef',Gurke:'cucumber',Kichererbsen:'chickpeas',Karotte:'carrot',Avocado:'avocado','Zitronen-Tahini':'lemon',Balsamico:'balsamic','Ohne Dressing':'noDress'};
 const freshOption=(lang,value)=>freshOptionKeys[value]?freshText(lang,freshOptionKeys[value]):value;
-// Keep drafts portable between the website and installed PWA. A live offer must
-// match its saved identity before selection is restored.
+// Portable draft: restore a live offer only on identity match.
 const freshDrafts=(()=>{
  const specialKey='__dr_special_bowl',extraKey='__dr_special_extra';
  const bases=['Basmatireis','Quinoa','Süßkartoffel'], proteins=['Veggy','Chicken','Pulled Beef','Mix Your Bowl',specialKey];
@@ -197,7 +196,7 @@ if(typeof document!=='undefined')(()=>{
   const card=document.createElement('article');card.className='menu-card';card.dataset.category=item.group;card.dataset.menuId=item.id;
   const title=document.createElement('h3'),amount=document.createElement('strong');title.textContent=item.name;amount.className='menu-price';amount.dataset.menuCents=item.cents;amount.textContent=euro.format(item.cents/100);card.append(title,amount);host.append(card);
  }
- // The app home selects the same underlying bowl radio; no separate order state.
+ // Home uses the existing bowl radio.
  const quick=$('#fresh-quick-bowls');
  if(quick)for(const item of menuItems.filter(x=>x.protein)){
   const choice=document.createElement('button'),name=document.createElement('span'),amount=document.createElement('strong');
@@ -211,7 +210,7 @@ if(typeof document!=='undefined')(()=>{
    if(document.dispatchEvent(new CustomEvent('dr:navigate',{cancelable:true,detail:{hash:'#mix',focus:true}})))location.hash='#mix';
   });
  }
- // Read-only search. Match labels in any supported language and preserve the bowl draft.
+ // Read-only search across locales; retains bowl draft.
  const query=document.getElementById?.('menu-query');
  if(query){
   const clear=$('#menu-clear'),counter=query.parentElement.querySelector('output'),groups=all('.menu-group');
@@ -283,7 +282,7 @@ if(typeof document!=='undefined')(()=>{
   const duplicates=active&&special?extras.filter(x=>x!==specialExtra&&x.value.trim().toLocaleLowerCase('de-DE')===special.extra.trim().toLocaleLowerCase('de-DE')):[];
   for(const x of duplicates)x.checked=false;
   if(specialExtra&&!active)specialExtra.checked=false;
-  // A restored special can arrive after the visitor has edited the local draft.
+  // A restored special may arrive after local edits.
   for(const x of extras.filter(x=>x.checked).slice(3))x.checked=false;
   const v=selected();
   const counter=$('#extra-count');

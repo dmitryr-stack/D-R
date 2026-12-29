@@ -53,3 +53,5 @@ html[data-dr-finish][data-facility][data-pool-app=true] body #home a.case-hero-o
 html[data-dr-finish][data-facility][data-pool-app=true] body #home .thermal-visit>.plan-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
 #home .plan-fields label{min-width:0;margin:0;font:650 .76rem/1.2 system-ui;color:var(--p-ink,var(--ink))}
 #home .plan-fields select{min-width:0;width:100%;min-height:44px;padding:4px 6px;font:650 .85rem/1.2 system-ui;background:var(--p-paper,var(--paper));color:var(--p-ink,var(--ink));border:1px solid var(--p-line,var(--line));border-radius:8px}
+
+@media(forced-colors:none){.visit-window{display:block;color:var(--p-muted);font-size:.76rem;line-height:1.35;margin:0 0 6px}.compare-price{margin-left:auto;text-align:right;font-size:.82em;font-variant-numeric:tabular-nums}.choice-options button:has(.compare-price)::after{content:"";width:1em;margin-left:.4em}.choice-options button[aria-pressed=true]:has(.compare-price)::after{content:"✓"}}

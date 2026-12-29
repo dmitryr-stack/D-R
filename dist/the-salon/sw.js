@@ -1,16 +1,16 @@
 'use strict';
 // Only public static files. No API responses, accounts or submitted forms.
-const prefix='dr-the-salon-public-', version=prefix+'rc202-price-10-visual196-2-concept197-mobile-only197-editorial200-a11y201-rc207';
+const prefix='dr-the-salon-public-', version=prefix+'rc202-price-10-visual196-2-concept197-mobile-only197-editorial200-a11y201-rc208';
 const pages=["/the-salon/", "/the-salon/app/"];
 const files=['/the-salon/media/scissor-relief.svg',
-  "/assets/app-scale.css?v=3","/assets/dr-native-foundation.css?v=4-rc207","/the-salon/pilot.css?v=9-visual196-2-concept197","/assets/dr-inter-400.woff2","/assets/dr-inter-700.woff2","/assets/dr-case-immersive.js?v=12-day202","/assets/dr-finish-salon.css?v=foundation-1",
+  "/assets/app-scale.css?v=3","/assets/dr-native-foundation.css?v=4-rc207","/the-salon/pilot.css?v=9-visual196-2-concept197","/assets/dr-inter-400.woff2","/assets/dr-inter-700.woff2","/assets/dr-case-immersive.js?v=13-motion208","/assets/dr-finish-salon.css?v=foundation-1",
   "/assets/app-scale.js?v=3",
   "/assets/task-ui.css?v=2","/assets/project-admin.css?v=13",
   "/assets/project-admin.js?v=23",
   "/assets/return-swipe.js?v=6-rc201","/assets/visitor-the-salon.css?v=2","/assets/visitor-picker.js?v=master-1",
   "/project-scroll.js?v=10",
   "/the-salon/app/app.css?v=master-1-estimate199",
-  "/the-salon/app/app.js?v=price-7-concept202",
+  "/the-salon/app/app.js?v=price-7-concept202-rc208",
   "/the-salon/app/app.webmanifest",
   "/the-salon/locale.js?v=5-concept202",
   "/the-salon/app/icon-192.png",
