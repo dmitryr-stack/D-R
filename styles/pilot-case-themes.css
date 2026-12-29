@@ -99,7 +99,7 @@
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard{padding:14px!important}
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard strong{font:600 clamp(1.35rem,5.9vw,1.9rem)/1.15 Georgia,serif!important}
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #prices .price-quote{min-height:86px!important;background:#183c32!important;border:1px solid #a3834a!important;border-radius:12px 12px 22px 22px!important;box-shadow:none!important}
- html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #prices .price-quote :is(.estimate,.data-caption){color:#f9f5e8!important}
+ html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #prices .price-quote :is(.estimate,.data-caption,.quote-group){color:#f9f5e8!important}
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #offers>.panel{border-top:3px solid #a3834a!important}
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #offers>.panel:nth-of-type(even){background:#e8ecdf!important}
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #route .arrival-list>div{border-inline-start:3px solid #a3834a!important;background:#f1f0e5!important}
@@ -517,7 +517,7 @@ html[data-dr-finish=fresh][data-visitor-app][data-case-task] body #besuch .visit
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard strong{font:800 clamp(1.3rem,5.8vw,1.9rem)/1.15 "DR Inter",system-ui!important}
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard[data-schedule=regular]{background:linear-gradient(145deg,#fbf7ec,#e8ead9)!important;border-color:#d6c6ae!important}
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #prices .price-quote{background:linear-gradient(145deg,#193a2a,#0b3740 58%,#15584e)!important;border:1px solid #b8955b!important;border-radius:22px!important}
- html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #prices .price-quote :is(.estimate,.data-caption){color:#fff!important}
+ html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #prices .price-quote :is(.estimate,.data-caption,.quote-group){color:#fff!important}
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #prices .price-quote>.estimate{font:800 clamp(1.6rem,6.9vw,2.3rem)/1.1 "DR Inter",system-ui!important}
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #offers>.panel{border-top:3px solid #a96d23!important}
  html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #offers>.panel:nth-of-type(even){background:#e1f4ef!important}

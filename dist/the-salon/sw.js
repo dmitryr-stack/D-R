@@ -3,7 +3,7 @@
 const prefix='dr-the-salon-public-', version=prefix+'rc202-price-10-visual196-2-concept197-mobile-only197-editorial200-a11y201';
 const pages=["/the-salon/", "/the-salon/app/"];
 const files=[
-  "/assets/app-scale.css?v=3","/assets/dr-native-foundation.css?v=2","/the-salon/pilot.css?v=9-visual196-2-concept197","/assets/dr-inter-400.woff2","/assets/dr-inter-700.woff2","/assets/dr-case-immersive.js?v=12-day202","/assets/dr-finish-salon.css?v=foundation-1",
+  "/assets/app-scale.css?v=3","/assets/dr-native-foundation.css?v=3-rc205","/the-salon/pilot.css?v=9-visual196-2-concept197","/assets/dr-inter-400.woff2","/assets/dr-inter-700.woff2","/assets/dr-case-immersive.js?v=12-day202","/assets/dr-finish-salon.css?v=foundation-1",
   "/assets/app-scale.js?v=3",
   "/assets/task-ui.css?v=2","/assets/project-admin.css?v=13",
   "/assets/project-admin.js?v=23",
