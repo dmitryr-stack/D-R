@@ -243,7 +243,7 @@ test('The small header shares the page gradient and preserves 44px language targ
 });
 
 test('Mobile menu has one glass surface, 44px rows and no decorative active highlight',()=>{
- const menu=css.slice(css.indexOf('/* Keep the notch and control row'));
+ const menu=css.slice(css.indexOf('/* Keep the notch and control row'),css.indexOf('/* RC203: editorial advertising cards'));
  assert.match(menu,/--glass-edge:calc\(var\(--status-area\) \+ var\(--bar\)\)/);
  assert.match(menu,/backdrop-filter:blur\(16px\) saturate\(115%\)/);
  assert.match(menu,/#bar\.open #links a\[aria-current\]\{[^}]*min-height:44px;[^}]*background:none;box-shadow:none;/);
@@ -253,7 +253,7 @@ test('Mobile menu has one glass surface, 44px rows and no decorative active high
 test('Page end blends into the same underlying color and menu has no bright bottom stroke',()=>{
  assert.ok(css.includes('--indigo-floor:#195966;') && css.includes('background:var(--indigo-floor)'));
  assert.ok(css.includes('transparent 0 calc(100% - 76px),var(--indigo-floor)),var(--indigo-canvas)'));
- const menu=css.slice(css.indexOf('/* Keep the notch and control row'));
+ const menu=css.slice(css.indexOf('/* Keep the notch and control row'),css.indexOf('/* RC203: editorial advertising cards'));
  assert.ok(menu.includes('margin:0 var(--gutter) 6px'));
  assert.doesNotMatch(menu,/inset 0 -1px/);
 });
@@ -301,7 +301,7 @@ test('Salon uses its original supplied wordmark and the pool cards use their ori
 });
 
 test('Price estimates remain inside the two independent facility apps',()=>{
- assert.doesNotMatch(html,/id="directions"|id="adults"/);assert.deepEqual([...html.matchAll(/<dialog id="([^"]+)"/g)].map(m=>m[1]),["dr-intake"]);
+ assert.doesNotMatch(html,/id="directions"|id="adults"/);assert.deepEqual([...html.matchAll(/<dialog id="([^"]+)"/g)].map(m=>m[1]),[]);
  for(const route of ['schwaketenbad','bodensee-therme']){assert.match(read(route+'/index.html'),/pools\/engine\.js/);assert.ok(html.includes('/'+route+'/?view=app'));}
  assert.ok(!fs.existsSync(path.join(__dirname,'../dist/fares.js')));
 });
@@ -514,7 +514,7 @@ test('Direct mobile app navigation covers all six cases, without submitting pers
   assert.doesNotMatch(block,/<form|<input|<button|mailto:/);
  }
  assert.match(js,/#projekt article\[data-project\] a\[href\]/);
- assert.doesNotMatch(html,/Projekt planen|launchType|compareDialog/);assert.deepEqual([...html.matchAll(/<dialog id="([^"]+)"/g)].map(m=>m[1]),["dr-intake"]);assert.doesNotMatch(html,/<form[^>]+action=/);
+ assert.doesNotMatch(html,/Projekt planen|launchType|compareDialog/);assert.deepEqual([...html.matchAll(/<dialog id="([^"]+)"/g)].map(m=>m[1]),[]);assert.doesNotMatch(html,/<form[^>]+action=/);
 });
 
 test('Arbeitsleistungen consolidates six concise deliverables and separate optional technical details',()=>{
@@ -606,7 +606,7 @@ test('DR primary serif shadow is navy only; distinct copper signature and global
  const relief=Array.from(css.matchAll(/#profil #name \.dr-letters(?: i)?\{([^}]*)\}/g),m=>m[1]).join(' ');
  assert.match(relief,/#111e30/);assert.doesNotMatch(relief,/#(?:b87954|8e5137|89543c|fff0d6|f8e6d4)/);
  assert.match(css,/\.dr-statement__you\{[^}]*#9a533a/);
- assert.match(css,/font-family:Georgia,'Times New Roman',serif/);
+ assert.match(css,/font-family:Georgia,['"]Times New Roman['"],serif/);
  assert.match(css,/font-size:clamp\(2\.4rem,13\.8vw,13rem\)/);
 });
 

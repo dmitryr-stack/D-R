@@ -79,7 +79,7 @@ const T={
     "selectIt": "Text markiert, bitte kopieren",
     "heroWeb": "Mobile",
     "heroApps": "Apps",
-    "services": "Was D | R entwickelt",
+    "services": "Leistungen",
     "siteTitle": "App-Konzeption",
     "siteBody": "Mobile App-Konzepte, Nutzerszenarien und klickbare Prototypen.",
     "appTitle": "Apps & Prozesse",
@@ -264,11 +264,11 @@ const T={
     "thermeProofOne": "Thermen- und Saunatarife sowie Wellness-Angebote.",
     "thermeProofTwo": "Richtpreise, offizielle Hinweise und Anfahrt; keine Reservierung.",
     "appPreview": "App-Konzept",
-    "catalogTitle": "6 App-Konzepte",
-    "portfolioOptions": "Weitere Optionen",
-    "catalogHint": "Sechs eigenständige App-Konzepte für echte Aufgaben.",
-    "catalogSearch": "Suchen",
-    "catalogSaved": "Merkliste",
+
+
+
+
+
     "catalogSchwak": "Besuch planen",
     "catalogTherme": "Auszeit planen",
     "catalogPlan": "Belegung im Blick",
@@ -355,7 +355,7 @@ const T={
     "selectIt": "Text selected, please copy it",
     "heroWeb": "Mobile",
     "heroApps": "Apps",
-    "services": "What D | R builds",
+    "services": "Services",
     "siteTitle": "App concepts",
     "siteBody": "Mobile app concepts, user journeys and clickable prototypes.",
     "appTitle": "Apps & workflows",
@@ -540,11 +540,11 @@ const T={
     "thermeProofOne": "Thermal-bath and sauna rates and wellness offers.",
     "thermeProofTwo": "Indicative rates, official information and directions; no reservation.",
     "appPreview": "App concept",
-    "catalogTitle": "6 App Concepts",
-    "portfolioOptions": "More options",
-    "catalogHint": "Six independent app concepts for everyday tasks.",
-    "catalogSearch": "Search",
-    "catalogSaved": "Saved",
+
+
+
+
+
     "catalogSchwak": "Plan a swim",
     "catalogTherme": "Plan a retreat",
     "catalogPlan": "Manage lanes",
@@ -631,7 +631,7 @@ const T={
     "selectIt": "Текст выделен, скопируй его",
     "heroWeb": "Мобильные",
     "heroApps": "приложения",
-    "services": "Что умеет D | R",
+    "services": "Услуги",
     "siteTitle": "Концепция приложения",
     "siteBody": "Концепции мобильных приложений, сценарии и интерактивные прототипы.",
     "appTitle": "Приложения и процессы",
@@ -816,11 +816,11 @@ const T={
     "thermeProofOne": "Тарифы терм и сауны, предложения велнес.",
     "thermeProofTwo": "Ориентировочные цены, официальные сведения и маршрут; без бронирования.",
     "appPreview": "Концепт",
-    "catalogTitle": "6 приложений",
-    "portfolioOptions": "Другие возможности",
-    "catalogHint": "Шесть самостоятельных концептов для реальных задач.",
-    "catalogSearch": "Поиск",
-    "catalogSaved": "Закладки",
+
+
+
+
+
     "catalogSchwak": "План посещения",
     "catalogTherme": "План отдыха",
     "catalogPlan": "Загрузка бассейна",
@@ -850,7 +850,6 @@ function localizeProjectHref(href,lang,base){
  if(dest.origin!==new URL(base).origin||!localizedProjectPaths.has(dest.pathname))return href;
  dest.searchParams.set('lang',lang);return dest.href;
 }
-let updateFocus;
 function setLanguage(l){
  lang=['de','en','ru'].includes(l)?l:'de';t=T[lang];
  document.documentElement.lang=lang;
@@ -881,7 +880,6 @@ function setLanguage(l){
   link.setAttribute('aria-label',label);
   link.title=label;
  });
- updateFocus?.();
  renderPlanPhone();
  const steps=$('#steps'),opened=[...steps.children].map(d=>d.open);steps.replaceChildren();
  t.w.forEach(([title,tools,body],i)=>{
@@ -1030,274 +1028,7 @@ function renderPlanPhone(){
 
 // Root keeps only shared project navigation; each pool owns its own data and screens.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-// Local portfolio preferences. Store only known case keys and the selected theme.
-// Only known project IDs, in most-recent-first order. Accept earlier unordered lists.
-function knownProjects(ids,keys){
- return Array.isArray(ids)?[...new Set(ids.filter(id=>keys.has(id)))]:[];
-}
-// Match local display names and categories without storing or sending search text.
-function focusSearchText(value){return String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();}
-function setupFocus(){
- const index=document.querySelector('.project-index');
- if(!index)return;
- const icons={
-  projects:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
-  saved:'M6 4q0-2 2-2h8q2 0 2 2v17l-6-4-6 4z',
-  recent:'M3 5v5h5 M3.5 10a9 9 0 1 1 1 7 M12 7v5l3 2',
-  profile:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0',
-  arrow:'M5 12h14m-6-6 6 6-6 6',
-  check:'M5 12l5 5L20 6',
-  close:'M6 6l12 12M18 6L6 18',
-  search:'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5'
- };
- const icon=key=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>';
- const words={
-  de:{
-   projects:'Projekte',saved:'Merkliste',recent:'Zuletzt',profile:'Ansicht',opened:'Geöffnet',bookmarks:'Gemerkt',
-   save:'Projekt merken',open:'App öffnen',emptySaved:'Tippe neben einem Projekt auf das Lesezeichen, um es hier zu speichern.',
-   emptyRecent:'Öffne eine App. Die zuletzt geöffneten Projekte erscheinen hier.',
-   search:'Projekte suchen',searchTab:'Suche',clearSearch:'Suche löschen',noMatches:'Keine passenden Projekte. Versuche eine andere Suche.',results:'Projekte in der Auswahl',
-   device:'Auf diesem Gerät',session:'Nur für diese Sitzung',appearance:'Darstellung',themes:['Hell','Dunkel','System'],close:'Schließen',
-   categories:['Schwimmbad','Thermalbad','Belegung','Friseursalon','Café','Tanzkurse'],featured:'Entdecken',resume:'Weiter zu deiner App',workspace:'Deine Apps',details:'Projekt ansehen',launch:'App öffnen',
-   clear:'Verlauf löschen',confirm:'Verlauf löschen? Merkliste und Darstellung bleiben erhalten.',cleared:'Verlauf gelöscht'
-  },
-  en:{
-   projects:'Projects',saved:'Saved',recent:'Recent',profile:'Appearance',opened:'Opened',bookmarks:'Saved',
-   save:'Save project',open:'Open app',emptySaved:'Use the bookmark next to a project to save it here.',
-   emptyRecent:'Open an app to see your most recent projects here.',
-   search:'Search projects',searchTab:'Search',clearSearch:'Clear search',noMatches:'No matching projects. Try a different search.',results:'Projects in this view',
-   device:'On this device',session:'This session only',appearance:'Appearance',themes:['Light','Dark','System'],close:'Close',
-   categories:['Swimming','Thermal baths','Schedule','Hair studio','Café','Dance classes'],featured:'Discover',resume:'Continue to your app',workspace:'Your apps',details:'View project',launch:'Open app',
-   clear:'Clear history',confirm:'Clear your project history? Your bookmarks and appearance will stay the same.',cleared:'History cleared'
-  },
-  ru:{
-   projects:'Проекты',saved:'Закладки',recent:'Недавние',profile:'Вид',opened:'Открыто',bookmarks:'В закладках',
-   save:'Сохранить проект',open:'Открыть приложение',emptySaved:'Нажми на значок закладки рядом с проектом, чтобы сохранить его здесь.',
-   emptyRecent:'Открой приложение. Здесь появятся последние просмотренные проекты.',
-   search:'Поиск проектов',searchTab:'Поиск',clearSearch:'Очистить поиск',noMatches:'Нет подходящих проектов. Попробуй другой запрос.',results:'Проекты в списке',
-   device:'На этом устройстве',session:'Только на время сеанса',appearance:'Оформление',themes:['Светлое','Тёмное','Системное'],close:'Закрыть',
-   categories:['Бассейн','Термы','Расписание','Салон','Кафе','Танцы'],featured:'Откройте для себя',resume:'Вернуться в приложение',workspace:'Ваши приложения',details:'О проекте',launch:'Открыть',
-   clear:'Очистить историю',confirm:'Очистить историю проектов? Закладки и оформление сохранятся.',cleared:'История очищена'
-  }
- };
- const images=['pools/schwimmbad.webp','pools/therme.webp','belegungsplan/water.webp','assets/salon-cover.webp','assets/fresh-cover.webp','assets/dance-cover.webp'];
- const storeKey='dr.portfolio.v1',returnKey='dr.quick.return',media=matchMedia('(prefers-color-scheme:dark)');
- const filters=['projects','saved','recent'];
- let theme=0,filter='projects',persistent=true,seen=[],saved=new Set();
- const featured=document.createElement('section'),heading=document.createElement('div'),searchDialog=document.createElement('dialog'),searchHome=document.createComment('search home');
- const summary=document.createElement('div'),menu=document.createElement('div'),profile=document.createElement('dialog'),empty=document.createElement('p'),searchBox=document.createElement('div');
- searchBox.className='focus-search';searchBox.setAttribute('role','search');
- searchBox.innerHTML=icon('search')+'<input type="search" id="focus-query" autocomplete="off" spellcheck="false" maxlength="120"><span class="focus-result-count" role="status"></span><button type="button" class="focus-search-clear" hidden>'+icon('close')+'</button>';
- const searchInput=searchBox.querySelector('input'),searchCount=searchBox.querySelector('.focus-result-count'),searchClear=searchBox.querySelector('button');
- featured.className='focus-feature';featured.innerHTML='<img alt="" width="320" height="180" decoding="async"><div class="focus-feature-copy"><p></p><h2></h2><button type="button" class="focus-feature-open"></button></div>';
- heading.className='focus-heading';heading.innerHTML='<h2></h2><span></span>';
- const featureImage=featured.querySelector('img'),featureTitle=featured.querySelector('h2'),featureLabel=featured.querySelector('p'),featureButton=featured.querySelector('button');
- summary.className='focus-summary';
- summary.innerHTML=['projects','recent','saved'].map(key=>'<div>'+icon(key)+'<b></b><small></small></div>').join('')+'<div class="focus-meter" aria-hidden="true"></div>';
- menu.className='focus-menu';menu.setAttribute('role','group');
- menu.innerHTML=['projects','saved','search','recent','profile'].map(key=>'<button type="button" data-focus="'+key+'">'+icon(key)+'<span></span></button>').join('');
- const tabs=[...menu.children];
- searchDialog.id='focus-search-dialog';searchDialog.setAttribute('aria-labelledby','focus-search-title');
- searchDialog.innerHTML='<form method="dialog"><button type="submit">'+icon('close')+'</button></form><h2 id="focus-search-title"></h2><div class="focus-search-slot"></div><div class="focus-search-results" aria-live="polite"></div>';
- const searchTrigger=menu.querySelector('[data-focus=search]'),sheetResults=searchDialog.querySelector('.focus-search-results');
- let searchReturn=searchTrigger;
- searchTrigger.setAttribute('aria-haspopup','dialog');
- profile.id='focus-profile';profile.setAttribute('aria-labelledby','focus-title');
- profile.innerHTML='<form method="dialog"><button>'+icon('close')+'</button></form><div class="focus-avatar">D | R</div><h2 id="focus-title"></h2><p></p><div class="focus-stats"></div><fieldset><legend></legend><button></button><button></button><button></button></fieldset><button type="button" class="focus-clear"></button><span class="focus-message" role="status"></span>';
- empty.className='focus-empty';empty.setAttribute('role','status');
- const choices=[...profile.querySelectorAll('fieldset button')],clear=profile.querySelector('.focus-clear');
- const rows=[...index.querySelectorAll('a')].map((a,i)=>{
-  const card=document.querySelector(a.hash),id=card.dataset.project;
-  const row=document.createElement('div');
-  row.className='focus-row';row.dataset.case=id;a.before(row);
-  const title=document.createElement('div');
-  title.append(a);
-  row.innerHTML='<img alt=""><button type="button" class="focus-save">'+icon('saved')+'</button><button type="button" class="focus-open">App '+icon('arrow')+'</button>';
-  row.firstChild.src=images[i];row.firstChild.width=48;row.firstChild.height=48;row.firstChild.loading='lazy';row.firstChild.decoding='async';row.firstChild.after(title);
-  const sub=document.createElement('small');title.append(sub);
-  const saveButton=row.querySelector('.focus-save'),openButton=row.querySelector('.focus-open');
-  const cardSave=document.createElement('button');cardSave.type='button';cardSave.className='catalog-save';cardSave.innerHTML=icon('saved');
-  card.querySelector('.show>h2').after(cardSave);
-  const toggleSaved=()=>{if(saved.has(id))saved.delete(id);else saved.add(id);persist();render();};
-  saveButton.onclick=()=>{toggleSaved();if(row.hidden)tabs[1].focus({preventScroll:true});};
-  cardSave.onclick=toggleSaved;
-  openButton.onclick=()=>{
-   try{sessionStorage.setItem(returnKey,JSON.stringify({id,filter}))}catch{}
-   card.querySelector('.project-app')?.click();
-  };
-  for(const link of card.querySelectorAll('.project-app,.project-open,.project-media a[href]')){
-   link.addEventListener('click',()=>{
-    seen=[id,...seen.filter(key=>key!==id)];
-    persist();render();
-   });
-  }
-  a.addEventListener('click',()=>{searchInput.value='';setFilter('projects')});
-  return {row,id,a,sub,saveButton,openButton,cardSave,card};
- });
- const byId=new Map(rows.map(r=>[r.id,r]));
- featured.setAttribute('aria-labelledby','focus-feature-title');featureTitle.id='focus-feature-title';
- featureButton.onclick=()=>{const current=byId.get(featured.dataset.case);if(current)current.openButton.click()};
- const meter=summary.querySelector('.focus-meter');
- meter.innerHTML='<i></i>'.repeat(rows.length);
- function read(){
-  try{
-   const value=JSON.parse(localStorage.getItem(storeKey)||'{}')||{};
-   theme=[0,1,2].includes(value.theme)?value.theme:0;
-   seen=knownProjects(value.seen,byId);
-   saved=new Set(knownProjects(value.saved,byId));
-  }catch{persistent=false}
- }
- function persist(){
-  try{
-   localStorage.setItem(storeKey,JSON.stringify({theme,seen,saved:[...saved]}));
-   persistent=true;
-  }catch{persistent=false}
- }
- function render(){
-  const labels=words[lang];
-  root.dataset.focusTheme=(theme===2?media.matches:theme===1)?'dark':'light';
-  const themeColor=document.querySelector('meta[name=theme-color]');
-  if(themeColor)themeColor.content=root.dataset.focusTheme==='dark'?'#171b22':'#30445f';
-  summary.querySelectorAll('b').forEach((el,i)=>{
-   el.textContent=String([rows.length,seen.length,saved.size][i]).padStart(2,'0');
-   el.nextElementSibling.textContent=[labels.projects,labels.opened,labels.bookmarks][i];
-  });
-  [...meter.children].forEach((el,i)=>el.classList.toggle('filled',i<seen.length));
-  profile.querySelector('.focus-stats').replaceChildren(summary.cloneNode(true));
-  const current=byId.get(seen[0])||rows[0];
-  featured.dataset.case=current.id;featureLabel.textContent=seen.length?labels.resume:labels.featured;
-  featureTitle.textContent=current.a.textContent;featureImage.src=images[rows.indexOf(current)];
-  featureButton.textContent=labels.launch;featureButton.setAttribute('aria-label',labels.launch+' · '+current.a.textContent);
-  featured.hidden=true;
-  heading.querySelector('h2').textContent=filter==='projects'?labels.workspace:labels[filter];
-  heading.querySelector('span').textContent=String(filter==='saved'?saved.size:filter==='recent'?seen.length:rows.length);
-  profile.querySelector('form button').setAttribute('aria-label',labels.close);
-  profile.querySelector('h2').textContent=labels.profile;
-  profile.querySelector('p').textContent=labels[persistent?'device':'session'];
-  profile.querySelector('legend').textContent=labels.appearance;
-  clear.textContent=labels.clear;clear.hidden=!seen.length;
-  choices.forEach((b,i)=>{b.textContent=labels.themes[i];b.setAttribute('aria-pressed',String(theme===i))});
-  tabs.forEach(b=>{
-   const key=b.dataset.focus;
-   b.lastChild.textContent=key==='search'?labels.searchTab:labels[key];
-   if(filters.includes(key))b.setAttribute('aria-pressed',String(filter===key));
-  });
-  menu.setAttribute('aria-label','D | R');
-  searchBox.setAttribute('aria-label',labels.search);searchInput.setAttribute('aria-label',labels.search);searchInput.placeholder=labels.search;
-  searchClear.setAttribute('aria-label',labels.clearSearch);searchClear.hidden=!searchInput.value;
-  const query=focusSearchText(searchInput.value),listMode=filter!=='projects'||!!query;let scopeCount=0,visibleCount=0;
-  index.hidden=!listMode;heading.hidden=!listMode;
-  searchBox.hidden=!searchDialog.open && filter==='projects' && !query;
-  document.querySelector('.catalog-head').hidden=listMode;
-  index.setAttribute('aria-label',labels[filter]);
-  rows.forEach(({id,row,a,sub,saveButton,openButton,cardSave,card},i)=>{
-   card.hidden=listMode;
-   const viewed=seen.includes(id);
-   const inScope=filter==='projects'||filter==='saved'&&saved.has(id)||filter==='recent'&&viewed;
-   const matches=!query||focusSearchText([a.textContent,labels.categories[i],id].join(' ')).includes(query);
-   if(inScope)scopeCount++;if(inScope&&matches)visibleCount++;row.hidden=!(inScope&&matches);
-   sub.textContent=labels.categories[i];
-   if(viewed)sub.insertAdjacentHTML('beforeend','<span class="seen-label">'+icon('check')+'<span>'+labels.opened+'</span></span>');
-   row.classList.toggle('viewed',viewed);
-   saveButton.setAttribute('aria-pressed',String(saved.has(id)));
-   saveButton.setAttribute('aria-label',labels.save+' · '+a.textContent);
-   cardSave.setAttribute('aria-pressed',String(saved.has(id)));cardSave.setAttribute('aria-label',labels.save+' · '+a.textContent);
-   openButton.setAttribute('aria-label','App · '+a.textContent+' · '+labels.open);
-  });
-  searchCount.textContent=visibleCount+' / '+scopeCount;searchCount.setAttribute('aria-label',labels.results+': '+visibleCount+' / '+scopeCount);
-  empty.textContent=filter==='saved'&&!saved.size?labels.emptySaved:filter==='recent'&&!seen.length?labels.emptyRecent:query&&!visibleCount?labels.noMatches:'';
-  searchDialog.querySelector('h2').textContent=labels.search;searchDialog.querySelector('form button').setAttribute('aria-label',labels.close);
-  if(searchDialog.open){
-   const hits=rows.filter(r=>!r.row.hidden);
-   const options=hits.map(({id,a,sub},i)=>{const button=document.createElement('button');button.type='button';button.dataset.result=id;button.setAttribute('aria-label',labels.launch+' · '+a.textContent);const title=document.createElement('strong');title.textContent=a.textContent;const hint=document.createElement('small');hint.textContent=labels.categories[rows.findIndex(r=>r.id===id)];const copy=document.createElement('span');copy.append(title,hint);button.append(copy);button.insertAdjacentHTML('beforeend',icon('arrow'));return button;});
-   if(options.length)sheetResults.replaceChildren(...options);else{const no=document.createElement('p');no.textContent=empty.textContent||labels.noMatches;sheetResults.replaceChildren(no);}
-  }
-  // Keep the keyboard sequence and the visual reading order identical.
-  const ordered=filter==='recent'?[...seen.map(id=>byId.get(id)),...rows.filter(r=>!seen.includes(r.id))]:rows;
-  const active=document.activeElement;
-  ordered.forEach(({row},i)=>{
-   if(index.children[i]!==row)index.insertBefore(row,index.children[i]);
-  });
-  if(index.contains(active)&&active!==document.activeElement)active.focus({preventScroll:true});
-  queueMeasureNavigation();
- }
- function restoreSearch(){if(searchBox.parentNode!==searchHome.parentNode)searchHome.after(searchBox)}
- function openSearch(trigger){searchReturn=trigger;searchDialog.querySelector('.focus-search-slot').append(searchBox);searchDialog.showModal();render();searchInput.focus({preventScroll:true})}
- searchTrigger.onclick=()=>{setFilter('projects');searchInput.value='';openSearch(searchTrigger)};
- searchDialog.addEventListener('close',()=>{restoreSearch();render();if(document.hasFocus())searchReturn.focus({preventScroll:true})});
- sheetResults.addEventListener('click',e=>{const key=e.target.closest('button[data-result]')?.dataset.result,current=byId.get(key);if(!current)return;searchDialog.close();restoreSearch();searchInput.value='';render();current.openButton.click()});
- const profileButton=menu.querySelector('[data-focus=profile]');
- profileButton.setAttribute('aria-haspopup','dialog');
- profileButton.onclick=()=>{
-  profile.querySelector('.focus-message').textContent='';
-  profile.showModal();
- };
- clear.onclick=()=>{
-  const labels=words[lang];
-  if(!confirm(labels.confirm))return;
-  seen=[];persist();render();
-  profile.querySelector('.focus-message').textContent=labels.cleared;
-  profile.querySelector('form button').focus({preventScroll:true});
- };
- choices.forEach((b,i)=>b.onclick=()=>{theme=i;persist();render()});
- function revealProject(){searchInput.value='';setFilter('projects');}
- document.querySelector('#dr-intake-example')?.addEventListener('click',revealProject);
- document.querySelector('#links a[href="#projekt"]')?.addEventListener('click',revealProject);
- addEventListener('hashchange',()=>{if(rows.some(r=>r.a.hash===location.hash)&&index.hidden===false)revealProject()});
- function setFilter(key){
-  filter=filters.includes(key)?key:'projects';
-  try{history.replaceState({...history.state,focusFilter:filter},'')}catch{}
-  render();
- }
- tabs.filter(b=>filters.includes(b.dataset.focus)).forEach(b=>b.onclick=()=>{
-  searchInput.value='';setFilter(b.dataset.focus);
-  const target=filter==='projects'?document.querySelector('#projekt'):heading;
-  if(target.getBoundingClientRect().top<$('#bar').getBoundingClientRect().bottom||target.getBoundingClientRect().top>innerHeight*.45)target.scrollIntoView({block:'start',behavior:'instant'});
- });
- searchInput.addEventListener('input',render);
- function clearQuery(){searchInput.value='';render();searchInput.focus({preventScroll:true});}
- searchClear.addEventListener('click',clearQuery);
- searchInput.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&searchInput.value){e.preventDefault();clearQuery();}
-  if(e.key==='Enter'){e.preventDefault();(searchDialog.open?sheetResults.querySelector('button[data-result]'):index.querySelector('.focus-row:not([hidden]) a'))?.focus();}
- });
- document.addEventListener('keydown',e=>{
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')){
-   e.preventDefault();document.querySelector('#portfolio-options').open=true;setFilter('projects');openSearch(searchTrigger);
-  }
- });
- index.classList.add('focus-list');index.before(featured,heading,searchHome,searchBox);document.querySelector('#portfolio-options').append(menu);index.after(empty);
- root.classList.add('classic-gallery');
- document.body.append(profile,searchDialog);
- media.addEventListener('change',render);
- addEventListener('storage',e=>{if(!e.key||e.key===storeKey){read();render()}});
- addEventListener('pageshow',e=>{
-  if(e.persisted){
-   try{sessionStorage.removeItem(returnKey)}catch{}
-   if(persistent)read();
-   render();
-  }
- });
- read();
- let back;
- try{
-  const raw=sessionStorage.getItem(returnKey);
-  sessionStorage.removeItem(returnKey);
-  if(raw)back=byId.has(raw)?{id:raw}:JSON.parse(raw);
- }catch{}
- const current=byId.get(back?.id);
- if(current&&current.a.hash===location.hash){
-  history.replaceState(history.state,'','#projekt');
-  setFilter(back.filter);
-  if(current.row.hidden)setFilter('projects');
-  const target=index.hidden?current.card.querySelector('.project-app'):current.openButton;
-  target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',behavior:'instant'});
- }else setFilter(history.state?.focusFilter);
- return render;
-}
-
 setLanguage(lang);menus();
-updateFocus=setupFocus();
 if(root.classList.contains('returning')){
  addEventListener('pageshow',()=>requestAnimationFrame(()=>{
   root.classList.remove('returning');queueMeasureNavigation();
