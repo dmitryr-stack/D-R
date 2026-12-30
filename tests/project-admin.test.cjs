@@ -72,7 +72,7 @@ test('Saved venue hours do not publish a sample service or bowl, and later edits
 test('Published revision reaches open project views and reset is applied without reloading the document',async()=>{
  const vm=require('node:vm'),path=require('node:path'),hooks={},received=[],requests=[];
  let config={revision:0,data:null};
- const ctx={window:{},navigator:{},location:{search:''},URLSearchParams,document:{hidden:false,currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener:(k,fn)=>hooks[k]=fn},addEventListener:(k,fn)=>hooks[k]=fn,setInterval:(fn,n)=>{assert.equal(n,60000);hooks.poll=fn;},fetch:async(url,params)=>{requests.push([url,params]);return {ok:true,json:async()=>config};}};
+ const ctx={window:{},navigator:{},location:{search:''},URLSearchParams,document:{hidden:false,currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener:(k,fn)=>hooks[k]=fn},addEventListener:(k,fn)=>hooks[k]=fn,setInterval:(fn,n)=>{assert.equal(n,4000);hooks.poll=fn;},fetch:async(url,params)=>{requests.push([url,params]);return {ok:true,json:async()=>config};}};
  vm.createContext(ctx);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/assets/project-admin.js'),'utf8'),ctx);
  const flush=()=>new Promise(resolve=>setImmediate(resolve));
@@ -90,7 +90,7 @@ test('Published revision reaches open project views and reset is applied without
  assert.deepEqual(received,[null,{opening:true},null]);assert.equal(requests.length,activeRequests+1);
  assert.ok(requests.every(([url,params])=>url==='/api/project-config/plan'&&params.credentials==='same-origin'&&params.cache==='no-store'));
 });
-test('A failed config request retries on its own backoff timer instead of waiting for the slow poll',async()=>{
+test('A failed config request retries on its own backoff timer without bypassing the polling backoff',async()=>{
  const vm=require('node:vm'),path=require('node:path'),received=[],timers=[],cleared=[];
  let ok=false,requests=0,now=1e6,poll;
  const ctx={window:{},navigator:{},location:{search:''},URLSearchParams,Date:class extends Date{constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}},document:{hidden:false,currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener(){}},addEventListener(){},setInterval:fn=>{poll=fn;},setTimeout:(fn,ms)=>timers.push({fn,ms}),clearTimeout:id=>cleared.push(id),fetch:async()=>{requests++;if(!ok)throw new Error('offline');return {ok:true,json:async()=>({revision:1,data:{opening:true}})};}};

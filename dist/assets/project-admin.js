@@ -80,7 +80,7 @@
  addEventListener('focus',()=>refreshProject());
  document.addEventListener('visibilitychange',()=>refreshProject());
  addEventListener('online',()=>{retryAt=0;refreshProject(true);});
- setInterval(refreshProject,60000);
+ setInterval(refreshProject,4000);
  }
  let displayedOpening=null,originalOpening=null;
  window.drDisplayOpening=opening=>{
