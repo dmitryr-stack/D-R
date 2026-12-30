@@ -11,6 +11,8 @@ on:
       - 'scripts/test_review_feedback.py'
       - 'scripts/team_router.py'
       - 'scripts/test_team_router.py'
+      - 'scripts/token_router.py'
+      - 'scripts/test_token_router.py'
       - '.github/workflows/free-ai-team.yml'
   workflow_dispatch:
     inputs:
@@ -19,6 +21,12 @@ on:
         type: choice
         options: [plan, free-review]
         default: plan
+        required: true
+      role:
+        description: "One role, one inference at most"
+        type: choice
+        options: [architecture, qa, decision]
+        default: architecture
         required: true
       target_sha:
         description: "Full approved public source commit"
@@ -46,15 +54,30 @@ jobs:
         env:
           DR_AI_MODE: plan
           DR_AI_TARGET_SHA: ${{ inputs.target_sha || '' }}
-        run: python3 scripts/team_router.py
+          DR_AI_ROLE: ${{ inputs.role || 'architecture' }}
+        run: python3 scripts/token_router.py
+      - name: Restore exact advisory receipt (no source or secrets)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'free-review' }}
+        id: receipt-cache
+        uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7
+        with:
+          path: .dr-ai-receipts
+          key: ${{ runner.os }}-dr-team-v3-${{ inputs.target_sha }}-${{ inputs.role }}-${{ hashFiles('scripts/token_router.py', 'scripts/team_router.py', 'scripts/free_team.py', 'scripts/autonomous_team.py') }}
       - name: Explicit free-only advisory request
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'free-review' }}
         env:
           DR_AI_MODE: free-review
+          DR_AI_ROLE: ${{ inputs.role }}
           DR_AI_TARGET_SHA: ${{ inputs.target_sha }}
           DR_AI_FREE_RUNNER_OK: ${{ vars.DR_AI_FREE_RUNNER_OK || '0' }}
           DR_AI_GEMINI_FREE_OK: ${{ vars.DR_AI_GEMINI_FREE_OK || '0' }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/team_router.py
+        run: python3 scripts/token_router.py
+      - name: Save validated receipt
+        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'free-review' && steps.receipt-cache.outputs.cache-hit != 'true' && hashFiles('.dr-ai-receipts/*.json') != '' }}
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7
+        with:
+          path: .dr-ai-receipts
+          key: ${{ steps.receipt-cache.outputs.cache-primary-key }}
