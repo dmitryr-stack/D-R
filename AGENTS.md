@@ -1,6 +1,7 @@
 # D | R Studio — shared development rules
 - Preserve the six public project routes and the D | R visual identity. Mobile-first. No nonfunctional controls, repeated navigation or placeholder client contacts.
 - Source: `dist/` original files (excluding generated client/server/.openai copies); `admin-worker/` for backend; `drizzle/` for ordered migrations; `mobile/` for Capacitor shells.
+- Current working branch: `dot/dr-bodensee` (since 30.12.2026, continues `dot/dr-rc211`). Start task branches from it and target it in pull requests.
 - Use separate branches `dot/<task>` and `claude/<task>`. Keep the main branch as verified release source. Communicate via issues and pull requests; no simultaneous edits to the same files or force-push. Do not merge or publish changes without the owner's agreed release workflow.
 - Don't include PINs, keys, live data or account information in Git or PR comments. Keep preview separate from production. Don't make real bookings or orders through demos.
 - Case design: keep the original gallery and separate AQUA swimming, mineral/forest thermal, operational planner, editorial salon, market Freshbites and stage Dance identities. Prefer solid readable task surfaces, a distinct active state, native controls, 44px touch height, keyboard/focus restoration, reduced-motion and forced-color fallback. Never copy closed third-party code or use an external CDN for case assets.

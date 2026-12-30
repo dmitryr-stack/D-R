@@ -1,5 +1,5 @@
 // Cache only this portfolio. Never cache requests to external services or form data.
-const VERSION='dr-portfolio-campaign-31-rc210-ux3-fix211-' + self.registration.scope;
+const VERSION='dr-portfolio-campaign-31-rc210-ux3-fix211-img1-' + self.registration.scope;
 const base=self.registration.scope;
 const planner=new URL('belegungsplan/',base).href;
 const pages=[base,planner];
