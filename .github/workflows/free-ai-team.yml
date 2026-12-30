@@ -9,37 +9,52 @@ on:
       - 'scripts/test_autonomous_team.py'
       - 'scripts/review_feedback.py'
       - 'scripts/test_review_feedback.py'
+      - 'scripts/team_router.py'
+      - 'scripts/test_team_router.py'
       - '.github/workflows/free-ai-team.yml'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Plan is offline; free-review needs explicit zero-cost guards"
+        type: choice
+        options: [plan, free-review]
+        default: plan
+        required: true
+      target_sha:
+        description: "Full approved public source commit"
+        type: string
+        required: true
+        default: '0560cc36120f966df3c3b7acc24600f1db4a7275'
 permissions:
   contents: read
   actions: read
-  pull-requests: read
 concurrency:
   group: dr-free-team
   cancel-in-progress: false
 jobs:
-  review:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Test pricing guard, role isolation and metadata exclusion
-        run: |
-          python3 -m unittest discover -s scripts -p 'test_free_team.py'
-          python3 -m unittest discover -s scripts -p 'test_autonomous_team.py'
-          python3 -m unittest discover -s scripts -p 'test_review_feedback.py'
-      - name: Verify direct Claude and Grok review envelopes locally
+      - name: Offline regression suite
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Offline plan (push or plan request, no secrets)
+        if: ${{ github.event_name == 'push' || inputs.mode == 'plan' }}
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/review_feedback.py
-      - name: Review only after verified CI and owner-confirmed runner guard
+          DR_AI_MODE: plan
+          DR_AI_TARGET_SHA: ${{ inputs.target_sha || '' }}
+        run: python3 scripts/team_router.py
+      - name: Explicit free-only advisory request
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'free-review' }}
         env:
-          DR_AI_PREVIOUSLY_REVIEWED_HEAD: '8cc0a32e8bb1a2b3a92d07b502bab4a8437c9fb8'
-          DR_AI_FREE_RUNNER_OK: ${{ vars.DR_AI_FREE_RUNNER_OK || '1' }} # Owner verified no valid payment method; '0' overrides.
+          DR_AI_MODE: free-review
+          DR_AI_TARGET_SHA: ${{ inputs.target_sha }}
+          DR_AI_FREE_RUNNER_OK: ${{ vars.DR_AI_FREE_RUNNER_OK || '0' }}
+          DR_AI_GEMINI_FREE_OK: ${{ vars.DR_AI_GEMINI_FREE_OK || '0' }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/autonomous_team.py
+        run: python3 scripts/team_router.py
