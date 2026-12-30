@@ -1,7 +1,7 @@
 name: D | R isolated browser QA
 on:
   push:
-    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master, dot/dr-rc195, dot/dr-visual196, dot/dr-concept197, dot/dr-price198, dot/dr-rc199, dot/dr-rc200, dot/dr-rc201, dot/dr-rc202, dot/dr-rc203, dot/dr-rc204, dot/dr-rc204-qa, dot/dr-rc205, dot/dr-rc206, dot/dr-rc207, dot/dr-rc208, dot/dr-rc209, dot/dr-rc210, dot/dr-stack12, dot/dr-stack15]
+    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master, dot/dr-rc195, dot/dr-visual196, dot/dr-concept197, dot/dr-price198, dot/dr-rc199, dot/dr-rc200, dot/dr-rc201, dot/dr-rc202, dot/dr-rc203, dot/dr-rc204, dot/dr-rc204-qa, dot/dr-rc205, dot/dr-rc206, dot/dr-rc207, dot/dr-rc208, dot/dr-rc209, dot/dr-rc210, dot/dr-stack12, dot/dr-stack15, dot/dr-reverse-api]
 permissions:
   contents: read
 jobs:
@@ -27,6 +27,11 @@ jobs:
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           test -x "$CHROMIUM_PATH"
           node scripts/eval-browser-qa.cjs "$RUNNER_TEMP/dr-owner-qa"
+      - name: Reverse API observation on local synthetic project configuration contracts
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          npm run test:api-observation
       - name: Pre-PR mobile navigation in forced colors and reduced motion (320/390/430)
         run: |
           export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"

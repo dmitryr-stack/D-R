@@ -21,3 +21,5 @@
 5. Delivery: Stack12 visual/quality gates remain separate, including physical iOS/Android and approval requirements. A passing metadata linter does not authenticate evidence, promise 60 FPS or grant deployment. The existing GitHub/Drive journal is the source of truth, and absent evidence stays NOT RUN. The previous visual baseline failure (Salon 320px, 3142ms against 2500ms) is not erased by the new engineering methods.
 
 Run `npm run test:team`, `npm run check:startup`, existing Eval Engine, and relevant browser tests. Local fixtures remain synthetic; do not transfer code, personal data or logs to external providers. All seven public source links refer to distinct tools or methods, not seven independently active paid engines.
+
+Backend contract or data-boundary change: run [Reverse API observation](REVERSE-API-WORKFLOW.md) on the same local-only synthetic revision before handing evidence to QA. This is a new capability of the existing backend-contract reviewer, not a thirty-first model.

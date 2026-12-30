@@ -98,7 +98,7 @@
     },
     "backend-contract": {
       "implementation": ".codex/agents/engineering-backend-contract-reviewer.toml",
-      "task": "Review HTTP and application boundary contracts with synthetic requests.",
+      "task": "Review HTTP and application boundary contracts with synthetic requests; own the local Reverse API Engineer observation gate and conditional GET conformance.",
       "mode": "local-role-template",
       "runtimeExecutionVerified": false
     },
@@ -508,9 +508,9 @@
         "observability",
         "privacy-minimization"
       ],
-      "route": "method-only",
-      "input": "own local synthetic request observations",
-      "output": "review evidence; no upstream CLI"
+      "route": "local-pilot",
+      "input": "own six case routes and synthetic in-memory configuration fixture, no signed-in session",
+      "output": "allowlisted GET method/path/status evidence and four conditional GET checks; no raw HAR or payloads"
     },
     {
       "tool": "EditHere",

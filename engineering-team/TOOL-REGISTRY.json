@@ -109,10 +109,11 @@
     },
     {
       "name": "Reverse API Engineer",
-      "mode": "applied",
+      "mode": "active-local-pilot",
       "url": "https://github.com/kalil0321/reverse-api-engineer",
-      "flow": "own local synthetic request observations via Playwright (not external private APIs)",
-      "restriction": "third-party CLI not installed; no HAR credentials, paid model or external requests"
+      "flow": "Backend Contract Reviewer: discover and verify only D | R local synthetic GET endpoints, endpoint status and conditional GET; use scripts/qa-api-observation.cjs with the existing Playwright runner",
+      "restriction": "Upstream CLI not installed or connected; no account sessions, raw HAR, headers, token capture, requests to external sites, mutating endpoints, model generation or paid calls",
+      "evidence": "Pinned upstream dca472c9d3ac82ec568c71670dd68b83a2abfd19 (0.20.0): 4 synthetic HAR-entry serialization checks; 10/10 D | R local browser/API observations with 0 external or write requests"
     },
     {
       "name": "EditHere",
