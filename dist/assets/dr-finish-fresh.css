@@ -1,14 +1,14 @@
 /* D | R Signature */
 @media (forced-colors:none){
 :root{--dr-accent:#3b6420;--dr-bright:#c4ec96;--dr-stage:#20341c;--dr-tint:#e7f5d6}
-
 html.fresh-task body :is(.builder,.receipt,.menu-grid,.visit-card,.hero-media){background:linear-gradient(150deg,#fff,#f1f5ee);border-color:var(--dr-line);box-shadow:var(--dr-sh);border-radius:14px}
 html.fresh-task[data-layout=app] body .section-head{background:linear-gradient(130deg,var(--dr-stage),#476d37);padding:16px 14px!important;border-radius:16px;margin-block:0 12px;box-shadow:var(--dr-sh)}
 html.fresh-task[data-layout=app] body .section-head h2,html.fresh-task[data-layout=app] body .section-head>p{color:#fff!important}
-
 html.fresh-task body .builder summary{border-radius:8px}
 html.fresh-task body .builder :is(.build-group,#menu-addons details)[open]>summary,html.fresh-task body .builder .primary{background:linear-gradient(125deg,#1d3420,#3b6420);color:#fff;box-shadow:inset 4px 0 var(--dr-bright)}
 @media(min-width:360px){html.fresh-task body .choices:has(input[name=protein]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}html.fresh-task body .choices:has(input[name=protein]) label{min-height:54px;padding:7px;display:grid;grid-template-columns:16px 1fr;align-content:center;line-height:1.15;overflow-wrap:anywhere;border:1px solid var(--dr-line);border-radius:8px}}
 html.fresh-task body .builder .choices label:has(input:checked){background:var(--dr-tint);box-shadow:inset 3px 0 var(--dr-accent);border-radius:6px}
-
 }
+/* min. 11px */
+.dr-case-brand small{font-size:11px!important}
+.tabs a>span{font-size:11px}

@@ -72,7 +72,7 @@ test('Saved venue hours do not publish a sample service or bowl, and later edits
 test('Published revision reaches open project views and reset is applied without reloading the document',async()=>{
  const vm=require('node:vm'),path=require('node:path'),hooks={},received=[],requests=[];
  let config={revision:0,data:null};
- const ctx={window:{},navigator:{},location:{search:''},URLSearchParams,document:{hidden:false,currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener:(k,fn)=>hooks[k]=fn},addEventListener:(k,fn)=>hooks[k]=fn,setInterval:(fn,n)=>{assert.equal(n,4000);hooks.poll=fn;},fetch:async(url,params)=>{requests.push([url,params]);return {ok:true,json:async()=>config};}};
+ const ctx={window:{},navigator:{},location:{search:''},URLSearchParams,document:{hidden:false,currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener:(k,fn)=>hooks[k]=fn},addEventListener:(k,fn)=>hooks[k]=fn,setInterval:(fn,n)=>{assert.equal(n,60000);hooks.poll=fn;},fetch:async(url,params)=>{requests.push([url,params]);return {ok:true,json:async()=>config};}};
  vm.createContext(ctx);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/assets/project-admin.js'),'utf8'),ctx);
  const flush=()=>new Promise(resolve=>setImmediate(resolve));
@@ -89,6 +89,22 @@ test('Published revision reaches open project views and reset is applied without
  config={revision:2,data:null};hooks.visibilitychange();await flush();
  assert.deepEqual(received,[null,{opening:true},null]);assert.equal(requests.length,activeRequests+1);
  assert.ok(requests.every(([url,params])=>url==='/api/project-config/plan'&&params.credentials==='same-origin'&&params.cache==='no-store'));
+});
+test('A failed config request retries on its own backoff timer instead of waiting for the slow poll',async()=>{
+ const vm=require('node:vm'),path=require('node:path'),received=[],timers=[],cleared=[];
+ let ok=false,requests=0,now=1e6,poll;
+ const ctx={window:{},navigator:{},location:{search:''},URLSearchParams,Date:class extends Date{constructor(...a){super(...(a.length?a:[now]));}static now(){return now;}},document:{hidden:false,currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener(){}},addEventListener(){},setInterval:fn=>{poll=fn;},setTimeout:(fn,ms)=>timers.push({fn,ms}),clearTimeout:id=>cleared.push(id),fetch:async()=>{requests++;if(!ok)throw new Error('offline');return {ok:true,json:async()=>({revision:1,data:{opening:true}})};}};
+ vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/assets/project-admin.js'),'utf8'),ctx);
+ const flush=()=>new Promise(resolve=>setImmediate(resolve));
+ ctx.window.drWatchProject(data=>received.push(data));await flush();
+ assert.deepEqual(timers.map(t=>t.ms),[8000]);
+ poll();await flush();assert.equal(requests,1,'poll must respect the backoff');
+ for(const wait of [16000,32000,60000,60000]){const t=timers.at(-1);now+=t.ms-1;t.fn();await flush();assert.equal(timers.at(-1).ms,wait);}
+ assert.equal(requests,5);
+ ok=true;now+=59999;timers.at(-1).fn();await flush();
+ assert.deepEqual(received,[{opening:true}]);assert.equal(requests,6);assert.equal(timers.length,5);
+ assert.equal(cleared.at(-1),5,'success cancels the pending retry');
 });
 test('Standalone and mobile preview modes keep the data feed, but never render a lock or editor',async()=>{
  const vm=require('node:vm'),path=require('node:path');

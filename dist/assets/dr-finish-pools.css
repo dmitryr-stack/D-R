@@ -60,7 +60,7 @@ html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body .scre
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body .dock>a[aria-current]{background:linear-gradient(145deg,#497762,#244e45)!important}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #prices .quantity{background:linear-gradient(145deg,#fff2e4,#f6dfdd)!important}
 }
-@media(max-width:340px){html[data-dr-finish=therme] #dock a[href="#offers"] span{font-size:10px;letter-spacing:-.02em}}
+@media(max-width:340px){}
 
 html[data-dr-finish][data-facility][data-pool-app=true] #home .case-immersive-actions{display:none!important}
 html[data-dr-finish][data-facility][data-pool-app=true] #home .visit-plan-date{font:650 .83rem/1.35 system-ui;color:var(--p-ink,var(--ink));padding:2px 0}
@@ -84,3 +84,11 @@ html[data-dr-finish][data-facility][data-pool-app=true] body #route .route-map-l
 html[data-dr-finish][data-facility][data-pool-app=true] body #route .route-map>a:first-of-type{background:var(--p-accent)!important;color:white!important}
 }
 #route .route-map-label{grid-column:1/-1}
+/* UX: keine Beschriftung unter 11px */
+html[data-dr-finish][data-dr-finish] body nav#dock.dock a>span{font-size:11px!important;letter-spacing:-.02em}
+html[data-dr-finish][data-dr-finish] body :is(#home.screen figure.water-view>figcaption,#prices .range-scale small,.sw-draft-note){font-size:11px!important}
+/* "Angebote" braucht auf schmalen Geräten mehr als ein Sechstel; die übrigen Tabs bleiben über 44px */
+@media(max-width:360px){html[data-dr-finish=therme][data-dr-finish]:lang(de) body nav#dock.dock{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr) repeat(2,minmax(0,1fr))!important}}
+html[data-dr-finish][data-dr-finish] body #home .concept-note{order:-1;margin:0 0 6px!important;font:500 12px/1.3 "DR Inter",system-ui,sans-serif!important;letter-spacing:0!important}
+html[data-dr-finish=schwak][data-dr-finish] body #home .concept-note{color:#eaf6ff!important}
+html[data-dr-finish=therme][data-dr-finish] body #home .concept-note{color:#163c34!important}

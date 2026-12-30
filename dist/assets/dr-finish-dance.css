@@ -34,3 +34,5 @@ html:root[data-dance-stage][data-visitor-app] body #besuch .visit>div:last-child
 [data-dance-stage] #besuch .visit>div:last-child :is(h3,a[href^="tel:"],a[href^="mailto:"],a:last-child){grid-column:1/-1}
 [data-dance-stage] #besuch .visit>div:last-child a{min-width:0}}
 @media(forced-colors:active){[data-dance-stage] .route-art-box{display:none}}
+/* UX: keine Beschriftung unter 11px */
+html[data-dr-finish][data-dr-finish] body .dr-case-header-dance .case-brand-name small,html[data-dr-finish][data-dr-finish] body nav.app-tabs a>span{font-size:11px!important}
