@@ -5,7 +5,7 @@ test('mobile planner keeps total and duration once while preserving three semant
  assert.match(css,/@media\(max-width:860px\) and \(orientation:portrait\)/);
  assert.match(css,/\.plan-week-overview\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
  assert.match(css,/\.plan-week-overview>div:first-child\{display:none!important\}/);
- assert.match(js,/total\+' '\+tr\('Termine'\)\+' · '\+minutes/);
+ assert.match(js,/sessionCount\(total\)\+' · '\+minutes/);
 });
 test('dance compact task routes respect hidden home, use one actual action and dedicated contact and price content',()=>{
  const css=read('assets/dr-finish-dance.css'),html=read('dance4you/app/index.html'),js=read('dance4you/dance.js'),I=require('../dist/dance4you/dance-i18n.js');

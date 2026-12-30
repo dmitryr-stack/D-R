@@ -151,6 +151,7 @@ function openReviewDay(){store=readLatest();reviewReturn=true;const date=reviewD
 $('plan-review-button')?.addEventListener('click',openReviewDay);
 
 function syncPlanFocus(days){
+ const sessionCount=n=>{const forms={de:{one:'Termin',other:'Termine'},en:{one:'session',other:'sessions'},ru:{one:'занятие',few:'занятия',many:'занятий'}}[locale];return n+' '+(forms[new Intl.PluralRules(locale).select(n)]||forms.other);};
  const workspace=$('plan-workspace'),calendar=$('calendar');
  const chosen=Number.isInteger(planFocusDay)&&planFocusDay>=0&&planFocusDay<5?planFocusDay:null;
  workspace.hidden=false;
@@ -162,10 +163,10 @@ function syncPlanFocus(days){
   row.hidden=chosen!==null&&i!==chosen;total+=row.hidden?0:count;
   if(!row.hidden)for(const slot of row.querySelectorAll('.lesson-slot:not(.cancelled)'))minutes+=Number(slot?.dataset?.end||0)-Number(slot?.dataset?.start||0);
   const dayLabel=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}).format(new Date(date+'T12:00Z')),shortDate=formatDate(date,true);
-  button.querySelector('span').textContent=dayLabel;button.querySelector('b').textContent=shortDate;button.setAttribute('aria-label',dayLabel+' '+shortDate+' · '+Plan.days[i]+' '+formatDate(date)+' · '+count+' '+tr('Termine'));
+  button.querySelector('span').textContent=dayLabel;button.querySelector('b').textContent=shortDate;button.setAttribute('aria-label',dayLabel+' '+shortDate+' · '+Plan.days[i]+' '+formatDate(date)+' · '+sessionCount(count));
   button.setAttribute('aria-pressed',String(chosen===i));button.setAttribute('aria-current',date===Plan.berlin?.()?.date?'date':'false');
  }
- $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan'):tr('Tagesfokus')+' · '+Plan.days[chosen])+' · '+total+' '+tr('Termine')+' · '+minutes+' '+({de:'Min. Terminzeit',en:'min session time',ru:'мин занятий'})[locale];
+ $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan'):tr('Tagesfokus')+' · '+Plan.days[chosen])+' · '+sessionCount(total)+' · '+minutes+' '+({de:'Min. Terminzeit',en:'min session time',ru:'мин занятий'})[locale];
  if($('plan-review'))syncReviewDay();
 }
 function planMotion(){

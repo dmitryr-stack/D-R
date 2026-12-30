@@ -10,6 +10,6 @@ test('weekly controls keep visible date text in their programmatic label and ret
  const ctx=vm.createContext({$:id=>fields[id],Plan,week,planFocusDay:null,formatDate:(d,short=false)=>new Intl.DateTimeFormat('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',...(short?{}:{year:'numeric'})}).format(new Date(d+'T12:00Z')),tr:x=>x,locale,Intl,Date});
  vm.runInContext(js.slice(js.indexOf('function syncPlanFocus('),js.indexOf('function setPlanFocus(')),ctx);
  ctx.syncPlanFocus(Array.from({length:5},()=>({querySelectorAll:()=>[]})));
- for(const b of buttons){assert.ok(b.attrs['aria-label'].startsWith(b.span.textContent+' '+b.b.textContent));assert.match(b.attrs['aria-label'],/2027/);assert.match(b.attrs['aria-label'],/0 Termine/)}
+ for(const b of buttons){assert.ok(b.attrs['aria-label'].startsWith(b.span.textContent+' '+b.b.textContent));assert.match(b.attrs['aria-label'],/2027/);assert.match(b.attrs['aria-label'],new RegExp({de:'0 Termine',en:'0 sessions',ru:'0 занятий'}[locale]))}
  }
 });
