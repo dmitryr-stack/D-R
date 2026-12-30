@@ -28,17 +28,20 @@
   const summary=document.createElement('small');summary.textContent=!cfg?'':key==='salon'?cfg.service+' · '+(cfg.visible==='Ausgeblendet'?copy.unavailable:price(cfg.price)):key==='fresh'?cfg.bowl+' · '+price(cfg.base)+' · '+({'Verfügbar':copy.available,'Ausverkauft':copy.soldout}[cfg.available]||cfg.available):key==='dance'?cfg.course+' · '+cfg.time+' · '+(cfg.running==='Fällt aus'?copy.cancel:cfg.slots+' '+copy.slots):cfg.group+' · '+cfg.start+'–'+cfg.end+' · '+cfg.pool;
   mount.replaceChildren(title,...(entry.note?[info]:[]),...(cfg?[summary]:[]));mount.hidden=false;
  }
- // Register the appropriate scope even when a visitor follows a direct link.
+ // Direct links register the scope too.
  const worker={salon:'/the-salon/sw.js',plan:'/sw.js',fresh:'/freshbites/sw.js'}[key];
  if(worker && document.documentElement?.dataset?.drMode!=='native' && window.isSecureContext && 'serviceWorker' in navigator &&
     !(key==='fresh' && location.pathname.startsWith('/freshbites/app/'))){
   addEventListener('load',()=>navigator.serviceWorker.register(worker).catch(()=>{}),{once:true});
  }
  const readers=new Set();
- let failures=0, retryAt=0;
+ let failures=0, retryAt=0, retryTimer;
  function backoff(){
   failures=Math.min(4,failures+1);
-  retryAt=Date.now()+Math.min(60000,4000*2**failures);
+  const wait=Math.min(60000,4000*2**failures);
+  retryAt=Date.now()+wait;
+  if(retryTimer)clearTimeout(retryTimer);
+  retryTimer=setTimeout(()=>{retryAt=0;refreshProject();},wait);
  }
  let current=null,pending=false,queued=false,seenDate=null;
  async function refreshProject(force=false){
@@ -56,7 +59,7 @@
    if(!r.ok&&r.status!==304){backoff();return;}
    const update=r.status===304?current:await r.json();
    if(!update){backoff();return;}
-   failures=retryAt=0;
+   failures=retryAt=0;if(retryTimer)clearTimeout(retryTimer);
    if(!Number.isInteger(update.revision)||(current&&update.revision<current.revision))return;
    const today=localDay();
    if(current?.revision===update.revision&&seenDate===today)return;
@@ -112,7 +115,7 @@
  const brand=host?.querySelector(':scope > :is(.brand,.wordmark,.bgk-brand)');
  host?.classList.add('dr-case-header','dr-case-header-'+key);
  brand?.classList.add('dr-case-brand');
- // Presentation mode does not affect the read-only settings subscriber above.
+ // Presentation mode only; the subscriber above is unaffected.
  const view=new URLSearchParams(location.search).get('view');
  const installed=navigator.standalone===true||window.matchMedia?.('(display-mode: standalone), (display-mode: window-controls-overlay)').matches;
  const appView=entry.dataset.projectView==='app'||view==='app'||(view!=='web'&&installed);
@@ -151,7 +154,7 @@
   const offer=({en:'Pilot offer · from ',ru:'Пилотное предложение · от '})[lang]||'Pilotangebot · ab ';
   const duration=({en:' min',ru:' мин'})[lang]||' Min.';
   const detail=custom?offer+money(data.price)+' · '+data.minutes+duration:baseline(source.description);
-  // Distinct immutable identifiers even when an admin names an offer exactly like an existing service.
+  // Unique ids even if an offer is named like an existing service.
   const id=custom?managedId:original, name=custom?data.service:baseline(source.title);
   const caption=custom?name+' — '+detail:baseline(source.option);
   const changed=option.value!==id||option.textContent!==caption;
