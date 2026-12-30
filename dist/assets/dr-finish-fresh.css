@@ -12,3 +12,5 @@ html.fresh-task body .builder :is(.build-group,#menu-addons details)[open]>summa
 html.fresh-task body .builder .choices label:has(input:checked){background:var(--dr-tint);box-shadow:inset 3px 0 var(--dr-accent);border-radius:6px}
 
 }
+/* UX: keine Beschriftung unter 11px */
+html[data-dr-finish][data-dr-finish] body .dr-case-header-fresh .dr-case-brand>span>small,html[data-dr-finish][data-dr-finish] body nav.tabs a>span,html[data-dr-finish][data-dr-finish] body nav.tabs a>span>span{font-size:11px!important}

@@ -72,7 +72,7 @@ test('Saved venue hours do not publish a sample service or bowl, and later edits
 test('Published revision reaches open project views and reset is applied without reloading the document',async()=>{
  const vm=require('node:vm'),path=require('node:path'),hooks={},received=[],requests=[];
  let config={revision:0,data:null};
- const ctx={window:{},navigator:{},location:{search:''},URLSearchParams,document:{hidden:false,currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener:(k,fn)=>hooks[k]=fn},addEventListener:(k,fn)=>hooks[k]=fn,setInterval:(fn,n)=>{assert.equal(n,4000);hooks.poll=fn;},fetch:async(url,params)=>{requests.push([url,params]);return {ok:true,json:async()=>config};}};
+ const ctx={window:{},navigator:{},location:{search:''},URLSearchParams,document:{hidden:false,currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener:(k,fn)=>hooks[k]=fn},addEventListener:(k,fn)=>hooks[k]=fn,setInterval:(fn,n)=>{assert.equal(n,60000);hooks.poll=fn;},fetch:async(url,params)=>{requests.push([url,params]);return {ok:true,json:async()=>config};}};
  vm.createContext(ctx);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/assets/project-admin.js'),'utf8'),ctx);
  const flush=()=>new Promise(resolve=>setImmediate(resolve));

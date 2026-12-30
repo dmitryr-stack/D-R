@@ -14,3 +14,5 @@ html[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] .plan-week
 [data-dr-finish=plan] #plan-review{padding:6px 8px;margin-bottom:5px}
 [data-dr-finish=plan] .week-nav{margin-block:4px!important}
 }
+/* UX: keine Beschriftung unter 11px */
+html[data-dr-finish][data-dr-finish] body .dr-case-header.dr-case-header-plan .dr-case-brand strong,html[data-dr-finish][data-dr-finish] body .dr-case-header.dr-case-header-plan .dr-case-brand small,html[data-dr-finish][data-dr-finish] body nav.tabs.calendar-views button[id] span>span,html[data-dr-finish][data-dr-finish] body #dr-main-content .plan-week-overview small{font-size:11px!important}

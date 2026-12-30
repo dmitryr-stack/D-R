@@ -84,3 +84,10 @@ html[data-dr-finish][data-facility][data-pool-app=true] body #route .route-map-l
 html[data-dr-finish][data-facility][data-pool-app=true] body #route .route-map>a:first-of-type{background:var(--p-accent)!important;color:white!important}
 }
 #route .route-map-label{grid-column:1/-1}
+/* UX: keine Beschriftung unter 11px */
+html[data-dr-finish][data-dr-finish] body nav#dock.dock a>span,html[data-dr-finish][data-dr-finish] body #home.screen figure.water-view>figcaption{font-size:11px!important}
+html[data-dr-finish][data-dr-finish] body #home .concept-note{margin:0 0 6px!important;font-size:12px!important;line-height:1.3;color:inherit;opacity:1}
+html[data-dr-finish][data-dr-finish] body #home .concept-note{order:-1}
+html[data-dr-finish=schwak][data-dr-finish] body #home .concept-note{color:#eaf6ff!important}
+html[data-dr-finish=therme][data-dr-finish] body #home .concept-note{color:#163c34!important}
+html[data-dr-finish][data-dr-finish] body nav#dock.dock a>span{letter-spacing:-.02em}

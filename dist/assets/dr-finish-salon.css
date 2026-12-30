@@ -11,3 +11,8 @@ html.salon-task.salon-app body #leistungen .service :is(h2,p){grid-column:1;min-
 html.salon-task.salon-app body #leistungen .service button[data-price][aria-pressed=true]{background:var(--dr-bright);color:#35222d;box-shadow:inset 0 0 0 2px var(--dr-accent)}
 
 }
+/* UX: keine Beschriftung unter 11px */
+html[data-dr-finish][data-dr-finish] body .dr-case-header-salon .case-brand-name small,html[data-dr-finish][data-dr-finish] body #screen #start .hero p.eyebrow,html[data-dr-finish][data-dr-finish] body div.shell>nav.tabs a>span{font-size:11px!important}
+/* UX: lange Leistungsnamen auf 320px nicht mitten im Wort umbrechen */
+@media(max-width:340px){html[data-dr-finish][data-dr-finish] body #start button[data-salon-consult] [data-salon-title]{font-size:13px!important;overflow-wrap:normal!important;word-break:normal!important;min-width:0}
+html[data-dr-finish][data-dr-finish] body #start button[data-salon-consult]{padding-inline:8px!important;column-gap:4px!important}}
