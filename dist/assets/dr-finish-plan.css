@@ -16,3 +16,14 @@ html[data-dr-finish=plan][data-plan-app=true][data-compact-case=plan] .plan-week
 }
 /* UX: keine Beschriftung unter 11px */
 html[data-dr-finish][data-dr-finish] body .dr-case-header.dr-case-header-plan .dr-case-brand strong,html[data-dr-finish][data-dr-finish] body .dr-case-header.dr-case-header-plan .dr-case-brand small,html[data-dr-finish][data-dr-finish] body nav.tabs.calendar-views button[id] span>span,html[data-dr-finish][data-dr-finish] body #dr-main-content .plan-week-overview small,html[data-dr-finish][data-dr-finish] body dialog .dialog-head small{font-size:11px!important}
+/* Anteil des Tages mit gesetztem Status */
+html body #plan-review{position:relative;overflow:hidden}
+html body #plan-review::after{content:"";position:absolute;inset:auto 0 0;height:5px;background:linear-gradient(90deg,#1f7a4d var(--done,0%),#5c4a7d2e var(--done,0%))}
+@media(forced-colors:active){html body #plan-review::after{forced-color-adjust:none;background:linear-gradient(90deg,Highlight var(--done,0%),Canvas var(--done,0%))}}
+/* Kopf und Tagesbilanz stehen neben "Ganze Woche": eine Zeile weniger, der vierte Termin bleibt über der Leiste sichtbar */
+[data-dr-finish=plan][data-plan-app=true] #plan-workspace:not([hidden]){display:grid;grid-template:"kopf woche" auto "bilanz woche" auto "tage tage" auto/minmax(0,1fr) auto;gap:0 8px}
+[data-dr-finish=plan][data-plan-app=true] #plan-workspace .workspace-top{display:contents}
+[data-dr-finish=plan][data-plan-app=true] #plan-workspace .workspace-top strong{grid-area:kopf;align-self:end}
+[data-dr-finish=plan][data-plan-app=true] #plan-focus-week{grid-area:woche;align-self:center}
+[data-dr-finish=plan][data-plan-app=true] #plan-focus-note{grid-area:bilanz;align-self:start;margin:0;padding:0}
+[data-dr-finish=plan][data-plan-app=true] #plan-focus-days{grid-area:tage;margin-top:6px}

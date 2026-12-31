@@ -8,7 +8,7 @@ const idle=()=>tr('Ein Entwurf wird nur hier im Browser angezeigt.');
 const pulse=e=>{if(e.getClientRects?.().length&&globalThis.matchMedia?.('(prefers-reduced-motion:no-preference) and (forced-colors:none)')?.matches){e.getAnimations().forEach(a=>a.cancel());e.animate({opacity:[.78,1],transform:['translateY(3px)','none']},160)}};
 let asksPrice=false,priceService="",revision=0,estimateNote="";
 const estimateSummary=document.querySelector("#salon-estimate-note");
-const formatQuote=(amount,min)=>amount===null?tr('auf Anfrage'):(min?tr('ab')+' ':'')+new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'EUR'}).format(amount);
+const formatQuote=(amount,min)=>amount===null?tr('auf Anfrage'):(min?tr('ab')+' ':'')+new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'EUR',minimumFractionDigits:Number.isInteger(amount)?0:2}).format(amount);
 const estimateText=()=>estimateNote?[tr(estimateNote[0]),estimateNote[1]&&tr(estimateNote[1]),tr("Personen")+": "+estimateNote[2],tr("Preisorientierung")+": "+formatQuote(estimateNote[3],estimateNote[4])].filter(Boolean).join(" · "):"";
 function syncEstimateNote(){if(estimateSummary){estimateSummary.hidden=!estimateNote;estimateSummary.textContent=estimateText();}}
 const serviceSelection=document.querySelector('#service-selection'),continuation=document.querySelector('.consult-continue');
@@ -35,11 +35,11 @@ for(const b of document.querySelectorAll('[data-salon-go]')){if(!b.dataset.salon
 if(consult.length){syncConsult();new MutationObserver(syncConsult).observe(document.querySelector('#leistungen'),{attributes:true,attributeFilter:['hidden','data-price'],childList:true,subtree:true,characterData:true});}
 const estimator=document.querySelector('#salon-estimator');
 if(estimator){
- const $=id=>document.querySelector('#salon-'+id),goal=$('goal'),tier=$('tier'),people=$('people'),total=$('total'),count=$('count'),recommendation=$('recommendation'),confirm=$('estimate-confirm');
+ const $=id=>document.querySelector('#salon-'+id),goal=$('goal'),tier=$('tier'),people=$('people'),total=$('total'),count=$('count'),recommendation=$('recommendation'),confirm=$('estimate-confirm'),tiers=$('tier-choice');
  const ids=['Schnitt & Styling','Farbe & Balayage','Barber & Bart','Beratung'],titles=['Damen · Schnitt & Styling','Balayage','Herrenschnitt klassisch','Flaunt Extensions / Verdichtung'];
  function update(e){
   const index=Number(goal.value),row=document.querySelectorAll('[data-estimate]')[index],cells=row?.querySelectorAll('td')??[];
-  tier.hidden=$('tier-label').hidden=cells.length<2;
+  $('tier-label').hidden=cells.length<2;if(tiers){tiers.hidden=cells.length<2;[...tiers.children].forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===Number(tier.value)));b.lastElementChild.textContent=cells[i]?.textContent.trim()??''})}
   const amount=cells[cells.length>1?Number(tier.value):0]?.textContent.trim()??'',digits=amount.match(/\d+(?:[.,]\d+)?/);
   const n=Math.max(1,Math.min(4,Math.round(Number(people.value)||1))),min=/^(ab|from|от)/.test(amount);
   count.textContent=n;
@@ -55,6 +55,7 @@ if(estimator){
  }
  chooseEstimate=(index,id)=>{if(ids[index]!==id)return false;service.value=id;setPriceQuestion(false);clearDraft();goal.value=String(index);tier.value='0';people.value='1';if(!update())return false;showEstimate();return true;};
  for(const field of [goal,tier,people])field.addEventListener('input',update);
+ [...tiers?.children??[]].forEach((b,i)=>b.addEventListener('click',()=>{tier.value=String(i);update({type:'input'});}));
  confirm.addEventListener('click',()=>{const chosen=update();if(!chosen)return;service.value=chosen.expected;setPriceQuestion(true);clearDraft();estimateNote=[titles[Number(goal.value)],chosen.cells.length>1?['Stylist','Master'][Number(tier.value)]:'',chosen.n,chosen.quote,chosen.min];syncEstimateNote();openScreen('#termin');});
  form.addEventListener('salon:offerchange',update);
  document.addEventListener('dr:language',update);

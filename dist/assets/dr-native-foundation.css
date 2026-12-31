@@ -14,3 +14,10 @@
   html:root[data-dr-finish]:is([data-pool-app=true][data-facility],[data-visitor-app][data-compact-case],[data-plan-app=true][data-compact-case=plan]) body::before{background:none!important}
   @media(prefers-reduced-transparency:reduce){html:root[data-dr-finish]:is([data-pool-app=true][data-facility],[data-visitor-app][data-compact-case],[data-plan-app=true][data-compact-case=plan]) body{background:var(--dr-scene-solid)!important}}
 }
+/* Kleinschrift: ab 12 px, ohne Sperrung, ohne Versalien. Wortmarken bleiben. #_ hebt nur die Spezifität. Quellen: docs/dr-design-references-ui213.md */
+html[data-dr-finish] body :is(#_,p,small,dd,h3,summary,.time,.today-tag,.day-title,.eyebrow,.kicker,.kicker span,.pool-title-city,.data-caption,.route-map-label,nav a span,nav button span,.section-head p span,.fresh-hero span,figcaption,figcaption span):not([class*=brand],[class*=brand] *){letter-spacing:0!important;text-transform:none!important}
+html[data-dr-finish] body :is(#_,.eyebrow,.kicker,.kicker span,.pool-title-city){font-size:.82rem!important}
+html[data-dr-finish] body :is(#_,.visit-plan-meta,.data-caption,.route-map-label,.plan-data-note,#plan-focus-note){font-size:.76rem!important}
+html[data-dr-finish] body :is(#_,h1,h2,h1 em,h2 em,h1 span,h2 span,.estimate,#bowl-live-total,.fresh-quick strong,.tariffs dd,.plan-visual-title){font-weight:700!important}
+/* Weicher Wechsel zwischen Portfolio und App; ohne Unterstützung bleibt der normale Seitenwechsel */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.22s}}

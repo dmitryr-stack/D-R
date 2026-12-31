@@ -260,7 +260,7 @@ test('RC199 selected-date home planner is shared by both facilities and reaches 
   assert.match(home(),/class="thermal-visit"[^>]+aria-label=/);
   assert.match(home(),/data-day="2027-01-11"/);
   assert.match(home(),/data-plan-action="prices"[^>]+aria-label=/);
-  assert.match(home(),/class="visit-plan-meta"[^>]*>[^<]+1[^<]*(?:25\.12\.2026|25 Dec 2026)/);
+  assert.match(home(),/class="visit-plan-meta"[^>]*>1 (?:Person|visitor|посетитель)[^<]*(?:25\.12\.2026|25 Dec 2026)/);
   assert.ok(home().includes(a.fixture.quote()));
   assert.equal(a.fixture.setVisitDate('2027-01-13','home'),true);
   assert.match(home(),/data-day="2027-01-13"/);
