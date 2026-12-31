@@ -37,3 +37,7 @@ test('Owner criteria run in CI for all six apps',()=>{
 test('Scrolled portfolio header keeps white controls on a dark ground',()=>{
  const css=read('dist/assets/universal.css');assert.match(css,/#bar\.scrolled:not\(\.open\)::before\{background:linear-gradient\(180deg,#071a33 0,#0a2140 62%/);
 });
+test('Every app is measured for sideways overflow at nine phone widths including 360px',()=>{
+ const qa=read('scripts/width-qa.cjs');assert.match(qa,/widths=\[320,344,360,375,384,390,393,412,430\]/);
+ assert.match(read('.github/workflows/eval-browser-qa.yml'),/node scripts\/width-qa\.cjs preview/);
+});
