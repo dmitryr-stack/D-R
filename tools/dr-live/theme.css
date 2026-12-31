@@ -214,3 +214,5 @@ main>section{height:100%;display:flex;flex-direction:column;min-height:0}
 html.touch :focus, html.touch :focus-visible{outline:none}
 #s-title:focus{outline:none}
 button,a,.tile,.row,#graph .n{-webkit-touch-callout:none}
+.ask.answer{margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--edge)}
+.ask.answer .lead{white-space:pre-line;margin:4px 0}

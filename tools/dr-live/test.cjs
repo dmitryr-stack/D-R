@@ -125,7 +125,12 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       window.__sent = [];
       const comments = { canSendToClaude: async () => 'available', anchorFor: async () => ({ path: 'h1', x: 0, y: 0 }),
         sendToClaude: async o => { window.__sent.push(o); return { threadId: o.threadId || 't1', commentId: 'c' + window.__sent.length }; } };
-      window.claude = { use: async n => (n === 'db' ? { doc: () => ({ onSnapshot: f => { subs.push(f); } }) } : n === 'comments' ? comments : null) };
+      window.__docs = {}; const dsubs = {};
+      window.__pushDoc = (path, x) => (dsubs[path] || []).forEach(f => f({ exists: true, data: () => x, metadata: { fromCache: false } }));
+      const doc = path => ({
+        onSnapshot: f => { if (path === 'life/main') subs.push(f); else (dsubs[path] = dsubs[path] || []).push(f); },
+        set: async x => { window.__docs[path] = x; (dsubs[path] || []).forEach(f => f({ exists: true, data: () => x, metadata: { fromCache: false } })); } });
+      window.claude = { use: async n => (n === 'db' ? { doc } : n === 'comments' ? comments : null) };
       window.__d = d;
     }, data);
     await p.goto('file://' + file); await p.waitForTimeout(100);
@@ -149,10 +154,17 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     await p.click('#s-back'); await p.locator('#s-body button.row').nth(0).click(); await p.waitForTimeout(150);
     assert((await p.evaluate(() => window.__sent.length)) === 1, 'gleiches Problem nicht doppelt');
     assert(await p.getByRole('button', { name: 'Erneut senden' }).count() === 0, 'kein Erneut-senden-Knopf');
-    assert(/Bereits an Claude gesendet/.test(await p.textContent('#s-body')), 'Hinweis bereits gesendet');
+    assert(/An Claude gesendet \(/.test(await p.textContent('#s-body')), 'Hinweis bereits gesendet');
     await p.click('#s-back'); await p.locator('#s-body button.row').nth(1).click(); await p.waitForTimeout(150);
     sent = await p.evaluate(() => window.__sent);
     assert(sent.length === 2 && sent[1].threadId === 't1', 'zweites Problem im selben Thread');
+    await p.waitForTimeout(100);
+    const mem = await p.evaluate(() => window.__docs['checks/sent']);
+    assert(mem && mem._thread === 't1' && Object.keys(mem).length === 3, 'Gedächtnis in checks/sent');
+    const nm = (await p.textContent('#s-title')).toLowerCase().trim();
+    await p.evaluate(k => window.__pushDoc('checks/answers', { [k]: { text: 'Testantwort von Claude', at: new Date().toISOString() } }), nm);
+    await p.waitForTimeout(100);
+    assert(/Antwort von Claude[\s\S]*Testantwort/.test(await p.textContent('#s-body')), 'Antwort erscheint in der Karte');
     await p.keyboard.press('Escape');
     // Komponente mit Status Prüfen hat den Knopf, grüne nicht
     await p.click('.dock button[data-v=stack]');

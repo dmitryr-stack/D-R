@@ -322,37 +322,38 @@
   const commentsReady = (async () => { try { comments = window.claude && window.claude.use ? await window.claude.use('comments') : null; } catch { comments = null; } })();
   const ASK_ERR = { consent_required: 'Nicht gesendet: die Erlaubnis zum Kommentieren fehlt.', forbidden: 'Nicht gesendet: hier nicht erlaubt.', claude_unavailable: 'Nicht gesendet: Claude ist gerade nicht erreichbar.',
     rate_limited: 'Nicht gesendet: bitte kurz warten.', writers_only: 'Nur der Owner kann an Claude senden.', thread_limit: 'Nicht gesendet: zu viele Kommentare auf der Seite.', unavailable: 'Nicht gesendet: gerade nicht möglich.' };
-  const TKEY = 'drlive-claude-thread';
-  // Automatisch: das Antippen eines Problems (Prüfen, Rot) sendet es sofort an Claude. Gleiches Problem höchstens alle 15 min.
-  const SENT = 'drlive-claude-sent', AGAIN = 15 * 60000;
-  let THREAD = null;
-  // Merkliste im Speicher (gilt immer) plus localStorage, wo die Seite es darf
-  const MEM = {};
-  const sentLog = () => { let s = {}; try { s = JSON.parse(localStorage.getItem(SENT)) || {}; } catch {} return Object.assign(s, MEM); };
+  // Gedächtnis über Neuladen hinaus: checks/sent (was gesendet wurde) und checks/answers (Claudes Antworten).
+  // Beide liegen unter checks/ und sind nur für den Owner lesbar und schreibbar.
+  let DB = null, THREAD = null, SENT_DB = {}, ANS = {}, sentWrite = Promise.resolve();
+  const MEM = {}, norm = k => String(k).toLowerCase().trim();
+  const sentAt = key => MEM[key] || SENT_DB[key] || 0;
   async function sendText(text) {
-    let tid = THREAD; try { tid = localStorage.getItem(TKEY) || tid; } catch {}
     const send = async t => (t ? comments.sendToClaude({ threadId: t, text }) : comments.sendToClaude({ anchor: await comments.anchorFor($('title')), text }));
-    let r;
+    let r, tid = THREAD || SENT_DB._thread || null;
     try { r = await send(tid); } catch (e) { if (tid && e && ['not_found', 'reply_limit', 'invalid'].includes(e.code)) r = await send(null); else throw e; }
-    THREAD = r.threadId; try { localStorage.setItem(TKEY, r.threadId); } catch {}
+    THREAD = r.threadId;
+  }
+  function remember(key, ts) {
+    MEM[key] = ts;
+    if (!DB) return;
+    const body = Object.assign({}, SENT_DB, MEM, THREAD ? { _thread: THREAD } : {});
+    sentWrite = sentWrite.then(() => DB.doc('checks/sent').set(body)).catch(() => {});
   }
   function askBox(text, key) {
-    key = String(key).split('|').pop().toLowerCase();
-    const out = h('p', { class: 'probe-out ask-out', role: 'status' }), box = h('div', { class: 'ask', hidden: true }, out);
-    const go = async btn => {
-      if (btn) btn.disabled = true;
-      out.textContent = 'An Claude gesendet …';
-      const mark = v => { if (v) MEM[key] = v; else delete MEM[key]; const log = sentLog(); if (!v) delete log[key]; try { localStorage.setItem(SENT, JSON.stringify(log)); } catch {} };
-      mark(Date.now()); // sofort merken: erneutes Zeichnen der Karte sendet nicht doppelt
-      try { await sendText(text); out.textContent = 'An Claude gesendet · Antwort kommt im Chat.'; }
-      catch (e) { mark(null); out.textContent = ASK_ERR[e && e.code] || 'Senden nicht bestätigt.'; if (btn) btn.disabled = false; }
-    };
+    key = norm(key);
+    const a = ANS[key];
+    if (a && a.text) {   // Antwort liegt vor: zeigen, nichts senden
+      return h('div', { class: 'ask answer' }, h('p', { class: 'label', text: 'Antwort von Claude' }), h('p', { class: 'lead', text: a.text }),
+        a.at ? h('p', { class: 'probe-out', text: 'Stand ' + abs(a.at) + ' · ' + rel(a.at) }) : null);
+    }
     if (!comments) return null;
-    box.hidden = false;
-    const last = sentLog()[key];
-    if (last && Date.now() - last < AGAIN) {
-      out.textContent = `Bereits an Claude gesendet (${rel(new Date(last).toISOString())}) · Antwort kommt im Chat.`;
-    } else go(null);
+    const out = h('p', { class: 'probe-out ask-out', role: 'status' }), box = h('div', { class: 'ask' }, out);
+    const last = sentAt(key);
+    if (last) { out.textContent = `An Claude gesendet (${rel(new Date(last).toISOString())}) · Antwort erscheint hier.`; return box; }
+    out.textContent = 'An Claude gesendet …';
+    const ts = Date.now(); MEM[key] = ts; // sofort merken: erneutes Zeichnen sendet nicht doppelt
+    sendText(text).then(() => { remember(key, ts); out.textContent = 'An Claude gesendet · Antwort erscheint hier.'; })
+      .catch(e => { delete MEM[key]; out.textContent = ASK_ERR[e && e.code] || 'Senden nicht bestätigt.'; });
     return box;
   }
 
@@ -418,6 +419,10 @@
     try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch {}
     if (!db) return;
     const late = setTimeout(() => { if (!live) state('Evtl. veraltet', ''); }, 10000);
+    DB = db;
+    // Owner-Gedächtnis: für alle anderen unsichtbar (exists: false)
+    db.doc('checks/sent').onSnapshot(s => { SENT_DB = s.exists ? Object.assign({}, s.data()) : {}; }, () => {});
+    db.doc('checks/answers').onSnapshot(s => { ANS = s.exists ? Object.assign({}, s.data()) : {}; if (sheet.open && trail.length) paint(); }, () => {});
     db.doc('life/main').onSnapshot(snap => {
       if (snap.exists && valid(snap.data())) { if (render(snap.data()) && !snap.metadata.fromCache) { live = true; clearTimeout(late); } }
       if (!snap.metadata.fromCache) clearTimeout(late);
