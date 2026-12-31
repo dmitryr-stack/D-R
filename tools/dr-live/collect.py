@@ -558,7 +558,8 @@ KIT = [
 ]
 gh_ok = bool(repo)
 INFRA = [
-    comp('github', 'GitHub', 'GitHub', 'infra', 'ok' if gh_ok else 'fail', (True, True, True, True), f"Letzter Push {repo['pushed_at'][11:16]} UTC · {len(prs)} PRs offen",
+    comp('github', 'GitHub', 'GitHub', 'infra', ('wait' if PR_STAT['Rot'] else 'ok') if gh_ok else 'fail', (True, True, True, True),
+         f"Letzter Push {repo['pushed_at'][11:16]} UTC · {len(prs)} PRs offen" + (f" · {PR_STAT['Rot']} mit roten Checks" if PR_STAT['Rot'] else ''),
          f'{BR} @ {head_sha}', 'github', NOWS, version=head_sha, grenzen='main enthält nur den ersten Commit · Seite selbst darf GitHub nicht abfragen', url=G,
          info=f"Claude Code liest und schreibt über die Sitzung (Rechte: {'Admin' if (repo.get('permissions') or {}).get('admin') else 'lesen'}); Veröffentlichung nur nach Freigabe") | {'at': repo['pushed_at']},
     comp('actions', 'GitHub Actions', 'Actions', 'infra', 'fail' if red_wf else 'ok', (True, True, True, not red_wf),
@@ -666,11 +667,12 @@ for p in nach:
                   'status': 'ok' if not CI_N['fail'] else 'fail', 'at': CI_N['at'], 'url': CI_N['url']})
 cases_ok = sum(m['status'] == 'ok' for m in CASEC)
 todo = [p for p in offen if p['status'] != 'ok']
+CSTAT = {c['id']: c['status'] for c in cluster}
 live_more = [
-    {'kurz': 'Cases', 'titel': 'Sechs mobile Cases', 'wert': f'{cases_ok}/{len(CASEC)}', 'sub': 'bereit', 'status': 'ok' if cases_ok == len(CASEC) else 'wait',
+    {'kurz': 'Cases', 'titel': 'Sechs mobile Cases', 'wert': f'{cases_ok}/{len(CASEC)}', 'sub': 'bereit', 'status': CSTAT['cases'],
      'punkte': [{'name': m['name'], 'info': m['ergebnis'], 'wert': m['version'], 'status': m['status'], 'at': m.get('at'), 'url': m.get('url')} for m in CASEC]},
     {'kurz': 'AI Team', 'titel': 'AI Team: Aktivität und Beitrag', 'wert': f'{len(ai_live)} live', 'sub': f"{sum(m['quelle'] == 'bericht' for m in AI)} laut Bericht",
-     'status': 'fail' if any(m['status'] == 'fail' for m in AI) else 'ok',
+     'status': CSTAT['ai'],
      'punkte': [{'name': m['name'], 'info': ('Bericht · ' if m['quelle'] == 'bericht' else '') + m['aktiv'], 'wert': {'ok': 'läuft', 'wait': 'prüfen', 'fail': 'Fehler', 'none': '–'}[m['status']],
                  'status': m['status'] if m['status'] != 'none' else 'off', 'at': m.get('at') or (REP_AT if m['quelle'] == 'bericht' else None), 'url': m.get('url')} for m in sorted(AI, key=lambda m: (m['quelle'] != 'github', ORD[m['status']]))]},
     {'kurz': 'Tests', 'titel': 'Tests und Nachweise', 'wert': f"{CI_N['pass']}/{CI_N['tests']}" if CI_N and CI_N['tests'] else '–', 'sub': 'Unit in CI' if CI_N and CI_N['tests'] else 'nicht in CI',
@@ -691,7 +693,7 @@ data = {'v': 4, 'at': NOWS, 'dauer': round(time.time() - T0, 1), 'anfragen': CAL
             {'kurz': 'Commits', 'titel': 'Commits auf ' + BR, 'at': cm_items[0]['at'] if cm_items else None, 'sub': 'letzter', 'status': 'ok', 'punkte': cm_items,
              'stats': [{'k': 'Claude', 'v': str(sum(i['wert'] == 'Claude' for i in cm_items))}, {'k': 'Owner', 'v': str(sum(i['wert'] == 'Owner' for i in cm_items))},
                        {'k': 'Head', 'v': head_sha or '–'}]},
-            {'kurz': 'PRs', 'titel': 'Pull Requests', 'wert': str(len(prs)), 'sub': 'offen', 'status': 'fail' if PR_STAT['Rot'] else 'wait',
+            {'kurz': 'PRs', 'titel': 'Pull Requests', 'wert': str(len(prs)), 'sub': (f"offen · {PR_STAT['Rot']} rot" if PR_STAT['Rot'] else 'offen'), 'status': 'wait' if prs else 'ok',
              'stats': [{'k': 'Bereit', 'v': str(PR_STAT['Bereit'])}, {'k': 'Rot', 'v': str(PR_STAT['Rot'])}, {'k': 'Ruht', 'v': str(PR_STAT['Ruht'])}],
              'punkte': pr_items}, proc_group] + live_more},
         'system': system}

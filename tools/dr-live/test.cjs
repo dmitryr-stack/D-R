@@ -37,13 +37,16 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       await p.click('.dock button[data-v=stack]');
       assert(!(await p.isHidden('#v-stack')) && await p.isHidden('#v-live'), 'Stack sichtbar');
       assert(await p.locator('#nodes .n').count() === 1 + data.system.cluster.length, 'Zentrum und Bereiche');
-      const vb0 = await p.getAttribute('#graph', 'viewBox');
-      await p.click('#z-in'); await p.waitForTimeout(300);
-      assert((await p.getAttribute('#graph', 'viewBox')) !== vb0, 'Zoom verändert den Ausschnitt');
-      await p.click('#z-home'); await p.waitForTimeout(400);
+      assert(await p.locator('#z-in, #z-out, #z-home').count() === 0, 'keine Zoom-Knöpfe');
+      // Live und Stack zeigen denselben Status je Bereich
+      const tile = k => p.locator('#tiles .tile').filter({ hasText: k }).first().getAttribute('class');
+      for (const [k, id] of [['AI Team', 'ai'], ['Cases', 'cases']]) {
+        const cl = data.system.cluster.find(c => c.id === id);
+        assert((await tile(k)).includes(cl.status), `Status ${k} gleich in Live und Stack`);
+      }
       for (const cl of data.system.cluster) {
         await p.locator('#list .row').filter({ hasText: cl.name }).first().click(); await p.waitForTimeout(380);
-        assert(await p.locator('#nodes .n').count() === 2 + cl.members.length, 'Mitglieder aufgeklappt: ' + cl.id);
+        assert(await p.locator('#nodes .n').count() === 1 + cl.members.length, 'Mitglieder aufgeklappt: ' + cl.id);
         assert(await p.locator('#list .row').count() === cl.members.length, 'Liste der Mitglieder: ' + cl.id);
         // Knoten überdecken sich nicht
         const boxes = await p.$$eval('#nodes .n circle.b', cs => cs.map(c => { const r = c.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width / 2]; }));
@@ -51,11 +54,14 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
           const [x1, y1, r1] = boxes[i], [x2, y2, r2] = boxes[j];
           assert(Math.hypot(x1 - x2, y1 - y2) >= r1 + r2 - 1, `Knoten überdecken sich in ${cl.id}`);
         }
-        await p.click('#z-home'); await p.waitForTimeout(380);
+        // Mitte erneut antippen → zurück zur Übersicht
+        await p.locator('#nodes .n').first().click(); await p.waitForTimeout(380);
+        assert(await p.locator('#nodes .n').count() === 1 + data.system.cluster.length, 'Mitte schließt: ' + cl.id);
+        assert(!(await p.isVisible('#sheet[open]')), 'kein Blatt beim Schließen');
       }
       // 4. Karte einer Komponente: vier Ebenen, Abhängigkeit mit Zurück
       await p.locator('#list .row').filter({ hasText: 'Sechs Cases' }).click(); await p.waitForTimeout(380);
-      await p.locator('#nodes .n').nth(2).click(); await p.waitForSelector('#sheet[open]');
+      await p.locator('#nodes .n').nth(1).click(); await p.waitForSelector('#sheet[open]');
       assert(await p.locator('#s-body .lv').count() === 4, 'vier Ebenen');
       for (const k of ['Aktivität', 'Ergebnis', 'Version', 'Sync', 'Grenzen']) assert(await p.locator('#s-body dt', { hasText: k }).count() === 1, 'Feld ' + k);
       const first = await p.textContent('#s-title');
@@ -63,7 +69,7 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       assert((await p.textContent('#s-title')) !== first && await p.isVisible('#s-back'), 'Abhängigkeit öffnet Karte mit Zurück');
       await p.click('#s-back'); assert((await p.textContent('#s-title')) === first, 'Zurück');
       await p.keyboard.press('Escape');
-      await p.click('#z-home'); await p.waitForTimeout(380);
+      await p.locator('#nodes .n').first().click(); await p.waitForTimeout(380);
       // 5. Zentrum
       await p.locator('#nodes .n').first().click(); await p.waitForSelector('#sheet[open]');
       assert((await p.textContent('#s-title')) === 'D | R', 'Zentrum öffnet Übersicht');

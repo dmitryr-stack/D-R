@@ -99,7 +99,7 @@
   const SHORT = { ai: 'AI Team', kit: 'Kit', infra: 'Infra', conn: 'Connect', cases: 'Cases' };
   const pos = id => { const a = (ANG[id] ?? 0) * Math.PI / 180; return { x: C.x + RING * Math.cos(a), y: C.y + RING * Math.sin(a) }; };
   let focus = null, vb = { x: 0, y: 0, w: 360, h: 360 }, anim = 0, moved = false;
-  const HOME = { x: 0, y: 0, w: 360, h: 360 };
+  const HOME = { x: 30, y: 19, w: 300, h: 300 };
 
   // Mitglieder auf einem Bogen, der zur Mitte D | R eine Lücke lässt (keine Überdeckung mit dem Zentrum)
   function memberPos(cl) {
@@ -148,21 +148,21 @@
     }
     for (const cl of sys.cluster) {
       const p = pos(cl.id), dim = focus && focus !== cl.id;
-      E.append(s('line', { class: 'e' + (focus === cl.id ? ' hot' : ''), x1: C.x, y1: C.y, x2: p.x, y2: p.y, opacity: dim ? .25 : 1 }));
+      if (!focus) E.append(s('line', { class: 'e', x1: C.x, y1: C.y, x2: p.x, y2: p.y }));
     }
     if (!focus) for (const [k, n] of Object.entries(link)) {
       const [a, b] = k.split('|').map(pos), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       const cx = mx + (mx - C.x) * .35, cy = my + (my - C.y) * .35;
       E.append(s('path', { class: 'e dep', d: `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`, 'stroke-width': Math.min(3, .8 + n * .25) }));
     }
-    N.append(node(C.x, C.y, 36, z.status, 'D | R', `${z.zahl.ok}/${Object.values(z.zahl).reduce((a, b) => a + b, 0)}`,
+    if (!focus) N.append(node(C.x, C.y, 36, z.status, 'D | R', `${z.zahl.ok}/${Object.values(z.zahl).reduce((a, b) => a + b, 0)}`,
       `D | R: ${HERO[S(z.status)]}. ${z.titel}. Übersicht öffnen`, () => openCenter()));
     for (const cl of sys.cluster) {
       const p = pos(cl.id), dim = focus && focus !== cl.id, tot = cl.members.length;
       if (dim) continue;
       const n = node(p.x, p.y, 30, cl.status, SHORT[cl.id] || cl.name, `${cl.zahl.ok}/${tot}`,
-        `${cl.name}: ${WORD[S(cl.status)]}, ${cl.result}. ${focus === cl.id ? 'Liste öffnen' : 'Aufklappen'}`,
-        () => (focus === cl.id ? openCluster(cl.id) : expand(cl.id)), dim ? 'dim' : '');
+        `${cl.name}: ${WORD[S(cl.status)]}, ${cl.result}. ${focus === cl.id ? 'Schließen' : 'Aufklappen'}`,
+        () => (focus === cl.id ? home() : expand(cl.id)), focus === cl.id ? 'hub' : '');
       N.append(n);
     }
     if (focus) {
@@ -175,11 +175,13 @@
       for (const o of mp) N.append(node(o.x, o.y, 11, o.m.status, trunc(o.m.kurz || o.m.name, 11), null,
         `${o.m.name}: ${word(o.m.status, o.m)}. ${o.m.ergebnis}. Karte öffnen`, () => openMember(o.m.id)));
     }
-    $('crumb').textContent = focus ? 'D | R › ' + sys.cluster.find(c => c.id === focus).name : 'D | R · Bereich antippen zum Aufklappen';
+    $('crumb').textContent = focus ? 'D | R › ' + sys.cluster.find(c => c.id === focus).name + ' · Mitte antippen schließt' : 'Bereich antippen zum Aufklappen';
   }
   function expand(id) {
-    focus = id; const p = pos(id), w = 236;
-    drawGraph(); renderList(); setVB({ x: p.x - w / 2, y: p.y - w / 2, w, h: w });
+    focus = id; const p = pos(id), mp = memberPos(DATA.system.cluster.find(c => c.id === id));
+    const xs = [p.x, ...mp.map(o => o.x)], ys = [p.y, ...mp.map(o => o.y)], pad = 30;
+    const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad + 6, w = Math.max(x1 - x0, y1 - y0);
+    drawGraph(); renderList(); setVB({ x: (x0 + x1 - w) / 2, y: (y0 + y1 - w) / 2, w, h: w });
     const m = document.querySelector('.map'); if (m.getBoundingClientRect().top < 0) m.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   function home() { focus = null; drawGraph(); renderList(); setVB(HOME); }
@@ -214,7 +216,6 @@
     g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up); g.addEventListener('pointerleave', up);
     g.addEventListener('wheel', e => { e.preventDefault(); const r = g.getBoundingClientRect();
       zoomBy(e.deltaY > 0 ? 1.18 : 1 / 1.18, vb.x + (e.clientX - r.left) * vb.w / r.width, vb.y + (e.clientY - r.top) * vb.h / r.height); }, { passive: false });
-    $('z-in').onclick = () => zoomBy(1 / 1.35); $('z-out').onclick = () => zoomBy(1.35); $('z-home').onclick = home;
   })();
 
   function renderList() {
@@ -365,6 +366,7 @@
       for (const m of Object.values(BYID)) for (const a of m.abh || []) (USED[a] = USED[a] || []).push(m.id);
       if (focus && !d.system.cluster.some(c => c.id === focus)) focus = null;
       renderLive(d); drawGraph(); renderList(); legend();
+      if (!focus && !anim) { vb = { ...HOME }; $('graph').setAttribute('viewBox', '30 19 300 300'); }
       if (sheet.open && trail.length) paint();
       return true;
     } catch (e) { console.error(e); return false; }
