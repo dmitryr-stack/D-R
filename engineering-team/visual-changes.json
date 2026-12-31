@@ -1,7 +1,12 @@
 {
-  "base": "0f410910c935b053a3f5f9058506023154cd3594",
+  "base": "2774758d041622bc6d9a46a3f6b9211478c47bd7",
   "routes": [
-    "home"
+    "home",
+    "aqua",
+    "therme",
+    "salon",
+    "fresh",
+    "dance"
   ],
-  "reason": "Home page: new gradient, hero layout and case-coloured cards requested by the owner"
+  "reason": "Owner request: improve portfolio and cases (day scale, starting prices, larger photo stage, one-line course rows, current campaign screens)"
 }
