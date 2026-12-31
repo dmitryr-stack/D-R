@@ -93,3 +93,30 @@ class Controls(unittest.TestCase):
             self.assertNotIn(error,records(data,folder))
             (folder/'results').write_text('test_1 ... FAIL\n')
             self.assertIn(error,records(data,folder))
+
+class VisualPrecision(unittest.TestCase):
+    def test_saturated_colour_difference(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Browser job includes Pillow")
+        from stack12 import difference
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            a,b = Path(d)/'a.png',Path(d)/'b.png'
+            Image.new('RGB',(16,16),(0,0,0)).save(a)
+            Image.new('RGB',(16,16),(0,0,90)).save(b)
+            self.assertEqual(difference(a,b,(16,16)),1)
+
+    def test_small_channel_difference_is_ignored(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Browser job includes Pillow")
+        from stack12 import difference
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            a,b = Path(d)/'a.png',Path(d)/'b.png'
+            Image.new('RGB',(16,16),(40,40,40)).save(a)
+            Image.new('RGB',(16,16),(52,28,40)).save(b)
+            self.assertEqual(difference(a,b,(16,16)),0)
