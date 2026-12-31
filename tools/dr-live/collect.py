@@ -584,6 +584,23 @@ def fehlt(id, name, kurz, info, grenzen, dir_ok=True):
     return comp(id, name, kurz, 'conn', 'fail', (False, False, False, False), 'In claude.ai nicht verbunden',
                 ('Offizieller Connector im Verzeichnis' if dir_ok else 'Kein offizieller Connector gefunden'), 'claude', (PROBES.get('verzeichnis') or {}).get('at') or NOWS,
                 grenzen=grenzen, info=info + (' · Weg: ' + ROUTE.format(name) if dir_ok else ''))
+def qa_step(prefix):
+    """Ergebnis eines benannten Schritts im letzten abgeschlossenen Browser-QA-Lauf auf BR (eine Anfrage)."""
+    q = next((r_ for r_ in recent if r_['path'].endswith('eval-browser-qa.yml') and r_['head_branch'] == BR and r_['status'] == 'completed'), None)
+    if not q: return None
+    try: jobs = api(f"repos/{REPO}/actions/runs/{q['id']}/jobs")['jobs']
+    except SystemExit: return None
+    st = next((s for j in jobs for s in j.get('steps', []) if s['name'].startswith(prefix)), None)
+    return st and {'ok': st['conclusion'] == 'success', 'name': st['name'], 'at': q['updated_at'], 'url': q['html_url']}
+def reverse_api_comp():
+    s = qa_step('Reverse API observation')
+    base = dict(abh=('github', 'actions', 'playwright'), grenzen='Upstream-CLI nicht installiert; nur lokale synthetische GET-Endpunkte, keine externen oder schreibenden Anfragen')
+    if not s:
+        return comp('reverseapi', 'Reverse API Engineer', 'Reverse API', 'conn', 'wait', (True, None, True, None), 'Lokaler Pilot: Beobachtung der Admin-API',
+                    'Kein CI-Beleg', 'registry', NOWS, url=f'{G}/blob/{BR}/engineering-team/REVERSE-API-WORKFLOW.md', **base)
+    return comp('reverseapi', 'Reverse API Engineer', 'Reverse API', 'conn', 'ok' if s['ok'] else 'fail', (True, None, True, s['ok']),
+                'Lokaler Pilot: Beobachtung der Admin-API in Browser-QA', ('CI-Schritt grün' if s['ok'] else 'CI-Schritt rot') + ' · ' + s['name'][:60],
+                'github', NOWS, version='0.20.0 · dca472c', url=s['url'], **base) | {'at': s['at']}
 qa_item = wf('Browser-QA')
 CONN = [
     wf_comp('playwright', 'Playwright · WebKit · axe', 'Playwright', 'conn', qa_item, 'Browser-QA in Chromium und WebKit, Barrierefreiheit mit axe', ('actions',), 'Emulation, kein echtes Gerät'),
@@ -606,8 +623,7 @@ CONN = [
          grenzen='Erst nach Quelle und Prüfung aufnehmen'),
     comp('graphify', 'Graphify', 'Graphify', 'conn', 'wait', (True, None, True, None), 'Lokaler Pilot: Abhängigkeitsgraph ohne Sprachmodell', 'Kein CI-Beleg', 'registry', NOWS,
          version='0.9.137', abh=('github',), url=f'{G}/blob/{BR}/engineering-team/TOOL-REGISTRY.json'),
-    comp('reverseapi', 'Reverse API Engineer', 'Reverse API', 'conn', 'wait', (True, None, True, None), 'Lokaler Pilot: Beobachtung der Admin-API', 'Kein CI-Beleg', 'registry', NOWS,
-         abh=('github',), url=f'{G}/blob/{BR}/engineering-team/REVERSE-API-WORKFLOW.md'),
+    reverse_api_comp(),
     comp('abgelehnt', 'Bewusst nicht verbunden', 'Abgelehnt', 'conn', 'none', (False, False, False, False),
          ', '.join(t['name'].split(' / ')[0] for t in REG if t.get('mode') in ('not-connected', 'evaluated')), 'Laut Registry absichtlich draußen', 'registry', NOWS,
          grenzen='Kein Handlungsbedarf'),
