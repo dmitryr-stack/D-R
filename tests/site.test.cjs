@@ -155,7 +155,7 @@ test('Backdrop requires pointer-down and click outside; touch navigation restore
 
 test('The hero keeps three concise distinct elements',()=>{
  const hero=html.match(/<section id="profil"[^>]*>([\s\S]*?)<\/section>/)[1];
- assert.match(hero,/<div class="hero-lockup">\s*<h1 id="name" aria-label="D \| R">.*<\/h1>\s*<\/div>\s*<\/div>\s*<p class="hero-purpose" data-t="heroPurpose">Mobile Apps<\/p>\s*<p class="dr-statement" lang="en">/);
+ assert.match(hero,/<div class="hero-lockup">\s*<h1 id="name" aria-label="D \| R">.*<\/h1>\s*<\/div>\s*<\/div>\s*<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Mobile Apps<\/p>\s*<p class="dr-statement" lang="en">/);
  assert.match(hero,/<span class="dr-statement__intro">Built around<\/span>[\s\S]*?<span class="dr-statement__you">you<\/span>/);
  assert.doesNotMatch(hero,/Reframe|dr-statement__step/);
 });
@@ -268,11 +268,11 @@ test('Language chooser and mobile navigation share the glass palette; card edges
 
 test('The localized product description remains available in site metadata',()=>{
  assert.match(js,/t.heroPurpose\+' · '\+t.heroBenefit/);
- assert.equal(locales.de.heroPurpose,'Mobile Apps');
+ assert.equal(locales.de.heroPurpose,'Websites & Mobile Apps');
  assert.equal(locales.de.heroBenefit,'Digitale Lösungen, die den Arbeitsalltag erleichtern.');
- assert.equal(locales.en.heroPurpose,'Mobile Apps');
+ assert.equal(locales.en.heroPurpose,'Websites & Mobile Apps');
  assert.equal(locales.en.heroBenefit,'Digital products that make work simpler.');
- assert.equal(locales.ru.heroPurpose,'Мобильные приложения');
+ assert.equal(locales.ru.heroPurpose,'Сайты и мобильные приложения');
  assert.equal(locales.ru.heroBenefit,'Цифровые решения, которые упрощают работу.');
 });
 
@@ -569,7 +569,7 @@ test('Device stages retain stable height and static wallpapers',()=>{
 
 test('The gallery hierarchy is concise and mobile service cards retain the unified expandable detail',()=>{
  const top=html.split('<section id="profil"')[1].split('</section>')[0];
- assert.match(top,/id="name"[\s\S]*?<p class="hero-purpose" data-t="heroPurpose">Mobile Apps<\/p>[\s\S]*?class="dr-statement"/);
+ assert.match(top,/id="name"[\s\S]*?<p class="hero-purpose" data-t="heroPurpose">Websites &amp; Mobile Apps<\/p>[\s\S]*?class="dr-statement"/);
  assert.doesNotMatch(top,/galleryPrompt|heroBenefit|Privat(?:e)?[- ]Testversion/);
  assert.equal((html.match(/data-t="heroPurpose"/g)||[]).length,1);
  assert.doesNotMatch(css,/\.hero-purpose::before\{/);

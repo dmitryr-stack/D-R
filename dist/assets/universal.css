@@ -48,3 +48,55 @@ html[data-dr-universal] #prozess .v187-services article{border-color:#ffffff85;b
 
 /* RC200: brand lockup and one primary action, no repeated workflow banner. */
 @media screen{html[data-dr-universal] #profil .composition.hero-composition{padding-bottom:12px;row-gap:8px;min-height:0}}
+
+/* RC211: night, slate, cream and copper. Purpose sits above the logo, the promise to its right. */
+@media screen and (forced-colors:none){
+html.classic-gallery:not([data-focus-theme=dark]) body main{background:radial-gradient(110% 420px at 96% 700px,#aab5c999,transparent 74%),radial-gradient(90% 520px at 0 760px,#fdebd3b3,transparent 70%),linear-gradient(172deg,#00152c 0,#142a4a 260px,#4a6187 560px,#8c9ab3 860px,#d9cfc8 1250px,#fdebd3 1700px)!important}
+html.classic-gallery:not([data-focus-theme=dark]){background:#00152c}
+html.classic-gallery:not([data-focus-theme=dark]) #bar{background:#00152cf2!important}
+html.classic-gallery:not([data-focus-theme=dark]) #bar :is(.brand,.dr-letters,#lang,#hamburger){color:#fff!important;-webkit-text-fill-color:#fff}
+@media(min-width:761px){html.classic-gallery:not([data-focus-theme=dark]) #bar #links a{color:#fff!important}}
+html.classic-gallery:not([data-focus-theme=dark]) #profil :is(#name,.hero-letter,.dr-statement__intro){color:#fff!important;-webkit-text-fill-color:#fff}
+html.classic-gallery:not([data-focus-theme=dark]) #profil :is(#name,.hero-purpose):not(#name){color:#fdebd3!important;-webkit-text-fill-color:#fdebd3}
+html.classic-gallery:not([data-focus-theme=dark]) #profil .dr-statement__you{color:#f0b48c!important;-webkit-text-fill-color:#f0b48c}
+}
+@media screen{
+html.classic-gallery[data-dr-universal] #profil .composition.hero-composition{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto}
+html.classic-gallery[data-dr-universal] #profil .hero-purpose{grid-area:1/1/2/-1;justify-self:start;text-align:left;max-width:100%;font-size:clamp(1.0625rem,2vw,1.5rem);font-weight:600}
+html.classic-gallery[data-dr-universal] #profil .intro.hero-brand{grid-area:2/1}
+html.classic-gallery[data-dr-universal] #profil .dr-statement{grid-area:2/2;align-self:center;justify-self:end;--dr-caption-size:clamp(1rem,2vw,1.7rem)}
+html.classic-gallery[data-dr-universal] #profil .dr-statement__you{font-size:clamp(3rem,8vw,6.8rem)}
+html.classic-gallery[data-dr-universal] #profil .intro.hero-brand #name{font-size:clamp(4.6rem,12vw,10rem)}
+}
+
+/* RC211: every card is a poster in the colours and lettering of its own app. Colours: Sanzo Wada, one numbered combination per case. */
+@font-face{font-family:'DR plan';src:url(title-plan.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'DR schwak';src:url(title-schwak.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'DR therme';src:url(title-therme.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'DR salon';src:url(title-salon.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'DR fresh';src:url(title-fresh.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'DR dance';src:url(title-dance.woff2) format('woff2');font-display:swap}
+@media screen and (forced-colors:none){
+#projekt #planProject{--from:#7161a9;--to:#3f3266;--paper:#fff;--key:#62c6bf;--on:#1b1530;--shelf-a:#dff3f3;--shelf-b:#bce4e5;--title:'DR plan'}
+#projekt #schwakProject{--from:#1d6079;--to:#04394f;--paper:#f5ecc2;--key:#f99d1b;--on:#04394f;--shelf-a:#fbf7e2;--shelf-b:#f5ecc2;--title:'DR schwak'}
+#projekt #thermeProject{--from:#112f2c;--to:#3d4f49;--paper:#fbe6a0;--key:#f48067;--on:#0c211f;--shelf-a:#fbe6a0;--shelf-b:#f48067;--title:'DR therme'}
+#projekt #salonProject{--from:#872647;--to:#490b22;--paper:#f9c1ce;--key:#f9c1ce;--on:#490b22;--shelf-a:#fdeaee;--shelf-b:#f9c1ce;--title:'DR salon'}
+#projekt #freshProject{--from:#125b53;--to:#003029;--paper:#fdbf68;--key:#fdbf68;--on:#00302a;--shelf-a:#fff2df;--shelf-b:#fdd79f;--title:'DR fresh'}
+#projekt #danceProject{--from:#59256a;--to:#80306e;--paper:#fcb315;--key:#fcb315;--on:#24102b;--shelf-a:#e9c5d5;--shelf-b:#b73f74;--title:'DR dance'}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article[data-project]:is(#planProject,#schwakProject,#thermeProject,#salonProject,#freshProject,#danceProject)>.show{background:linear-gradient(160deg,var(--from),var(--to))!important;border-color:#ffffff24!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article[data-project]:is(#planProject,#schwakProject,#thermeProject,#salonProject,#freshProject,#danceProject)>.show>h2{font-family:var(--title),Georgia,serif!important;font-weight:400!important;font-synthesis:none;letter-spacing:-.01em!important;line-height:1.04!important;color:var(--paper)!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article[data-project]:is(#planProject,#schwakProject,#thermeProject,#salonProject,#freshProject,#danceProject)>.show :is(.case-proof,.case-facts,.case-facts li,.production-note p,.production-note summary,.project-copy>p:not(.role)){color:#fff!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article[data-project]:is(#planProject,#schwakProject,#thermeProject,#salonProject,#freshProject,#danceProject)>.show>.project-media{background:linear-gradient(170deg,var(--shelf-a),var(--shelf-b))!important;border-color:transparent!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article[data-project]:is(#planProject,#schwakProject,#thermeProject,#salonProject,#freshProject,#danceProject)>.show>.role{border-color:transparent!important;background:#ffffff1f!important;color:#fff!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article[data-project]:is(#planProject,#schwakProject,#thermeProject,#salonProject,#freshProject,#danceProject)>.show .case-facts li::marker{color:var(--key)!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article[data-project]:is(#planProject,#schwakProject,#thermeProject,#salonProject,#freshProject,#danceProject)>.show .production-note{border-color:#ffffff40!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article[data-project]:is(#planProject,#schwakProject,#thermeProject,#salonProject,#freshProject,#danceProject)>.show .project-app{background:var(--key)!important;color:var(--on)!important;box-shadow:none!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article[data-project]:is(#planProject,#schwakProject,#thermeProject,#salonProject,#freshProject,#danceProject)>.show .campaign-share{background:#ffffff1f!important;border-color:transparent!important;color:#fff!important}
+}
+@media screen{
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>#salonProject>.show>h2{font-size:clamp(2.1rem,3.5vw,2.9rem)!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>#danceProject>.show>h2{font-size:clamp(2.6rem,4.4vw,3.7rem)!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>:is(#schwakProject,#thermeProject)>.show>h2{font-size:clamp(1.55rem,3.3vw,2.7rem)!important}
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>#freshProject>.show>h2{font-size:clamp(1.3rem,2.3vw,1.95rem)!important}
+}
+@media(max-width:760px){html.classic-gallery[data-dr-universal] #profil .composition.hero-composition{row-gap:2px;padding-top:calc(var(--bar) + env(safe-area-inset-top,0px) + 10px);padding-bottom:12px}html.classic-gallery[data-dr-universal] #profil .intro.hero-brand #name{font-size:clamp(3.8rem,18vw,5.4rem)}html.classic-gallery[data-dr-universal] #profil .dr-statement__you{font-size:clamp(2.6rem,11.5vw,4rem)}}
