@@ -1,3 +1,4 @@
 # Erzeugt, nicht einchecken: Datenstand und gebaute Seite
 life.json
 index.html
+__pycache__/
