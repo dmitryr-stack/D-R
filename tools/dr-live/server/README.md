@@ -55,7 +55,7 @@ Keine Schreibrechte.
 python3 -I tools/dr-live/server/test_server.py
 ```
 
-Der Test ist eigenständig: erfundene Daten, nur 127.0.0.1, keine Schlüssel. In CI (`dr-live.yml`) läuft er in einem Netz-Namensraum ohne Internet.
+Der Test ist eigenständig: erfundene Daten, nur 127.0.0.1, keine Schlüssel. In CI (`quality.yml`) läuft er in einem Netz-Namensraum ohne Internet.
 
 Der Test prüft:
 
