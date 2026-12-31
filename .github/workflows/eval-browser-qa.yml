@@ -88,7 +88,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: d3bb42eaba734cb4d0b006a6c60951bec1ae4edd
+          # dot/dr-bodensee: Regression gegen den Basis-Commit (PR) bzw. den vorigen Stand (Push); alte Zweige: Stack9-Referenz
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.ref == 'refs/heads/dot/dr-bodensee' && github.event.before || 'd3bb42eaba734cb4d0b006a6c60951bec1ae4edd' }}
           path: reference
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -104,7 +105,7 @@ jobs:
           (cd reference && node scripts/build-preview.mjs)
           chrome="$(command -v google-chrome)"
           tool=engineering-team/tools/stack12.py
-          python "$tool" capture --root reference/preview --head d3bb42eaba734cb4d0b006a6c60951bec1ae4edd --chromium "$chrome" --out "$RUNNER_TEMP/base" || exit 1
+          python "$tool" capture --root reference/preview --head "$(git -C reference rev-parse HEAD)" --chromium "$chrome" --out "$RUNNER_TEMP/base" || exit 1
           python "$tool" compare --head "$(git rev-parse HEAD)" --chromium "$chrome" --out "$RUNNER_TEMP/candidate" --baseline "$RUNNER_TEMP/base"
       - name: Log screen metrics
         if: always()

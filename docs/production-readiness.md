@@ -19,7 +19,9 @@ evidence of record.
 - Browser QA: owner and public previews, Reverse API observation, forced
   colors and reduced motion at 320/390/430, WebKit iPhone emulation.
 - Stack12 visual comparison: home and six cases at 320, 360×640, 390, 430
-  and 1440 against the pinned Stack9 reference. Screenshots use a fixed date
+  and 1440 against the base commit of the pull request (pushes: the previous
+  branch state), so every change shows its own visual diff; dot/dr-stack12 and
+  dot/dr-stack15 keep the pinned Stack9 reference. Screenshots use a fixed date
   (29 December 2026) and an RGB channel threshold of 12, so saturated colour
   changes are caught; load time is measured with a monotonic clock from
   `goto` to `load` (limit 2500 ms on loopback). Screenshots, diffs and
