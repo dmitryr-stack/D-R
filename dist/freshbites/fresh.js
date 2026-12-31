@@ -328,7 +328,7 @@ if(typeof document!=='undefined')(()=>{
   }
  }catch{savedDraft=null;}
  // Gespeicherter Entwurf: ein Tipp vom Start zurück zur Auswahl.
- const resume=$('#fresh-resume'),showResume=()=>{if(resume){resume.hidden=!savedDraft;resume.lastElementChild.textContent=savedDraft?.protein===specialKey?'':savedDraft?.protein??'';}};
+ const resume=$('#fresh-resume'),showResume=()=>{if(resume){resume.hidden=!savedDraft;resume.lastElementChild.textContent=savedDraft?bowlName(savedDraft)??'':'';}};
  if(resume)resume.onclick=()=>{location.hash='#mix'};showResume();window.addEventListener?.('hashchange',showResume);
  form.addEventListener('input',e=>{
   if(restoring)return;
@@ -463,7 +463,7 @@ if(typeof document!=='undefined')(()=>{
   try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(history.state,'',u.href);}catch{}
   applyStatic();localizeShared();localizeOffer();for(const n of all('[data-menu-cents]'))n.textContent=euro.format(Number(n.dataset.menuCents)/100);
   if(statusKey)say(statusKey);
-  clearCopy();render();
+  clearCopy();render();showResume();
   if(typeof CustomEvent!=='undefined')document.dispatchEvent(new CustomEvent('dr:language',{detail:{language:lang}}));
  }
  languageSelect?.addEventListener('change',()=>updateLanguage(languageSelect.value));
