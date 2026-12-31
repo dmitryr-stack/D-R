@@ -9,7 +9,7 @@ function harness(motion=false){
  const service=el(''),name=el('Demo'),phone=el('030 23125 000'),time=el(),note=el(),form=el(),hint=el(),draft=el(),preview=el(),stat=el(),copy=el(),prepare=el(),selection=el(),example=el();
  const ids=['Schnitt & Styling','Farbe & Balayage','Barber & Bart','Beratung'];
  service.options=ids.map(value=>({value,disabled:false}));
- const consult=ids.slice(0,3).map((_,i)=>({...el(),dataset:{salonConsult:String(i)},querySelector:()=>el()}));
+ const consult=ids.slice(0,3).map((_,i)=>({...el(),dataset:{salonConsult:String(i)},from:el(),querySelector(q){return q==='[data-salon-from]'?this.from:el()}}));
  const source=ids.slice(0,3).map(value=>{const title=el();title.textContent=value;const article={hidden:false,querySelector:()=>title};return {...el(),tagName:'BUTTON',dataset:{price:value},closest:()=>article,article};});
  const goal=el('0'),tier=el('0'),people=el('1'),total=el(),count=el(),result=el(),confirm=el(),panel=el(),label=el();
  total.getClientRects=()=>[{}];draft.getClientRects=()=>draft.hidden?[]:[{}];
@@ -71,3 +71,4 @@ test('RC208 quote shows chosen tier and real per-person basis; changed input and
  t.confirm.listeners.click();assert.equal(t.draft.hidden,true);t.submit();assert.equal(t.draft.hidden,false);assert.equal(t.animations.at(-1).element,t.draft);assert.match(t.preview.value,/ab.*495/);
  const reduced=harness(false);reduced.people.value='2';reduced.change({type:'input'});reduced.confirm.listeners.click();reduced.submit();assert.equal(reduced.animations.length,0);
 });
+test('Home service cards show the published starting price from the price list, never a second copy',()=>{const t=harness();assert.deepEqual(t.consult.map(c=>c.from.textContent),['ab 48 €','ab 150 €','33 €']);assert.equal((html.match(/data-salon-from><\/b>/g)||[]).length,3)});
