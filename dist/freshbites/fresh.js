@@ -12,7 +12,7 @@ const freshMessages={
  "visit":["Besuch","Visit","Как найти"],
  "language":["Sprache","Language","Язык"],
  "heroFirst":["Frisch für","Fresh for","Свежий"],
- "heroSecond":["dich.","you.","боул."],
+ "heroSecond":["dich","you","боул"],
  "heroLead":["Bowls, Kaffee & Brunch.","Bowls, coffee & brunch.","Боулы, кофе и бранч."],
  "caption":["Symbolbild · Designentwurf","Illustrative image · Design demo","Иллюстрация · Дизайн-демо"],
  "discoverStep":["01 · Entdecken","01 · Discover","01 · Выбрать"],
@@ -30,8 +30,8 @@ const freshMessages={
  "phaseCustom":["2 · Anpassen","2 · Customize","2 · Настроить"],
  "phaseReview":["3 · Prüfen","3 · Review","3 · Проверить"],
  "back":["Zurück","Back","Назад"],
- "nextCustom":["Anpassen →","Customize →","Настроить →"],
- "nextReview":["Entwurf prüfen →","Review draft →","Проверить черновик →"],
+ "nextCustom":["Anpassen","Customize","Настроить"],
+ "nextReview":["Entwurf prüfen","Review draft","Проверить черновик"],
  "nextEdit":["Auswahl ändern","Edit selection","Изменить выбор"],
  "quantityNote":["Nur Menüpreise · gespeichert wird 1 Bowl.","Menu prices only · saves 1 bowl.","Только цены меню · сохраняется 1 боул."],
  "publishedTotal":["Richtsumme laut Menüstand (ohne Demo-Zutaten)","Published menu estimate (excludes demo ingredients)","Сумма по опубликованному меню (без демо-ингредиентов)"],
@@ -108,6 +108,7 @@ const freshMessages={
  "loaded":["Gespeicherter Entwurf geladen.","Saved draft loaded.","Сохранённый черновик загружен."],
  "quickPriceNote":["Menüstand · Auswahl als Entwurf, keine Bestellung.","Menu snapshot · draft only, no order.","Цены из меню · только черновик, не заказ."],
  "chooseStyle":["Bitte wähle einen Bowl-Stil.","Please choose a bowl style.","Выбери вариант боула."],
+ "resume":["Weiter mit deiner Bowl","Continue your bowl","Продолжить свой боул"],
  "saved":["Entwurf gespeichert.","Draft saved.","Черновик сохранён."],
  "unsaved":["Änderungen noch nicht gespeichert.","Changes not saved yet.","Изменения пока не сохранены."],
  "savedDevice":["1 Bowl lokal gespeichert. Keine Bestellung.","1 bowl saved locally. No order.","1 боул сохранён локально. Заказ не оформлен."],
@@ -326,6 +327,9 @@ if(typeof document!=='undefined')(()=>{
    }else{phase=2;say('loaded');}
   }
  }catch{savedDraft=null;}
+ // Gespeicherter Entwurf: ein Tipp vom Start zurück zur Auswahl.
+ const resume=$('#fresh-resume'),showResume=()=>{if(resume){resume.hidden=!savedDraft;resume.lastElementChild.textContent=savedDraft?.protein===specialKey?'':savedDraft?.protein??'';}};
+ if(resume)resume.onclick=()=>{location.hash='#mix'};showResume();window.addEventListener?.('hashchange',showResume);
  form.addEventListener('input',e=>{
   if(restoring)return;
   if(e.target===quantity){plan(selected());return;}

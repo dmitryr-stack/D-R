@@ -95,6 +95,7 @@ const T={
     "heroBenefit": "Digitale Lösungen, die den Arbeitsalltag erleichtern.",
     "own": "Eigenes Projekt · Highlight",
     "how": "Arbeitsweise – vom Konzept zur Übergabe",
+    "layersHint": "Eine App in vier Schichten. Antippen öffnet den Schritt.",
     "copied": "Link kopiert",
     "w": [
       [
@@ -373,6 +374,7 @@ const T={
     "heroBenefit": "Digital products that make work simpler.",
     "own": "Own project · Featured",
     "how": "Our process – concept to handover",
+    "layersHint": "An app in four layers. Tap one to open its step.",
     "copied": "Link copied",
     "w": [
       [
@@ -651,6 +653,7 @@ const T={
     "heroBenefit": "Цифровые решения, которые упрощают работу.",
     "own": "Свой проект · Главный кейс",
     "how": "Подход к работе — от концепции до передачи",
+    "layersHint": "Приложение в четырёх слоях. Нажмите слой, чтобы открыть этап.",
     "copied": "Ссылка скопирована",
     "w": [
       [

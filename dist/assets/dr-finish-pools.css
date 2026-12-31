@@ -104,3 +104,17 @@ html[data-dr-finish=schwak][data-dr-finish] body #home .concept-note{color:#eaf6
 html[data-dr-finish=therme][data-dr-finish] body #home .concept-note{color:#163c34!important}
 .day-scale svg{display:block;width:100%;max-height:34px;overflow:visible;fill:currentColor}.day-scale>div{display:flex;justify-content:space-between;font:600 .72rem/1.2 system-ui;padding:3px 1% 0}
 @media(forced-colors:active){.scale-day{fill:none;stroke:CanvasText}.scale-open,.scale-now{fill:Highlight}}
+html[data-dr-finish][data-facility][data-pool-app=true] body #home>.panel .today-line .schedule-badge{font-size:.8rem!important;padding:4px 10px!important;min-height:0!important}
+.scale-entry{fill:var(--p-ink,currentColor);stroke:#fff;stroke-width:1}
+html[data-dr-finish][data-facility][data-pool-app=true] body #courses .course-row{grid-template-columns:minmax(0,1fr) auto!important;padding:9px 4px 9px 12px!important}
+html[data-dr-finish][data-facility][data-pool-app=true] body #courses .course-row>:is(h2,.course-price,.course-date){grid-column:1!important;justify-self:start!important;text-align:start!important;margin:0!important}
+html[data-dr-finish][data-facility][data-pool-app=true] body #courses .course-row>.course-date:empty{display:none!important}
+html[data-dr-finish][data-facility][data-pool-app=true] body #courses .course-row>.course-book{grid-area:1/2/span 3/auto!important;align-self:center!important}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times h1{margin:0 0 6px!important;padding:6px 0!important}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .facts{grid-template-columns:minmax(0,1fr)!important}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard{display:grid!important;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard small{white-space:nowrap}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard :is(strong,small:last-child){grid-column:2;text-align:end}
+html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard small:not(:last-child){grid-area:2/1}
+@media(forced-colors:active){.scale-entry{fill:CanvasText;stroke:Canvas}}
+html[data-dr-finish][data-facility][data-pool-app=true] body #home>.panel .today-line .facts>div{flex-wrap:wrap!important;gap:0 6px!important}

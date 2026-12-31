@@ -3,7 +3,7 @@ html :is(.task-optional) summary{cursor:pointer;min-height:44px;display:flex;ali
 @media(max-width:900px){
 html:is(.fresh-task,.salon-task) body{color:var(--task-ink);background:var(--task-gradient);min-height:100dvh}
 html.fresh-task main>section:not(#start),html.salon-task:not(.salon-app) .section{padding-block:24px}
-html.fresh-task .section-head h2,html.salon-task .heading h1,html.salon-task #leistungen #services-title,html.salon-task:not(.salon-app) .section-heading h2{font:750 clamp(1.65rem,6.8vw,2.4rem)/1.12 system-ui;letter-spacing:-.04em;color:var(--task-ink);margin:0}
+html.fresh-task .section-head h2,html.salon-task .heading h1,html.salon-task #leistungen #services-title{font:750 clamp(1.65rem,6.8vw,2.4rem)/1.12 system-ui;letter-spacing:-.04em;color:var(--task-ink);margin:0}
 html.fresh-task .section-head,html.salon-task .heading{background:transparent;box-shadow:none;padding:0 2px;margin-block:0 14px;display:grid;gap:6px}
 html.fresh-task .section-head .kicker,html.salon-task .heading .eyebrow{display:none}
 html.fresh-task .section-head>p:not(.kicker),html.salon-task .heading>p:not(.eyebrow){color:var(--task-muted);font-size:.875rem;line-height:1.38}
@@ -11,8 +11,6 @@ html.salon-task.salon-app body .hero{min-height:0;padding:4px 0 0;background:non
 html.salon-task.salon-app body .hero :is(.eyebrow,h1,#start-title span,.hero-intro){color:var(--task-ink);text-shadow:none}
 html.salon-task.salon-app body .hero h1{font:750 clamp(2.0rem,8vw,2.8rem)/1.1 system-ui;letter-spacing:-.045em;margin:3px 0}
 html.salon-task.salon-app body .hero #start-title span{display:inline;margin:0 0 0 .24em;font:inherit;color:#86634d}
-html.salon-task.salon-app body .hero .hero-intro{font-size:.9rem;line-height:1.4;color:var(--task-muted)}
-html.salon-task.salon-app body .hero .task-home-action{margin-top:7px;background:var(--task-accent);color:#fff;border-radius:12px;justify-content:space-between;padding-inline:14px}
 html.salon-task .task-editorial{margin:0;overflow:hidden;border-radius:15px;position:relative;height:112px;background:var(--task-paper)}
 html.salon-task .task-editorial img{width:100%;height:100%;object-fit:cover;object-position:center 45%}
 html.salon-task .task-editorial figcaption{position:absolute;inset:auto 10px 8px;padding:5px 8px;border-radius:6px;background:var(--task-paper);color:var(--task-ink);font-size:.74rem;font-weight:680;justify-self:start}

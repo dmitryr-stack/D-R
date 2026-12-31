@@ -12,6 +12,9 @@ test('five pilot assets are deterministic, case-scoped, smaller than the shared 
   for(const other of ['schwak',...Object.keys(cases)].filter(x=>x!==identity)){
     assert.doesNotMatch(css,new RegExp('^\\s*html(?:\\[[^\\]]+\\])*\\[data-dr-finish='+other+'\\]','m'),identity+' inherited '+other);
   }
+  const page=read('dist/'+refs[identity][0]).match(/<html[^>]*>/)[0],flags=['data-pool-app','data-plan-app','data-visitor-app'];
+  assert.equal(flags.filter(f=>page.includes(f)).length,1,identity+' carries one app flag');
+  for(const f of flags.filter(f=>!page.includes(f)))assert.doesNotMatch(css,new RegExp('^\\s*html(?:\\[[^\\]]+\\])*\\['+f+'(?:=true)?\\]','m'),identity+' ships unreachable '+f);
   for(const f of refs[identity])assert.ok(read('dist/'+f).includes(dir+'/pilot.css?v=9'),f);
  }
  assert.doesNotMatch(read('dist/index.html'),/pilot\.css/);

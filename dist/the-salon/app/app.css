@@ -15,10 +15,8 @@ svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .mast{display:flex;align-items:center;justify-content:space-between;min-height:58px;margin-bottom:8px;padding:0 3px}
 .brand{min-height:44px;display:grid;align-content:center;line-height:1.09;gap:4px}
 .brand strong{font-size:1.2rem;letter-spacing:.13em;font-weight:780}.brand small{font-size:.55rem;font-weight:760;letter-spacing:.38em}
-.social{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#ffffffba;border:1px solid #fff}
 section{display:grid;gap:12px}
 .hero{position:relative;overflow:hidden;isolation:isolate;border-radius:27px;min-height:219px;display:grid;align-content:center;padding:22px;background:radial-gradient(at 89% 19%,#535a68,transparent 71%),linear-gradient(134deg,#13161d 20%,#2d323d 70%,#181b23);color:#fff;border:1px solid #333844;box-shadow:0 12px 28px #1e273219}
-.strands{position:absolute;z-index:-1;right:-33px;top:-8px;width:232px;height:100%;stroke-width:.7;opacity:.73;mask-image:linear-gradient(90deg,transparent 8%,#000 60%)}
 h1,h2,p{margin:0}
 .eyebrow{font-size:.66rem;font-weight:790;letter-spacing:.17em;color:#525a67}.hero .eyebrow{color:#eceef3}
 .hero h1{font:500 clamp(2.85rem,12.6vw,4rem)/.98 Georgia,serif;letter-spacing:-.08em;margin:.42rem 0}
@@ -67,7 +65,6 @@ html,body{background:#0d0e12;scroll-padding-top:calc(var(--safe-top) + 71px)}
  bottom:auto;height:calc(var(--safe-top) * 1.55);
  background:linear-gradient(180deg,#161920 0%,#161920e6 41%,#16192072 66%,transparent 100%);
 }
-.social{background:linear-gradient(140deg,#535b6b,#242833);color:#f7f8ff;border-color:#cdd5e56b;box-shadow:inset 0 1px 0 #f2f4fb66}
 @supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .mast{-webkit-backdrop-filter:blur(16px) saturate(115%);backdrop-filter:blur(16px) saturate(115%)}
  .mast::before{opacity:.89}
@@ -94,7 +91,7 @@ html,body{background:#0d0e12;scroll-padding-top:calc(var(--safe-top) + 71px)}
 @supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .tabs{background:linear-gradient(142deg,#535c70e8,#242936e0 52%,#141722e8)}
 }
-.pane :focus-visible,.tabs :focus-visible,.mast .social:focus-visible{outline-color:#eef1fd}
+.pane :focus-visible,.tabs :focus-visible{outline-color:#eef1fd}
 @media(prefers-reduced-transparency:reduce){
  .mast,.tabs{backdrop-filter:none;-webkit-backdrop-filter:none}
  .mast::before{opacity:1}

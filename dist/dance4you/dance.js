@@ -90,7 +90,9 @@ const ageText=c=>{
 const sourceAge=c.age||'',age=lang==='en'?sourceAge.replace('ab ','ages ').replace(/\s*Jahren/,'+').replace('Jahre','years'):lang==='ru'?sourceAge.replace('ab ','от ').replace(/Jahre[n]?/,'лет'):sourceAge;
 return age};
 const home=$('home-next'),pick=$('home-pick');let active=null;
-function renderHome(next=home&&nextScheduled()){if(homeToday){homeToday.hidden=!!next;homeToday.textContent=tr('Kurs finden')}if(!home)return;active=next;home.hidden=!next;if(!next)return;$('home-next-title').textContent=localName(next.course);$('home-date').textContent=i18n.date(lang,next.date)+' · '+timeOf(next.course)+(next.course.age?' · '+ageText(next.course):'');}
+// Die drei folgenden veröffentlichten Kurse, ein Tipp bis zur Anfrage.
+function renderMore(next){const now=new Date();$('home-more')?.replaceChildren(...courses.filter(c=>c.id!==next.course.id).map(c=>({c,date:nextRegular(c,now)})).filter(x=>x.date).sort((a,b)=>(a.date+timeOf(a.c)).localeCompare(b.date+timeOf(b.c))).slice(0,3).map(({c,date})=>{const b=el('button','','home-row');b.type='button';b.append(el('time',timeOf(c)),el('span',localName(c)),el('small',date===next.date?ageText(c):localDay(c.day).slice(0,2)));b.onclick=()=>{course.value=c.id;resetDraft();location.hash='#probe'};return b}))}
+function renderHome(next=home&&nextScheduled()){if(homeToday){homeToday.hidden=!!next;homeToday.textContent=tr('Kurs finden')}if(!home)return;active=next;home.hidden=!next;if(!next)return;$('home-next-title').textContent=localName(next.course);$('home-date').textContent=i18n.date(lang,next.date)+', '+timeOf(next.course)+(next.course.age?' · '+ageText(next.course):'');renderMore(next)}
 pick?.addEventListener('click',event=>{const next=nextScheduled();if(!active||!next||active.date!==next.date||active.course.id!==next.course.id){event.preventDefault();renderHome(next);return}course.value=next.course.id;resetDraft();location.hash="#probe"});
 addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#start')renderHome()});
 const evening=$('evening');
@@ -107,7 +109,7 @@ function nextMatch(){return DanceData.nextMatching({day:selectedDay,style:$('sty
 function renderMatch(next=nextMatch()){
 if(!matchCard)return;
 shownMatch=next;matchCard.hidden=!next||selectionVisible;if(!next)return;
-$('matching-detail').textContent=localName(next.course)+' · '+i18n.date(lang,next.date)+' · '+timeOf(next.course);
+$('matching-detail').textContent=localName(next.course)+' · '+i18n.date(lang,next.date)+', '+timeOf(next.course);
 }
 matchingPick?.addEventListener('click',event=>{const next=nextMatch();if(!shownMatch||!next||shownMatch.date!==next.date||shownMatch.course.id!==next.course.id){event.preventDefault();renderMatch(next);return}course.value=next.course.id;resetDraft();location.hash="#probe"});
 function render(animate=false){

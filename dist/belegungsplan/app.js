@@ -141,7 +141,8 @@ function reviewDate(){
 }
 function syncReviewDay(){
  if(!$('plan-review'))return;
- const date=reviewDate(),{count,overdue,first}=Plan.reviewDay(rowsFor(date),date,Plan.berlin());
+ const date=reviewDate(),rows=rowsFor(date),{count,overdue,first}=Plan.reviewDay(rows,date,Plan.berlin());
+ $('plan-review').style?.setProperty('--done',rows.length?100-count/rows.length*100+'%':'0%');
  $('plan-review').setAttribute?.('data-review-state',overdue?'overdue':count?'pending':'complete');
  $('plan-review-label').textContent=formatDate(date,true)+' · '+count+' '+tr('offen')+(overdue?' · '+overdue+' '+tr('überfällig'):'');
  $('plan-review-detail').textContent=first?Plan.fmt(first.start)+' · '+first.name:tr('Keine offenen Status');
@@ -166,7 +167,7 @@ function syncPlanFocus(days){
   button.querySelector('span').textContent=dayLabel;button.querySelector('b').textContent=shortDate;button.setAttribute('aria-label',dayLabel+' '+shortDate+' · '+Plan.days[i]+' '+formatDate(date)+' · '+sessionCount(count));
   button.setAttribute('aria-pressed',String(chosen===i));button.setAttribute('aria-current',date===Plan.berlin?.()?.date?'date':'false');
  }
- $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan'):tr('Tagesfokus')+' · '+Plan.days[chosen])+' · '+sessionCount(total)+' · '+minutes+' '+({de:'Min. Terminzeit',en:'min session time',ru:'мин занятий'})[locale];
+ $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan')+' · ':'')+sessionCount(total)+' · '+minutes+' '+({de:'Min. Terminzeit',en:'min session time',ru:'мин занятий'})[locale];
  if($('plan-review'))syncReviewDay();
 }
 function planMotion(){

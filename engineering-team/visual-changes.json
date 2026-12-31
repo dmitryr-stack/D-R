@@ -1,12 +1,13 @@
 {
-  "base": "2774758d041622bc6d9a46a3f6b9211478c47bd7",
+  "base": "86b38afc7c338ec5fd7ccaf165c232dcb8fcb2c1",
   "routes": [
     "home",
     "aqua",
     "therme",
+    "plan",
     "salon",
     "fresh",
     "dance"
   ],
-  "reason": "Owner request: improve portfolio and cases (day scale, starting prices, larger photo stage, one-line course rows, current campaign screens)"
+  "reason": "One main task per start screen, one new function per app, calmer small type and a readable portfolio header, requested by the owner"
 }

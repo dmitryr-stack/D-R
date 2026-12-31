@@ -75,7 +75,7 @@
  ["anfragen","request","в салон"],
  ["FRISEUR & BARBER","HAIR & BARBER","СТРИЖКИ И БАРБЕР"],
  ["Form &","Shape &","Форма и"],
- ["Farbe.","Colour.","цвет."],
+ ["Farbe","Colour","цвет"],
  ["Schnitt, Farbe & Barber","Cuts, colour & barber","Стрижки, окрашивание и барбер"],
  ["Schnitt & Styling","Cut & styling","Стрижка и укладка"],
  ["Preis anfragen","Request price","Уточнить цену"],
@@ -153,10 +153,10 @@
  let saved='';
  try{saved=sessionStorage.getItem('dr.gallery.language')||localStorage.getItem('dr.salon.lang')}catch{}
  let lang=allowed.includes(selected)?selected:allowed.includes(saved)?saved:'de';
- const fromPrice=/^ab (\d+(?:,\d+)?) €$/;
+ const fromPrice=/^(ab )?(\d+(?:,\d+)?) €$/;
  for(const node of document.querySelectorAll('.salon-prices td')){
   const value=node.textContent.trim(),match=value.match(fromPrice);
-  if(match)dict.set(value,{de:value,en:'from €'+match[1].replace(',','.'),ru:'от '+match[1]+' €'});
+  if(match)dict.set(value,{de:value,en:(match[1]?'from €':'€')+match[2].replace(',','.'),ru:(match[1]?'от ':'')+match[2]+' €'});
  }
  const tr=value=>dict.get(value)?.[lang]??value;
  window.salonTranslate=tr;
