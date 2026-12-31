@@ -162,7 +162,7 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     assert((await p.textContent('#g-title')) === 'Test-Titel', 'Live-Dokument v4 übernommen');
     assert((await p.textContent('#link')) === 'Live', 'Zustand Live');
     // 8. Problem antippen → sofort an Claude (erst neuer Thread, dann derselbe Thread), kein Doppelversand
-    const gi = data.live.gruppen.findIndex(g => (g.punkte || []).length > 1 && g.punkte.slice(0, 2).every(x => ['wait', 'fail'].includes(x.status)));
+    const gi = data.live.gruppen.findIndex(g => (g.punkte || []).length > 1 && g.punkte[0].name !== g.punkte[1].name && g.punkte.slice(0, 2).every(x => ['wait', 'fail'].includes(x.status)));
     await p.locator(`#tiles .tile[data-key="tile.${data.live.gruppen[gi].kurz}"]`).click(); await p.waitForSelector('#sheet[open]');
     await p.locator('#s-body button.row').nth(0).click(); await p.waitForTimeout(150);
     assert(await p.isVisible('#s-back'), 'Detailkarte mit Zurück');
