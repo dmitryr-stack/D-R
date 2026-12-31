@@ -85,14 +85,32 @@ def probe(key, call=request_json, clock=time.monotonic):
                       resolved_model=resolved)
         return dict(result, status="PASS" if isinstance(text,str) and text.strip()==EXPECTED else "NO_VALID_ANSWER")
     except urllib.error.HTTPError as error:
-        return dict(base, status="RATE_LIMIT" if error.code==429 else "FAIL", **classify_http(error))
+        info = classify_http(error)
+        if error.code == 429:
+            status = "RATE_LIMIT"
+        elif info["reason"] in OUTAGE:
+            status = "UNAVAILABLE"
+        else:
+            status = "FAIL"
+        return dict(base, status=status, **info)
     except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError):
         return dict(base, status="FAIL", reason="CONNECTION_OR_VALIDATION")
+
+# Provider-side outages of the free endpoint are reported, not treated as a broken check.
+OUTAGE = ("NVIDIA_FUNCTION_UNAVAILABLE", "NO_ELIGIBLE_ENDPOINT")
+# PASS: answered correctly. NOT_RUN: a zero-cost guard stopped before inference (working as intended).
+# UNAVAILABLE / RATE_LIMIT: the free provider did not serve the request; warn, do not fail.
+NOT_FAILING = ("PASS", "NOT_RUN", "UNAVAILABLE", "RATE_LIMIT")
+
+def exit_code(result):
+    return 0 if result.get("status") in NOT_FAILING else 1
 
 def main():
     result = probe(os.environ.get("OPENROUTER_API_KEY","").strip())
     print("DR_ULTRA_RESULT " + json.dumps(result, ensure_ascii=True))
-    return 0 if result["status"]=="PASS" else 1
+    if result["status"] != "PASS" and exit_code(result) == 0:
+        print("::warning title=Nemotron Ultra not verified::" + result["status"] + " " + result.get("reason", ""))
+    return exit_code(result)
 
 if __name__=="__main__":
     sys.exit(main())

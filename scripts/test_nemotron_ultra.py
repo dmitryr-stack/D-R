@@ -3,7 +3,7 @@ import io
 import json
 from urllib.error import HTTPError
 from nemotron_ultra import classify_http
-from nemotron_ultra import MODEL, PROMPT, EXPECTED, probe
+from nemotron_ultra import MODEL, PROMPT, EXPECTED, probe, exit_code
 from free_team import ORIGIN
 
 def catalog(price="0"):
@@ -59,5 +59,32 @@ class UltraTest(unittest.TestCase):
         r=classify_http(HTTPError("https://openrouter.ai",404,"Not Found",{},io.BytesIO(json.dumps(blob).encode())))
         self.assertEqual(r["reason"],"NO_ELIGIBLE_ENDPOINT")
         self.assertEqual(r["routing_attempt"],0)
+
+    def http_probe(self, code, blob):
+        def fake(url,key,payload=None):
+            if url.endswith("/key"):
+                return {"data":{"free_model_daily_requests":{"remaining":2}}}
+            if url.endswith("/models"):return catalog()
+            raise HTTPError(url,code,"err",{},io.BytesIO(json.dumps(blob).encode()))
+        return probe("test",fake)
+    def test_provider_outage_is_unavailable_not_failure(self):
+        blob={"error":{"code":404,"message":"Provider returned error","metadata":{"provider_name":"Nvidia","raw":"Function not found"}},"openrouter_metadata":{"attempt":1,"endpoints":{"total":1}}}
+        r=self.http_probe(404,blob)
+        self.assertEqual(r["status"],"UNAVAILABLE");self.assertEqual(r["reason"],"NVIDIA_FUNCTION_UNAVAILABLE");self.assertEqual(r["inference_requests"],1)
+        self.assertEqual(exit_code(r),0)
+    def test_no_endpoint_and_rate_limit_are_unavailable(self):
+        r=self.http_probe(404,{"error":{"message":"No allowed providers are available"},"openrouter_metadata":{"attempt":0}})
+        self.assertEqual((r["status"],exit_code(r)),("UNAVAILABLE",0))
+        r=self.http_probe(429,{"error":{"message":"slow down"}})
+        self.assertEqual((r["status"],exit_code(r)),("RATE_LIMIT",0))
+    def test_auth_and_unknown_errors_still_fail(self):
+        for code in (401,403,500):
+            r=self.http_probe(code,{"error":{"message":"x"}})
+            self.assertEqual((r["status"],exit_code(r)),("FAIL",1))
+    def test_exit_codes(self):
+        self.assertEqual(exit_code({"status":"PASS"}),0)
+        self.assertEqual(exit_code({"status":"NOT_RUN"}),0)
+        for s in ("FAIL","HALT","NO_VALID_ANSWER","???"):
+            self.assertEqual(exit_code({"status":s}),1)
 
 if __name__=="__main__":unittest.main()
