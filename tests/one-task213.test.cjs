@@ -23,11 +23,11 @@ test('Dance start lists the next real courses and the plan shows the reviewed sh
  assert.match(read('dist/dance4you/app/index.html'),/id="home-more"/);assert.match(read('dist/dance4you/dance.js'),/renderMore\(next\)/);
  assert.match(read('dist/belegungsplan/app.js'),/--done/);
 });
-test('Small print stays at 12px or more, without tracking or capitals, and page changes respect reduced motion',()=>{
+test('Small print stays at 12px or more, without tracking or capitals, and page changes stay plain',()=>{
  const css=read('dist/assets/dr-native-foundation.css');
  for(const m of css.slice(css.indexOf('/* Kleinschrift')).matchAll(/font-size:([\d.]+)rem/g))assert.ok(Number(m[1])*16>=12,m[0]);
  assert.match(css,/letter-spacing:0!important;text-transform:none!important/);
- assert.match(css,/@media\(prefers-reduced-motion:no-preference\)\{@view-transition\{navigation:auto\}/);
+ assert.doesNotMatch(css,/@view-transition/,'cross-document transitions abort with a console error in Chromium');
  assert.match(read('docs/dr-design-references-ui213.md'),/CC BY 4\.0/);
 });
 test('Owner criteria run in CI for all six apps',()=>{

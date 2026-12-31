@@ -20,5 +20,3 @@ html[data-dr-finish] body :is(#_ #_ #_,.eyebrow,.kicker,.kicker span,.pool-title
 html[data-dr-finish] body :is(#_ #_ #_,.visit-plan-meta,.data-caption,.route-map-label,.plan-data-note,#plan-focus-note){font-size:.76rem!important}
 html[data-dr-finish]:not([data-dr-finish=salon],[data-dr-finish=therme]) body :is(#_ #_ #_,h1,h1 em,.estimate){font-weight:700!important}
 html[data-dr-finish] body :is(#_,h1,h2,h1 em,h2 em,h1 span,h2 span,.estimate,#bowl-live-total,.fresh-quick strong,.tariffs dd,.plan-visual-title){font-weight:700!important}
-/* Weicher Wechsel zwischen Portfolio und App; ohne Unterstützung bleibt der normale Seitenwechsel */
-@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(root){animation-duration:.22s}}
