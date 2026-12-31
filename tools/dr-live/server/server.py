@@ -22,6 +22,7 @@ WEBHOOK_SECRET = os.environ.get('DRLIVE_WEBHOOK_SECRET', '').encode()
 GH_TOKEN = os.environ.get('DRLIVE_GH_TOKEN', '')
 DATA_DIR = os.environ.get('DRLIVE_DATA_DIR') or os.path.join(HERE, 'data')
 POLL_S = float(os.environ.get('DRLIVE_POLL_S', 60))
+API_BASE = os.environ.get('DRLIVE_API_BASE', 'https://api.github.com/')  # nur für Tests umstellbar
 FULL_S = float(os.environ.get('DRLIVE_FULL_S', 600))
 MIN_GAP_S = float(os.environ.get('DRLIVE_MIN_GAP_S', 90))
 COLLECT_CMD = json.loads(os.environ['DRLIVE_COLLECT_CMD']) if os.environ.get('DRLIVE_COLLECT_CMD') else [sys.executable, '-I', os.path.join(APP, 'collect.py')]
@@ -37,7 +38,8 @@ class State:
     def __init__(self):
         self.lock = threading.Lock()
         self.data, self.body, self.sig = None, b'', ''
-        self.status = {'ok': None, 'at': None, 'fehler': None, 'grund': None, 'webhook_at': None, 'poll_at': None, 'rest': None}
+        self.status = {'ok': None, 'at': None, 'fehler': None, 'grund': None, 'webhook': bool(WEBHOOK_SECRET), 'webhook_at': None,
+                       'poll': None, 'poll_at': None, 'api_ok': None, 'api_at': None, 'api_fehler': None, 'api_fehler_at': None, 'rest': None}
         self.clients = set()
         os.makedirs(DATA_DIR, exist_ok=True)
         self.path = os.path.join(DATA_DIR, 'last.json')
@@ -105,7 +107,7 @@ def collector():
             d = json.load(open(out, encoding='utf-8'))
             if d.get('v') != 4 or 'live' not in d or 'system' not in d: raise RuntimeError('Ungültiges Datenformat')
             changed = STATE.set(d)
-            STATE.set_status(ok=True, at=d['at'], fehler=None, grund=reason)
+            STATE.set_status(ok=True, at=d['at'], fehler=None, grund=reason, sync_at=now_iso())
             log('gesammelt', reason, 'neu' if changed else 'unverändert', d.get('anfragen'), 'Anfragen')
         except Exception as e:  # letzter Stand bleibt; Oberfläche zeigt Fehler und Alter
             STATE.set_status(ok=False, fehler=str(e)[:300], grund=reason, fehler_at=now_iso())
@@ -126,10 +128,12 @@ def poller():
     paths = [f'repos/{REPO}/events?per_page=5', f'repos/{REPO}/actions/runs?per_page=10']
     etags = {}
     tok = token()
-    if not tok: log('Kein GitHub-Token: Poll aus, nur Zeitplan und Webhooks'); return
+    if not tok: STATE.set_status(poll=False); log('Kein GitHub-Token: Poll aus, nur Zeitplan und Webhooks'); return
+    STATE.set_status(poll=True)
     while True:
+        fehler = None
         for p in paths:
-            req = urllib.request.Request('https://api.github.com/' + p, headers={
+            req = urllib.request.Request(API_BASE + p, headers={
                 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'User-Agent': 'dr-live',
                 **({'If-None-Match': etags[p]} if p in etags else {})})
             try:
@@ -139,10 +143,15 @@ def poller():
                     etags[p] = new
                     if rest: STATE.status['rest'] = int(rest)
             except urllib.error.HTTPError as e:
-                if e.code != 304: log('Poll', p, 'HTTP', e.code)
+                if e.code != 304:  # 304 = unverändert, also erreichbar
+                    rest = e.headers.get('X-RateLimit-Remaining')
+                    fehler = 'Ratenlimit erreicht' if e.code in (403, 429) and rest == '0' else 'Anmeldung abgelehnt (HTTP %d)' % e.code if e.code in (401, 403) else 'HTTP %d' % e.code
+                    log('Poll', p, fehler)
             except (urllib.error.URLError, TimeoutError, OSError) as e:
-                log('Poll Netz', e)
-        STATE.status['poll_at'] = now_iso()
+                fehler = 'Netz: ' + type(getattr(e, 'reason', e)).__name__; log('Poll Netz', e)
+        t = now_iso()
+        if fehler: STATE.set_status(api_ok=False, api_fehler=fehler, api_fehler_at=t, poll_at=t)
+        else: STATE.set_status(api_ok=True, api_at=t, api_fehler=None, poll_at=t)
         time.sleep(POLL_S)
 
 # ---------------- Zugang ----------------
@@ -195,8 +204,11 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urllib.parse.urlsplit(self.path).path
         if path == '/health':
-            with STATE.lock: ok = STATE.data is not None
-            return self.send(200 if ok else 503, json.dumps({'daten': ok, 'status': STATE.status}).encode(), 'application/json')
+            with STATE.lock: daten, st = STATE.data is not None, dict(STATE.status)
+            ok = daten and st['ok'] is not False and st['api_ok'] is not False
+            out = {'ok': ok, 'daten': daten, 'stand': st['at'], 'sammler': st['ok'], 'sync_at': st.get('sync_at'), 'github_api': st['api_ok'],
+                   'api_at': st['api_at'], 'poll': st['poll'], 'webhook': st['webhook'], 'webhook_at': st['webhook_at'], 'sse_clients': len(STATE.clients)}
+            return self.send(200 if ok else 503, json.dumps(out).encode(), 'application/json', {'Cache-Control': 'no-store'})
         if path == '/login': return self.send(200, LOGIN.replace('%s', '').encode(), 'text/html; charset=utf-8')
         if not self.authed():
             return self.send(303, b'', extra={'Location': '/login'}) if path == '/' else self.send(401, b'Zugang erforderlich')
@@ -226,7 +238,7 @@ class H(BaseHTTPRequestHandler):
             want = 'sha256=' + hmac.new(WEBHOOK_SECRET, body, hashlib.sha256).hexdigest()
             if not hmac.compare_digest(self.headers.get('X-Hub-Signature-256', ''), want): return self.send(401, b'Signatur ungueltig')
             ev = self.headers.get('X-GitHub-Event', '')
-            STATE.status['webhook_at'] = now_iso()
+            STATE.set_status(webhook_at=now_iso(), webhook_event=ev[:40])
             if ev in RELEVANT: wake('webhook:' + ev)
             return self.send(202 if ev in RELEVANT else 200, b'ok')
         self.send(404, b'Nicht gefunden')

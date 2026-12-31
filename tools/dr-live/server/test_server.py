@@ -29,8 +29,8 @@ env = dict(os.environ, PORT=str(port), DRLIVE_LOCAL='1', DRLIVE_ACCESS_KEY=KEY, 
 env.pop('DRLIVE_GH_TOKEN')
 U = f'http://127.0.0.1:{port}'
 
-def start():
-    p = subprocess.Popen([sys.executable, '-I', os.path.join(HERE, 'server.py')], env=dict(env, PATH=''), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+def start(e=None):
+    p = subprocess.Popen([sys.executable, '-I', os.path.join(HERE, 'server.py')], env=dict(e or env, PATH=''), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     for _ in range(100):
         try: urllib.request.urlopen(U + '/health', timeout=1); return p
         except urllib.error.HTTPError: return p
@@ -75,8 +75,9 @@ class SSE:
 
 p = start()
 try:
-    st = wait_health(lambda s: s['daten'])
-    ok(st['daten'] and st['status']['ok'], 'erster Stand gesammelt')
+    st = wait_health(lambda s: s['daten'] and s['sammler'])
+    ok(st['daten'] and st['sammler'] and st['ok'] and st['sync_at'], 'erster Stand gesammelt, /health meldet ok mit Synchronisierungszeit')
+    ok(not ({'fehler', 'status', 'grund'} & set(st)) and st['webhook'] is True and st['poll'] is False, '/health ohne Fehlertexte; Webhook an, Poll ohne Token aus')
     c, h, _ = req('/'); ok(c == 303 and h['Location'] == '/login', 'ohne Anmeldung → Login')
     c, _, _ = req('/life.json'); ok(c == 401, 'Daten ohne Anmeldung gesperrt')
     c, _, _ = req('/events'); ok(c == 401, 'SSE ohne Anmeldung gesperrt')
@@ -97,6 +98,7 @@ try:
     sig = 'sha256=' + hmac.new(SECRET.encode(), body, hashlib.sha256).hexdigest()
     # gleicher Inhalt → nur Bestätigung (Zeit), kein ganzer Stand
     c, _, _ = req('/webhook', body, {'X-GitHub-Event': 'workflow_run', 'X-Hub-Signature-256': sig}); ok(c == 202, 'Webhook angenommen')
+    ok(wait_health(lambda s: s['webhook_at'])['webhook_at'], 'Webhook-Aktivität in /health sichtbar')
     ok(sse.wait('confirm'), 'unveränderte Lage → nur Bestätigung per SSE')
     # geänderter Inhalt → ganzer Stand
     open(modef, 'w').write('titel:Störung · CI rot')
@@ -109,8 +111,9 @@ try:
     open(modef, 'w').write('fail')
     req('/webhook', body, {'X-GitHub-Event': 'push', 'X-Hub-Signature-256': sig})
     ok(sse.wait('status', n + 1), 'Fehlerstatus per SSE')
-    st = wait_health(lambda s: s['status']['ok'] is False)
-    ok(st['status']['ok'] is False and 'nicht erreichbar' in st['status']['fehler'], 'Fehler mit Grund gemeldet')
+    st = wait_health(lambda s: s['sammler'] is False)
+    ok(st['sammler'] is False and st['ok'] is False and req('/health')[0] == 503, '/health: Sammler-Fehler → 503')
+    ok(sse.wait('status', n + 1) and 'nicht erreichbar' in [e for e in sse.events if e[0] == 'status'][-1][1], 'Fehler mit Grund per SSE (nur angemeldet)')
     c, _, b = req('/life.json', headers={'Cookie': cookie}); ok(c == 200 and 'Störung · CI rot' in b.decode(), 'letzter bekannter Stand bleibt abrufbar')
 finally:
     p.terminate(); p.wait(5)
@@ -122,6 +125,28 @@ try:
     c, _, b = req('/life.json', headers={'Cookie': cookie}); ok(c == 200 and 'Störung · CI rot' in b.decode(), 'nach Neustart: letzter Stand von der Platte')
 finally:
     p.terminate(); p.wait(5)
+
+# GitHub-API fällt aus → Status sofort rot, nach Erholung wieder ok (ohne auf veraltete Daten zu warten)
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+API = {'code': 503}
+class FakeAPI(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        self.send_response(API['code']); self.send_header('ETag', '"e1"'); self.send_header('Content-Length', '2'); self.end_headers(); self.wfile.write(b'[]')
+api = ThreadingHTTPServer(('127.0.0.1', 0), FakeAPI); threading.Thread(target=api.serve_forever, daemon=True).start()
+open(modef, 'w').write('same')
+p = start(dict(env, DRLIVE_GH_TOKEN='test-token', DRLIVE_API_BASE=f'http://127.0.0.1:{api.server_port}/', DRLIVE_POLL_S='0.3'))
+try:
+    c, h, _ = req('/login', b'key=' + KEY.encode()); cookie = h['Set-Cookie'].split(';')[0]
+    sse = SSE(cookie)
+    st = wait_health(lambda s: s['github_api'] is False)
+    ok(st['github_api'] is False and st['ok'] is False and st['poll'] is True, 'GitHub-API-Ausfall → /health rot innerhalb eines Poll-Takts')
+    ok(sse.wait('status') and any('"api_ok": false' in e[1] and 'HTTP 503' in e[1] for e in sse.events if e[0] == 'status'), 'API-Fehler mit Grund sofort per SSE')
+    API['code'] = 200
+    st = wait_health(lambda s: s['github_api'] is True and s['ok'])
+    ok(st['github_api'] is True and st['api_at'], 'API erholt → wieder ok mit Zeit der letzten erfolgreichen Antwort')
+finally:
+    p.terminate(); p.wait(5); api.shutdown()
     shutil.rmtree(tmp, ignore_errors=True)
 
 # Ohne Zugangsschlüssel und ohne LOCAL startet der Server nicht

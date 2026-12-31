@@ -37,6 +37,7 @@ header{position:sticky;top:0;z-index:4;background:linear-gradient(rgba(22,23,27,
 .head h1{margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.025em}
 .state{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
 .state::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--wait-d)}
+button.state{font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .state.on{color:var(--ok)}
 .state.on::before{background:var(--ok-d);animation:pulse 2.4s infinite}
 .state.off{color:var(--fail)}
@@ -240,3 +241,5 @@ body{position:fixed;inset:0;height:var(--app-h,100dvh);width:100%}
 .ask-foot .probe-out{margin:0}
 .dot-send{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--edge);color:var(--text);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
 .dot-send:active{background:rgba(255,255,255,.16)}
+
+.cv{display:flex;gap:6px;align-items:flex-start}.cv svg{width:16px;height:16px;flex:none;margin-top:2px;stroke-width:2.4}.cv.ok svg{color:var(--ok)}.cv.wait svg{color:var(--wait)}.cv.fail svg{color:var(--fail)}.cv.none svg{color:var(--sub)}.cv.fail span{color:var(--fail)}

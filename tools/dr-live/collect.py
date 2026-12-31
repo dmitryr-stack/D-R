@@ -13,7 +13,7 @@ NOW = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
 NOWS = NOW.strftime('%Y-%m-%dT%H:%M:%SZ')
 
 CACHE, CALLS = {}, [0]
-import urllib.error
+import urllib.error, urllib.parse
 TOKEN = os.environ.get('DRLIVE_GH_TOKEN')  # Server: nur lesendes Token aus der Umgebung; sonst die angemeldete gh-CLI
 def _get_token(path):
     import urllib.request, urllib.error
@@ -285,8 +285,16 @@ text = (f"{BR} {'grün' if main_ok else 'rot'}, letzter Lauf {day(main_runs[0]['
         + (f" Läuft gerade: {len(running)}." if running else ''))
 
 # ---------- Stack ----------
-quality = next((last[w['id']][0] for w in wfs if w['path'].endswith('quality.yml')), None)
+# Quality-Lauf genau für den aktuellen Commit von BR (nicht der letzte Lauf irgendeines Zweigs)
+_qwf = next((w for w in wfs if w['path'].endswith('quality.yml')), None)
+_qb = f"repos/{REPO}/actions/workflows/{_qwf['id']}/runs?branch={urllib.parse.quote(BR, safe='')}&status=completed&per_page=1" if _qwf else None
+HEAD_FULL = commits[0]['sha'] if commits else ''
+quality = ((api(_qb + '&head_sha=' + HEAD_FULL)['workflow_runs'] or [None])[0] if _qb and HEAD_FULL else None)
+Q_HEAD = bool(quality)
+if not quality and _qb: quality = (api(_qb)['workflow_runs'] or [None])[0]  # Head-Lauf läuft noch: letzter abgeschlossener Lauf von BR
+Q_NOTE = (f" · Quality-Lauf für Head {HEAD_FULL[:7]}" if Q_HEAD else ' · Quality-Lauf für älteren Commit, Head noch ohne Ergebnis') if quality else ' · Kein Quality-Lauf auf ' + BR
 q_ok = bool(quality) and STATE(quality['conclusion']) == 'ok'
+ST15_OK = q_ok and 'engineering-team/tests/test_compatibility.py' in tree  # Stack15-Integrationstest läuft im Quality-Lauf
 def wf(name):
     return next((i for i in wf_items if i['name'] == name), None)
 # ---------- Bericht: Handoff-Schnappschuss von Dot (manuell, kein Live-Wert) ----------
@@ -485,7 +493,7 @@ rc = next((b for b in branches if b['name'] == 'dot/dr-rc211'), None)
 drafts = sum(bool(p.get('draft')) for p in prs)
 sw_plan = any(p == 'dist/belegungsplan/sw.js' for p in tree) or shared_sw('belegungsplan')
 offen = [
-    {'name': 'Live-Abruf ohne Claude', 'info': 'Die Seite darf GitHub nicht selbst abfragen. Mit einem GitHub-Connector in claude.ai holt sie den Stand beim Öffnen selbst; bis dahin schreibt Claude die Daten.', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
+    {'name': 'Produktiver Serverbetrieb', 'info': 'Eigener Server liest GitHub direkt (API, Webhook, ETag-Poll, SSE, /health) und ist lokal geprüft. Nicht bestätigt: Hosting und lesender Token fehlen; Nachweis über /health und /events steht aus. Der GitHub-Connector in claude.ai ist dafür nicht nötig.', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
     {'name': 'Unit-Tests in CI' if UNIT_IN_CI else 'Unit-Tests nicht in CI', 'info': f"{sum(p.startswith('tests/') and p.endswith('.test.cjs') for p in tree)} Testdateien " + ('laufen bei jedem Push und PR; Wächter ci-runs-unit-tests' if UNIT_IN_CI else 'laufen nur lokal; Quality checks prüft CSS, Eval-Engine und Team'),
      'wert': 'in CI' if UNIT_IN_CI else 'P0', 'status': 'ok' if UNIT_IN_CI else 'wait', 'at': NOWS, 'url': f'{G}/blob/{BR}/.github/workflows/quality.yml'},
     {'name': 'RC211 nicht veröffentlicht', 'info': f"Kandidat dot/dr-rc211 @ {rc['commit']['sha'][:7] if rc else '?'} · CI grün · öffentlich bleibt RC210 ({REP})", 'wert': 'P0', 'status': 'wait', 'at': NOWS, 'url': f'{G}/tree/dot/dr-rc211'},
@@ -501,7 +509,10 @@ doku = [
         {'name': BR, 'info': 'Arbeitszweig · ' + commits[0]['commit']['message'].split('\n')[0], 'wert': commits[0]['sha'][:7], 'status': 'ok', 'at': commits[0]['commit']['author']['date'], 'url': commits[0]['html_url']}]
         + [{'name': 'RC' + re.sub(r'\D', '', b['name']), 'info': b['name'] + ' · ' + rc_c['commit']['message'].split('\n')[0], 'wert': b['commit']['sha'][:7], 'status': 'ok',
             'at': rc_c['commit']['author']['date'], 'url': rc_c['html_url']} for b in RC for rc_c in [api(f"repos/{REPO}/commits/{b['commit']['sha']}")]]
-        + [{'name': 'Stack15', 'info': 'Sieben Engineering-Methoden vereint · PR #73', 'wert': '#73', 'status': 'wait', 'at': next((p['updated_at'] for p in prs if p['number'] == 73), None), 'url': f'{G}/pull/73'}]},
+        + [{'name': 'Stack15', 'info': (f'Sieben Engineering-Methoden in {BR} integriert · Integrationstest im Quality-Lauf ' + ('grün' if ST15_OK else 'nicht grün'))
+            + (' · PR #73 offen (Entwurf, nur RC210-Prüfcommits)' if any(p['number'] == 73 for p in prs) else ''),
+            'wert': 'integriert' if ST15_OK else 'prüfen', 'status': 'ok' if ST15_OK else 'wait', 'at': quality['updated_at'] if quality else NOWS,
+            'url': quality['html_url'] if quality else f'{G}/actions'}]},
     {'kurz': 'Beschlüsse', 'titel': 'Entscheidungen', 'punkte': [
         {'name': 'Arbeitszweig ' + BR, 'info': 'AGENTS.md · Neue Branches starten hier, PRs zielen hierhin', **src('AGENTS.md')},
         {'name': 'Kein Force-Push, keine Geheimnisse', 'info': 'AGENTS.md · Regeln für alle Agenten', **src('AGENTS.md')},
@@ -562,7 +573,7 @@ def ecc_comp():
     ok = t.get('mode') == 'applied' and q_ok
     ver = re.search(r'release ([\d.]+)', t.get('evidence', ''))
     return comp('ecc', 'ECC', 'ECC', 'kit', 'ok' if ok else 'wait', (False, None, t.get('mode') == 'applied', ok),
-                t.get('flow', ''), 'Integrierte Methodik · Registry-Eintrag aus PROVENANCE.json' + (' · Kompatibilitätsprüfung grün' if q_ok else ''),
+                t.get('flow', ''), 'Integrierte Methodik · Registry-Eintrag aus PROVENANCE.json' + (' · Kompatibilitätsprüfung grün' if q_ok else ' · Kompatibilitätsprüfung nicht grün') + Q_NOTE,
                 'registry', NOWS, version=ver.group(1) if ver else '', abh=('github',),
                 grenzen='Bewusst kein ausführbares Plugin installiert: ' + t.get('restriction', ''),
                 url=f'{G}/blob/{BR}/engineering-team/PROVENANCE.json', info=t.get('evidence', ''))
@@ -651,9 +662,22 @@ def cai(id, name, kurz, info, beitrag=None, probe_id=None):
     return comp(id, name, kurz, 'conn', 'none', (True, bool(p) if p else None, False, beitrag), 'Verbunden in claude.ai · ' + (p['info'] if p else 'nicht geprüft'),
                 'Antwortet; Arbeit mit D | R nicht belegt' if p else 'Keine Probe', 'claude', PROBES.get('at') or NOWS,
                 grenzen='Nur lesende Probe; keine Kontodaten in D | R Live', info=info)
+VZ = PROBES.get('verzeichnis') or {}
+def vz_state(name):
+    """Zustand laut letzter Verzeichnis-Probe: connected, connect_incomplete, absent oder None (nicht geprüft)."""
+    st = (VZ.get('status') or {}).get(name)
+    if st: return st
+    if any(n == name or n.startswith(name + ' ') for n in (VZ.get('nicht_installiert') or []) + (VZ.get('nicht_gefunden') or [])): return 'absent'
+    return None
 def fehlt(id, name, kurz, info, grenzen, dir_ok=True):
-    return comp(id, name, kurz, 'conn', 'fail', (False, False, False, False), 'In claude.ai nicht verbunden',
-                ('Offizieller Connector im Verzeichnis' if dir_ok else 'Kein offizieller Connector gefunden'), 'claude', (PROBES.get('verzeichnis') or {}).get('at') or NOWS,
+    st, at = vz_state(name), VZ.get('at') or NOWS
+    if st == 'connected':
+        return comp(id, name, kurz, 'conn', 'none', (True, True, None, None), 'Verbunden in claude.ai · Probe am ' + day(at), 'Antwortet; Arbeit mit D | R nicht belegt', 'claude', at, grenzen=grenzen, info=info)
+    if st is None:
+        return comp(id, name, kurz, 'conn', 'none', (None, None, None, None), 'Nicht geprüft', 'Keine Verzeichnis-Probe', 'claude', at, grenzen=grenzen, info=info)
+    return comp(id, name, kurz, 'conn', 'fail', (False, False, False, False),
+                'claude.ai: Anmeldung begonnen, nicht abgeschlossen' if st == 'connect_incomplete' else 'In claude.ai nicht verbunden · Probe am ' + day(at),
+                ('Offizieller Connector im Verzeichnis' if dir_ok else 'Kein offizieller Connector gefunden'), 'claude', at,
                 grenzen=grenzen, info=info + (' · Weg: ' + ROUTE.format(name) if dir_ok else ''))
 def qa_step(prefix):
     """Ergebnis eines benannten Schritts im letzten abgeschlossenen Browser-QA-Lauf auf BR (eine Anfrage)."""
@@ -675,9 +699,10 @@ def reverse_api_comp():
 qa_item = wf('Browser-QA')
 CONN = [
     wf_comp('playwright', 'Playwright · WebKit · axe', 'Playwright', 'conn', qa_item, 'Browser-QA in Chromium und WebKit, Barrierefreiheit mit axe', ('actions',), 'Emulation, kein echtes Gerät'),
-    fehlt('ghconn', 'GitHub-Connector', 'GitHub-Conn.', 'Nötig, damit D | R Live den Stand beim Öffnen selbst liest',
-          'Nur Lesen nötig; Repo-Auswahl auf dmitryr-stack/D-R beschränken', dir_ok=False) | {'info': 'Nötig, damit D | R Live beim Öffnen selbst liest · Weg: claude.ai → Einstellungen → Connectoren → GitHub → Verbinden, nur dmitryr-stack/D-R freigeben', 'abh': ['github'],
-                    'ergebnis': 'Eingebaute GitHub-Integration von claude.ai, nicht verbunden'},
+    comp('ghconn', 'GitHub-Connector', 'GitHub-Conn.', 'conn', 'none', (False, False, None, None), 'Optional · bewusst nicht verbunden',
+         'Live-Daten liest der eigene Server direkt über die GitHub-API', 'claude', VZ.get('at') or NOWS, abh=('github',),
+         grenzen='Keine zusätzlichen GitHub-Rechte; die claude.ai-Anbindung synchronisiert nur Dateien, ohne Commit-Verlauf und PRs',
+         info='Entscheidung Dot 31.12.: vorerst deaktiviert · Den GitHub-Zugriff des Servers zeigt der Status oben rechts') | {'wort': 'Optional'},
     cai('figma', 'Figma', 'Figma', 'Design-Dateien; laut Registry nur Referenz'),
     cai('canva', 'Canva', 'Canva', 'Design-Werkzeug'),
     cai('notion', 'Notion', 'Notion', 'Notizen; Engineering Wiki liegt in Google Drive'),

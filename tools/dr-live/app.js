@@ -9,7 +9,7 @@
   const MEAN = { ok: 'läuft und belegt', wait: 'prüfen oder Aufmerksamkeit', fail: 'Fehler oder nicht verbunden', none: 'keine belegten Daten' };
   const HERO = { ok: 'Alles grün', wait: 'Aufmerksamkeit', fail: 'Störung', none: 'Keine Daten' };
   const PATH = { ok: 'M5 12.5l4.5 4.5L19 7.5', wait: 'M12 6.5v7M12 17.2v.3', fail: 'M7 7l10 10M17 7L7 17', none: 'M7 12h10' };
-  const word = (s, c) => (S(s) === 'fail' && c && c.quelle && c.quelle !== 'github' ? 'Nicht verbunden' : S(s) === 'fail' && c && c.quelle === 'github' ? 'Fehler' : WORD[S(s)]);
+  const word = (s, c) => (c && c.wort ? c.wort : S(s) === 'fail' && c && c.quelle && c.quelle !== 'github' ? 'Nicht verbunden' : S(s) === 'fail' && c && c.quelle === 'github' ? 'Fehler' : WORD[S(s)]);
 
   function h(tag, attrs, ...kids) {
     const e = document.createElement(tag);
@@ -461,13 +461,41 @@
   let live = false, SERVER = null;
   const STALE = 15 * 60000;
   let sse = null;
+  // Ein Fehler des Servers oder der GitHub-API ersetzt „Live“ sofort, nicht erst nach 15 Minuten
   function net() {
     const hm = abs(DATA.at).split(' ')[1], old = Date.now() - new Date(DATA.at) > STALE;
     if (!navigator.onLine) state('Offline · ' + hm, 'off');
     else if (sse && sse.readyState !== 1) state('Getrennt · ' + hm, 'off');
+    else if (SERVER && SERVER.api_ok === false) state('GitHub-Fehler · ' + hm, 'off');
+    else if (SERVER && SERVER.ok === false) state('Sammler-Fehler · ' + hm, 'off');
     else if (old) state('Veraltet · ' + hm, 'old');
     else state(live ? 'Live' : 'Kopie · ' + hm, live ? 'on' : '');
+    if (sheet.open && trail.length && trail[trail.length - 1].meta.conn) paint();
   }
+  const when = iso => iso ? `${abs(iso)} · ${rel(iso)}` : '–';
+  function openConn() {
+    show({ kind: 'Verbindung · ' + $('link').textContent, title: 'Datenquelle', conn: true }, () => {
+      const f = (k, v, st) => [h('dt', { text: k }), st ? h('dd', { class: 'cv ' + S(st) }, icon(st), h('span', { text: v })) : h('dd', { text: v })];
+      if (!sse) return [
+        h('p', { class: 'lead', text: live ? 'Kopie aus der Seiten-Datenbank, von Claude geschrieben. Kein eigener Server: GitHub wird beim Öffnen nicht abgefragt.' : 'Eingebaute Kopie. Kein eigener Server verbunden.' }),
+        h('dl', { class: 'facts' }, ...f('Stand', when(DATA.at)), ...f('Quelle', live ? 'Seiten-Datenbank (life/main)' : 'in die Seite eingebaut', 'none'),
+          ...f('Server', 'nicht verbunden', 'none'))];
+      const S0 = SERVER || {}, up = sse.readyState === 1;
+      return [
+        h('p', { class: 'lead', text: 'Eigener Server: liest GitHub direkt über die API, empfängt Webhooks und sendet jede Änderung sofort hierher.' }),
+        h('dl', { class: 'facts' },
+          ...f('Server', up ? 'verbunden' : 'getrennt', up ? 'ok' : 'fail'),
+          ...f('Letzte Synchronisierung', when(S0.sync_at || S0.at), S0.ok === false ? 'fail' : S0.ok ? 'ok' : 'none'),
+          ...f('GitHub-API', S0.poll === false ? 'kein Token: nur Zeitplan und Webhooks' : S0.api_ok === false ? `Fehler: ${S0.api_fehler || 'unbekannt'} · ${when(S0.api_fehler_at)}` : S0.api_ok ? `antwortet · ${when(S0.api_at)}` : 'noch keine Antwort',
+            S0.api_ok === false ? 'fail' : S0.api_ok ? 'ok' : 'none'),
+          ...f('Ratenlimit', S0.rest != null ? `${S0.rest} Anfragen übrig` : '–'),
+          ...f('Webhook', !S0.webhook ? 'aus (kein Geheimnis gesetzt)' : S0.webhook_at ? `zuletzt ${when(S0.webhook_at)}${S0.webhook_event ? ' · ' + S0.webhook_event : ''}` : 'an, noch keiner empfangen',
+            !S0.webhook ? 'none' : S0.webhook_at ? 'ok' : 'none'),
+          S0.ok === false ? f('Fehler beim Sammeln', `${S0.fehler || 'unbekannt'} · ${when(S0.fehler_at)}`, 'fail') : null,
+          ...f('Angezeigter Stand', when(DATA.at)))];
+    });
+  }
+  $('link').onclick = openConn;
   addEventListener('online', net); addEventListener('offline', net);
   setInterval(() => { if (DATA) { renderLive(DATA); net(); } }, 60000);
 
