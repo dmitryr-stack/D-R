@@ -74,7 +74,9 @@ main>section.enter{animation:rise .26s cubic-bezier(.2,.9,.3,1)}
 .counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .counts .chip{flex-direction:column;align-items:flex-start;gap:0;border-radius:14px;padding:6px 8px}
 .counts .chip b{display:flex;align-items:center;gap:5px;font-size:17px;font-weight:800;color:var(--text)}
-.counts .chip span.wd{font-size:11px;color:var(--mute);white-space:nowrap}
+.counts .chip{min-width:0}
+.counts .chip span.wd{font-size:11px;line-height:1.2;color:var(--mute);min-height:2.4em;overflow-wrap:anywhere}
+dialog.sheet .row .i2{-webkit-line-clamp:3}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:99px;font-size:12px;font-weight:700;color:var(--sub);box-shadow:none;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{position:relative;border-radius:18px;padding:10px 10px 9px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:88px;transition:transform .12s}
