@@ -59,6 +59,14 @@
       "evidence": "project-local workflow and RC207 tests"
     },
     {
+      "name": "ECC (Everything Claude Code)",
+      "mode": "applied",
+      "url": "https://github.com/affaan-m/ECC",
+      "flow": "integrated methodology: scoped roles, TDD and verification loop, context and cost discipline; selected principles rewritten for D | R",
+      "evidence": "release 2.2.3 reviewed 2026-12-27; 49 module decisions and 26 reviewed source SHAs in PROVENANCE.json; MIT licence in ECC-LICENSE.txt",
+      "restriction": "methodology only: no ECC installer, hooks, MCP servers, commands or other executable installed; paid ECC Tools not used"
+    },
+    {
       "name": "AffectUI",
       "mode": "applied",
       "url": "https://affectui.com/",
