@@ -648,8 +648,12 @@ INFRA = [
          version='RC210', abh=('chatgpt',), grenzen='Status nur über Dot prüfbar'),
     comp('vercel', 'Vercel', 'Vercel', 'infra', INC('Vercel'), (True, True, False, False), 'Laut Bericht: alte Vorschau dr-v185-preview (ChatGPT-Seite)', 'Nicht mit dem aktuellen Repo verknüpft · ' + CONN_TXT('Vercel'), 'bericht', REP_AT,
          abh=('github',), grenzen='Hobby-Konto; nur ein Backend wählen', info='Weg: ' + ROUTE.format('Vercel') + ' · nur lesende Werkzeuge nutzen'),
-    comp('supabase', 'Supabase', 'Supabase', 'infra', INC('Supabase'), (True, True, False, False), 'Laut Bericht: Projekt BGK Test inaktiv (ChatGPT-Seite)', 'Kein Backend-Abgleich · ' + CONN_TXT('Supabase'), 'bericht', REP_AT,
-         grenzen='Nur ein Backend wählen; Connector kann Projekte anlegen und Kosten auslösen', info='Weg: ' + ROUTE.format('Supabase') + ' · nur lesend nutzen'),
+    comp('supabase', 'Supabase', 'Supabase', 'infra', 'none', (True, False, False, False), 'Laut Bericht: Projekt BGK Test inaktiv (ChatGPT-Seite)',
+         'Bewusst aus: nur Lesezugriff auf Status erlaubt (Owner, 31.12.)', 'bericht', REP_AT,
+         grenzen='Der Verzeichnis-Connector darf Projekte anlegen und Kosten auslösen: nicht bestätigen',
+         info='Nur so zulässig: eigener Connector mit https://mcp.supabase.com/mcp?project_ref=<Projekt-ID>&read_only=true&features=database,docs '
+              '(read_only entfernt schreibende Werkzeuge, project_ref entfernt Konto-Werkzeuge wie Projekt anlegen; laut offizieller Supabase-MCP-Doku) · '
+              'Begonnene Anmeldung in claude.ai abbrechen') | {'wort': 'Aus'},
     comp('drive', 'Google Drive', 'Drive', 'infra', 'ok' if probed('drive') else 'wait', (True, bool(probed('drive')), None, True), 'Engineering Wiki und Prüfjournal',
          (probed('drive') or {}).get('info', 'Keine Probe') , 'claude', PROBES.get('at') or REP_AT,
          abh=(), grenzen='Keine Synchronisierung mit GitHub', probe={'server': 'Google Drive', 'tool': 'list_recent_files', 'input': {'pageSize': 1, 'excludeContentSnippets': True}}),
