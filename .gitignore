@@ -3,12 +3,29 @@
 /dist/.openai/
 /dist/drizzle/
 /mobile/www/
-/mobile/node_modules/
 
 /preview/
 
-/.env
-/.env.*
-!/.env.example
+.env
+.env.*
+!.env.example
 *.sqlite
 *.sqlite3
+__pycache__/
+node_modules/
+*.py[cod]
+*.tsbuildinfo
+*.log
+.DS_Store
+.expo/
+coverage/
+playwright-report/
+test-results/
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.pem
+*.jks
+*.p12
+*.keystore

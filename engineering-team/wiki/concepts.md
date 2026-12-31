@@ -8,4 +8,4 @@
 - **Role template:** instructions for an agent, not a running external AI.
 - **Applied method:** adapted project practice, not an installed upstream runtime.
 
-Evidence: [project development rules](../../AGENTS.md); [four-stack workflow](../STACK4-WORKFLOW.md).
+Evidence: [project development rules](../../AGENTS.md); [four-stack workflow](../WORKFLOW.md).

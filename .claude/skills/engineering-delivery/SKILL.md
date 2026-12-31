@@ -15,8 +15,8 @@ Act on the user's actual product, not a new system. Read the nearest project ins
 
 Task packet: objective; base revision; allowed paths and protected paths; acceptance checks; data and cost limits; owner decision if required. Delivery packet: result URL/file, exact revision, changed scope, verification, limitations, one useful next step.
 
-For D | R, read engineering-team/STACK4-WORKFLOW.md for the selected four method adaptations and engineering-team/wiki/index.md for dated evidence. Use the actual relevant skill and do not install upstream runtimes.
+For D | R, read engineering-team/WORKFLOW.md for the selected four method adaptations and engineering-team/wiki/index.md for dated evidence. Use the actual relevant skill and do not install upstream runtimes.
 
 For significant D | R changes, read engineering-team/DEEP-AUDIT.md and apply only impacted review checks. Local compatibility evidence never substitutes for live release authorization.
 
-Use engineering-team/STACK15-WORKFLOW.md for a small BMAD product brief and Spec Kit acceptance trace. Keep the existing task-plan and release evidence; missing or stale checks do not pass.
+Use engineering-team/WORKFLOW.md for a small BMAD product brief and Spec Kit acceptance trace. Keep the existing task-plan and release evidence; missing or stale checks do not pass.

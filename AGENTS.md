@@ -1,32 +1,31 @@
 # D | R Studio — shared development rules
-- Preserve the six public project routes and the D | R visual identity. Mobile-first. No nonfunctional controls, repeated navigation or placeholder client contacts.
-- Source: `dist/` original files (excluding generated client/server/.openai copies); `admin-worker/` for backend; `drizzle/` for ordered migrations; `mobile/` for Capacitor shells.
-- Current working branch: `dot/dr-bodensee` (since 30.12.2026, continues `dot/dr-rc211`). Start task branches from it and target it in pull requests.
-- Use separate branches `dot/<task>` and `claude/<task>`. Keep the main branch as verified release source. Communicate via issues and pull requests; no simultaneous edits to the same files or force-push. Do not merge or publish changes without the owner's agreed release workflow.
-- Don't include PINs, keys, live data or account information in Git or PR comments. Keep preview separate from production. Don't make real bookings or orders through demos.
-- Case design: keep the original gallery and separate AQUA swimming, mineral/forest thermal, operational planner, editorial salon, market Freshbites and stage Dance identities. Prefer solid readable task surfaces, a distinct active state, native controls, 44px touch height, keyboard/focus restoration, reduced-motion and forced-color fallback. Never copy closed third-party code or use an external CDN for case assets.
-- Performance: reuse current native HTML/CSS/JS and PWA; no framework migration without a measured need. Edit styles/pilot-case-themes.css and regenerate with node scripts/compile-pilot-case-css.mjs; Aqua has its own compiler. Pools: edit styles/pools.css and run node scripts/compile-pools-css.mjs (dist/pools/style.css is generated). Scope caches and increment the version whenever a referenced asset changes. Report compressed initial asset budgets separately from actual device speed.
-- For every mobile change, inspect rendered screens at 320, 390 and 430px, check every changed tab and loading/empty/error states, touch and keyboard use, offline reload and local data persistence. Desktop and real device verification are separate gates; screenshots are evidence, not proof of every interaction.
-- Use only free, verified integrations. Review handoffs must name the exact head, expected role, scope, evidence and verdict; stale/failed/missing reviews never pass. No secrets, external inference or publishing by default.
-- Validate: `node scripts/build-admin.mjs`, `node --test tests/*.test.cjs`, `python3 tests/check-project-paths.py`, `node scripts/check-budgets.mjs`, `node scripts/build-preview.mjs`, `node scripts/prepare-mobile.mjs`, `node scripts/compile-schwaketenbad-css.mjs --check`, `node scripts/compile-pilot-case-css.mjs --check`.
-- Report actual verified checks, limitations, and what remains. Preserve v188 and later releases.
-- Apply Engineering Team Kit v1.2 from the project-local .agents/skills and .codex/agents; select only relevant skills. The mirrored .claude templates remain dormant until an authorized Claude Code session. See docs/engineering-team-v1.2.md and engineering-team/HANDOFF_PROTOCOL.md. Validate handoff metadata and evidence offline with python3 -m unittest discover -s engineering-team/tests -v. Never treat a role template as a connected model; respect current provider restrictions.
-- Apply the pinned Superpowers engineering method to six-case changes within the existing team kit, not as global software: reproduce before fixing, make the smallest change, add or preserve a regression test, review code/visual evidence independently, and verify exact-head CI before claiming readiness. See docs/superpowers-six-case-workflow.md. Do not execute upstream hooks/scripts, telemetry or paid provider calls.
-- Bounded mobile motion lives in styles/pilot-motion.css and the existing case-local compiled CSS; no external runtime. Respect reduced motion, forced colors, actual state and touch geometry. Keep animated output tied to real data, never substitute fabricated values.
-- For multi-agent work, use the existing task-board, evidence routing, learning and recovery process in docs/team-operating-loop.md. Reuse verified checkpoints and report actual mode/results; no external model execution or permissions expansion by default.
-- Universal work: route web, app, research, documents, design, media and operations through the same verified handoff/checkpoint method in docs/universal-workflow.md. Keep the existing interfaces, authorized tool scopes, and separate demo/production.
 
-- Before each PR, apply [the mobile acceptance checklist](docs/pre-pr-mobile-checklist.md) to the exact head; run generated CSS checks, 320/390/430 layout, keyboard/focus, reduced motion and forced colors, failure/empty states, offline reload and local persistence for the affected scenarios. Record any NOT RUN checks; do not treat emulation as physical device evidence.
+## Where things are
+- One permanent branch: `main`. Short task branches `dot/<task>` or `claude/<task>` start from it, target it in a pull request and are deleted after the merge. Keep `main` verified.
+- Source: `dist/` original files (not the generated client/server/.openai copies); `admin-worker/` backend; `drizzle/` ordered migrations; `mobile/` Capacitor shells; `native/` app.
+- Generated CSS, edit the source only: `styles/pools.css` -> `node scripts/compile-pools-css.mjs`; `styles/pilot-case-themes.css` -> `node scripts/compile-pilot-case-css.mjs`; Aqua has its own compiler.
 
-- Use engineering-team/TOOL-REGISTRY.json before adoption or handoff. Treat active, active-local-pilot, applied, evaluated, available-reference and not-connected as different statuses: design principles are not an installed SDK; local pilot is not an autonomous connector. Prefer native components and existing free tools; never enable unreviewed external hooks, private-session readers, paid overage, or broad permissions. Record actual evidence before changing status.
+## Never
+- No merge or publish without the owner's agreed release workflow. No force-push, no simultaneous edits to the same files.
+- No PINs, keys, live data or account data in Git or PR comments. No real bookings or orders through demos. Keep preview separate from production.
+- Use only free, verified integrations. No paid providers, external inference, unreviewed hooks or broader permissions. Never treat a role template as a connected model.
+- No copied closed third-party code, no external CDN for case assets, no framework migration without a measured need.
 
-- Four-stack workflow: use engineering-team/STACK4-WORKFLOW.md and the matching existing skills. Read the actual relevant skill, choose the smallest scoped change, review standards/spec separately where useful, prove a red regression seam, retain a dated wiki entry with exact evidence. No upstream installers or paid model delegation. Run python3 engineering-team/tools/check_stack4.py.
+## Product
+- Preserve the six public project routes, the D | R identity and each case's own identity. Mobile-first.
+- No nonfunctional controls, repeated navigation or placeholder client contacts. Never substitute fabricated values for real data.
+- Readable surfaces, distinct active state, native controls, 44px touch height, keyboard/focus restoration, reduced-motion and forced-color fallback.
+- Preserve v188 and later releases.
+- Scope caches and raise the version whenever a referenced asset changes.
 
-- For significant changes, use engineering-team/DEEP-AUDIT.md (Thermos and Agent Compatibility method-only): affected authorization/cache/atomicity checks; developer-experience and documentation drift; separate security and maintainability verdicts. Use npm test for cold validation, npm run test:team for offline compatibility and npm run check:startup for synthetic loopback only. No vendor compatibility score unless the vendor scanner was actually authorized and run.
+## Done means
+1. Checks pass: `npm test`, `npm run test:team`, `python3 tests/check-project-paths.py`, `node scripts/check-budgets.mjs`, `node scripts/build-preview.mjs`, `node scripts/prepare-mobile.mjs`, `node scripts/compile-schwaketenbad-css.mjs --check`, `node scripts/compile-pilot-case-css.mjs --check`.
+2. Mobile changes: [pre-PR checklist](docs/pre-pr-mobile-checklist.md) on the exact head at 320/390/430, every changed tab and loading/empty/error state, touch and keyboard, offline reload, local persistence. Desktop and real device checks are separate gates; screenshots do not prove every interaction. Report compressed asset budgets apart from device speed.
+3. Review handoffs name the exact head, expected role, scope, evidence and verdict. The report says what was verified, what was NOT RUN and what remains. Stale or missing reviews never pass.
+4. CI is green on the exact head.
 
-- Stack9 delivery, task graph and learning checkpoints: see engineering-team/STACK9-WORKFLOW.md. Use the existing roles and hub, exact-head checks, scoped task dependencies, bounded retry, evidence-based retrospective. No upstream cloud runner, Slack mirroring, private session collection, paid provider or automatic publishing.
-
-- Stack15 integrates seven references through one existing Engineering Team Kit. Use engineering-team/STACK15-WORKFLOW.md: concise product brief, acceptance trace and isolated agent envelope as offline methods. No new runtime or permissions; Stack12 visual/physical gates are retained.
+## Methods
+Team kit, review, multi-agent and stack workflows: [docs/methods.md](docs/methods.md). Read only the part the task needs.
 
 ## Web Kit (правила и скиллы)
 - Общие правила: `.claude/rules/my-rules.md`; скиллы: `.agents/skills/` (Codex) и `.claude/skills/` (Claude Code). Правила этого файла важнее.

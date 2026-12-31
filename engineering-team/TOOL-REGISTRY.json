@@ -183,7 +183,7 @@
       "mode": "applied",
       "url": "https://github.com/garrytan/gstack/releases/tag/v1.116.1.0",
       "flow": "Diff review, mutation proof, evidence and rollback, release security",
-      "evidence": "Project-local STACK4-WORKFLOW.md; pinned ed537af4cf2b4333a65ea691a5f096ddb052a843; upstream runtime not installed",
+      "evidence": "Project-local WORKFLOW.md; pinned ed537af4cf2b4333a65ea691a5f096ddb052a843; upstream runtime not installed",
       "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
     },
     {
@@ -191,7 +191,7 @@
       "mode": "applied",
       "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/pstack",
       "flow": "Smallest behavior-preserving change, scope invariants and comparable measurements",
-      "evidence": "Project-local STACK4-WORKFLOW.md; pinned 572c11662fb2a377c3704d21a73bd0ab1034459f; upstream runtime not installed",
+      "evidence": "Project-local WORKFLOW.md; pinned 572c11662fb2a377c3704d21a73bd0ab1034459f; upstream runtime not installed",
       "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
     },
     {
@@ -199,7 +199,7 @@
       "mode": "applied",
       "url": "https://github.com/mattpocock/skills/releases/tag/v1.3.2",
       "flow": "Contract glossary, public-seam TDD, fresh standards/spec reviewers",
-      "evidence": "Project-local STACK4-WORKFLOW.md; pinned d1478fcb140db0b93c0c8df17bcfd311844749d0; upstream runtime not installed",
+      "evidence": "Project-local WORKFLOW.md; pinned d1478fcb140db0b93c0c8df17bcfd311844749d0; upstream runtime not installed",
       "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
     },
     {
@@ -207,7 +207,7 @@
       "mode": "applied",
       "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f",
       "flow": "Dated knowledge index, source-linked claims, supersession, lint",
-      "evidence": "Project-local STACK4-WORKFLOW.md; pinned ac46de1ad27f92b28ac95459c782c07f6b8c964a; upstream runtime not installed",
+      "evidence": "Project-local WORKFLOW.md; pinned ac46de1ad27f92b28ac95459c782c07f6b8c964a; upstream runtime not installed",
       "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
     },
     {
@@ -231,7 +231,7 @@
       "mode": "applied",
       "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/cursor-team-kit",
       "flow": "Exact-head required check evidence, CI triage and bounded recheck",
-      "evidence": "STACK9-WORKFLOW.md; check_release_evidence.py; source pinned; upstream runtime not installed",
+      "evidence": "WORKFLOW.md; check_release_evidence.py; source pinned; upstream runtime not installed",
       "restriction": "Offline method only; no Cursor SDK, external provider, Slack mirror, private sessions, auto merge or deploy"
     },
     {
@@ -239,7 +239,7 @@
       "mode": "applied",
       "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/orchestrate",
       "flow": "Dependency graph, scoped writes and verified handoffs",
-      "evidence": "STACK9-WORKFLOW.md; check_task_plan.py; source pinned; upstream runtime not installed",
+      "evidence": "WORKFLOW.md; check_task_plan.py; source pinned; upstream runtime not installed",
       "restriction": "Offline method only; no Cursor SDK, external provider, Slack mirror, private sessions, auto merge or deploy"
     },
     {
@@ -247,7 +247,7 @@
       "mode": "applied",
       "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/teaching",
       "flow": "Measured checkpoints, retrospectives and evidence-linked practice",
-      "evidence": "STACK9-WORKFLOW.md; check_learning.py; source pinned; upstream runtime not installed",
+      "evidence": "WORKFLOW.md; check_learning.py; source pinned; upstream runtime not installed",
       "restriction": "Offline method only; no Cursor SDK, external provider, Slack mirror, private sessions, auto merge or deploy"
     },
     {
@@ -255,7 +255,7 @@
       "mode": "applied",
       "url": "https://github.com/bmad-code-org/BMAD-METHOD/tree/2047f07bc848a1f92fa28790237092cf3d260427",
       "flow": "Small product brief, limits, scenarios and measurable acceptance",
-      "evidence": "STACK15-WORKFLOW.md; check_product_brief.py; source pinned; upstream runtime not installed",
+      "evidence": "WORKFLOW.md; check_product_brief.py; source pinned; upstream runtime not installed",
       "restriction": "Offline method only; no external model/agent SDK, cloud runner, private sessions, auto merge or deploy"
     },
     {
@@ -263,7 +263,7 @@
       "mode": "applied",
       "url": "https://github.com/github/spec-kit/tree/571736d35db0f0611f2faf90bc0703f2eb632670",
       "flow": "Requirement-to-task-to-exact-head evidence and contract trace",
-      "evidence": "STACK15-WORKFLOW.md; check_spec_trace.py; source pinned; upstream runtime not installed",
+      "evidence": "WORKFLOW.md; check_spec_trace.py; source pinned; upstream runtime not installed",
       "restriction": "Offline method only; no external model/agent SDK, cloud runner, private sessions, auto merge or deploy"
     },
     {
@@ -271,7 +271,7 @@
       "mode": "applied",
       "url": "https://github.com/OpenHands/software-agent-sdk/tree/de083aaac0ffa744f25bca5ff09adcd10b892a57",
       "flow": "Isolated scoped execution envelope and bounded tool/evidence policy",
-      "evidence": "STACK15-WORKFLOW.md; check_agent_envelope.py; source pinned; upstream runtime not installed",
+      "evidence": "WORKFLOW.md; check_agent_envelope.py; source pinned; upstream runtime not installed",
       "restriction": "Offline method only; no external model/agent SDK, cloud runner, private sessions, auto merge or deploy"
     }
   ]

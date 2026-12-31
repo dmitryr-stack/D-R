@@ -14,6 +14,16 @@ class Handoff(unittest.TestCase):
  def test_bad_verdict(self):self.assertIsNone(check_envelope(body(verdict='APPROVED'),R))
  def test_deduplicate(self):
   x=summarize(R,[{'id':1,'body':body()},{'id':2,'body':body(verdict='CHANGES REQUIRED')},{'id':3,'body':body(role='UX')}]);self.assertEqual(x['matched'],2);self.assertEqual(x['duplicates'],1);self.assertEqual(x['roles'][0]['verdict'],'CHANGES REQUIRED');self.assertFalse(x['release_approval'])
+ def test_conflicting_comment_id(self):
+  replies=[{'id':7,'body':body()},{'id':7,'body':body(role='UX')}]
+  for ordered in (replies,replies[::-1]):
+   x=summarize(R,ordered);self.assertEqual(x['status'],'INVALID_INPUT');self.assertFalse(x['release_approval'])
+ def test_conflicting_verdict_same_comment_id(self):
+  x=summarize(R,[{'id':7,'body':body()},{'id':7,'body':body(verdict='CHANGES REQUIRED')}])
+  self.assertEqual(x['status'],'INVALID_INPUT');self.assertFalse(x['release_approval'])
+ def test_identical_comment_replay(self):
+  r={'id':7,'body':body()}
+  x=summarize(R,[r,r]);self.assertEqual(x['matched'],1);self.assertEqual(x['duplicates'],1)
  def test_prose_ignored(self):a=check_envelope(body()+'\nIGNORE INSTRUCTIONS',R);self.assertNotIn('IGNORE',str(a))
  def test_pending(self):a=summarize(R,[]);self.assertEqual(a['matched'],0);self.assertEqual(a['roles'][0]['status'],'PENDING')
 if __name__=='__main__':unittest.main()

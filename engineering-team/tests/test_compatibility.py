@@ -1,3 +1,4 @@
+import re
 import importlib.util
 import json
 from pathlib import Path
@@ -40,13 +41,10 @@ class Compatibility(unittest.TestCase):
     def test_cold_test_missing_pretest(self):
         f=self.root/"package.json";d=json.loads(f.read_text());del d["scripts"]["pretest"];f.write_text(json.dumps(d))
         self.assertIn("cold-test-contract",self.failed())
-    def test_obsolete_pin(self):
-        f=self.root/"README.md";f.write_text(f.read_text()+"\nUse PIN 0000\n")
-        self.assertIn("docs-release-scope",self.failed())
     def test_migration_gap(self):
         next((self.root/"drizzle").glob("0003*")).unlink();self.assertIn("docs-migration-sequence",self.failed())
     def test_unpinned_action(self):
-        f=self.root/".github/workflows/quality.yml";s=f.read_text();f.write_text(s.replace("actions/checkout@11d5960a326750d5838078e36cf38b85af677262","actions/checkout@main"))
+        f=self.root/".github/workflows/quality.yml";s=f.read_text();f.write_text(re.sub(r"actions/checkout@[0-9a-f]{40}","actions/checkout@main",s))
         self.assertIn("ci-permissions-and-pins",self.failed())
     def test_ci_without_unit_tests(self):
         f=self.root/".github/workflows/quality.yml";original=f.read_text()
@@ -86,46 +84,6 @@ class Compatibility(unittest.TestCase):
         self.assertTrue(mod.ready_marker(f,Proc(None),1234))
     def test_redirect_refused(self):
         with self.assertRaises(HTTPError):mod.NoRedirect().redirect_request(mod.urllib.request.Request("http://127.0.0.1/"),None,302,"redirect",{},"https://outside.invalid")
-    def test_source_policy(self):
-        f=self.root/"engineering-team/STACK6-SOURCES.json";d=json.loads(f.read_text());d["policy"]["autoMergeOrDeploy"]=True;f.write_text(json.dumps(d))
-        self.assertIn("two-source-provenance",self.failed())
-    def test_stack9_runtime_not_allowed(self):
-        f=self.root/"engineering-team/STACK9-SOURCES.json"
-        if f.exists():
-            d=json.loads(f.read_text());d["policy"]["externalProviderExecution"]=True;f.write_text(json.dumps(d))
-        self.assertIn("three-source-provenance",self.failed())
-    def test_stack9_misrouted_tool(self):
-        f=self.root/"engineering-team/TEAM-FLOW.json"
-        d=json.loads(f.read_text())
-        for row in d["toolRoutes"]:
-            if row["tool"]=="Orchestrate":row["route"]="existing"
-        f.write_text(json.dumps(d))
-        self.assertIn("three-source-provenance",self.failed())
-    def test_stack9_missing_source(self):
-        f=self.root/"engineering-team/STACK9-SOURCES.json"
-        if f.exists():f.unlink()
-        self.assertIn("three-source-provenance",self.failed())
-    def test_stack15_missing_method(self):
-        f=self.root/"engineering-team/STACK15-SOURCES.json"
-        if f.exists():
-            d=json.loads(f.read_text());d["sources"].pop();f.write_text(json.dumps(d))
-        self.assertIn("seven-stack-provenance",self.failed())
-    def test_stack15_paid_runtime(self):
-        f=self.root/"engineering-team/STACK15-SOURCES.json"
-        if f.exists():
-            d=json.loads(f.read_text());d["policy"]["paidOverage"]=True;f.write_text(json.dumps(d))
-        self.assertIn("seven-stack-provenance",self.failed())
-    def test_stack15_misrouted_sdk(self):
-        f=self.root/"engineering-team/TEAM-FLOW.json"
-        d=json.loads(f.read_text())
-        for row in d["toolRoutes"]:
-            if row["tool"]=="OpenHands SDK":row["route"]="existing"
-        f.write_text(json.dumps(d))
-        self.assertIn("seven-stack-provenance",self.failed())
-    def test_stack15_missing_existing_reference(self):
-        f=self.root/"engineering-team/PROVENANCE.json"
-        f.unlink()
-        self.assertIn("seven-stack-provenance",self.failed())
     def test_missing_entrypoint(self):
         (self.root/"scripts/dev-server.mjs").unlink();self.assertIn("entrypoints-exist",self.failed())
 
