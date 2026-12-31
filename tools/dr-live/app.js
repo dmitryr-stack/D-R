@@ -41,6 +41,8 @@
     const d = new Date(iso); if (isNaN(d)) return '–';
     return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}. ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
+  // Der Sammler schreibt Uhrzeiten im Text in UTC; die Seite zeigt überall die Ortszeit
+  const lokal = t => t.replace(/(\d\d)\.(\d\d)\. (\d\d):(\d\d) UTC/g, (_, d, m, H, M) => abs(`${DATA.at.slice(0, 4)}-${m}-${d}T${H}:${M}:00Z`));
   function rel(iso) {
     if (!iso) return '';
     const m = Math.round((Date.now() - new Date(iso)) / 60000);
@@ -73,7 +75,7 @@
     $('g-meta').textContent = `Bestätigt ${abs(d.at)} · ${rel(d.at)}${old ? ' · Veraltet' : ''} · ${z.version}`;
     $('g-meta').classList.toggle('old', old);
     $('g-title').textContent = z.titel;
-    $('g-text').textContent = L.text || '';
+    $('g-text').textContent = lokal(L.text || '');
     const runs = (L.verlauf || []).slice(-24), mx = Math.max(1, ...runs.map(r => r.m));
     $('runs').replaceChildren(...runs.map(r => h('i', { class: S(r.s), style: `height:${Math.round(18 + 82 * Math.sqrt(r.m / mx))}%` })));
     $('runs').setAttribute('aria-label', `Letzte ${runs.length} CI-Läufe: ${runs.filter(r => r.s === 'ok').length} grün, ${runs.filter(r => r.s === 'fail').length} rot`);
@@ -271,7 +273,16 @@
       h('p', { class: 'lead', text: cl.result }),
       h('div', { class: 'card' }, h('ul', null, ...cl.members.map(m => h('li', null, memberRow(m, true)))))], push);
   }
+  // Methoden und Cases werden nicht installiert oder verbunden: eigene Ebenen, die nicht zutreffende entfällt
   const LV = ['Installiert', 'Verbunden', 'Funktioniert', 'Beteiligt'];
+  const LV_ART = { kit: ['Im Repo', '', 'Angewendet', 'CI grün'], cases: ['Gebaut', '', 'Getestet', 'Offline'] };
+  // Lange Listen erst auf Wunsch ganz zeigen
+  const MAX = 6;
+  function deps(ids, chip) {
+    const box = h('div', { class: 'deps' }, ...ids.slice(0, MAX).map(chip)), rest = ids.slice(MAX);
+    if (rest.length) box.append(h('button', { type: 'button', class: 'more', onclick: e => { const c = rest.map(chip); e.currentTarget.replaceWith(...c); c[0].focus(); } }, `${rest.length} weitere`));
+    return box;
+  }
   function openMember(id, push) {
     const m = BYID[id]; if (!m) return;
     const cl = DATA.system.cluster.find(c => c.id === CLUSTER[id]);
@@ -279,7 +290,8 @@
     show({ kind: `${cl ? cl.name : ''} · ${word(m.status, m)}`, title: m.name }, () => [
       h('div', { class: 'hero-top' }, pill(m.status, m), m.art ? h('span', { class: 'src art', text: m.art }) : null, h('span', { class: 'src ' + m.quelle, text: (DATA.system.zentrum.quellen || {})[m.quelle] || m.quelle })),
       S(m.status) === 'wait' || S(m.status) === 'fail' ? askBox(problemText(cl ? cl.name : 'Stack', m.name, word(m.status, m), m.ergebnis, [m.aktiv, m.grenzen, m.info].filter(Boolean).join(' · '), m.at || m.sync), m.name) : null,
-      h('div', { class: 'levels', role: 'list', 'aria-label': 'Vier Ebenen' }, ...LV.map((l, i) => {
+      h('div', { class: 'levels', role: 'list', 'aria-label': 'Ebenen' }, ...(LV_ART[m.gruppe] || LV).map((l, i) => {
+        if (!l) return null;
         const v = (m.stufen || [])[i], c = v === true ? 'y' : v === false ? 'n' : 'u';
         return h('div', { class: 'lv ' + c, role: 'listitem', 'aria-label': `${l}: ${v === true ? 'ja' : v === false ? 'nein' : 'nicht belegt'}` },
           h('b', { text: l }), h('span', null, icon(v === true ? 'ok' : v === false ? 'fail' : 'none'), v === true ? 'ja' : v === false ? 'nein' : 'offen'));
@@ -287,14 +299,14 @@
       h('dl', { class: 'facts' },
         h('dt', { text: 'Aktivität' }), h('dd', { text: m.aktiv || '–' }),
         h('dt', { text: 'Ergebnis' }), h('dd', { text: m.ergebnis || '–' }),
-        h('dt', { text: 'Version' }), h('dd', { text: m.version || '–' }),
-        h('dt', { text: 'Geprüft' }), h('dd', { text: m.quelle === 'bericht' ? `Bericht ${abs(m.sync)} (kein Live-Wert)` : `${abs(m.at || m.sync)} · ${rel(m.at || m.sync)}` }),
+        m.version ? h('dt', { text: 'Version' }) : null, m.version ? h('dd', { text: m.version }) : null,
+        h('dt', { text: m.at ? 'Zuletzt' : 'Geprüft' }), h('dd', { text: m.quelle === 'bericht' ? `Bericht ${abs(m.sync)} (kein Live-Wert)` : `${abs(m.at || m.sync)} · ${rel(m.at || m.sync)}` }),
         h('dt', { text: 'Grenzen' }), h('dd', { text: m.grenzen || '–' }),
         m.info ? h('dt', { text: 'Hinweis' }) : null, m.info ? h('dd', { text: m.info }) : null),
       (m.abh || []).length ? h('p', { class: 'label', text: 'Hängt ab von' }) : null,
       (m.abh || []).length ? h('div', { class: 'deps' }, ...m.abh.map(chip)) : null,
       (USED[id] || []).length ? h('p', { class: 'label', text: 'Genutzt von' }) : null,
-      (USED[id] || []).length ? h('div', { class: 'deps' }, ...USED[id].map(chip)) : null,
+      (USED[id] || []).length ? deps(USED[id], chip) : null,
       m.teile ? h('p', { class: 'label', text: 'Bestandteile' }) : null,
       m.teile ? h('div', { class: 'card' }, h('ul', null, ...m.teile.map(p => row(p, m.name)))) : null,
       probeBox(m),

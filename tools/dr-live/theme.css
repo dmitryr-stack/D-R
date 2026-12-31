@@ -136,14 +136,14 @@ dialog.sheet.drag{animation:none;transition:none}
 dialog::backdrop{background:rgba(8,9,11,.55)}
 #s-form{padding:6px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 .grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);margin:4px auto 8px}
-.sheet-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.sheet-head{display:flex;align-items:flex-start;gap:10px;margin:0 -16px 4px;padding:4px 16px 6px;position:sticky;top:0;z-index:3;background:#1f2126}
 .sheet-head>div{flex:1}
 .kind{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.03em;text-transform:uppercase}
 .sheet-head h2{margin:2px 0 0;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.015em}
 .close,.back{border:0;background:rgba(255,255,255,.10);border-radius:99px;min-width:44px;height:44px;display:grid;place-items:center}
 .back{display:inline-flex;align-items:center;gap:4px;padding:0 12px 0 6px;margin:0 0 6px;font-size:14px;font-weight:650;color:var(--sub)}
-.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
-.lv{border-radius:14px;padding:8px 6px;text-align:center;background:var(--glass-2);border:1px solid var(--line)}
+.levels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:10px 0}
+.lv{border-radius:14px;padding:8px 3px;text-align:center;background:var(--glass-2);border:1px solid var(--line)}
 .lv b{display:block;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.01em}
 .lv span{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;margin-top:4px}
 .lv svg{width:14px;height:14px;stroke-width:2.6}
@@ -153,6 +153,7 @@ dl.facts dt{color:var(--mute);font-weight:600}
 dl.facts dd{margin:0;overflow-wrap:anywhere}
 .deps{display:flex;gap:6px;flex-wrap:wrap}
 .deps button{border:1px solid var(--edge);background:var(--glass-2);border-radius:99px;padding:6px 10px;font-size:13px;font-weight:650;display:inline-flex;align-items:center;gap:6px;min-height:34px}
+.deps .more{color:var(--sub);border-style:dashed}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
 .stats div{background:var(--glass-2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
 .stats dt{font-size:11.5px;color:var(--mute);font-weight:650}
@@ -245,3 +246,4 @@ body{position:fixed;inset:0;height:var(--app-h,100dvh);width:100%}
 .dot-send:active{background:rgba(255,255,255,.16)}
 
 .cv{display:flex;gap:6px;align-items:flex-start}.cv svg{width:16px;height:16px;flex:none;margin-top:2px;stroke-width:2.4}.cv.ok svg{color:var(--ok)}.cv.wait svg{color:var(--wait)}.cv.fail svg{color:var(--fail)}.cv.none svg{color:var(--sub)}.cv.fail span{color:var(--fail)}
+@media (max-width:350px){.lv b{font-size:10px;letter-spacing:0}}
