@@ -26,7 +26,11 @@ evidence of record.
   changes are caught; load time is measured with a monotonic clock from
   `goto` to `load` (limit 2500 ms on loopback). Screenshots, diffs and
   reports are kept as the `dr-release-visual-evidence` artifact for 7 days.
-  Dynamic date behaviour is reviewed separately.
+  Dynamic date behaviour is reviewed separately. A look that changes on purpose
+  is declared in `engineering-team/visual-changes.json` with the exact base
+  commit, the routes and the reason. It excuses pixel differences only, on those
+  routes only, and stops applying as soon as the base moves on; errors, overflow,
+  reload and load time still fail.
 
 ## Release blockers
 

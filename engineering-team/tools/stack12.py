@@ -17,6 +17,7 @@ SIZES = [(320,568),(360,640),(390,844),(430,932),(1440,900)]
 LIMITS = dict(errors=0, overflow=1, pixels=.005, load=2500)
 REQUIRED = ['ci','review','security','ios','android','allControls','accessibility',
             'rollbackTest','wikiRegression','designReview','stack9Evidence']
+CHANGES = Path(__file__).resolve().parents[1]/'visual-changes.json'
 SCORES = dict(performance=95, accessibilityScore=95, seo=95, fps=60)
 
 def numeric(n):
@@ -48,6 +49,13 @@ def release(data, head):
         if type(data.get(k)) is not int or data[k]!=0:
             issues.append(k)
     return issues
+
+def intended(rows, declared, baseline_head):
+    """Routes whose look changes on purpose. Only pixels, only against the named baseline, only when measured."""
+    if not declared or declared.get('base') != baseline_head or not str(declared.get('reason','')).strip():
+        return []
+    return [f'{name}-{w}' for name in declared.get('routes',[]) if name in ROUTES for w,_ in SIZES
+            if failures(rows.get(f'{name}-{w}',{})) == ['pixels'] and numeric(rows[f'{name}-{w}'].get('pixels'))]
 
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):
@@ -159,10 +167,17 @@ def main():
         return int(bool(issues or bad))
     if args.mode=='compare' and not args.baseline:
         parser.error('missing baseline')
-    bad = check(scan(args))
+    rows = scan(args)
+    bad = check(rows)
     if args.mode=='capture':
         print('Baseline only. Comparison NOT RUN.')
         bad = {k:v for k,v in bad.items() if v!=['pixels']}
+    if args.mode=='compare' and CHANGES.is_file():
+        declared = json.loads(CHANGES.read_text())
+        known = intended(rows, declared, json.loads((args.baseline/'report.json').read_text()).get('head'))
+        if known:
+            print('Intended visual change:', declared['reason'], json.dumps({k:round(rows[k]['pixels'],3) for k in known}))
+        bad = {k:v for k,v in bad.items() if k not in known}
     print(json.dumps(bad))
     return int(bool(bad))
 

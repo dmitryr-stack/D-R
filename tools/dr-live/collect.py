@@ -161,13 +161,21 @@ def wf_da(w):
     except SystemExit as e: return 'HTTP 404' not in str(e)
     return True
 with ThreadPoolExecutor(6) as ex: wfs = [w for w, da in zip(wfs, ex.map(wf_da, wfs)) if da]
+# Maßgeblich ist der Arbeitszweig: ein roter PR steht bei den PRs und macht den Workflow nicht rot.
+# Workflows, die auf dem Arbeitszweig nie liefen (manuelle Prüfungen), zählen mit ihrem letzten Lauf.
+_all = sorted({r_['id']: r_ for r_ in runs + recent}.values(), key=lambda r_: r_['created_at'], reverse=True)
+def wf_runs(w):
+    rs = [r_ for r_ in _all if r_['workflow_id'] == w['id']]
+    return [r_ for r_ in rs if r_['head_branch'] == BR] or rs
 for w in sorted(wfs, key=lambda w: -(last[w['id']][1])):
     r, total = last[w['id']]
+    eigene = wf_runs(w)
+    if eigene: r = eigene[0]
     if not r:
         wf_items.append({'name': short(w['name']), 'info': 'Noch nie gelaufen', 'status': 'wait', 'at': NOWS, 'url': G + '/actions'}); continue
     # Ein laufender Workflow ist kein Problem: es gilt sein letztes Ergebnis, ohne Ergebnis der neutrale Stand „läuft“.
     jetzt = r['status'] != 'completed'
-    if jetzt: r = next((x for x in done if x['workflow_id'] == w['id']), r)
+    if jetzt: r = next((x for x in eigene if x['status'] == 'completed'), r)
     s = STATE(r['conclusion']) if r['status'] == 'completed' else 'run'
     item = {'name': short(w['name']), 'info': f"{de(mins(r['run_started_at'], r['updated_at']))} min · {r['head_branch']} · {total} {'Lauf' if total == 1 else 'Läufe'}",
             'status': s, 'at': r['updated_at'], 'url': r['html_url']}
@@ -207,6 +215,7 @@ for d in TAGE:
     for w in wfs:
         n = short(w['name'])
         cand = [r_ for r_ in by_wf.get(n, []) if r_['created_at'] <= end]
+        cand = [r_ for r_ in cand if r_['head_branch'] == BR] or cand
         if cand:
             st[n] = STATE(max(cand, key=lambda r_: r_['created_at'])['conclusion'])
         elif older.get(n) and older[n]['created_at'] <= end:
@@ -219,7 +228,7 @@ for d in TAGE:
 # ---------- Commits ----------
 def who(c):
     a = (c['commit']['author'] or {}).get('name', '')
-    return 'Claude' if a == 'Claude' else 'Owner'
+    return 'Claude' if a in ('Claude', 'Claude Code') else 'Owner'
 cm_items = [{'name': c['commit']['message'].split('\n')[0], 'info': c['sha'][:7] + ' · ' + who(c), 'wert': who(c), 'status': 'ok',
              'at': c['commit']['author']['date'], 'url': c['html_url']} for c in commits[:5]]
 claude_commits = [c for c in commits if who(c) == 'Claude' or 'Co-Authored-By: Claude' in c['commit']['message']]
@@ -510,11 +519,10 @@ proc = sorted([x for x in proc if x['wert'] in ('läuft', 'wartet')], key=lambda
        sorted([x for x in proc if x['wert'] not in ('läuft', 'wartet', 'rot')], key=lambda x: x['at'], reverse=True)
 p_run = sum(x['wert'] in ('läuft', 'wartet') for x in proc); p_red = sum(x['wert'] == 'rot' for x in proc)
 proc_group = {'kurz': 'Prozesse', 'titel': 'Prozesse jetzt und in 24 h', 'feed': True, 'wert': str(p_run), 'sub': 'laufen jetzt',
-              'status': 'fail' if p_red else 'ok',
+              'status': 'fail' if any(x['status'] == 'fail' and x['info'].startswith(BR + ' · ') for x in proc) else 'wait' if p_red else 'ok',
               'stats': [{'k': 'Laufen', 'v': str(p_run)}, {'k': 'Rot', 'v': str(p_red)}, {'k': '24 h', 'v': str(len(proc))}], 'punkte': proc}
 
-# ---------- Doku (aus Repo-Dokumenten und CI-Läufen; Testzahlen aus dem letzten Quality-/QA-Lauf vom 30.12.) ----------
-qa = wf('Browser-QA')
+# ---------- Doku (aus Repo-Dokumenten und CI-Läufen; Testzahlen aus den Job-Logs) ----------
 def src(path):
     """Quelle einer Entscheidung: der letzte Commit, der die Datei geändert hat."""
     c = (api(f'repos/{REPO}/commits?sha={BR}&path={path}&per_page=1') or [None])[0]
@@ -523,44 +531,66 @@ def src(path):
 try: Q_YML = base64.b64decode(CACHE[f'repos/{REPO}/contents/.github/workflows/quality.yml?ref={BR}']['content']).decode('utf-8', 'replace')
 except (KeyError, ValueError): Q_YML = ''
 UNIT_IN_CI = bool(re.search(r'npm (run )?test\b|node --test', Q_YML))
-rc = next((b for b in branches if b['name'] == 'dot/dr-rc211'), None)
+# CI-Stand des Kandidaten: nur Läufe genau für den aktuellen Commit des Arbeitszweigs
+_head = {r_['workflow_id']: r_ for r_ in reversed(_all) if r_['head_branch'] == BR and r_['head_sha'] == HEAD_FULL}.values()
+_hs = [STATE(r_['conclusion']) if r_['status'] == 'completed' else 'run' for r_ in _head]
+BR_CI = 'ohne Lauf' if not _hs else 'rot' if 'fail' in _hs else 'läuft' if 'run' in _hs else 'grün' if set(_hs) == {'ok'} else 'unklar'
+# Zahlen und Farbe je Prüfung stehen in den Zeilen *_RESULT der Job-Logs; ohne Zeile keine Zahl
+def qa_zahlen():
+    q = next((r_ for r_ in _all if r_['path'].endswith('eval-browser-qa.yml') and r_['head_branch'] == BR and r_['status'] == 'completed'), None)
+    if not q: return None, {}
+    try: jobs = [j for j in api(f"repos/{REPO}/actions/runs/{q['id']}/jobs")['jobs'] if j['name'] in ('browser', 'webkit-phone')]
+    except SystemExit: return q, {}
+    z = {}
+    for j in jobs:
+        for name, t, p in re.findall(r'\b([A-Z][A-Z0-9_]*)_RESULT \{(?:"engine":"[^"]*",)?"total":(\d+),"pass":(\d+)', job_log(j['id']) or ''): z[name] = (int(p), int(t))
+    return q, z
+QA_RUN, QA_Z = qa_zahlen()
+def qa_punkt(name, info, *namen):
+    werte = [QA_Z[n] for n in namen if n in QA_Z]
+    p, t = sum(w[0] for w in werte), sum(w[1] for w in werte)
+    voll = len(werte) == len(namen) and t > 0
+    return {'name': name, 'info': info if voll else info + ' · keine Zahl im letzten Lauf', 'wert': f'{p}/{t}' if voll else '–',
+            'status': ('ok' if p == t else 'fail') if voll else 'wait', 'at': QA_RUN['updated_at'] if QA_RUN else NOWS, 'url': QA_RUN['html_url'] if QA_RUN else G}
 drafts = sum(bool(p.get('draft')) for p in prs)
 sw_plan = any(p == 'dist/belegungsplan/sw.js' for p in tree) or shared_sw('belegungsplan')
 # Nachweis statt Behauptung: nur ein Lauf auf dem Server (Zugangsschlüssel und Token in seiner Umgebung) meldet Betrieb
 def server_item():
     n = {'name': 'Produktiver Serverbetrieb', 'at': NOWS}
     if TOKEN and os.environ.get('DRLIVE_SERVER') == '1':
-        return n | {'info': 'Dieser Stand kommt direkt vom Server: GitHub-API, bedingter Poll und SSE', 'wert': 'live', 'status': 'ok'}
+        return n | {'info': 'Dieser Stand kommt direkt vom Server', 'wert': 'live', 'status': 'ok'}
     url = os.environ.get('DRLIVE_HEALTH_URL', '')  # Adresse steht nicht im öffentlichen Repo
-    if not url.startswith('https://'): return n | {'info': 'In diesem Lauf nicht geprüft: DRLIVE_HEALTH_URL fehlt', 'wert': 'ungeprüft', 'status': 'wait'}
+    if not url.startswith('https://'): return n | {'info': 'In diesem Lauf nicht geprüft', 'wert': 'ungeprüft', 'status': 'wait'}
     import urllib.request
     try:
         with urllib.request.urlopen(url, timeout=10) as r: h = json.loads(r.read(20000))
     except (OSError, ValueError): h = {}  # auch HTTP 503: Server meldet sich selbst als gestört
     if isinstance(h, dict) and h.get('ok') and h.get('github_api') and h.get('sammler'):
-        return n | {'info': 'Antwortet über /health, liest GitHub direkt, Zugang nur mit Passwort. Diese Seite zeigt einen Stand, kein Live.', 'wert': 'läuft', 'status': 'ok'}
+        return n | {'info': 'Antwortet und liest GitHub direkt', 'wert': 'läuft', 'status': 'ok'}
     return n | {'info': '/health meldet keinen gesunden Zustand', 'wert': 'P0', 'status': 'fail'}
 SERVER_ITEM = server_item()
 offen = [
     SERVER_ITEM,
     {'name': 'Unit-Tests in CI' if UNIT_IN_CI else 'Unit-Tests nicht in CI', 'info': f"{sum(p.startswith('tests/') and p.endswith('.test.cjs') for p in tree)} Testdateien " + ('laufen bei jedem Push und PR; Wächter ci-runs-unit-tests' if UNIT_IN_CI else 'laufen nur lokal; Quality checks prüft CSS, Eval-Engine und Team'),
      'wert': 'in CI' if UNIT_IN_CI else 'P0', 'status': 'ok' if UNIT_IN_CI else 'wait', 'at': NOWS, 'url': f'{G}/blob/{BR}/.github/workflows/quality.yml'},
-    {'name': 'RC211 nicht veröffentlicht', 'info': f"Kandidat dot/dr-rc211 @ {rc['commit']['sha'][:7] if rc else '?'} · CI grün · Veröffentlichung nicht live prüfbar", 'wert': 'P0', 'status': 'wait', 'at': NOWS, 'url': f'{G}/tree/dot/dr-rc211'},
-    {'name': 'Echte Geräte', 'info': 'iPhone und Android nicht am Gerät geprüft; nur WebKit- und Chromium-Emulation', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
-    {'name': 'Offene PRs aufräumen', 'info': f"{len(prs)} offen: {PR_STAT['Konflikt']} mit Konflikt, {PR_STAT['Bereit']} bereit, {drafts} Entwürfe", 'wert': 'P1', 'status': 'wait' if PR_STAT['Konflikt'] or PR_STAT['Rot'] or PR_STAT['Bereit'] else 'ok', 'at': NOWS, 'url': G + '/pulls'},
+    {'name': 'RC211 nicht veröffentlicht', 'info': f"Kandidat {HEAD_FULL[:7]}, CI {BR_CI}. Freigabe durch den Owner offen", 'wert': 'P0', 'status': 'wait', 'at': NOWS, 'url': f'{G}/tree/{BR}'},
+    {'name': 'Echte Geräte', 'info': 'Test auf iPhone und Android fehlt, bisher nur Emulation', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
+    {'name': 'Offene PRs aufräumen', 'info': ', '.join([f'{len(prs)} offen'] + [f'{n} {t}' for n, t in ((PR_STAT['Rot'], 'rot'), (PR_STAT['Konflikt'], 'mit Konflikt'), (PR_STAT['Bereit'], 'bereit'), (drafts, 'Entwurf' if drafts == 1 else 'Entwürfe')) if n]), 'wert': 'P1', 'status': 'wait' if PR_STAT['Konflikt'] or PR_STAT['Rot'] or PR_STAT['Bereit'] else 'ok', 'at': NOWS, 'url': G + '/pulls'},
     {'name': 'Belegungsplan offline', 'info': 'Manifest ohne Service Worker' if not sw_plan else 'Gemeinsamer /sw.js bedient den Plan; offline im Browser geprüft (Kaltstart, Speichern, Cache-Update)', 'wert': 'P1' if not sw_plan else 'ok', 'status': 'ok' if sw_plan else 'wait', 'at': NOWS, 'url': f'{G}/tree/{BR}/dist/belegungsplan'},
 ]
 offen.sort(key=lambda p: p['status'] == 'ok')
+def enthalten(b):
+    try: c = api(f"repos/{REPO}/compare/{b['commit']['sha']}...{HEAD_FULL}?per_page=1")
+    except SystemExit: return b['name']
+    return f'In {BR} enthalten' if c.get('status') in ('ahead', 'identical') else f'Nicht in {BR} enthalten'
+# Server und Stack15 sind Nachweise, keine Versionen
+STACK15 = {'name': 'Stack15', 'info': 'Integrationstest im Quality-Lauf ' + ('grün' if ST15_OK else 'nicht grün'), 'wert': 'integriert' if ST15_OK else 'prüfen',
+           'status': 'ok' if ST15_OK else 'wait', 'at': quality['updated_at'] if quality else NOWS, 'url': quality['html_url'] if quality else f'{G}/actions'}
 doku = [
     {'kurz': 'Versionen', 'titel': 'Versionen', 'punkte': [
-        {'name': BR, 'info': 'Arbeitszweig · ' + commits[0]['commit']['message'].split('\n')[0], 'wert': commits[0]['sha'][:7], 'status': 'ok', 'at': commits[0]['commit']['author']['date'], 'url': commits[0]['html_url']}]
-        + [{'name': 'RC' + re.sub(r'\D', '', b['name']), 'info': b['name'] + ' · ' + rc_c['commit']['message'].split('\n')[0], 'wert': b['commit']['sha'][:7], 'status': 'ok',
-            'at': rc_c['commit']['author']['date'], 'url': rc_c['html_url']} for b in RC for rc_c in [api(f"repos/{REPO}/commits/{b['commit']['sha']}")]]
-        + [{'name': 'Stack15', 'info': (f'Sieben Engineering-Methoden in {BR} integriert · Integrationstest im Quality-Lauf ' + ('grün' if ST15_OK else 'nicht grün'))
-            + ''.join(f" · Prüfungen aus #73 in PR #{p['number']} offen" for p in prs if 'supersedes #73' in p['title'])
-            + (' · PR #73 offen (Entwurf, nur RC210-Prüfcommits)' if any(p['number'] == 73 for p in prs) else ''),
-            'wert': 'integriert' if ST15_OK else 'prüfen', 'status': 'ok' if ST15_OK else 'wait', 'at': quality['updated_at'] if quality else NOWS,
-            'url': quality['html_url'] if quality else f'{G}/actions'}]},
+        {'name': BR, 'info': f'Kandidat, CI {BR_CI}', 'wert': HEAD_FULL[:7], 'status': 'ok' if BR_CI == 'grün' else 'fail' if BR_CI == 'rot' else 'wait', 'at': commits[0]['commit']['author']['date'], 'url': commits[0]['html_url']}]
+        + [{'name': 'RC' + re.sub(r'\D', '', b['name']), 'info': enthalten(b), 'wert': b['commit']['sha'][:7], 'status': 'ok',
+            'at': rc_c['commit']['author']['date'], 'url': rc_c['html_url']} for b in RC for rc_c in [api(f"repos/{REPO}/commits/{b['commit']['sha']}")]]},
     {'kurz': 'Beschlüsse', 'titel': 'Entscheidungen', 'punkte': [
         {'name': 'Arbeitszweig ' + BR, 'info': 'AGENTS.md · Neue Branches starten hier, PRs zielen hierhin', **src('AGENTS.md')},
         {'name': 'Kein Force-Push, keine Geheimnisse', 'info': 'AGENTS.md · Regeln für alle Agenten', **src('AGENTS.md')},
@@ -569,11 +599,11 @@ doku = [
     {'kurz': 'Nachweise', 'titel': 'Nachweise', 'punkte': [
         {'name': 'Unit-Tests', 'info': ('Laufen in Quality checks' if UNIT_IN_CI else 'Lokal auf 0cf3551 · CI führt npm test nicht aus'), 'wert': ('in CI' if UNIT_IN_CI else '444/444 lokal'),
          'status': ('ok' if q_ok else 'fail') if UNIT_IN_CI else 'wait', 'at': quality['updated_at'] if (UNIT_IN_CI and quality) else '2026-12-31T01:10:00Z', 'url': f'{G}/blob/{BR}/.github/workflows/quality.yml'},
-        {'name': 'Browser-Tests', 'info': 'Chromium, isolierte QA', 'wert': '152/152', 'status': qa['status'] if qa else 'wait', 'at': qa['at'] if qa else NOWS, 'url': qa['url'] if qa else G},
-        {'name': 'Mobile-QA und axe', 'info': 'Pre-PR 21/21, Barrierefreiheit 13/13', 'wert': '34/34', 'status': qa['status'] if qa else 'wait', 'at': qa['at'] if qa else NOWS, 'url': qa['url'] if qa else G},
-        {'name': 'WebKit', 'info': 'iPhone-Emulation, kein echtes Gerät', 'wert': '28/28', 'status': qa['status'] if qa else 'wait', 'at': qa['at'] if qa else NOWS, 'url': qa['url'] if qa else G},
-        {'name': 'Echte Geräte', 'info': 'iPhone und Android: Abnahme durch den Owner offen', 'wert': 'offen', 'status': 'wait', 'at': NOWS},
-        {'name': 'App Store und Google Play', 'info': 'App-Hülle in mobile/, keine Veröffentlichung belegt', 'wert': 'nicht begonnen', 'status': 'off', 'at': NOWS},
+        qa_punkt('Browser-Tests', 'Chromium, isolierte QA', 'BROWSER_QA'),
+        qa_punkt('Mobile-QA und axe', 'Mobile Navigation und Barrierefreiheit', 'PRE_PR_MOBILE_QA', 'AXE_QA'),
+        qa_punkt('WebKit', 'iPhone-Emulation, kein echtes Gerät', 'WEBKIT_PHONE_QA'),
+        {'name': 'Echte Geräte', 'info': 'Test auf iPhone und Android fehlt', 'wert': 'offen', 'status': 'wait', 'at': NOWS},
+        {'name': 'App Store und Google Play', 'info': 'Keine Veröffentlichung belegt', 'wert': 'nicht begonnen', 'status': 'off', 'at': NOWS},
         {'name': 'Zahlungen', 'info': 'In den sechs Cases bewusst nicht enthalten', 'wert': 'entfällt', 'status': 'off', 'at': NOWS}]},
     {'kurz': 'Offen', 'titel': 'Offene Fragen und Blocker', 'punkte': offen}]
 
@@ -859,7 +889,7 @@ for p in nach:
     if p['name'] == 'Unit-Tests' and CI_N and CI_N['tests']:
         p.update({'wert': f"{CI_N['pass']}/{CI_N['tests']}", 'info': f"npm test im Quality-Lauf @ {CI_N['sha']} · Team {CI_N['team']} · Kompatibilität {CI_N['compat']}",
                   'status': 'ok' if not CI_N['fail'] else 'fail', 'at': CI_N['at'], 'url': CI_N['url']})
-if SERVER_ITEM['status'] == 'ok': vers.insert(0, dict(SERVER_ITEM))
+nach[4:4] = ([dict(SERVER_ITEM)] if SERVER_ITEM['status'] == 'ok' else []) + [STACK15]
 cases_ok = sum(m['status'] == 'ok' for m in CASEC)
 todo = [p for p in offen if p['status'] != 'ok']
 CSTAT = {c['id']: c['status'] for c in cluster}
@@ -873,7 +903,7 @@ live_more = [
     {'kurz': 'Tests', 'titel': 'Tests und Nachweise', 'wert': f"{CI_N['pass']}/{CI_N['tests']}" if CI_N and CI_N['tests'] else '–', 'sub': 'Unit in CI' if CI_N and CI_N['tests'] else 'nicht in CI',
      'status': 'fail' if any(p['status'] == 'fail' for p in nach) else 'ok' if UNIT_IN_CI else 'wait', 'punkte': nach},
     {'kurz': 'Blocker', 'titel': 'Offene Fragen und Blocker', 'wert': str(len(todo)), 'sub': f'{len(P0)} davon P0', 'status': 'wait' if todo else 'ok', 'punkte': todo},
-    {'kurz': 'Versionen', 'titel': 'Versionen und Releases', 'wert': (rc['name'].split('-')[-1].upper() if rc else '–'), 'sub': 'Kandidat',
+    {'kurz': 'Versionen', 'titel': 'Versionen und Releases', 'wert': HEAD_FULL[:7] or '–', 'sub': 'Kandidat',
      'status': 'wait', 'punkte': vers},
 ]
 proc_group['kurz'] = 'Prozesse'; proc_group['sub'] = f"laufen · {len(proc_group['punkte'])} in 24 h"
