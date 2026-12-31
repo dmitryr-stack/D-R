@@ -7,7 +7,7 @@ for(const [dir,pages] of Object.entries({
  '/':['/','/belegungsplan/'],'/schwaketenbad/':['/schwaketenbad/'],'/bodensee-therme/':['/bodensee-therme/'],
  '/dance4you/':['/dance4you/','/dance4you/app/'],
  '/the-salon/':['/the-salon/','/the-salon/app/'],
- '/freshbites/':['/freshbites/'],'/freshbites/app/':['/freshbites/app/']
+ '/freshbites/':['/freshbites/','/freshbites/app/'],'/freshbites/app/':['/freshbites/app/']
 }))test('Offline navigation and public resources in '+dir,async()=>{
  const scope='https://example.test'+dir,location=new URL(scope),handlers={},data=new Map();
  const url=x=>new URL(x.url||x,scope);
@@ -44,7 +44,7 @@ for(const [dir,pages] of Object.entries({
 test('Public config pauses offline, retries after errors and refreshes on reconnect',async()=>{
  const hooks={},navigator={onLine:false},window={};let attempts=0;
  const on=(k,fn)=>hooks[k]=fn;
- vm.runInNewContext(read('assets/project-admin.js'),{window,navigator,location:{search:''},URLSearchParams,document:{currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener:on},addEventListener:on,setInterval:fn=>hooks.poll=fn,fetch:async()=>{attempts++;return {ok:false,status:503}}});
+ vm.runInNewContext(read('assets/project-admin.js'),{window,navigator,location:{search:''},URLSearchParams,document:{currentScript:{dataset:{project:'plan'}},querySelector:()=>null,addEventListener:on},addEventListener:on,setInterval:fn=>hooks.poll=fn,setTimeout:()=>1,clearTimeout(){},fetch:async()=>{attempts++;return {ok:false,status:503}}});
  window.drWatchProject(()=>{});await hooks.poll();assert.equal(attempts,0);
  navigator.onLine=true;await hooks.online();await hooks.poll();assert.equal(attempts,1);
  await hooks.online();assert.equal(attempts,2);

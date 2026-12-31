@@ -1,0 +1,8 @@
+.git
+.github
+fixtures
+node_modules
+server/data
+life.json
+index.html
+**/__pycache__

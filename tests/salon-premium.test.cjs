@@ -3,7 +3,6 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const read=f=>fs.readFileSync(__dirname+'/../dist/the-salon/'+f,'utf8');
 const specs=[
- {html:'index.html',script:'salon.js',form:'#request',status:'#status',copy:'#copy',data:'service',time:'when'},
  {html:'app/index.html',script:'app/app.js',form:'#booking',status:'#booking-status',copy:'#copy-draft',data:'price',time:'time'}
 ];
 function node(value=''){
@@ -37,9 +36,10 @@ function start(spec,writeText=async()=>{},translate){
  return {form,fields,example,panel,preview,hint,status,copy,prepare,links,submit,reset,input,serviceNames};
 }
 
-test('Both Salon entry points offer equivalent services, safe local forms, and coherent installation colors',()=>{
- const [web,app]=specs.map(s=>start(s));
- assert.deepEqual(web.serviceNames,app.serviceNames);
+test('Canonical Salon app offers stable services, safe local draft and coherent installation colors',()=>{
+ const [app]=specs.map(s=>start(s));
+ assert.ok(['Schnitt & Styling','Farbe & Balayage','Barber & Bart'].every(name=>app.serviceNames.includes(name)));
+ assert.match(read('index.html'),/data-dr-redirect="app"/);
  assert.ok(app.serviceNames.includes('Beratung'));
  for(const spec of specs){
   const html=read(spec.html);
@@ -113,7 +113,7 @@ function localeHarness(lang){
  const texts=['Leistungen',' Termin anfragen ','Schnitt & Styling','DEMO · Nicht versenden','THE SALON'].map(mkText);
  const picker=node(),link={href:'https://demo.test/the-salon/app/'};
  const parent={lang:null};
- const location={href:'https://demo.test/the-salon/?view=web&lang='+lang+'#termin',search:'?view=web&lang='+lang};
+ const location={href:'https://demo.test/the-salon/app/?lang='+lang+'#termin',search:'?lang='+lang};
  const session=new Map(),storage=new Map(),events=[];
  const document={body:{},documentElement:parent,title:'THE SALON Konstanz | Friseur, Balayage & Barber',
   createTreeWalker(){let i=0;return{nextNode:()=>texts[i++]};},
@@ -145,11 +145,11 @@ test('Salon locales honor the incoming language, preserve deep links and do not 
  assert.equal(t.texts[0].nodeValue,'Услуги');
  assert.equal(t.texts[2].nodeValue,'Custom client service');
  assert.equal(t.session.get('dr.gallery.language'),'ru');
- assert.match(t.location.href,/view=web&lang=ru#termin$/);
+ assert.match(t.location.href,/\?lang=ru#termin$/);
  assert.equal(t.link.href,'/the-salon/app/?lang=ru');
  assert.deepEqual(t.events,['dr:language']);
 });
-test('Both Salon booking forms generate matching localized drafts with stable service IDs',()=>{
+test('Salon app booking generates localized drafts with stable service IDs',()=>{
  for(const lang of ['en','ru']){
   const t=localeHarness(lang);
   const bodies=[];
@@ -162,7 +162,7 @@ test('Both Salon booking forms generate matching localized drafts with stable se
    assert.match(b.preview.value,lang==='en'?/current price/:/актуальную цену/);
    bodies.push(b.preview.value);
   }
-  assert.equal(bodies[0],bodies[1]);
+  assert.equal(bodies.length,1);
  }
 });
 
@@ -215,7 +215,7 @@ test('Managed salon offers have a separate option ID, preserve language and rest
  assert.match(description.textContent,/Женские и мужские/);
  assert.equal(link.dataset.price,'Schnitt & Styling');
 });
-test('Both forms use the selected managed offer caption instead of its internal ID or a translated client name',()=>{
+test('The app uses the selected managed offer caption instead of its internal ID or a translated client name',()=>{
  const lang=localeHarness('ru');
  for(const spec of specs){
   const t=start(spec,async()=>{},lang.tr);
@@ -241,7 +241,7 @@ test('Salon managed opening hours retain official verification and clearly label
 });
 
 test('Official historical Salon catalog preserves all 31 services, dual levels and explicit date without implying confirmed booking',()=>{
- for(const page of ['index.html','app/index.html']){
+ for(const page of ['app/index.html']){
   const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/the-salon',page),'utf8'),catalog=html.match(/<section class="salon-prices"[\s\S]*?Offizielle Preisinformation ↗<\/a><\/section>/)?.[0];
   assert.ok(catalog);assert.equal((catalog.match(/<th scope="row">/g)||[]).length,31);assert.match(catalog,/Salon-Preisliste · abgeglichen 26\.12\.2026\. Endpreis vor Termin bestätigen/);assert.match(catalog,/<th scope="col">Stylist<\/th><th scope="col">Master<\/th>/);assert.match(catalog,/Balayage<\/th><td>ab 150 €<\/td><td>ab 165 €/);assert.match(catalog,/Flaunt Extensions \/ Verdichtung<\/th><td>auf Anfrage/);assert.match(catalog,/https:\/\/www\.thesalon-kn\.de\/#preise/);assert.match(html,/form-action 'none'/);
  }

@@ -1,0 +1,15 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D | R · Komponenten</title><link rel="stylesheet" href="components.css">
+<body class="dr-kit"><main class="dr-stack"><header class="dr-brand">D | R</header>
+<section class="dr-card dr-stack"><h1>Termin auswählen</h1>
+<div role="group" aria-label="Uhrzeit">
+<button class="dr-control" aria-pressed="true">09:00</button>
+<button class="dr-control" aria-pressed="false">14:30</button></div>
+<output class="dr-status" aria-live="polite">Auswahl · 09:00</output></section></main>
+<script>
+const slots = document.querySelectorAll('button')
+for (const slot of slots) slot.onclick = () => {
+  for (const item of slots) item.setAttribute('aria-pressed',String(item===slot))
+  document.querySelector('output').textContent='Auswahl · '+slot.textContent
+}
+</script></body></html>

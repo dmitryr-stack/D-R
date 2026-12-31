@@ -6,7 +6,7 @@ test('Planner explicit pool switch restores its week-specific position without a
 });
 test('Gallery direct task links remain instant; Fresh menu stays read-only without query drift',()=>{
  assert.match(read('portfolio.js'),/target\.scrollIntoView\(\{block:'start',behavior:'instant'\}\)/);
- assert.doesNotMatch(read('freshbites/fresh.js'),/new CustomEvent\('dr:navigate'/);assert.doesNotMatch(read('freshbites/fresh.js'),/connectBowl|data-choose-style|menu-selection/);assert.match(read('freshbites/fresh.js'),/form.addEventListener\('input'/);
+ const fresh=read('freshbites/fresh.js'),home=fresh.slice(fresh.indexOf('const quick='),fresh.indexOf('// Read-only search'));assert.match(home,/new CustomEvent\('dr:navigate'/);assert.doesNotMatch(fresh.replace(home,''),/new CustomEvent\('dr:navigate'/);assert.doesNotMatch(read('freshbites/fresh.js'),/connectBowl|data-choose-style|menu-selection/);assert.match(read('freshbites/fresh.js'),/form.addEventListener\('input'/);
  assert.match(read('assets/studio.css'),/#bar #langpop\{max-height:max\(44px,calc\(100dvh[^}]+overflow-y:auto/);
  for(const [file,home] of [['the-salon/app/index.html','id="start" data-mobile-home'],['freshbites/app/index.html','id="start" data-mobile-home'],['dance4you/app/index.html','section data-mobile-home']])assert.ok(read(file).includes(home));
 });

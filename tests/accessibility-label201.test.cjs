@@ -1,0 +1,2 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const read=f=>fs.readFileSync('dist/'+f,'utf8');
+test('DR wordmark accessible name starts with the visible label, on all visitor returns',()=>{assert.match(read('index.html'),/class="brand" href="#profil" aria-label="DR"/);for(const l of ['DR · Вернуться к проекту','DR · Back to project','DR · Zurück zum Projekt'])assert.ok(read('assets/return-swipe.js').includes(l));});
