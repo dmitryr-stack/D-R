@@ -537,9 +537,12 @@ def ci_stand(sha):
     st = [STATE(r_['conclusion']) if r_['status'] == 'completed' else 'run' for r_ in laeufe]
     return 'ohne Lauf' if not st else 'rot' if 'fail' in st else 'läuft' if 'run' in st else 'grün' if set(st) == {'ok'} else 'unklar'
 BR_CI = ci_stand(HEAD_FULL)
-# Freigabe des Owners gilt nur für genau diesen Commit und erst nach der Prüfung am Telefon; spätere Commits brauchen eine neue
-FREIGABE, FREIGABE_AT = '0f410910c935b053a3f5f9058506023154cd3594', '2026-12-31T08:55:00Z'
-FREI_CI = ci_stand(FREIGABE)
+# Kandidat für den Release, vom Owner bestimmt. FREIGABE bleibt leer, bis der Owner genau diesen Commit freigibt (nach der Prüfung am Telefon).
+# Verlauf: 0f41091 am 31.12. freigegeben und am selben Tag vom Owner zurückgezogen.
+KANDIDAT, KANDIDAT_AT = '44be1c7d9a2902df14bbe471f09096b9619dec77', '2026-12-31T09:10:00Z'
+FREIGABE = ''
+FREI = FREIGABE == KANDIDAT
+KAND_CI = ci_stand(KANDIDAT)
 # Zahlen und Farbe je Prüfung stehen in den Zeilen *_RESULT der Job-Logs; ohne Zeile keine Zahl
 def qa_zahlen():
     q = next((r_ for r_ in _all if r_['path'].endswith('eval-browser-qa.yml') and r_['head_branch'] == BR and r_['status'] == 'completed'), None)
@@ -578,7 +581,7 @@ offen = [
     SERVER_ITEM,
     {'name': 'Unit-Tests in CI' if UNIT_IN_CI else 'Unit-Tests nicht in CI', 'info': f"{sum(p.startswith('tests/') and p.endswith('.test.cjs') for p in tree)} Testdateien " + ('laufen bei jedem Push und PR; Wächter ci-runs-unit-tests' if UNIT_IN_CI else 'laufen nur lokal; Quality checks prüft CSS, Eval-Engine und Team'),
      'wert': 'in CI' if UNIT_IN_CI else 'P0', 'status': 'ok' if UNIT_IN_CI else 'wait', 'at': NOWS, 'url': f'{G}/blob/{BR}/.github/workflows/quality.yml'},
-    {'name': 'RC211 nicht veröffentlicht', 'info': f"{FREIGABE[:7]} vom Owner freigegeben, CI {FREI_CI}. Zuerst Prüfung am Telefon, dann veröffentlicht Dot", 'wert': 'P0', 'status': 'wait', 'at': FREIGABE_AT, 'url': f'{G}/commit/{FREIGABE}'},
+    {'name': 'Neue Version nicht veröffentlicht', 'info': f"Kandidat {KANDIDAT[:7]}, CI {KAND_CI}. " + ('Freigegeben, Dot veröffentlicht' if FREI else 'Nächster Schritt: geschlossene Vorschau und Prüfung am Telefon'), 'wert': 'P0', 'status': 'wait', 'at': KANDIDAT_AT, 'url': f'{G}/commit/{KANDIDAT}'},
     {'name': 'Echte Geräte', 'info': 'Test auf iPhone und Android fehlt, bisher nur Emulation', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
     {'name': 'Offene PRs aufräumen', 'info': ', '.join([f'{len(prs)} offen'] + [f'{n} {t}' for n, t in ((PR_STAT['Rot'], 'rot'), (PR_STAT['Konflikt'], 'mit Konflikt'), (PR_STAT['Bereit'], 'bereit'), (drafts, 'Entwurf' if drafts == 1 else 'Entwürfe')) if n]), 'wert': 'P1', 'status': 'wait' if PR_STAT['Konflikt'] or PR_STAT['Rot'] or PR_STAT['Bereit'] else 'ok', 'at': NOWS, 'url': G + '/pulls'},
     {'name': 'Belegungsplan offline', 'info': 'Manifest ohne Service Worker' if not sw_plan else 'Gemeinsamer /sw.js bedient den Plan; offline im Browser geprüft (Kaltstart, Speichern, Cache-Update)', 'wert': 'P1' if not sw_plan else 'ok', 'status': 'ok' if sw_plan else 'wait', 'at': NOWS, 'url': f'{G}/tree/{BR}/dist/belegungsplan'},
@@ -593,7 +596,7 @@ STACK15 = {'name': 'Stack15', 'info': 'Integrationstest im Quality-Lauf ' + ('gr
            'status': 'ok' if ST15_OK else 'wait', 'at': quality['updated_at'] if quality else NOWS, 'url': quality['html_url'] if quality else f'{G}/actions'}
 doku = [
     {'kurz': 'Versionen', 'titel': 'Versionen', 'punkte': [
-        {'name': 'Kandidat RC211', 'info': f'Freigegeben, CI {FREI_CI}. Prüfung am Telefon offen', 'wert': FREIGABE[:7], 'status': 'ok' if FREI_CI == 'grün' else 'fail' if FREI_CI == 'rot' else 'wait', 'at': FREIGABE_AT, 'url': f'{G}/commit/{FREIGABE}'},
+        {'name': 'Release-Kandidat', 'info': f"CI {KAND_CI}. " + ('Vom Owner freigegeben' if FREI else 'Freigabe offen'), 'wert': KANDIDAT[:7], 'status': 'fail' if KAND_CI == 'rot' else 'ok' if FREI and KAND_CI == 'grün' else 'wait', 'at': KANDIDAT_AT, 'url': f'{G}/commit/{KANDIDAT}'},
         {'name': BR, 'info': f'Arbeitszweig, CI {BR_CI}', 'wert': HEAD_FULL[:7], 'status': 'ok' if BR_CI == 'grün' else 'fail' if BR_CI == 'rot' else 'wait', 'at': commits[0]['commit']['author']['date'], 'url': commits[0]['html_url']}]
         + [{'name': 'RC' + re.sub(r'\D', '', b['name']), 'info': enthalten(b), 'wert': b['commit']['sha'][:7], 'status': 'ok',
             'at': rc_c['commit']['author']['date'], 'url': rc_c['html_url']} for b in RC for rc_c in [api(f"repos/{REPO}/commits/{b['commit']['sha']}")]]},
@@ -933,7 +936,7 @@ live_more = [
     {'kurz': 'Tests', 'titel': 'Tests und Nachweise', 'wert': f"{CI_N['pass']}/{CI_N['tests']}" if CI_N and CI_N['tests'] else '–', 'sub': 'Unit in CI' if CI_N and CI_N['tests'] else 'nicht in CI',
      'status': 'fail' if any(p['status'] == 'fail' for p in nach) else 'ok' if UNIT_IN_CI else 'wait', 'punkte': nach},
     {'kurz': 'Blocker', 'titel': 'Offene Fragen und Blocker', 'wert': str(len(todo)), 'sub': f'{len(P0)} davon P0', 'status': 'wait' if todo else 'ok', 'punkte': todo},
-    {'kurz': 'Versionen', 'titel': 'Versionen und Releases', 'wert': FREIGABE[:7], 'sub': 'freigegeben',
+    {'kurz': 'Versionen', 'titel': 'Versionen und Releases', 'wert': KANDIDAT[:7], 'sub': 'freigegeben' if FREI else 'Kandidat',
      'status': 'wait', 'punkte': vers},
 ]
 proc_group['kurz'] = 'Prozesse'; proc_group['sub'] = f"laufen · {len(proc_group['punkte'])} in 24 h"
