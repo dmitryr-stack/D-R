@@ -313,20 +313,23 @@
   const TKEY = 'drlive-claude-thread';
   // Automatisch: das Antippen eines Problems (Prüfen, Rot) sendet es sofort an Claude. Gleiches Problem höchstens alle 15 min.
   const SENT = 'drlive-claude-sent', AGAIN = 15 * 60000;
-  const sentLog = () => { try { return JSON.parse(localStorage.getItem(SENT)) || {}; } catch { return {}; } };
+  let THREAD = null;
+  // Merkliste im Speicher (gilt immer) plus localStorage, wo die Seite es darf
+  const MEM = {};
+  const sentLog = () => { let s = {}; try { s = JSON.parse(localStorage.getItem(SENT)) || {}; } catch {} return Object.assign(s, MEM); };
   async function sendText(text) {
-    let tid = null; try { tid = localStorage.getItem(TKEY); } catch {}
+    let tid = THREAD; try { tid = localStorage.getItem(TKEY) || tid; } catch {}
     const send = async t => (t ? comments.sendToClaude({ threadId: t, text }) : comments.sendToClaude({ anchor: await comments.anchorFor($('title')), text }));
     let r;
     try { r = await send(tid); } catch (e) { if (tid && e && ['not_found', 'reply_limit', 'invalid'].includes(e.code)) r = await send(null); else throw e; }
-    try { localStorage.setItem(TKEY, r.threadId); } catch {}
+    THREAD = r.threadId; try { localStorage.setItem(TKEY, r.threadId); } catch {}
   }
   function askBox(text, key) {
     const out = h('p', { class: 'probe-out ask-out', role: 'status' }), box = h('div', { class: 'ask', hidden: true }, out);
     const go = async btn => {
       if (btn) btn.disabled = true;
       out.textContent = 'An Claude gesendet …';
-      const mark = v => { const log = sentLog(); if (v) log[key] = v; else delete log[key]; try { localStorage.setItem(SENT, JSON.stringify(log)); } catch {} };
+      const mark = v => { if (v) MEM[key] = v; else delete MEM[key]; const log = sentLog(); if (!v) delete log[key]; try { localStorage.setItem(SENT, JSON.stringify(log)); } catch {} };
       mark(Date.now()); // sofort merken: erneutes Zeichnen der Karte sendet nicht doppelt
       try { await sendText(text); out.textContent = 'An Claude gesendet · Antwort kommt im Chat.'; }
       catch (e) { mark(null); out.textContent = ASK_ERR[e && e.code] || 'Senden nicht bestätigt.'; if (btn) btn.disabled = false; }

@@ -124,6 +124,9 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     assert(sent.length === 1 && sent[0].anchor && /Problem zur Klärung/.test(sent[0].text), 'Antippen sendet sofort mit Anker');
     await p.evaluate(() => { const d = structuredClone(window.__d); d.at = new Date().toISOString(); window.__push(d); }); await p.waitForTimeout(100);
     assert((await p.evaluate(() => window.__sent.length)) === 1, 'neue Daten senden nicht erneut');
+    await p.evaluate(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
+    await p.evaluate(() => { const d = structuredClone(window.__d); d.at = new Date(Date.now() + 1000).toISOString(); window.__push(d); }); await p.waitForTimeout(100);
+    assert((await p.evaluate(() => window.__sent.length)) === 1, 'ohne localStorage kein Doppelversand');
     await p.click('#s-back'); await p.locator('#s-body button.row').nth(0).click(); await p.waitForTimeout(150);
     assert((await p.evaluate(() => window.__sent.length)) === 1, 'gleiches Problem nicht doppelt');
     assert(await p.getByRole('button', { name: 'Erneut senden' }).count() === 1, 'Erneut senden angeboten');
