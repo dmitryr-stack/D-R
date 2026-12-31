@@ -53,6 +53,15 @@
 
   let DATA = null, BYID = {}, CLUSTER = {}, USED = {};
   const sheet = $('sheet'), body = $('s-body');
+  // App-Höhe aus der echten Fensterhöhe (100dvh ist in eingebetteten Ansichten nicht immer richtig)
+  const fit = () => document.documentElement.style.setProperty('--app-h', (window.visualViewport ? visualViewport.height : innerHeight) + 'px');
+  fit(); addEventListener('resize', fit); window.visualViewport && visualViewport.addEventListener('resize', fit);
+  // Gesamtstatus antippen: alle offenen Punkte
+  { const hero = $('hero'); hero.setAttribute('role', 'button'); hero.tabIndex = 0; hero.setAttribute('aria-label', 'Offene Punkte anzeigen');
+    hero.addEventListener('click', () => openInbox());
+    hero.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInbox(); } }); }
+  let ANS = {};
+  const norm = k => String(k).toLowerCase().trim();
   document.addEventListener('pointerdown', e => { document.documentElement.classList.add('touch'); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.remove('touch'); }, true);
 
@@ -80,8 +89,9 @@
   // Probleme (Prüfen, Rot) öffnen eine Detailkarte mit „Mit Claude klären“; alles andere verlinkt direkt.
   function row(p, ctx) {
     const st = S(p.status), problem = (st === 'wait' || st === 'fail') && typeof ctx === 'string';
-    const inner = [dot(st), h('span', { class: 'mid' }, h('span', { class: 't', text: p.name }), p.info ? h('span', { class: 'i2', text: p.info }) : null),
+    const inner0 = [dot(st), h('span', { class: 'mid' }, h('span', { class: 't' }, p.name, ansMark(p.name)), p.info ? h('span', { class: 'i2', text: p.info }) : null),
       h('span', { class: 'r' }, p.wert ? h('span', { class: 'st ' + st, text: p.wert }) : null, p.at ? h('span', { class: 'ago', text: rel(p.at) }) : null)];
+    const inner = inner0;
     if (problem) return h('li', null, h('button', { type: 'button', class: 'row', onclick: () => openItem(p, ctx) }, ...inner));
     return h('li', null, p.url ? h('a', { class: 'row', href: p.url, target: '_blank', rel: 'noopener' }, ...inner) : h('div', { class: 'row' }, ...inner));
   }
@@ -127,6 +137,8 @@
     };
     anim = requestAnimationFrame(step);
   }
+  const hasAns = n => !!(ANS[norm(n)] && ANS[norm(n)].text);
+  const ansMark = n => hasAns(n) ? h('span', { class: 'ansmark', role: 'img', 'aria-label': 'Antwort von Claude' }) : null;
   function trunc(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
   function node(x, y, r, st, label, sub, aria, act, cls = '') {
     const g = s('g', { class: `n ${S(st)} ${cls}`, tabindex: '0', role: 'button', 'aria-label': aria, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` });
@@ -136,6 +148,7 @@
     const t = s('text', { y: r >= 20 ? (sub ? r * .08 : r * .18) : r + 8, 'font-size': r >= 20 ? Math.min(12, r * .4) : 8.2 }); t.textContent = label; g.append(t);
     if (sub) { const t2 = s('text', { class: 's', y: r * .48, 'font-size': Math.min(9.5, r * .3) }); t2.textContent = sub; g.append(t2); }
     if (r < 20) { const sm = s('path', { class: 'sym', d: PATH[S(st)], transform: `translate(${-r * .55} ${-r * .55}) scale(${r / 21.8})` }); g.append(sm); }
+    if (cls.includes('ans')) g.append(s('circle', { class: 'ansdot', cx: r * .78, cy: -r * .78, r: Math.max(3, r * .3) }));
     g.addEventListener('click', act);
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
     return g;
@@ -176,7 +189,7 @@
         for (const a of o.m.abh || []) if (at[a]) E.append(s('line', { class: 'e dep', x1: o.x, y1: o.y, x2: at[a].x, y2: at[a].y }));
       }
       for (const o of mp) N.append(node(o.x, o.y, 11, o.m.status, trunc(o.m.kurz || o.m.name, 11), null,
-        `${o.m.name}: ${word(o.m.status, o.m)}. ${o.m.ergebnis}. Karte öffnen`, () => openMember(o.m.id)));
+        `${o.m.name}: ${word(o.m.status, o.m)}. ${o.m.ergebnis}.${hasAns(o.m.name) ? ' Antwort von Claude liegt vor.' : ''} Karte öffnen`, () => openMember(o.m.id), hasAns(o.m.name) ? 'ans' : ''));
     }
   }
   function expand(id) {
@@ -204,7 +217,7 @@
   }
   function memberRow(m, back) {
     return h('button', { type: 'button', class: 'row', onclick: () => openMember(m.id, back) }, dot(m.status),
-      h('span', { class: 'mid' }, h('span', { class: 't', text: m.name }), h('span', { class: 'i2', text: m.ergebnis })),
+      h('span', { class: 'mid' }, h('span', { class: 't' }, m.name, ansMark(m.name)), h('span', { class: 'i2', text: m.ergebnis })),
       h('span', { class: 'r' }, pill(m.status, m), h('span', { class: 'ago', text: m.quelle === 'bericht' ? 'Bericht' : rel(m.at || m.sync) })));
   }
 
@@ -264,6 +277,7 @@
     const chip = d => { const t = BYID[d]; return t ? h('button', { type: 'button', onclick: () => openMember(d, true) }, dot(t.status), t.name) : h('span', { class: 'src', text: d }); };
     show({ kind: `${cl ? cl.name : ''} · ${word(m.status, m)}`, title: m.name }, () => [
       h('div', { class: 'hero-top' }, pill(m.status, m), h('span', { class: 'src ' + m.quelle, text: (DATA.system.zentrum.quellen || {})[m.quelle] || m.quelle })),
+      S(m.status) === 'wait' || S(m.status) === 'fail' ? askBox(problemText(cl ? cl.name : 'Stack', m.name, word(m.status, m), m.ergebnis, [m.aktiv, m.grenzen, m.info].filter(Boolean).join(' · '), m.at || m.sync), m.name) : null,
       h('div', { class: 'levels', role: 'list', 'aria-label': 'Vier Ebenen' }, ...LV.map((l, i) => {
         const v = (m.stufen || [])[i], c = v === true ? 'y' : v === false ? 'n' : 'u';
         return h('div', { class: 'lv ' + c, role: 'listitem', 'aria-label': `${l}: ${v === true ? 'ja' : v === false ? 'nein' : 'nicht belegt'}` },
@@ -283,7 +297,6 @@
       m.teile ? h('p', { class: 'label', text: 'Bestandteile' }) : null,
       m.teile ? h('div', { class: 'card' }, h('ul', null, ...m.teile.map(p => row(p, m.name)))) : null,
       probeBox(m),
-      S(m.status) === 'wait' || S(m.status) === 'fail' ? askBox(problemText(cl ? cl.name : 'Stack', m.name, word(m.status, m), m.ergebnis, [m.aktiv, m.grenzen, m.info].filter(Boolean).join(' · '), m.at || m.sync), m.name) : null,
       m.url ? h('div', { class: 'acts' }, h('a', { class: 'btn primary', href: m.url, target: '_blank', rel: 'noopener' }, 'Quelle öffnen')) : null], push);
   }
   // Direkte Probe über die claude.ai-Connectoren des Betrachters (nur auf Knopfdruck; zeigt nur Antwortzeit, nie Kontodaten)
@@ -304,14 +317,40 @@
     return box;
   }
 
-  function openItem(p, ctx) {
+  // Alle offenen Punkte (Prüfen, Rot) aus Live und Stack, je Name einmal, Rot zuerst
+  function problems() {
+    const out = new Map();
+    for (const c of DATA.system.cluster) for (const m of c.members) if (['wait', 'fail'].includes(S(m.status)) && !out.has(norm(m.name))) out.set(norm(m.name), { kind: 'm', m, c, st: S(m.status) });
+    for (const g of DATA.live.gruppen) for (const p of g.punkte || []) if (['wait', 'fail'].includes(S(p.status)) && !out.has(norm(p.name))) out.set(norm(p.name), { kind: 'p', p, g, st: S(p.status) });
+    return [...out.values()].sort((x, y) => (y.st === 'fail') - (x.st === 'fail'));
+  }
+  function openInbox() {
+    show({ kind: 'Zu klären', title: 'Offene Punkte' }, () => {
+      const list = problems(), done = list.filter(x => hasAns(x.kind === 'm' ? x.m.name : x.p.name)).length;
+      return [h('p', { class: 'lead', text: `${list.length} offen · ${done} mit Antwort von Claude. Antippen öffnet den Punkt; ohne Antwort geht er einmal an Claude.` }),
+        h('div', { class: 'card' }, h('ul', null, ...list.map(x => h('li', null, x.kind === 'm' ? memberRow(x.m, true)
+          : h('button', { type: 'button', class: 'row', onclick: () => openItem(x.p, x.g.titel, true) }, dot(x.p.status),
+              h('span', { class: 'mid' }, h('span', { class: 't' }, x.p.name, ansMark(x.p.name)), h('span', { class: 'i2', text: x.g.titel + (x.p.info ? ' · ' + x.p.info : '') })),
+              h('span', { class: 'r' }, pill(x.p.status)))))))];
+    });
+  }
+  function badges() {
+    const list = DATA ? problems() : [], open = list.filter(x => !hasAns(x.kind === 'm' ? x.m.name : x.p.name)).length;
+    for (const b of document.querySelectorAll('.dock button')) {
+      let t = b.querySelector('.cnt'); if (!t) { t = h('span', { class: 'cnt' }); b.append(t); }
+      const n = b.dataset.v === 'live' ? open : list.filter(x => x.kind === 'm' && x.st === 'fail').length;
+      t.textContent = n ? String(n) : ''; t.hidden = !n;
+      t.setAttribute('aria-label', b.dataset.v === 'live' ? `${n} offene Punkte ohne Antwort` : `${n} rot`);
+    }
+  }
+  function openItem(p, ctx, push) {
     const st = S(p.status);
     show({ kind: ctx + ' · ' + WORD[st], title: p.name }, () => [
       h('div', { class: 'hero-top' }, pill(st, null, WORD[st] + (p.wert ? ' · ' + p.wert : ''))),
+      askBox(problemText(ctx, p.name, WORD[st], p.wert, p.info, p.at), p.name),
       p.info ? h('p', { class: 'lead', text: p.info }) : null,
       h('dl', { class: 'facts' }, h('dt', { text: 'Stand' }), h('dd', { text: p.at ? `${abs(p.at)} · ${rel(p.at)}` : '–' })),
-      askBox(problemText(ctx, p.name, WORD[st], p.wert, p.info, p.at), p.name),
-      p.url && /^https:\/\//.test(p.url) ? h('div', { class: 'acts' }, h('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener' }, 'Quelle öffnen')) : null], true);
+      p.url && /^https:\/\//.test(p.url) ? h('div', { class: 'acts' }, h('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener' }, 'Quelle öffnen')) : null], push !== false);
   }
   function problemText(ctx, name, status, wert, info, at) {
     return ['D | R Live: Problem zur Klärung', 'Bereich: ' + ctx, 'Punkt: ' + name, 'Status: ' + status + (wert ? ' (' + wert + ')' : ''),
@@ -324,8 +363,8 @@
     rate_limited: 'Nicht gesendet: bitte kurz warten.', writers_only: 'Nur der Owner kann an Claude senden.', thread_limit: 'Nicht gesendet: zu viele Kommentare auf der Seite.', unavailable: 'Nicht gesendet: gerade nicht möglich.' };
   // Gedächtnis über Neuladen hinaus: checks/sent (was gesendet wurde) und checks/answers (Claudes Antworten).
   // Beide liegen unter checks/ und sind nur für den Owner lesbar und schreibbar.
-  let DB = null, THREAD = null, SENT_DB = {}, ANS = {}, sentWrite = Promise.resolve();
-  const MEM = {}, norm = k => String(k).toLowerCase().trim();
+  let DB = null, THREAD = null, SENT_DB = {}, sentWrite = Promise.resolve();
+  const MEM = {};
   const sentAt = key => MEM[key] || SENT_DB[key] || 0;
   async function sendText(text) {
     const send = async t => (t ? comments.sendToClaude({ threadId: t, text }) : comments.sendToClaude({ anchor: await comments.anchorFor($('title')), text }));
@@ -397,7 +436,7 @@
       for (const cl of d.system.cluster) for (const m of cl.members) { BYID[m.id] = m; CLUSTER[m.id] = cl.id; }
       for (const m of Object.values(BYID)) for (const a of m.abh || []) (USED[a] = USED[a] || []).push(m.id);
       if (focus && !d.system.cluster.some(c => c.id === focus)) focus = null;
-      renderLive(d); drawGraph(); renderList();
+      renderLive(d); drawGraph(); renderList(); badges();
       if (!focus && !anim) { vb = { ...HOME }; $('graph').setAttribute('viewBox', '30 19 300 300'); }
       if (sheet.open && trail.length) paint();
       return true;
@@ -422,7 +461,7 @@
     DB = db;
     // Owner-Gedächtnis: für alle anderen unsichtbar (exists: false)
     db.doc('checks/sent').onSnapshot(s => { SENT_DB = s.exists ? Object.assign({}, s.data()) : {}; }, () => {});
-    db.doc('checks/answers').onSnapshot(s => { ANS = s.exists ? Object.assign({}, s.data()) : {}; if (sheet.open && trail.length) paint(); }, () => {});
+    db.doc('checks/answers').onSnapshot(s => { ANS = s.exists ? Object.assign({}, s.data()) : {}; drawGraph(); renderList(); badges(); if (sheet.open && trail.length) paint(); }, () => {});
     db.doc('life/main').onSnapshot(snap => {
       if (snap.exists && valid(snap.data())) { if (render(snap.data()) && !snap.metadata.fromCache) { live = true; clearTimeout(late); } }
       if (!snap.metadata.fromCache) clearTimeout(late);

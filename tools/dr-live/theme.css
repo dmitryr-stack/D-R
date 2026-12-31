@@ -216,3 +216,20 @@ html.touch :focus, html.touch :focus-visible{outline:none}
 button,a,.tile,.row,#graph .n{-webkit-touch-callout:none}
 .ask.answer{margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--edge)}
 .ask.answer .lead{white-space:pre-line;margin:4px 0}
+
+/* v4.5: festes App-Fenster ohne Seiten-Scroll, Höhe aus JS (--app-h) */
+html,body{overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;height:var(--app-h,100dvh);width:100%}
+/* Stack: aufgeklappter Bereich zeigt nur die Karte (Knoten antippen), keine scrollende Liste */
+#v-stack.focus .label+.card{display:none}
+#v-stack.focus .map{margin-bottom:0}
+/* Antwort von Claude: kleiner blauer Punkt an Knoten und Zeilen */
+#graph .ansdot{fill:#5fb4ff;stroke:var(--bg-0,#16171b);stroke-width:1.5}
+.ansmark{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:#5fb4ff;vertical-align:middle}
+/* Gesamtstatus ist antippbar */
+#hero{cursor:pointer}
+#hero:active{transform:scale(.99)}
+/* Zähler an den Tabs */
+.dock button{position:relative}
+.dock .cnt{position:absolute;top:4px;right:calc(50% - 30px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c42b31;color:#fff;font:700 11px/18px var(--font);text-align:center}
+

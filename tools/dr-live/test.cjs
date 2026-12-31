@@ -57,6 +57,18 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
           await nodes.first().click(); await p.waitForTimeout(400);
         }
       }
+      // Kein Seiten-Scroll: Dokument genau so hoch wie das Fenster, auf beiden Tabs und im aufgeklappten Bereich
+      for (const v of ['live', 'stack']) {
+        await p.click(`.dock button[data-v=${v}]`); await p.waitForTimeout(250);
+        const ov = await p.evaluate(() => [document.documentElement.scrollHeight - innerHeight, (s => s.scrollHeight - s.clientHeight)(document.querySelector('main>section:not([hidden])'))]);
+        assert(ov[0] <= 0 && ov[1] <= 1, `kein Scroll auf ${v}: ${ov}`);
+      }
+      // Gesamtstatus antippen → offene Punkte
+      await p.click('.dock button[data-v=live]'); await p.click('#hero'); await p.waitForSelector('#sheet[open]');
+      assert((await p.textContent('#s-title')) === 'Offene Punkte' && await p.locator('#s-body .row').count() > 3, 'Posteingang offener Punkte');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+      assert(/^\d+$/.test((await p.textContent('.dock button[data-v=live] .cnt')) || ''), 'Zähler am Live-Tab');
+      await p.click('.dock button[data-v=stack]'); await p.waitForTimeout(250);
       // Karte ist statisch: Mausrad und Ziehen verändern den Ausschnitt nicht
       const vb0 = await p.getAttribute('#graph', 'viewBox'), gb = await p.locator('#graph').boundingBox();
       await p.mouse.move(gb.x + 20, gb.y + 20); await p.mouse.wheel(0, -400); await p.mouse.down(); await p.mouse.move(gb.x + 120, gb.y + 120); await p.mouse.up();
@@ -71,7 +83,7 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       for (const cl of data.system.cluster) {
         await p.locator('#list .row').filter({ hasText: cl.name }).first().click(); await p.waitForTimeout(380);
         assert(await p.locator('#nodes .n').count() === 1 + cl.members.length, 'Mitglieder aufgeklappt: ' + cl.id);
-        assert(await p.locator('#list .row').count() === cl.members.length, 'Liste der Mitglieder: ' + cl.id);
+        assert(!(await p.isVisible('#list')), 'aufgeklappt: keine Liste, nur Karte: ' + cl.id);
         // Knoten überdecken sich nicht
         const boxes = await p.$$eval('#nodes .n circle.b', cs => cs.map(c => { const r = c.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width / 2]; }));
         for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -171,11 +183,11 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     const warn = data.system.cluster.flatMap(c => c.members).find(m => m.status === 'wait');
     await p.locator('#list .row').filter({ hasText: data.system.cluster.find(c => c.members.includes(warn)).name }).click(); await p.waitForTimeout(380);
     const n0 = await p.evaluate(() => window.__sent.length);
-    await p.locator('#list .row').filter({ hasText: warn.name }).first().click(); await p.waitForTimeout(150);
+    await p.locator(`#nodes .n[aria-label^="${warn.name}:"]`).first().click(); await p.waitForTimeout(150);
     assert((await p.evaluate(() => window.__sent.length)) === n0 + 1, 'Komponente mit Status Prüfen wird gesendet');
     await p.keyboard.press('Escape');
     const ok = data.system.cluster.find(c => c.members.includes(warn)).members.find(m => m.status === 'ok');
-    if (ok) { await p.locator('#list .row').filter({ hasText: ok.name }).first().click(); await p.waitForTimeout(150);
+    if (ok) { await p.locator(`#nodes .n[aria-label^="${ok.name}:"]`).first().click(); await p.waitForTimeout(150);
       assert((await p.evaluate(() => window.__sent.length)) === n0 + 1, 'grüne Komponente wird nicht gesendet'); }
     await ctx.close();
     console.log('ALLE TESTS OK');
