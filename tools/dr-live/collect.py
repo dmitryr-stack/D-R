@@ -7,12 +7,48 @@ T0 = time.time()
 
 REPO, BR = 'dmitryr-stack/D-R', 'dot/dr-bodensee'
 G = 'https://github.com/' + REPO
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'life.json')
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.environ.get('DRLIVE_OUT') or os.path.join(HERE, 'life.json')
 NOW = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
 NOWS = NOW.strftime('%Y-%m-%dT%H:%M:%SZ')
 
 CACHE, CALLS = {}, [0]
+import urllib.error
+TOKEN = os.environ.get('DRLIVE_GH_TOKEN')  # Server: nur lesendes Token aus der Umgebung; sonst die angemeldete gh-CLI
+def _get_token(path):
+    import urllib.request, urllib.error
+    url = path if path.startswith('https://') else 'https://api.github.com/' + path.lstrip('/')
+    for attempt in range(3):
+        req = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/vnd.github+json',
+                                                   'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'dr-live'})
+        CALLS[0] += 1
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                body = r.read()
+                return json.loads(body) if body[:1] in (b'{', b'[') else body.decode('utf-8', 'replace')
+        except urllib.error.HTTPError as e:
+            if e.code < 500: raise SystemExit(f'GET {path}: HTTP {e.code}')
+        except (urllib.error.URLError, TimeoutError) as e:
+            last = e
+        time.sleep(1 + attempt)
+    raise SystemExit(f'GET {path}: Netzwerkfehler')
+def job_log(job_id):
+    """Job-Log mit Token: GitHub leitet auf einen Speicher-Link um, der ohne Authorization-Header geladen wird."""
+    import urllib.request
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k): return None
+    req = urllib.request.Request(f'https://api.github.com/repos/{REPO}/actions/jobs/{job_id}/logs',
+                                 headers={'Authorization': 'Bearer ' + TOKEN, 'User-Agent': 'dr-live', 'Accept': 'application/vnd.github+json'})
+    try:
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=60) as r:  # manche Netze liefern das Log direkt
+            return r.read().decode('utf-8', 'replace')
+    except urllib.error.HTTPError as e:
+        loc = e.headers.get('Location') if e.code in (301, 302, 303, 307, 308) else None
+    if not loc or not loc.startswith('https://'): return ''
+    with urllib.request.urlopen(urllib.request.Request(loc, headers={'User-Agent': 'dr-live'}), timeout=60) as r:
+        return r.read().decode('utf-8', 'replace')
 def _get(path):
+    if TOKEN: return _get_token(path)
     for attempt in range(3):  # kurze Wiederholung bei 5xx/Netz, sonst ehrlich abbrechen
         r = subprocess.run(['gh', 'api', path], capture_output=True, text=True, timeout=60)
         CALLS[0] += 1
@@ -483,7 +519,7 @@ def strip_now(x):
 SRC = {'github': 'GitHub-API live', 'registry': 'Tool-Registry im Repo', 'bericht': REP + ' (Snapshot, kein Live-Wert)', 'claude': 'claude.ai-Connector, live beim Öffnen'}
 REGN = {t['name']: t for t in REG}
 try:
-    PROBES = json.load(open(os.path.join(os.path.dirname(OUT), 'probes.json')))
+    PROBES = json.load(open(os.path.join(HERE, 'probes.json')))
 except (OSError, ValueError):
     PROBES = {'at': None, 'ergebnis': {}, 'verzeichnis': {}}
 ROUTE = 'claude.ai → Einstellungen → Connectoren → Durchsuchen → {} → Verbinden (Owner meldet sich selbst an)'
@@ -668,7 +704,9 @@ def ci_counts():
     if not q: return None
     try:
         jobs = api(f"repos/{REPO}/actions/runs/{q['id']}/jobs")['jobs']
-        r = subprocess.run(['gh', 'api', f"repos/{REPO}/actions/jobs/{jobs[0]['id']}/logs"], capture_output=True, text=True, timeout=60); CALLS[0] += 1
+        if TOKEN: r = type('R', (), {'stdout': job_log(jobs[0]['id'])})
+        else: r = subprocess.run(['gh', 'api', f"repos/{REPO}/actions/jobs/{jobs[0]['id']}/logs"], capture_output=True, text=True, timeout=60)
+        CALLS[0] += 1
     except (SystemExit, IndexError, subprocess.TimeoutExpired):
         return None
     log = r.stdout

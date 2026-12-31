@@ -69,8 +69,8 @@
   function renderLive(d) {
     const z = d.system.zentrum, L = d.live, st = S(z.status);
     const b = $('g-badge'); b.className = 'badge ' + st; b.replaceChildren(icon(st), HERO[st]);
-    const old = Date.now() - new Date(d.at) > 30 * 60000;
-    $('g-meta').textContent = `Stand ${abs(d.at)} · ${rel(d.at)}${old ? ' · veraltet' : ''} · ${z.version}`;
+    const old = Date.now() - new Date(d.at) > STALE;
+    $('g-meta').textContent = `Bestätigt ${abs(d.at)} · ${rel(d.at)}${old ? ' · Veraltet' : ''} · ${z.version}`;
     $('g-meta').classList.toggle('old', old);
     $('g-title').textContent = z.titel;
     $('g-text').textContent = L.text || '';
@@ -78,7 +78,8 @@
     $('runs').replaceChildren(...runs.map(r => h('i', { class: S(r.s), style: `height:${Math.round(18 + 82 * Math.sqrt(r.m / mx))}%` })));
     $('runs').setAttribute('aria-label', `Letzte ${runs.length} CI-Läufe: ${runs.filter(r => r.s === 'ok').length} grün, ${runs.filter(r => r.s === 'fail').length} rot`);
     $('g-counts').replaceChildren(...['ok', 'wait', 'fail', 'none'].map(k => h('span', { class: 'chip', title: MEAN[k] }, h('b', null, dot(k), String(z.zahl[k] || 0)), h('span', { class: 'wd', text: WORD[k] }))));
-    $('tiles').replaceChildren(...L.gruppen.map((g, i) => {
+    const order = L.gruppen.map((g, i) => i).sort((x, y) => (S(L.gruppen[y].status) === 'fail') - (S(L.gruppen[x].status) === 'fail') || x - y);
+    $('tiles').replaceChildren(...order.map(i => [L.gruppen[i], i]).map(([g, i]) => {
       const gs = S(g.status), val = g.wert != null ? g.wert : rel(g.at).replace('vor ', '');
       return h('button', { type: 'button', class: 'tile ' + gs, 'data-key': 'tile.' + g.kurz, onclick: () => openGroup(i),
         'aria-label': `${g.kurz}: ${val} ${g.sub || ''}, ${WORD[gs]}` },
@@ -270,7 +271,7 @@
       h('p', { class: 'lead', text: cl.result }),
       h('div', { class: 'card' }, h('ul', null, ...cl.members.map(m => h('li', null, memberRow(m, true)))))], push);
   }
-  const LV = ['Installiert', 'Autorisiert', 'Integriert', 'Beitrag'];
+  const LV = ['Installiert', 'Verbunden', 'Funktioniert', 'Beteiligt'];
   function openMember(id, push) {
     const m = BYID[id]; if (!m) return;
     const cl = DATA.system.cluster.find(c => c.id === CLUSTER[id]);
@@ -443,8 +444,16 @@
     } catch (e) { console.error(e); return false; }
   }
   const state = (text, cls) => { const l = $('link'); l.textContent = text; l.className = 'state' + (cls ? ' ' + cls : ''); };
-  let live = false;
-  function net() { if (!navigator.onLine) state('Offline · ' + abs(DATA.at).split(' ')[1], 'off'); else state(live ? 'Live' : 'Kopie · ' + abs(DATA.at).split(' ')[1], live ? 'on' : ''); }
+  let live = false, SERVER = null;
+  const STALE = 15 * 60000;
+  let sse = null;
+  function net() {
+    const hm = abs(DATA.at).split(' ')[1], old = Date.now() - new Date(DATA.at) > STALE;
+    if (!navigator.onLine) state('Offline · ' + hm, 'off');
+    else if (sse && sse.readyState !== 1) state('Getrennt · ' + hm, 'off');
+    else if (old) state('Veraltet · ' + hm, 'old');
+    else state(live ? 'Live' : 'Kopie · ' + hm, live ? 'on' : '');
+  }
   addEventListener('online', net); addEventListener('offline', net);
   setInterval(() => { if (DATA) { renderLive(DATA); net(); } }, 60000);
 
@@ -453,7 +462,18 @@
   if (!render(start)) { $('fail').hidden = false; document.querySelectorAll('main section,.dock').forEach(e => e.remove()); return; }
   go(location.hash === '#stack' ? 'stack' : 'live', true); net(); connect();
 
+  // Eigener Server (D | R Live Server): Server-Sent Events, eine Verbindung, automatisch neu verbunden
+  function connectSSE(url) {
+    sse = new EventSource(url);
+    sse.addEventListener('life', e => { try { const d = JSON.parse(e.data); if (valid(d) && render(d)) { live = true; net(); } } catch {} });
+    sse.addEventListener('confirm', e => { try { const c = JSON.parse(e.data); if (DATA && c.at) { DATA = Object.assign({}, DATA, { at: c.at }); live = true; renderLive(DATA); net(); } } catch {} });
+    sse.addEventListener('status', e => { try { const s = JSON.parse(e.data); SERVER = s; net(); } catch {} });
+    sse.onopen = () => net();
+    sse.onerror = () => { live = false; net(); };
+  }
   async function connect() {
+    const sseUrl = (document.querySelector('meta[name="drlive-sse"]') || {}).content;
+    if (sseUrl) return connectSSE(sseUrl);
     let db = null;
     try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch {}
     if (!db) return;

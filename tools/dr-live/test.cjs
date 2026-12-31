@@ -26,9 +26,9 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       assert(last.y + last.height <= dock.y + 4, `letzte Kachel über dem Dock bei ${w}x${hgt}`);
       // 2. Kachel → Blatt
       for (let i = 0; i < 9; i++) {
-        await p.locator('#tiles .tile').nth(i).click();
-        await p.waitForSelector('#sheet[open]');
         const g = data.live.gruppen[i];
+        await p.locator(`#tiles .tile[data-key="tile.${g.kurz}"]`).click();
+        await p.waitForSelector('#sheet[open]');
         assert((await p.textContent('#s-title')) === g.titel, 'Blatt-Titel ' + g.kurz);
         assert(await p.locator('#s-body ul > li').count() === (g.punkte || []).length, 'Zeilen im Blatt ' + g.kurz);
         await p.keyboard.press('Escape'); await p.waitForSelector('#sheet:not([open])', { state: 'attached' });
@@ -115,7 +115,12 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       await ctx.setOffline(true); await p.waitForTimeout(100);
       assert((await p.textContent('#link')).startsWith('Offline'), 'Offline-Anzeige');
       await ctx.setOffline(false); await p.waitForTimeout(100);
-      assert((await p.textContent('#link')).startsWith('Kopie'), 'zurück online');
+      const old = Date.now() - new Date(data.at) > 15 * 60000;
+      assert((await p.textContent('#link')).startsWith(old ? 'Veraltet' : 'Kopie'), 'zurück online, alter Stand ' + (old ? 'Veraltet' : 'Kopie'));
+      assert(!old || (await p.textContent('#g-meta')).includes('Veraltet'), 'Veraltet auch im Gesamtstatus');
+      // Kritisches zuerst: rote Kacheln stehen vor allen anderen
+      const cls = await p.$$eval('#tiles .tile', t => t.map(x => x.classList.contains('fail')));
+      assert(cls.indexOf(false) === -1 || !cls.slice(cls.indexOf(false)).includes(true), 'rote Kacheln zuerst');
       if (axePath && w === 390) {
         await p.addScriptTag({ path: axePath });
         for (const v of ['live', 'stack']) {
@@ -153,7 +158,7 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     assert((await p.textContent('#link')) === 'Live', 'Zustand Live');
     // 8. Problem antippen → sofort an Claude (erst neuer Thread, dann derselbe Thread), kein Doppelversand
     const gi = data.live.gruppen.findIndex(g => (g.punkte || []).filter(x => ['wait', 'fail'].includes(x.status)).length >= 2);
-    await p.locator('#tiles .tile').nth(gi).click(); await p.waitForSelector('#sheet[open]');
+    await p.locator(`#tiles .tile[data-key="tile.${data.live.gruppen[gi].kurz}"]`).click(); await p.waitForSelector('#sheet[open]');
     await p.locator('#s-body button.row').nth(0).click(); await p.waitForTimeout(150);
     assert(await p.isVisible('#s-back'), 'Detailkarte mit Zurück');
     let sent = await p.evaluate(() => window.__sent);
