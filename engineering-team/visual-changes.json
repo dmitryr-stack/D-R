@@ -1,0 +1,7 @@
+{
+  "base": "0f410910c935b053a3f5f9058506023154cd3594",
+  "routes": [
+    "home"
+  ],
+  "reason": "Home page: new gradient, hero layout and case-coloured cards requested by the owner"
+}

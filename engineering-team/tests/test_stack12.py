@@ -30,6 +30,18 @@ class Gates(unittest.TestCase):
         for key in evidence:
             self.assertTrue(release({k:v for k,v in evidence.items() if k!=key},'a'*40))
 
+    def test_intended_change(self):
+        from stack12 import intended
+        base='a'*40
+        note=dict(base=base,routes=['home'],reason='new home page')
+        rows={f'{n}-{w}':dict(self.row,pixels=.4) for n in ROUTES for w,_ in SIZES}
+        self.assertEqual(intended(rows,note,base),[f'home-{w}' for w,_ in SIZES])
+        self.assertEqual(intended(rows,note,'b'*40),[])
+        self.assertEqual(intended(rows,dict(note,reason=' '),base),[])
+        self.assertEqual(intended(rows,{},base),[])
+        for k,v in dict(errors=1,overflow=4,status=404,load=3000,pixels=None).items():
+            self.assertNotIn('home-320',intended(dict(rows,**{'home-320':dict(rows['home-320'],**{k:v})}),note,base))
+
     def test_partial_matrix(self):
         from stack12 import check
         self.assertEqual(len(check({'home-320':self.row})),34)
