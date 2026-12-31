@@ -528,6 +528,7 @@ doku = [
         + [{'name': 'RC' + re.sub(r'\D', '', b['name']), 'info': b['name'] + ' · ' + rc_c['commit']['message'].split('\n')[0], 'wert': b['commit']['sha'][:7], 'status': 'ok',
             'at': rc_c['commit']['author']['date'], 'url': rc_c['html_url']} for b in RC for rc_c in [api(f"repos/{REPO}/commits/{b['commit']['sha']}")]]
         + [{'name': 'Stack15', 'info': (f'Sieben Engineering-Methoden in {BR} integriert · Integrationstest im Quality-Lauf ' + ('grün' if ST15_OK else 'nicht grün'))
+            + ''.join(f" · Prüfungen aus #73 in PR #{p['number']} offen" for p in prs if 'supersedes #73' in p['title'])
             + (' · PR #73 offen (Entwurf, nur RC210-Prüfcommits)' if any(p['number'] == 73 for p in prs) else ''),
             'wert': 'integriert' if ST15_OK else 'prüfen', 'status': 'ok' if ST15_OK else 'wait', 'at': quality['updated_at'] if quality else NOWS,
             'url': quality['html_url'] if quality else f'{G}/actions'}]},
@@ -620,7 +621,7 @@ AI = [
          ('Letzter Commit: ' + cl['commit']['message'].splitlines()[0]) if cl else 'Kein Commit in den letzten 100',
          f'{len(claude_commits)} der letzten 100 Commits auf {BR}', 'github', NOWS, abh=('github', 'actions'),
          grenzen='Privates Repository nicht sichtbar', url=cl['html_url'] if cl else G) | ({'at': cl['commit']['author']['date']} if cl else {}),
-    wf_comp('gemini', 'Gemini', 'Gemini', 'ai', wf('Gemini-Check'), 'Free Tier, ein fiktiver Eingabetext je Prüfung', ('actions',), 'Kein Review echter Repo-Inhalte'),
+    wf_comp('gemini', 'Gemini', 'Gemini', 'ai', wf('Gemini-Check'), 'Free Tier, ein fiktiver Eingabetext je Prüfung', ('actions',), 'Kein Review echter Repo-Inhalte; Gemini-App-Connector nicht bestätigt, hier nur die API'),
     comp('grok', 'Grok', 'Grok', 'ai', 'wait', (True, True, False, None), 'Randfälle und UX von Hand', 'Kein automatischer Beitrag', 'bericht', REP_AT, grenzen='Keine Verbindung zu GitHub'),
     comp('perplexity', 'Perplexity', 'Perplexity', 'ai', 'wait', (True, True, False, None), 'Quellenrecherche von Hand', 'Kein automatischer Beitrag', 'bericht', REP_AT, grenzen='Keine Verbindung zu GitHub'),
     wf_comp('openrouter', 'OpenRouter', 'OpenRouter', 'ai', wf('OpenRouter-Check'), 'Freies Modell, gedeckelte Prüfung', ('actions',), 'Nur kostenlose Modelle'),
@@ -655,6 +656,10 @@ KIT = [
     reg_comp('teaching', 'Teaching', 'Teaching', 'Teaching'),
 ]
 gh_ok = bool(repo)
+AUS_GRUND = 'Bewusst aus (Owner, 31.12.): Monitoring braucht nur freien Lesezugriff, ohne Projekte anzulegen oder Geld auszugeben'
+def aus(c, grund=AUS_GRUND, weg='Begonnene oder bestehende Anmeldung in claude.ai unter Einstellungen → Connectoren trennen'):
+    """Vom Owner bewusst ausgeschaltet: grau, kein Blocker; der Grund steht in der Karte."""
+    return c | {'status': 'none', 'wort': 'Aus', 'ergebnis': grund, 'info': (c.get('info') or '') + ' · ' + weg}
 def INC(name):  # begonnene, nicht abgeschlossene Anmeldung = keine Verbindung (rot), sonst wie bisher Aufmerksamkeit
     return 'fail' if ((PROBES.get('verzeichnis') or {}).get('status') or {}).get(name) == 'connect_incomplete' else 'wait'
 def CONN_TXT(name):
@@ -669,8 +674,8 @@ INFRA = [
          'github', NOWS, abh=('github',), grenzen='Nur lesende Rechte, Aktionen fest gepinnt', url=G + '/actions'),
     comp('sites', 'Sites', 'Sites', 'infra', 'ok', (True, True, True, True), 'Öffentliche RC210-Version', 'RC211 noch nicht veröffentlicht', 'bericht', REP_AT,
          version='RC210', abh=('chatgpt',), grenzen='Status nur über Dot prüfbar'),
-    comp('vercel', 'Vercel', 'Vercel', 'infra', INC('Vercel'), (True, True, False, False), 'Laut Bericht: alte Vorschau dr-v185-preview (ChatGPT-Seite)', 'Nicht mit dem aktuellen Repo verknüpft · ' + CONN_TXT('Vercel'), 'bericht', REP_AT,
-         abh=('github',), grenzen='Hobby-Konto; nur ein Backend wählen', info='Weg: ' + ROUTE.format('Vercel') + ' · nur lesende Werkzeuge nutzen'),
+    aus(comp('vercel', 'Vercel', 'Vercel', 'infra', INC('Vercel'), (True, True, False, False), 'Laut Bericht: alte Vorschau dr-v185-preview (ChatGPT-Seite)', 'Nicht mit dem aktuellen Repo verknüpft · ' + CONN_TXT('Vercel'), 'bericht', REP_AT,
+         abh=('github',), grenzen='Connector kann Projekte anlegen und Deployments auslösen; Hobby-Konto; nur ein Backend wählen', info='Nicht mit dem aktuellen Repo verknüpft')),
     comp('supabase', 'Supabase', 'Supabase', 'infra', 'none', (True, False, False, False), 'Laut Bericht: Projekt BGK Test inaktiv (ChatGPT-Seite)',
          'Bewusst aus: nur Lesezugriff auf Status erlaubt (Owner, 31.12.)', 'bericht', REP_AT,
          grenzen='Der Verzeichnis-Connector darf Projekte anlegen und Kosten auslösen: nicht bestätigen',
@@ -737,18 +742,20 @@ CONN = [
          'Kein Expo-Projekt: die D | R-App in mobile/ nutzt Capacitor', 'claude', PROBES.get('at') or NOWS,
          grenzen='Funktionstest braucht ein Expo-Projekt; Builds verbrauchen Kontingent, nur nach Freigabe', info='Kein Handlungsbedarf, solange mobile/ bei Capacitor bleibt'),
     fehlt('context7', 'Context7', 'Context7', 'Aktuelle Bibliotheks-Doku für Reviews', 'Nur lesend; kostenlos'),
-    fehlt('lovable', 'Lovable', 'Lovable', 'Laut Bericht auf ChatGPT-Seite verbunden, ohne Bezug zu D | R', 'Kann Projekte anlegen und veröffentlichen; nur nach Freigabe'),
+    aus(fehlt('lovable', 'Lovable', 'Lovable', 'Laut Bericht auf ChatGPT-Seite verbunden, ohne Bezug zu D | R', 'Kann Projekte anlegen und veröffentlichen; nur nach Freigabe')),
     comp('appdeploy', 'AppDeploy', 'AppDeploy', 'conn', 'none', (None, None, False, None), 'Laut Bericht auf ChatGPT-Seite lesbar', 'Kein claude.ai-Connector gefunden', 'bericht', REP_AT,
          grenzen='Status nur über Dot'),
-    fehlt('todoist', 'Todoist', 'Todoist', 'Nur für konkrete freigegebene Aufgaben', 'Kein Kontozugriff im Allgemeinen'),
-    fehlt('runway', 'Runway', 'Runway', 'Nur für konkrete freigegebene Aufgaben (Video)', 'Generierung kostet Credits; nur nach Freigabe'),
+    aus(fehlt('todoist', 'Todoist', 'Todoist', 'Nur für konkrete freigegebene Aufgaben', 'Kein Kontozugriff im Allgemeinen'), 'Bewusst aus: nur für konkrete freigegebene Aufgaben, nicht für Monitoring'),
+    aus(fehlt('runway', 'Runway', 'Runway', 'Nur für konkrete freigegebene Aufgaben (Video)', 'Generierung kostet Credits; nur nach Freigabe'),
+        'Bewusst aus (Owner, 31.12.): in D | R nicht genutzt; für BRUU! nur je Videoaufgabe mit vereinbartem Credit-Budget'),
     (cai('outlook', 'Outlook E-Mail', 'Outlook', 'Über den Microsoft-365-Connector; nur für konkrete freigegebene Aufgaben', probe_id='m365')
      | {'grenzen': 'Connector hat weite Rechte (Mail.Send, Files.ReadWrite.All); D | R nutzt nur Lesen und nur auf Auftrag'}
      if probed('m365') else
      fehlt('outlook', 'Outlook E-Mail', 'Outlook', 'Über den Microsoft-365-Connector; nur für konkrete freigegebene Aufgaben', 'Kein allgemeiner Postfachzugriff')),
     comp('ponytail', 'Ponytail', 'Ponytail', 'conn', 'none', (None, None, None, None), 'Weder im Repo noch im Connector-Verzeichnis gefunden', 'Nicht installiert', 'registry', NOWS,
          grenzen='Erst nach Quelle und Prüfung aufnehmen'),
-    comp('graphify', 'Graphify', 'Graphify', 'conn', 'wait', (True, None, True, None), 'Lokaler Pilot: Abhängigkeitsgraph ohne Sprachmodell', 'Kein CI-Beleg', 'registry', NOWS,
+    comp('graphify', 'Graphify', 'Graphify', 'conn', 'none', (True, None, True, None), 'Lokaler Pilot: Abhängigkeitsgraph ohne Sprachmodell', 'Keine Daten · nur lokal, Quelle: Tool-Registry', 'registry', NOWS,
+         grenzen='Keine eigene CI-Prüfung; keine doppelte Prüfung nur für einen grünen Punkt',
          version='0.9.137', abh=('github',), url=f'{G}/blob/{BR}/engineering-team/TOOL-REGISTRY.json'),
     reverse_api_comp(),
     comp('extra', 'Weitere Connectoren', 'Weitere', 'conn', 'none', (True, True, False, False),
