@@ -539,8 +539,8 @@ def ci_stand(sha):
 BR_CI = ci_stand(HEAD_FULL)
 # Kandidat für den Release: letzter vollständig geprüfter Stand, geführt im Auftrag des Owners. FREIGABE bleibt leer, bis der Owner genau diesen Commit freigibt (nach der Prüfung am Telefon).
 # Verlauf: 0f41091 am 31.12. freigegeben und am selben Tag vom Owner zurückgezogen.
-# 44be1c7 abgelöst durch #88, #89 und #91.
-KANDIDAT, KANDIDAT_AT = 'f17d457d8a5addb2b8dfda812f7e21508f104dd3', '2026-12-31T10:24:10Z'
+# 44be1c7 abgelöst durch #88, #89, #91 und #92.
+KANDIDAT, KANDIDAT_AT = 'a1c7c1c2d6aad36dddd9a73d1d1e76208362367b', '2026-12-31T10:38:52Z'
 FREIGABE = ''
 FREI = FREIGABE == KANDIDAT
 KAND_CI = ci_stand(KANDIDAT)
