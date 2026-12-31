@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "D | R · Engineering Team Kit v1.2 · 30-role toolkit + nine applied engineering references (RC210 baseline)",
+  "scope": "D | R · Engineering Team Kit v1.2 · 30-role toolkit + 12 added engineering references (RC210 baseline)",
   "policy": {
     "paidOverage": false,
     "autoInstallExternalTools": false,
@@ -647,6 +647,43 @@
       "route": "method-only",
       "input": "authorized scoped task and verified project evidence",
       "output": "Measured checkpoints, retrospectives and evidence-linked practice; no authorization or execution of external runtime"
+    },
+    {
+      "tool": "BMAD Method",
+      "roles": [
+        "product",
+        "architecture",
+        "coordinator",
+        "usability-research"
+      ],
+      "route": "method-only",
+      "input": "authorized scope, independently captured revision and evidence",
+      "output": "Small product brief, limits, scenarios and measurable acceptance; structure only, no execution or authorization"
+    },
+    {
+      "tool": "GitHub Spec Kit",
+      "roles": [
+        "architecture",
+        "product",
+        "qa",
+        "test-automation",
+        "backend-contract"
+      ],
+      "route": "method-only",
+      "input": "authorized scope, independently captured revision and evidence",
+      "output": "Requirement-to-task-to-exact-head evidence and contract trace; structure only, no execution or authorization"
+    },
+    {
+      "tool": "OpenHands SDK",
+      "roles": [
+        "coordinator",
+        "architecture",
+        "security",
+        "privacy-minimization"
+      ],
+      "route": "method-only",
+      "input": "authorized scope, independently captured revision and evidence",
+      "output": "Isolated scoped execution envelope and bounded tool/evidence policy; structure only, no execution or authorization"
     }
   ],
   "hubStages": [

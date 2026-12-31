@@ -13,3 +13,5 @@ Each claim has a stable ID, date, status, exact ref and evidence. Use `verified`
 - [Deep audit and compatibility](../DEEP-AUDIT.md)
 
 - [Delivery, task plans and learning checkpoints](../STACK9-WORKFLOW.md)
+
+- [Seven engineering stacks in one workflow](../STACK15-WORKFLOW.md)

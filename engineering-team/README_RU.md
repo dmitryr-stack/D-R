@@ -61,3 +61,6 @@
 
 ### Stack9
 [Cursor Team Kit, Orchestrate и Teaching](STACK9-WORKFLOW.md) — проверка CI, безопасная координация задач и измеримое обучение. Три локальных валидатора, существующие роли сохранены. 32 позиции реестра, 30 Codex и 9 Claude-шаблонов; внешний Cursor SDK не установлен.
+
+### Stack15
+[Семь инженерных стеков](STACK15-WORKFLOW.md): gstack, pstack, ECC, Superpowers уже применялись; BMAD, GitHub Spec Kit и OpenHands SDK добавлены в виде локальных методов. 30 Codex и 9 Claude-шаблонов без изменений, 35 позиций реестра. SDK и внешние модели не запускаются.

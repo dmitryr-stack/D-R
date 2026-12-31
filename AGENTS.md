@@ -24,3 +24,5 @@
 - For significant changes, use engineering-team/DEEP-AUDIT.md (Thermos and Agent Compatibility method-only): affected authorization/cache/atomicity checks; developer-experience and documentation drift; separate security and maintainability verdicts. Use npm test for cold validation, npm run test:team for offline compatibility and npm run check:startup for synthetic loopback only. No vendor compatibility score unless the vendor scanner was actually authorized and run.
 
 - Stack9 delivery, task graph and learning checkpoints: see engineering-team/STACK9-WORKFLOW.md. Use the existing roles and hub, exact-head checks, scoped task dependencies, bounded retry, evidence-based retrospective. No upstream cloud runner, Slack mirroring, private session collection, paid provider or automatic publishing.
+
+- Stack15 integrates seven references through one existing Engineering Team Kit. Use engineering-team/STACK15-WORKFLOW.md: concise product brief, acceptance trace and isolated agent envelope as offline methods. No new runtime or permissions; Stack12 visual/physical gates are retained.
