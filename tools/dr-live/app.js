@@ -1,0 +1,394 @@
+'use strict';
+// D | R Live · zwei Tabs: Live (Gesamtstatus, neun Bereiche) und Stack (zoombare Ökosystem-Karte mit Komponentenkarten).
+// Datenquelle: eingebaute Kopie (Schema v4), dann das Dokument life/main der Seiten-Datenbank. Kein Aufruf eines Sprachmodells.
+(() => {
+  const $ = id => document.getElementById(id);
+  const SVG = 'http://www.w3.org/2000/svg';
+  const S = s => (s === 'off' || !s ? 'none' : s);
+  const WORD = { ok: 'Läuft', wait: 'Prüfen', fail: 'Rot', none: 'Keine Daten' };
+  const MEAN = { ok: 'läuft und belegt', wait: 'prüfen oder Aufmerksamkeit', fail: 'Fehler oder nicht verbunden', none: 'keine belegten Daten' };
+  const HERO = { ok: 'Alles grün', wait: 'Aufmerksamkeit', fail: 'Störung', none: 'Keine Daten' };
+  const PATH = { ok: 'M5 12.5l4.5 4.5L19 7.5', wait: 'M12 6.5v7M12 17.2v.3', fail: 'M7 7l10 10M17 7L7 17', none: 'M7 12h10' };
+  const word = (s, c) => (S(s) === 'fail' && c && c.quelle && c.quelle !== 'github' ? 'Nicht verbunden' : S(s) === 'fail' && c && c.quelle === 'github' ? 'Fehler' : WORD[S(s)]);
+
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return e;
+  }
+  function s(tag, attrs, ...kids) {
+    const e = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, v);
+    for (const c of kids) if (c) e.append(c);
+    return e;
+  }
+  function icon(st) {
+    const v = s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    v.append(s('path', { d: PATH[S(st)] })); return v;
+  }
+  const pill = (st, c, text) => h('span', { class: 'st ' + S(st) }, icon(st), text || word(st, c));
+  const dot = st => h('span', { class: 'dot ' + S(st), role: 'img', 'aria-label': WORD[S(st)] });
+
+  // Zeit: immer absolut und relativ, damit veraltete Werte erkennbar sind
+  const pad = n => String(n).padStart(2, '0');
+  function abs(iso) {
+    if (!iso) return '–';
+    const d = new Date(iso); if (isNaN(d)) return '–';
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}. ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function rel(iso) {
+    if (!iso) return '';
+    const m = Math.round((Date.now() - new Date(iso)) / 60000);
+    if (isNaN(m)) return '';
+    if (m < 1) return 'gerade eben';
+    if (m < 60) return `vor ${m} min`;
+    if (m < 48 * 60) return `vor ${Math.round(m / 60)} h`;
+    return `vor ${Math.round(m / 1440)} T`;
+  }
+
+  let DATA = null, BYID = {}, CLUSTER = {}, USED = {};
+  const sheet = $('sheet'), body = $('s-body');
+
+  // ---------------- Live ----------------
+  function renderLive(d) {
+    const z = d.system.zentrum, L = d.live, st = S(z.status);
+    const b = $('g-badge'); b.className = 'badge ' + st; b.replaceChildren(icon(st), HERO[st]);
+    const old = Date.now() - new Date(d.at) > 30 * 60000;
+    $('g-meta').textContent = `Stand ${abs(d.at)} · ${rel(d.at)}${old ? ' · veraltet' : ''} · ${z.version}`;
+    $('g-meta').classList.toggle('old', old);
+    $('g-title').textContent = z.titel;
+    $('g-text').textContent = L.text || '';
+    const runs = (L.verlauf || []).slice(-24), mx = Math.max(1, ...runs.map(r => r.m));
+    $('runs').replaceChildren(...runs.map(r => h('i', { class: S(r.s), style: `height:${Math.round(18 + 82 * Math.sqrt(r.m / mx))}%` })));
+    $('runs').setAttribute('aria-label', `Letzte ${runs.length} CI-Läufe: ${runs.filter(r => r.s === 'ok').length} grün, ${runs.filter(r => r.s === 'fail').length} rot`);
+    $('g-counts').replaceChildren(...['ok', 'wait', 'fail', 'none'].map(k => h('span', { class: 'chip', title: MEAN[k] }, h('b', null, dot(k), String(z.zahl[k] || 0)), h('span', { class: 'wd', text: WORD[k] }))));
+    $('tiles').replaceChildren(...L.gruppen.map((g, i) => {
+      const gs = S(g.status), val = g.wert != null ? g.wert : rel(g.at).replace('vor ', '');
+      return h('button', { type: 'button', class: 'tile ' + gs, 'data-key': 'tile.' + g.kurz, onclick: () => openGroup(i),
+        'aria-label': `${g.kurz}: ${val} ${g.sub || ''}, ${WORD[gs]}` },
+        h('span', { class: 'k' }, dot(gs), g.kurz), h('span', { class: 'v', text: val }), h('span', { class: 's', text: g.sub || '' }),
+        h('span', { class: 'w' }, WORD[gs]));
+    }));
+    $('foot').textContent = `Ein Datenstand für beide Tabs: GitHub REST API (${d.anfragen} Anfragen, ${String(d.dauer).replace('.', ',')} s, 0 KI-Token), Tool-Registry im Repo, ` +
+      `Proben über claude.ai-Connectoren ${abs(z.probe_at)} und Bericht vom 31.12. (als „Bericht“ markiert). Die Seite darf GitHub nicht selbst abfragen; den Stand schreibt Claude Code.`;
+  }
+  function row(p) {
+    const st = S(p.status), inner = [dot(st), h('span', { class: 'mid' }, h('span', { class: 't', text: p.name }), p.info ? h('span', { class: 'i2', text: p.info }) : null),
+      h('span', { class: 'r' }, p.wert ? h('span', { class: 'st ' + st, text: p.wert }) : null, p.at ? h('span', { class: 'ago', text: rel(p.at) }) : null)];
+    return h('li', null, p.url ? h('a', { class: 'row', href: p.url, target: '_blank', rel: 'noopener' }, ...inner) : h('div', { class: 'row' }, ...inner));
+  }
+  function statsBox(stats) {
+    return stats && stats.length ? h('dl', { class: 'stats' }, ...stats.map(x => h('div', null, h('dt', { text: x.k }), h('dd', { text: x.v })))) : null;
+  }
+  function openGroup(i) {
+    const g = DATA.live.gruppen[i];
+    show({ kind: 'Live · ' + WORD[S(g.status)], title: g.titel, back: null }, () => [
+      statsBox(g.stats),
+      h('div', { class: 'card' }, h('ul', null, ...(g.punkte || []).map(row))),
+      !(g.punkte || []).length ? h('p', { class: 'note', text: 'Keine Einträge.' }) : null]);
+  }
+
+  // ---------------- Stack: Karte ----------------
+  const C = { x: 180, y: 180 }, RING = 116;
+  const ANG = { ai: -90, kit: -18, infra: 54, cases: 126, conn: 198 };
+  const SHORT = { ai: 'AI Team', kit: 'Kit', infra: 'Infra', conn: 'Connect', cases: 'Cases' };
+  const pos = id => { const a = (ANG[id] ?? 0) * Math.PI / 180; return { x: C.x + RING * Math.cos(a), y: C.y + RING * Math.sin(a) }; };
+  let focus = null, vb = { x: 0, y: 0, w: 360, h: 360 }, anim = 0, moved = false;
+  const HOME = { x: 0, y: 0, w: 360, h: 360 };
+
+  // Mitglieder auf einem Bogen, der zur Mitte D | R eine Lücke lässt (keine Überdeckung mit dem Zentrum)
+  function memberPos(cl) {
+    const ms = cl.members, n = ms.length, p = pos(cl.id), out = [], GAP = 70, span = 360 - GAP;
+    const start = (ANG[cl.id] ?? 0) + 180 + GAP / 2;
+    const two = n > 8, inner = two ? Math.ceil(n / 2) : n;
+    ms.forEach((m, i) => {
+      const ring = two && i >= inner ? 1 : 0, k = ring ? n - inner : inner, j = ring ? i - inner : i;
+      const r = ring ? 98 : (two ? 58 : 66), a = (start + span * (k > 1 ? (j + (ring ? .5 : 0)) / (k - (ring ? 0 : 1)) : .5)) * Math.PI / 180;
+      out.push({ m, x: p.x + r * Math.cos(a), y: p.y + r * Math.sin(a) });
+    });
+    return out;
+  }
+  function setVB(t, ms = 320) {
+    cancelAnimationFrame(anim);
+    const f = { ...vb }, t0 = performance.now(), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = now => {
+      const k = reduce ? 1 : Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      vb = { x: f.x + (t.x - f.x) * e, y: f.y + (t.y - f.y) * e, w: f.w + (t.w - f.w) * e, h: f.h + (t.h - f.h) * e };
+      $('graph').setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  function trunc(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+  function node(x, y, r, st, label, sub, aria, act, cls = '') {
+    const g = s('g', { class: `n ${S(st)} ${cls}`, tabindex: '0', role: 'button', 'aria-label': aria, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` });
+    g.append(s('circle', { r: r + 9, fill: 'transparent' }), s('circle', { class: 'b', r }), s('circle', { class: 'ring', r: r - 1.5 }));
+    const sym = s('path', { class: 'sym', d: PATH[S(st)], transform: `translate(${-r * .22} ${-r * .62 + (sub ? 0 : r * .05)}) scale(${r / 54})` });
+    if (r >= 20) g.append(sym);
+    const t = s('text', { y: r >= 20 ? (sub ? r * .08 : r * .18) : r + 8, 'font-size': r >= 20 ? Math.min(12, r * .4) : 7.4 }); t.textContent = label; g.append(t);
+    if (sub) { const t2 = s('text', { class: 's', y: r * .48, 'font-size': Math.min(9.5, r * .3) }); t2.textContent = sub; g.append(t2); }
+    if (r < 20) { const sm = s('path', { class: 'sym', d: PATH[S(st)], transform: `translate(${-r * .55} ${-r * .55}) scale(${r / 21.8})` }); g.append(sm); }
+    g.addEventListener('click', () => { if (!moved) act(); });
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+    return g;
+  }
+  function drawGraph() {
+    const sys = DATA.system, E = $('edges'), N = $('nodes');
+    E.replaceChildren(); N.replaceChildren();
+    const z = sys.zentrum;
+    // Abhängigkeiten zwischen Bereichen aus den Komponenten (abh) zählen
+    const link = {};
+    for (const cl of sys.cluster) for (const m of cl.members) for (const a of m.abh || []) {
+      const to = CLUSTER[a]; if (to && to !== cl.id) { const k = [cl.id, to].sort().join('|'); link[k] = (link[k] || 0) + 1; }
+    }
+    for (const cl of sys.cluster) {
+      const p = pos(cl.id), dim = focus && focus !== cl.id;
+      E.append(s('line', { class: 'e' + (focus === cl.id ? ' hot' : ''), x1: C.x, y1: C.y, x2: p.x, y2: p.y, opacity: dim ? .25 : 1 }));
+    }
+    if (!focus) for (const [k, n] of Object.entries(link)) {
+      const [a, b] = k.split('|').map(pos), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const cx = mx + (mx - C.x) * .35, cy = my + (my - C.y) * .35;
+      E.append(s('path', { class: 'e dep', d: `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`, 'stroke-width': Math.min(3, .8 + n * .25) }));
+    }
+    N.append(node(C.x, C.y, 36, z.status, 'D | R', `${z.zahl.ok}/${Object.values(z.zahl).reduce((a, b) => a + b, 0)}`,
+      `D | R: ${HERO[S(z.status)]}. ${z.titel}. Übersicht öffnen`, () => openCenter()));
+    for (const cl of sys.cluster) {
+      const p = pos(cl.id), dim = focus && focus !== cl.id, tot = cl.members.length;
+      if (dim) continue;
+      const n = node(p.x, p.y, 30, cl.status, SHORT[cl.id] || cl.name, `${cl.zahl.ok}/${tot}`,
+        `${cl.name}: ${WORD[S(cl.status)]}, ${cl.result}. ${focus === cl.id ? 'Liste öffnen' : 'Aufklappen'}`,
+        () => (focus === cl.id ? openCluster(cl.id) : expand(cl.id)), dim ? 'dim' : '');
+      N.append(n);
+    }
+    if (focus) {
+      const cl = sys.cluster.find(c => c.id === focus), p = pos(focus), mp = memberPos(cl), at = {};
+      mp.forEach(o => (at[o.m.id] = o));
+      for (const o of mp) {
+        E.append(s('line', { class: 'e', x1: p.x, y1: p.y, x2: o.x, y2: o.y, opacity: .55 }));
+        for (const a of o.m.abh || []) if (at[a]) E.append(s('line', { class: 'e dep', x1: o.x, y1: o.y, x2: at[a].x, y2: at[a].y }));
+      }
+      for (const o of mp) N.append(node(o.x, o.y, 11, o.m.status, trunc(o.m.kurz || o.m.name, 11), null,
+        `${o.m.name}: ${word(o.m.status, o.m)}. ${o.m.ergebnis}. Karte öffnen`, () => openMember(o.m.id)));
+    }
+    $('crumb').textContent = focus ? 'D | R › ' + sys.cluster.find(c => c.id === focus).name : 'D | R · Bereich antippen zum Aufklappen';
+  }
+  function expand(id) {
+    focus = id; const p = pos(id), w = 236;
+    drawGraph(); renderList(); setVB({ x: p.x - w / 2, y: p.y - w / 2, w, h: w });
+    const m = document.querySelector('.map'); if (m.getBoundingClientRect().top < 0) m.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function home() { focus = null; drawGraph(); renderList(); setVB(HOME); }
+  function zoomBy(f, cx, cy) {
+    const w = Math.min(520, Math.max(110, vb.w * f));
+    cx = cx ?? vb.x + vb.w / 2; cy = cy ?? vb.y + vb.h / 2;
+    const t = { x: cx - (cx - vb.x) * (w / vb.w), y: cy - (cy - vb.y) * (w / vb.h), w, h: w };
+    setVB(t, 180);
+  }
+  // Ziehen und Zwei-Finger-Zoom
+  (() => {
+    const g = $('graph'), pts = new Map(); let last = null;
+    const toUnits = (dx) => dx * vb.w / g.getBoundingClientRect().width;
+    g.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; last = null; });
+    g.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return;
+      const prev = pts.get(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) {
+        const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+        if (!moved && Math.hypot(e.clientX - (last?.x0 ?? prev.x), e.clientY - (last?.y0 ?? prev.y)) < 1) return;
+        last = last || { x0: prev.x, y0: prev.y };
+        if (Math.hypot(e.clientX - last.x0, e.clientY - last.y0) > 6) moved = true;
+        if (moved) { cancelAnimationFrame(anim); vb.x -= toUnits(dx); vb.y -= toUnits(dy); g.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+      } else if (pts.size === 2) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (last && last.d) { moved = true; const r = g.getBoundingClientRect(), mx = vb.x + ((a.x + b.x) / 2 - r.left) * vb.w / r.width, my = vb.y + ((a.y + b.y) / 2 - r.top) * vb.h / r.height;
+          const w = Math.min(520, Math.max(110, vb.w * last.d / d)); vb = { x: mx - (mx - vb.x) * w / vb.w, y: my - (my - vb.y) * w / vb.h, w, h: w }; g.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+        last = { ...(last || {}), d };
+      }
+    });
+    const up = e => { pts.delete(e.pointerId); if (!pts.size) setTimeout(() => (moved = false), 0); };
+    g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up); g.addEventListener('pointerleave', up);
+    g.addEventListener('wheel', e => { e.preventDefault(); const r = g.getBoundingClientRect();
+      zoomBy(e.deltaY > 0 ? 1.18 : 1 / 1.18, vb.x + (e.clientX - r.left) * vb.w / r.width, vb.y + (e.clientY - r.top) * vb.h / r.height); }, { passive: false });
+    $('z-in').onclick = () => zoomBy(1 / 1.35); $('z-out').onclick = () => zoomBy(1.35); $('z-home').onclick = home;
+  })();
+
+  function renderList() {
+    const sys = DATA.system;
+    if (!focus) {
+      $('list-label').textContent = 'Bereiche';
+      $('list').replaceChildren(...sys.cluster.map(cl => h('li', null, h('button', { type: 'button', class: 'row', onclick: () => expand(cl.id) },
+        dot(cl.status), h('span', { class: 'mid' }, h('span', { class: 't', text: cl.name }), h('span', { class: 'i2', text: cl.result })),
+        h('span', { class: 'r' }, pill(cl.status), h('span', { class: 'ago', text: cl.members.length + ' Teile' }))))));
+    } else {
+      const cl = sys.cluster.find(c => c.id === focus);
+      $('list-label').textContent = cl.name + ' · ' + cl.result;
+      $('list').replaceChildren(...cl.members.map(m => h('li', null, memberRow(m))));
+    }
+  }
+  function memberRow(m, back) {
+    return h('button', { type: 'button', class: 'row', onclick: () => openMember(m.id, back) }, dot(m.status),
+      h('span', { class: 'mid' }, h('span', { class: 't', text: m.name }), h('span', { class: 'i2', text: m.ergebnis })),
+      h('span', { class: 'r' }, pill(m.status, m), h('span', { class: 'ago', text: m.quelle === 'bericht' ? 'Bericht' : rel(m.at || m.sync) })));
+  }
+  function legend() {
+    $('legend').replaceChildren(...['ok', 'wait', 'fail', 'none'].map(k => h('span', { class: 'chip ' + k }, icon(k), h('span', null, h('b', { text: WORD[k] }), ' · ' + MEAN[k]))));
+  }
+
+  // ---------------- Blatt mit Verlauf (zurück) ----------------
+  const trail = [];
+  function show(meta, build, push) {
+    if (!push) trail.length = 0;
+    trail.push({ meta, build });
+    paint();
+    if (!sheet.open) sheet.showModal();
+    sheet.scrollTop = 0;
+  }
+  function paint() {
+    const { meta, build } = trail[trail.length - 1], prev = trail[trail.length - 2];
+    $('s-kind').textContent = meta.kind; $('s-title').textContent = meta.title;
+    $('s-back').hidden = !prev; $('s-back-label').textContent = prev ? prev.meta.title : '';
+    body.replaceChildren(...build().filter(Boolean));
+  }
+  $('s-back').onclick = () => { trail.pop(); paint(); };
+  $('s-close').onclick = () => sheet.close();
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+  sheet.addEventListener('close', () => { trail.length = 0; });
+
+  function openCenter() {
+    const z = DATA.system.zentrum;
+    show({ kind: 'Ökosystem · ' + HERO[S(z.status)], title: 'D | R' }, () => [
+      h('p', { class: 'lead', text: z.titel }),
+      h('dl', { class: 'stats' }, ...['ok', 'wait', 'fail'].map(k => h('div', null, h('dt', { text: WORD[k] }), h('dd', { text: String(z.zahl[k] || 0) })))),
+      h('dl', { class: 'facts' }, h('dt', { text: 'Zweig' }), h('dd', { text: z.zweig }), h('dt', { text: 'Head' }), h('dd', { text: z.version }),
+        h('dt', { text: 'Stand' }), h('dd', { text: `${abs(DATA.at)} · ${rel(DATA.at)}` }), h('dt', { text: 'Ohne Daten' }), h('dd', { text: String(z.zahl.none || 0) })),
+      h('p', { class: 'label', text: 'Quellen' }),
+      h('dl', { class: 'facts' }, ...Object.entries(z.quellen).flatMap(([k, v]) => [h('dt', null, h('span', { class: 'src ' + k, text: k })), h('dd', { text: v })])),
+      h('p', { class: 'label', text: 'Bereiche' }),
+      h('div', { class: 'card' }, h('ul', null, ...DATA.system.cluster.map(cl => h('li', null, h('button', { type: 'button', class: 'row', onclick: () => openCluster(cl.id, true) },
+        dot(cl.status), h('span', { class: 'mid' }, h('span', { class: 't', text: cl.name }), h('span', { class: 'i2', text: cl.result })), pill(cl.status))))))]);
+  }
+  function openCluster(id, push) {
+    const cl = DATA.system.cluster.find(c => c.id === id);
+    show({ kind: cl.kind + ' · ' + WORD[S(cl.status)], title: cl.name }, () => [
+      h('p', { class: 'lead', text: cl.result }),
+      h('div', { class: 'card' }, h('ul', null, ...cl.members.map(m => h('li', null, memberRow(m, true)))))], push);
+  }
+  const LV = ['Installiert', 'Autorisiert', 'Integriert', 'Beitrag'];
+  function openMember(id, push) {
+    const m = BYID[id]; if (!m) return;
+    const cl = DATA.system.cluster.find(c => c.id === CLUSTER[id]);
+    const chip = d => { const t = BYID[d]; return t ? h('button', { type: 'button', onclick: () => openMember(d, true) }, dot(t.status), t.name) : h('span', { class: 'src', text: d }); };
+    show({ kind: `${cl ? cl.name : ''} · ${word(m.status, m)}`, title: m.name }, () => [
+      h('div', { class: 'hero-top' }, pill(m.status, m), h('span', { class: 'src ' + m.quelle, text: (DATA.system.zentrum.quellen || {})[m.quelle] || m.quelle })),
+      h('div', { class: 'levels', role: 'list', 'aria-label': 'Vier Ebenen' }, ...LV.map((l, i) => {
+        const v = (m.stufen || [])[i], c = v === true ? 'y' : v === false ? 'n' : 'u';
+        return h('div', { class: 'lv ' + c, role: 'listitem', 'aria-label': `${l}: ${v === true ? 'ja' : v === false ? 'nein' : 'nicht belegt'}` },
+          h('b', { text: l }), h('span', null, icon(v === true ? 'ok' : v === false ? 'fail' : 'none'), v === true ? 'ja' : v === false ? 'nein' : 'offen'));
+      })),
+      h('dl', { class: 'facts' },
+        h('dt', { text: 'Aktivität' }), h('dd', { text: m.aktiv || '–' }),
+        h('dt', { text: 'Ergebnis' }), h('dd', { text: m.ergebnis || '–' }),
+        h('dt', { text: 'Version' }), h('dd', { text: m.version || '–' }),
+        h('dt', { text: 'Sync' }), h('dd', { text: m.quelle === 'bericht' ? `Bericht ${abs(m.sync)} (kein Live-Wert)` : `${abs(m.at || m.sync)} · ${rel(m.at || m.sync)}` }),
+        h('dt', { text: 'Grenzen' }), h('dd', { text: m.grenzen || '–' }),
+        m.info ? h('dt', { text: 'Hinweis' }) : null, m.info ? h('dd', { text: m.info }) : null),
+      (m.abh || []).length ? h('p', { class: 'label', text: 'Hängt ab von' }) : null,
+      (m.abh || []).length ? h('div', { class: 'deps' }, ...m.abh.map(chip)) : null,
+      (USED[id] || []).length ? h('p', { class: 'label', text: 'Genutzt von' }) : null,
+      (USED[id] || []).length ? h('div', { class: 'deps' }, ...USED[id].map(chip)) : null,
+      m.teile ? h('p', { class: 'label', text: 'Bestandteile' }) : null,
+      m.teile ? h('div', { class: 'card' }, h('ul', null, ...m.teile.map(row))) : null,
+      probeBox(m),
+      m.url ? h('div', { class: 'acts' }, h('a', { class: 'btn primary', href: m.url, target: '_blank', rel: 'noopener' }, 'Quelle öffnen')) : null], push);
+  }
+  // Direkte Probe über die claude.ai-Connectoren des Betrachters (nur auf Knopfdruck; zeigt nur Antwortzeit, nie Kontodaten)
+  let mcp; const mcpReady = (async () => { try { mcp = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch { mcp = null; } })();
+  function probeBox(m) {
+    if (!m.probe) return null;
+    const out = h('p', { class: 'probe-out', role: 'status' }), box = h('div', null, out);
+    mcpReady.then(() => {
+      if (!mcp) { out.textContent = 'Direkte Probe nur für den Owner in claude.ai möglich; angezeigt wird die letzte Probe von Claude Code.'; return; }
+      const btn = h('button', { type: 'button', class: 'btn', onclick: async () => {
+        btn.disabled = true; out.textContent = 'Prüfe …'; const t0 = performance.now();
+        try { await mcp.callTool(m.probe.server, m.probe.tool, m.probe.input || {}); out.textContent = `Antwortet · ${Math.round(performance.now() - t0)} ms · ${abs(new Date().toISOString())}`; }
+        catch (e) { out.textContent = 'Keine Antwort: ' + ((e && e.code) || 'Fehler'); }
+        btn.disabled = false;
+      } }, 'Verbindung jetzt prüfen');
+      box.prepend(h('div', { class: 'acts' }, btn));
+    });
+    return box;
+  }
+
+  // ---------------- Ansichten ----------------
+  const VIEWS = ['live', 'stack'], TITLE = { live: 'Live', stack: 'Stack' };
+  let current = 'live';
+  function go(v, quiet) {
+    if (!VIEWS.includes(v)) v = 'live';
+    current = v;
+    for (const x of VIEWS) { const sec = $('v-' + x); sec.hidden = x !== v; if (x === v && !quiet) { sec.classList.remove('enter'); void sec.offsetWidth; sec.classList.add('enter'); } }
+    document.querySelectorAll('.dock button').forEach(b => (b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    $('title').textContent = TITLE[v];
+    try { history.replaceState(null, '', '#' + v); } catch {}
+  }
+  document.querySelectorAll('.dock button').forEach(b => (b.onclick = () => go(b.dataset.v)));
+  document.addEventListener('keydown', e => {
+    if (sheet.open || e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') go('stack'); else if (e.key === 'ArrowLeft') go('live');
+  });
+  let sw = null;
+  const mainEl = document.querySelector('main');
+  mainEl.addEventListener('touchstart', e => { sw = e.touches.length === 1 && !e.target.closest('.map') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
+  mainEl.addEventListener('touchend', e => {
+    if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, quick = Date.now() - sw.t < 700; sw = null;
+    if (quick && Math.abs(dx) > 70 && Math.abs(dy) < 50) go(dx < 0 ? 'stack' : 'live');
+  }, { passive: true });
+  { let y0 = null, dy = 0;
+    sheet.addEventListener('touchstart', e => { if (!e.target.closest('.grab,.sheet-head') || e.target.closest('button')) return; y0 = e.touches[0].clientY; dy = 0; sheet.classList.add('drag'); }, { passive: true });
+    sheet.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); sheet.style.transform = `translateY(${dy}px)`; }, { passive: true });
+    const end = () => { if (y0 == null) return; y0 = null; sheet.classList.remove('drag'); sheet.style.transform = ''; if (dy > 90) sheet.close(); };
+    sheet.addEventListener('touchend', end, { passive: true }); sheet.addEventListener('touchcancel', end, { passive: true }); }
+
+  // ---------------- Daten ----------------
+  function valid(d) {
+    return d && d.v === 4 && d.live && Array.isArray(d.live.gruppen) && d.system && d.system.zentrum && Array.isArray(d.system.cluster);
+  }
+  function render(d) {
+    if (!valid(d)) return false;
+    try {
+      DATA = d; BYID = {}; CLUSTER = {}; USED = {};
+      for (const cl of d.system.cluster) for (const m of cl.members) { BYID[m.id] = m; CLUSTER[m.id] = cl.id; }
+      for (const m of Object.values(BYID)) for (const a of m.abh || []) (USED[a] = USED[a] || []).push(m.id);
+      if (focus && !d.system.cluster.some(c => c.id === focus)) focus = null;
+      renderLive(d); drawGraph(); renderList(); legend();
+      if (sheet.open && trail.length) paint();
+      return true;
+    } catch (e) { console.error(e); return false; }
+  }
+  const state = (text, cls) => { const l = $('link'); l.textContent = text; l.className = 'state' + (cls ? ' ' + cls : ''); };
+  let live = false;
+  function net() { if (!navigator.onLine) state('Offline · ' + abs(DATA.at).split(' ')[1], 'off'); else state(live ? 'Live' : 'Kopie · ' + abs(DATA.at).split(' ')[1], live ? 'on' : ''); }
+  addEventListener('online', net); addEventListener('offline', net);
+  setInterval(() => { if (DATA) { renderLive(DATA); net(); } }, 60000);
+
+  let start = null;
+  try { start = JSON.parse($('life-data').textContent); } catch {}
+  if (!render(start)) { $('fail').hidden = false; document.querySelectorAll('main section,.dock').forEach(e => e.remove()); return; }
+  go(location.hash === '#stack' ? 'stack' : 'live', true); net(); connect();
+
+  async function connect() {
+    let db = null;
+    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch {}
+    if (!db) return;
+    const late = setTimeout(() => { if (!live) state('Evtl. veraltet', ''); }, 10000);
+    db.doc('life/main').onSnapshot(snap => {
+      if (snap.exists && valid(snap.data())) { if (render(snap.data()) && !snap.metadata.fromCache) { live = true; clearTimeout(late); } }
+      if (!snap.metadata.fromCache) clearTimeout(late);
+      net();
+    }, () => { clearTimeout(late); live = false; state('Getrennt', 'off'); });
+  }
+})();

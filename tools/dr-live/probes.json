@@ -1,0 +1,44 @@
+{
+ "at": "2026-12-31T02:41:50Z",
+ "von": "Claude Code über claude.ai-Connectoren (nur lesende Probe, keine Kontodaten gespeichert); Verzeichnis-Suche über die Connector-Registry",
+ "ergebnis": {
+  "figma": {
+   "ok": true,
+   "tool": "whoami",
+   "info": "antwortet"
+  },
+  "notion": {
+   "ok": true,
+   "tool": "notion-get-self",
+   "info": "antwortet"
+  },
+  "drive": {
+   "ok": true,
+   "tool": "list_recent_files",
+   "info": "antwortet · D | R-Wissensbasis zuletzt geändert 30.12. 17:42"
+  },
+  "canva": {
+   "ok": true,
+   "tool": "list-brand-kits",
+   "info": "antwortet · 0 Brand-Kits"
+  }
+ },
+ "verzeichnis": {
+  "at": "2026-12-31T02:41:50Z",
+  "nicht_installiert": [
+   "Supabase",
+   "Vercel",
+   "Context7",
+   "Lovable",
+   "Todoist",
+   "Runway Dev",
+   "Microsoft 365"
+  ],
+  "nicht_gefunden": [
+   "GitHub",
+   "AppDeploy",
+   "Sites",
+   "Ponytail"
+  ]
+ }
+}

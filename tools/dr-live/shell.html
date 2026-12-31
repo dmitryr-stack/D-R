@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1e22">
+<title>D | R Life</title>
+<meta name="claude:search" content="D | R Live: mobiles Beobachtungszentrum für das Engineering-Ökosystem D | R. Live: Gesamtstatus, CI/CD, Commits, Pull Requests, Prozesse, sechs Cases, AI Team, Tests, Blocker und Versionen aus der GitHub-API. Stack: zoombare Karte mit D | R in der Mitte, AI Team, Engineering Kit, Infrastruktur, Connectoren und Cases, jede Komponente mit Verbindung, Beitrag, Version, Abhängigkeiten, Grenzen und Sync-Zeit. Graphit-Glas, zwei Tabs.">
+<meta name="robots" content="noindex">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<header>
+ <div class="head">
+  <h1 id="title">Live</h1>
+  <div class="grow"></div>
+  <span class="state" id="link" role="status"></span>
+ </div>
+</header>
+<main>
+ <noscript><p class="card fail-box">Diese Seite braucht JavaScript.</p></noscript>
+ <p class="card fail-box" id="fail" role="alert" hidden>Die eingebauten Daten sind kein gültiges JSON.</p>
+
+ <!-- Live: Gesamtstatus und neun Bereiche -->
+ <section id="v-live" aria-labelledby="title">
+  <div class="card hero" id="hero">
+   <div class="hero-top">
+    <span class="badge" id="g-badge"></span>
+    <span class="meta" id="g-meta"></span>
+   </div>
+   <h2 id="g-title"></h2>
+   <p class="lead" id="g-text"></p>
+   <div class="runs" id="runs" role="img"></div>
+   <div class="counts" id="g-counts"></div>
+  </div>
+  <div class="grid" id="tiles"></div>
+  <p class="foot" id="foot"></p>
+ </section>
+
+ <!-- Stack: Ökosystem-Karte -->
+ <section id="v-stack" aria-labelledby="title" hidden>
+  <div class="card map">
+   <svg id="graph" viewBox="0 0 360 360" role="group" aria-label="Karte des Ökosystems D | R"><g id="edges"></g><g id="nodes"></g></svg>
+   <div class="mapbar">
+   <p class="crumb" id="crumb" aria-live="polite"></p>
+   <div class="zoom" role="toolbar" aria-label="Karte">
+    <button type="button" class="icon-btn" id="z-out" aria-label="Verkleinern"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+    <button type="button" class="icon-btn" id="z-home" aria-label="Übersicht"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></button>
+    <button type="button" class="icon-btn" id="z-in" aria-label="Vergrößern"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+   </div>
+   </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <p class="label" id="list-label"></p>
+  <div class="card"><ul id="list"></ul></div>
+ </section>
+</main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="s-title">
+ <form id="s-form" novalidate>
+  <div class="grab" aria-hidden="true"></div>
+  <button type="button" class="back" id="s-back" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="s-back-label"></span></button>
+  <div class="sheet-head"><div><span class="kind" id="s-kind"></span><h2 id="s-title"></h2></div>
+   <button type="button" class="close" id="s-close" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div id="s-body"></div>
+ </form>
+</dialog>
+
+<div class="dock">
+<nav aria-label="Bereiche">
+ <button type="button" data-v="live"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Live</button>
+ <button type="button" data-v="stack"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="3.8" r="1.6"/><circle cx="19.6" cy="16" r="1.6"/><circle cx="4.4" cy="16" r="1.6"/><path d="M12 9.4V5.4M14.3 13.3l3.9 2M9.7 13.3l-3.9 2"/></svg>Stack</button>
+</nav>
+</div>
+
+<!-- Startkopie der Daten (Schema v4). Live gilt das Dokument life/main in der Datenbank der Seite.
+     Quellen: GitHub REST API, Tool-Registry im Repo, Bericht vom 31.12., Proben über claude.ai-Connectoren.
+     Status: ok = läuft und belegt, wait = prüfen, fail = Fehler oder nicht verbunden, none = keine belegten Daten.
+     Der Block ist für jeden mit Link sichtbar: nichts Vertrauliches eintragen. -->
+<script type="application/json" id="life-data">
+/*DATA*/
+</script>
+<script src="app.js"></script>
+</body>
+</html>

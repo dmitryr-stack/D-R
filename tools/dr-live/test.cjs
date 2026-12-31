@@ -1,0 +1,107 @@
+// D | R Live: Verhaltenstest im Browser (Playwright, Chromium). Aufruf: node test.cjs <index.html> [axe.min.js]
+// Prüft zwei Tabs, neun Kacheln, Blätter, Karte (Aufklappen, Zoom, Karten, Abhängigkeiten), Offline, Live-Daten v4 und Breiten 320/390/430.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exitCode = 1; throw new Error(m); } };
+(async () => {
+  const file = process.argv[2], axePath = process.argv[3];
+  const data = JSON.parse(fs.readFileSync(file, 'utf8').match(/<script type="application\/json" id="life-data">\n([\s\S]*?)\n<\/script>/)[1]);
+  const b = await chromium.launch();
+  try {
+    for (const [w, hgt] of [[320, 568], [390, 844], [430, 932]]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: hgt } });
+      const p = await ctx.newPage(), errs = [];
+      p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+      await p.goto('file://' + file);
+      // 1. Grundgerüst
+      assert(await p.locator('.dock button').count() === 2, 'genau zwei Tabs');
+      assert(await p.locator('#tiles .tile').count() === 9, 'neun Kacheln');
+      assert((await p.textContent('#g-title')) === data.system.zentrum.titel, 'Gesamtstatus aus den Daten');
+      assert(await p.locator('#g-counts .chip').count() === 4, 'vier Statuszähler');
+      for (const t of await p.locator('#tiles .tile .w').allTextContents()) assert(['Läuft', 'Prüfen', 'Rot', 'Keine Daten'].includes(t), 'Statuswort an jeder Kachel: ' + t);
+      const sw = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert(sw <= 0, `kein waagrechter Überlauf bei ${w}px (${sw})`);
+      // alle neun Kacheln über dem Dock sichtbar
+      const last = await p.locator('#tiles .tile').nth(8).boundingBox(), dock = await p.locator('.dock nav').boundingBox();
+      assert(last.y + last.height <= dock.y + 4, `letzte Kachel über dem Dock bei ${w}x${hgt}`);
+      // 2. Kachel → Blatt
+      for (let i = 0; i < 9; i++) {
+        await p.locator('#tiles .tile').nth(i).click();
+        await p.waitForSelector('#sheet[open]');
+        const g = data.live.gruppen[i];
+        assert((await p.textContent('#s-title')) === g.titel, 'Blatt-Titel ' + g.kurz);
+        assert(await p.locator('#s-body ul > li').count() === (g.punkte || []).length, 'Zeilen im Blatt ' + g.kurz);
+        await p.keyboard.press('Escape'); await p.waitForSelector('#sheet:not([open])', { state: 'attached' });
+      }
+      // 3. Stack: Karte
+      await p.click('.dock button[data-v=stack]');
+      assert(!(await p.isHidden('#v-stack')) && await p.isHidden('#v-live'), 'Stack sichtbar');
+      assert(await p.locator('#nodes .n').count() === 1 + data.system.cluster.length, 'Zentrum und Bereiche');
+      const vb0 = await p.getAttribute('#graph', 'viewBox');
+      await p.click('#z-in'); await p.waitForTimeout(300);
+      assert((await p.getAttribute('#graph', 'viewBox')) !== vb0, 'Zoom verändert den Ausschnitt');
+      await p.click('#z-home'); await p.waitForTimeout(400);
+      for (const cl of data.system.cluster) {
+        await p.locator('#list .row').filter({ hasText: cl.name }).first().click(); await p.waitForTimeout(380);
+        assert(await p.locator('#nodes .n').count() === 2 + cl.members.length, 'Mitglieder aufgeklappt: ' + cl.id);
+        assert(await p.locator('#list .row').count() === cl.members.length, 'Liste der Mitglieder: ' + cl.id);
+        // Knoten überdecken sich nicht
+        const boxes = await p.$$eval('#nodes .n circle.b', cs => cs.map(c => { const r = c.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.width / 2]; }));
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+          const [x1, y1, r1] = boxes[i], [x2, y2, r2] = boxes[j];
+          assert(Math.hypot(x1 - x2, y1 - y2) >= r1 + r2 - 1, `Knoten überdecken sich in ${cl.id}`);
+        }
+        await p.click('#z-home'); await p.waitForTimeout(380);
+      }
+      // 4. Karte einer Komponente: vier Ebenen, Abhängigkeit mit Zurück
+      await p.locator('#list .row').filter({ hasText: 'Sechs Cases' }).click(); await p.waitForTimeout(380);
+      await p.locator('#nodes .n').nth(2).click(); await p.waitForSelector('#sheet[open]');
+      assert(await p.locator('#s-body .lv').count() === 4, 'vier Ebenen');
+      for (const k of ['Aktivität', 'Ergebnis', 'Version', 'Sync', 'Grenzen']) assert(await p.locator('#s-body dt', { hasText: k }).count() === 1, 'Feld ' + k);
+      const first = await p.textContent('#s-title');
+      await p.locator('#s-body .deps button').first().click();
+      assert((await p.textContent('#s-title')) !== first && await p.isVisible('#s-back'), 'Abhängigkeit öffnet Karte mit Zurück');
+      await p.click('#s-back'); assert((await p.textContent('#s-title')) === first, 'Zurück');
+      await p.keyboard.press('Escape');
+      await p.click('#z-home'); await p.waitForTimeout(380);
+      // 5. Zentrum
+      await p.locator('#nodes .n').first().click(); await p.waitForSelector('#sheet[open]');
+      assert((await p.textContent('#s-title')) === 'D | R', 'Zentrum öffnet Übersicht');
+      await p.keyboard.press('Escape');
+      // 6. Tastatur und Offline
+      await p.keyboard.press('ArrowLeft'); assert(await p.isHidden('#v-stack'), 'Pfeil links → Live');
+      await ctx.setOffline(true); await p.waitForTimeout(100);
+      assert((await p.textContent('#link')).startsWith('Offline'), 'Offline-Anzeige');
+      await ctx.setOffline(false); await p.waitForTimeout(100);
+      assert((await p.textContent('#link')).startsWith('Kopie'), 'zurück online');
+      if (axePath && w === 390) {
+        await p.addScriptTag({ path: axePath });
+        for (const v of ['live', 'stack']) {
+          await p.click(`.dock button[data-v=${v}]`); await p.waitForTimeout(300);
+          const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] }));
+          const bad = r.violations.filter(x => x.id !== 'color-contrast' || x.nodes.some(n => !/gradient|backdrop/i.test(n.failureSummary)));
+          console.log('axe', v, r.violations.map(x => `${x.id}:${x.nodes.length}`).join(' ') || 'keine Verstöße');
+          assert(!bad.filter(x => x.id !== 'color-contrast').length, 'axe ' + v);
+        }
+      }
+      assert(!errs.length, 'Konsole ohne Fehler: ' + errs.join(' | '));
+      await ctx.close();
+      console.log(w + 'px ok');
+    }
+    // 7. Live-Daten: v4 wird übernommen, fremdes Schema ignoriert
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage();
+    await p.addInitScript(d => {
+      const subs = []; window.__push = x => subs.forEach(f => f({ exists: true, data: () => x, metadata: { fromCache: false } }));
+      window.claude = { use: async n => (n === 'db' ? { doc: () => ({ onSnapshot: f => { subs.push(f); } }) } : null) };
+      window.__d = d;
+    }, data);
+    await p.goto('file://' + file); await p.waitForTimeout(100);
+    await p.evaluate(() => window.__push({ v: 3, live: {} }));
+    assert((await p.textContent('#g-title')) === data.system.zentrum.titel, 'Schema v3 wird ignoriert');
+    await p.evaluate(() => { const d = structuredClone(window.__d); d.system.zentrum.titel = 'Test-Titel'; d.at = new Date().toISOString(); window.__push(d); });
+    assert((await p.textContent('#g-title')) === 'Test-Titel', 'Live-Dokument v4 übernommen');
+    assert((await p.textContent('#link')) === 'Live', 'Zustand Live');
+    await ctx.close();
+    console.log('ALLE TESTS OK');
+  } finally { await b.close(); }
+})().catch(e => { console.error(e.message); process.exit(1); });
