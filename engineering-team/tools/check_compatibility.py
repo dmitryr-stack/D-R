@@ -141,6 +141,8 @@ def run_checks(root=ROOT):
         safe=safe and "permissions:\n  contents: read" in s and all(ACTION_PIN.search(line) for line in s.splitlines() if "uses:" in line)
         safe=safe and "persist-credentials: false" in s and not re.search(r"""\bwrite-all\b|["']?[A-Za-z][A-Za-z0-9_-]*["']?:\s*["']?write\b""",s)
     record("ci-permissions-and-pins",safe,"read-only GitHub CI, immutable action pins; no release approval")
+    quality=root/".github/workflows/quality.yml"
+    record("ci-runs-unit-tests",quality.is_file() and re.search(r"^ +run: npm test *$",read(quality),re.M) is not None,"Quality checks runs npm test (build + tests/*.test.cjs)")
     return items
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

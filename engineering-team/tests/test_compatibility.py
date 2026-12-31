@@ -38,6 +38,11 @@ class Compatibility(unittest.TestCase):
     def test_unpinned_action(self):
         f=self.root/".github/workflows/quality.yml";s=f.read_text();f.write_text(s.replace("actions/checkout@11d5960a326750d5838078e36cf38b85af677262","actions/checkout@main"))
         self.assertIn("ci-permissions-and-pins",self.failed())
+    def test_ci_without_unit_tests(self):
+        f=self.root/".github/workflows/quality.yml";original=f.read_text()
+        for broken in [original.replace("        run: npm test\n",""),original.replace("run: npm test","run: echo npm test"),original.replace("run: npm test","# run: npm test")]:
+            f.write_text(broken);self.assertIn("ci-runs-unit-tests",self.failed())
+        f.write_text(original)
     def test_provider_escalation(self):
         f=self.root/"engineering-team/TEAM-FLOW.json";d=json.loads(f.read_text());d["policy"]["externalProviderExecution"]=True;f.write_text(json.dumps(d))
         self.assertIn("no-autonomous-provider-expansion",self.failed())
