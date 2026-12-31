@@ -4,6 +4,7 @@ A small source-linked index of shared engineering facts. The source of truth rem
 - [Concepts and boundaries](concepts.md)
 - [Verified public release](release-rc210.md)
 - [Source-linked decisions](decisions.md)
+- [Review rules](review-rules.md)
 - [Dated log](log.md)
 - [Four pinned source references](../STACK4-SOURCES.json)
 - [Engineering workflow](../STACK4-WORKFLOW.md)
