@@ -537,9 +537,10 @@ def ci_stand(sha):
     st = [STATE(r_['conclusion']) if r_['status'] == 'completed' else 'run' for r_ in laeufe]
     return 'ohne Lauf' if not st else 'rot' if 'fail' in st else 'läuft' if 'run' in st else 'grün' if set(st) == {'ok'} else 'unklar'
 BR_CI = ci_stand(HEAD_FULL)
-# Kandidat für den Release, vom Owner bestimmt. FREIGABE bleibt leer, bis der Owner genau diesen Commit freigibt (nach der Prüfung am Telefon).
+# Kandidat für den Release: letzter vollständig geprüfter Stand, geführt im Auftrag des Owners. FREIGABE bleibt leer, bis der Owner genau diesen Commit freigibt (nach der Prüfung am Telefon).
 # Verlauf: 0f41091 am 31.12. freigegeben und am selben Tag vom Owner zurückgezogen.
-KANDIDAT, KANDIDAT_AT = '44be1c7d9a2902df14bbe471f09096b9619dec77', '2026-12-31T09:10:00Z'
+# 44be1c7 abgelöst durch die Wellen #88 und #89.
+KANDIDAT, KANDIDAT_AT = '68ba8eb9c9d8c752dce799781795d8c8f214ff24', '2026-12-31T10:13:42Z'
 FREIGABE = ''
 FREI = FREIGABE == KANDIDAT
 KAND_CI = ci_stand(KANDIDAT)
