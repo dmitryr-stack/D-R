@@ -1,16 +1,16 @@
 {
- "at": "2026-12-31T02:41:50Z",
- "von": "Claude Code über claude.ai-Connectoren (nur lesende Probe, keine Kontodaten gespeichert); Verzeichnis-Suche über die Connector-Registry",
+ "at": "2026-12-31T03:43:19Z",
+ "von": "Claude Code über claude.ai-Connectoren (nur lesende Probe, keine Kontodaten gespeichert); Verbindungsstatus aus der Connector-Liste",
  "ergebnis": {
   "figma": {
    "ok": true,
    "tool": "whoami",
-   "info": "antwortet"
+   "info": "antwortet · Starter-Plan"
   },
   "notion": {
    "ok": true,
    "tool": "notion-get-self",
-   "info": "antwortet"
+   "info": "antwortet · ein Workspace"
   },
   "drive": {
    "ok": true,
@@ -21,24 +21,41 @@
    "ok": true,
    "tool": "list-brand-kits",
    "info": "antwortet · 0 Brand-Kits"
+  },
+  "m365": {
+   "ok": true,
+   "tool": "get_granted_scopes",
+   "info": "antwortet · 11 Rechte erteilt"
   }
  },
  "verzeichnis": {
-  "at": "2026-12-31T02:41:50Z",
+  "at": "2026-12-31T03:43:19Z",
+  "status": {
+   "Figma": "connected",
+   "Notion": "connected",
+   "Google Drive": "connected",
+   "Canva": "connected",
+   "Expo": "connected",
+   "Microsoft 365": "connected",
+   "Vercel": "connect_incomplete",
+   "Supabase": "connect_incomplete"
+  },
   "nicht_installiert": [
-   "Supabase",
-   "Vercel",
    "Context7",
    "Lovable",
    "Todoist",
-   "Runway Dev",
-   "Microsoft 365"
+   "Runway Dev"
   ],
   "nicht_gefunden": [
    "GitHub",
    "AppDeploy",
-   "Sites",
    "Ponytail"
+  ],
+  "weitere": [
+   "Adobe",
+   "Openart",
+   "Railway",
+   "Claude Academy"
   ]
  }
 }

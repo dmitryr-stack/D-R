@@ -525,8 +525,13 @@ except (OSError, ValueError):
 ROUTE = 'claude.ai → Einstellungen → Connectoren → Durchsuchen → {} → Verbinden (Owner meldet sich selbst an)'
 def probed(cid):
     return (PROBES.get('ergebnis') or {}).get(cid)
+ART = {'ai': 'KI', 'kit': 'Methode', 'infra': 'Dienst', 'cases': 'App'}
+ART_ID = {'ghconn': 'Connector', 'figma': 'Connector', 'canva': 'Connector', 'notion': 'Connector', 'expo': 'Connector', 'context7': 'Connector', 'lovable': 'Connector',
+          'todoist': 'Connector', 'runway': 'Connector', 'outlook': 'Connector', 'drive': 'Connector', 'extra': 'Connector', 'appdeploy': 'Connector',
+          'playwright': 'Werkzeug', 'reverseapi': 'Werkzeug', 'graphify': 'Werkzeug', 'ponytail': 'Plugin', 'abgelehnt': 'Werkzeug', 'stack15': 'Werkzeug',
+          'freeai': 'Workflow', 'gemini': 'Workflow', 'openrouter': 'Workflow', 'nultra': 'Workflow', 'actions': 'Dienst', 'ecc': 'Methode'}
 def comp(id, name, kurz, gruppe, status, stufen, aktiv, ergebnis, quelle, sync, version='', abh=(), grenzen='', url='', probe=None, info=''):
-    c = {'id': id, 'name': name, 'kurz': kurz, 'gruppe': gruppe, 'status': status, 'stufen': list(stufen), 'aktiv': aktiv, 'ergebnis': ergebnis,
+    c = {'id': id, 'name': name, 'kurz': kurz, 'art': ART_ID.get(id) or ART.get(gruppe, 'Komponente'), 'gruppe': gruppe, 'status': status, 'stufen': list(stufen), 'aktiv': aktiv, 'ergebnis': ergebnis,
          'version': version, 'abh': list(abh), 'grenzen': grenzen, 'sync': sync, 'quelle': quelle, 'info': info}
     if url: c['url'] = url
     if probe: c['probe'] = probe
@@ -568,6 +573,7 @@ AI = [
     comp('perplexity', 'Perplexity', 'Perplexity', 'ai', 'wait', (True, True, False, None), 'Quellenrecherche von Hand', 'Kein automatischer Beitrag', 'bericht', REP_AT, grenzen='Keine Verbindung zu GitHub'),
     wf_comp('openrouter', 'OpenRouter', 'OpenRouter', 'ai', wf('OpenRouter-Check'), 'Freies Modell, gedeckelte Prüfung', ('actions',), 'Nur kostenlose Modelle'),
     comp('nsuper', 'Nemotron Super', 'Nemo Super', 'ai', 'wait', (True, None, False, None), 'Früher geprüfter Architektur-Weg', 'Keine frische Prüfung', 'bericht', REP_AT, abh=('openrouter',)),
+    wf_comp('freeai', 'Free AI Team', 'Free AI', 'ai', wf('Free AI Team'), 'Drei freie Review-Rollen mit Null-Preis-Wächter; Standard offline', ('actions', 'openrouter'), 'Nur kostenlose Anbieter; Notbremse aktiv'),
     wf_comp('nultra', 'Nemotron Ultra', 'Nemo Ultra', 'ai', wf('Nemotron-Check'), 'Eine freie Architektur-Anfrage über OpenRouter', ('openrouter', 'actions'), 'Bei Anbieter-Ausfall nur Warnung, kein Fallback'),
 ]
 st15 = next((b for b in branches if b['name'] == 'dot/dr-stack15'), None)
@@ -593,6 +599,10 @@ KIT = [
     reg_comp('teaching', 'Teaching', 'Teaching', 'Teaching'),
 ]
 gh_ok = bool(repo)
+def INC(name):  # begonnene, nicht abgeschlossene Anmeldung = keine Verbindung (rot), sonst wie bisher Aufmerksamkeit
+    return 'fail' if ((PROBES.get('verzeichnis') or {}).get('status') or {}).get(name) == 'connect_incomplete' else 'wait'
+def CONN_TXT(name):
+    return 'claude.ai: Anmeldung begonnen, nicht abgeschlossen' if INC(name) == 'fail' else 'in claude.ai nicht verbunden'
 INFRA = [
     comp('github', 'GitHub', 'GitHub', 'infra', ('wait' if PR_STAT['Rot'] else 'ok') if gh_ok else 'fail', (True, True, True, True),
          f"Letzter Push {repo['pushed_at'][11:16]} UTC · {len(prs)} PRs offen" + (f" · {PR_STAT['Rot']} mit roten Checks" if PR_STAT['Rot'] else ''),
@@ -603,16 +613,19 @@ INFRA = [
          'github', NOWS, abh=('github',), grenzen='Nur lesende Rechte, Aktionen fest gepinnt', url=G + '/actions'),
     comp('sites', 'Sites', 'Sites', 'infra', 'ok', (True, True, True, True), 'Öffentliche RC210-Version', 'RC211 noch nicht veröffentlicht', 'bericht', REP_AT,
          version='RC210', abh=('chatgpt',), grenzen='Status nur über Dot prüfbar'),
-    comp('vercel', 'Vercel', 'Vercel', 'infra', 'wait', (True, True, False, False), 'Laut Bericht: alte Vorschau dr-v185-preview (ChatGPT-Seite)', 'Nicht mit dem aktuellen Repo verknüpft · in claude.ai nicht verbunden', 'bericht', REP_AT,
+    comp('vercel', 'Vercel', 'Vercel', 'infra', INC('Vercel'), (True, True, False, False), 'Laut Bericht: alte Vorschau dr-v185-preview (ChatGPT-Seite)', 'Nicht mit dem aktuellen Repo verknüpft · ' + CONN_TXT('Vercel'), 'bericht', REP_AT,
          abh=('github',), grenzen='Hobby-Konto; nur ein Backend wählen', info='Weg: ' + ROUTE.format('Vercel') + ' · nur lesende Werkzeuge nutzen'),
-    comp('supabase', 'Supabase', 'Supabase', 'infra', 'wait', (True, True, False, False), 'Laut Bericht: Projekt BGK Test inaktiv (ChatGPT-Seite)', 'Kein Backend-Abgleich · in claude.ai nicht verbunden', 'bericht', REP_AT,
+    comp('supabase', 'Supabase', 'Supabase', 'infra', INC('Supabase'), (True, True, False, False), 'Laut Bericht: Projekt BGK Test inaktiv (ChatGPT-Seite)', 'Kein Backend-Abgleich · ' + CONN_TXT('Supabase'), 'bericht', REP_AT,
          grenzen='Nur ein Backend wählen; Connector kann Projekte anlegen und Kosten auslösen', info='Weg: ' + ROUTE.format('Supabase') + ' · nur lesend nutzen'),
     comp('drive', 'Google Drive', 'Drive', 'infra', 'ok' if probed('drive') else 'wait', (True, bool(probed('drive')), None, True), 'Engineering Wiki und Prüfjournal',
          (probed('drive') or {}).get('info', 'Keine Probe') , 'claude', PROBES.get('at') or REP_AT,
          abh=(), grenzen='Keine Synchronisierung mit GitHub', probe={'server': 'Google Drive', 'tool': 'list_recent_files', 'input': {'pageSize': 1, 'excludeContentSnippets': True}}),
 ]
-def cai(id, name, kurz, info, beitrag=None):
-    p = probed(id)
+def VZ_STATE(name):
+    s = ((PROBES.get('verzeichnis') or {}).get('status') or {}).get(name)
+    return {'connected': 'Probe am ' + day(PROBES['at']), 'connect_incomplete': 'Anmeldung nicht abgeschlossen'}.get(s, 'nicht geprüft') if PROBES.get('at') else 'nicht geprüft'
+def cai(id, name, kurz, info, beitrag=None, probe_id=None):
+    p = probed(probe_id or id)
     return comp(id, name, kurz, 'conn', 'none', (True, bool(p) if p else None, False, beitrag), 'Verbunden in claude.ai · ' + (p['info'] if p else 'nicht geprüft'),
                 'Antwortet; Arbeit mit D | R nicht belegt' if p else 'Keine Probe', 'claude', PROBES.get('at') or NOWS,
                 grenzen='Nur lesende Probe; keine Kontodaten in D | R Live', info=info)
@@ -646,20 +659,27 @@ CONN = [
     cai('figma', 'Figma', 'Figma', 'Design-Dateien; laut Registry nur Referenz'),
     cai('canva', 'Canva', 'Canva', 'Design-Werkzeug'),
     cai('notion', 'Notion', 'Notion', 'Notizen; Engineering Wiki liegt in Google Drive'),
-    comp('expo', 'Expo', 'Expo', 'conn', 'none', (True, True, False, None), 'Verbunden in claude.ai', 'Für D | R nicht genutzt (Web-Apps, keine nativen Builds)', 'claude', NOWS,
-         grenzen='Builds können Kontingent verbrauchen; nur nach Freigabe'),
+    comp('expo', 'Expo', 'Expo', 'conn', 'none', (True, True, False, None), 'Verbunden in claude.ai · ' + VZ_STATE('Expo'),
+         'Kein Expo-Projekt: die D | R-App in mobile/ nutzt Capacitor', 'claude', PROBES.get('at') or NOWS,
+         grenzen='Funktionstest braucht ein Expo-Projekt; Builds verbrauchen Kontingent, nur nach Freigabe', info='Kein Handlungsbedarf, solange mobile/ bei Capacitor bleibt'),
     fehlt('context7', 'Context7', 'Context7', 'Aktuelle Bibliotheks-Doku für Reviews', 'Nur lesend; kostenlos'),
     fehlt('lovable', 'Lovable', 'Lovable', 'Laut Bericht auf ChatGPT-Seite verbunden, ohne Bezug zu D | R', 'Kann Projekte anlegen und veröffentlichen; nur nach Freigabe'),
     comp('appdeploy', 'AppDeploy', 'AppDeploy', 'conn', 'none', (None, None, False, None), 'Laut Bericht auf ChatGPT-Seite lesbar', 'Kein claude.ai-Connector gefunden', 'bericht', REP_AT,
          grenzen='Status nur über Dot'),
     fehlt('todoist', 'Todoist', 'Todoist', 'Nur für konkrete freigegebene Aufgaben', 'Kein Kontozugriff im Allgemeinen'),
     fehlt('runway', 'Runway', 'Runway', 'Nur für konkrete freigegebene Aufgaben (Video)', 'Generierung kostet Credits; nur nach Freigabe'),
-    fehlt('outlook', 'Outlook E-Mail', 'Outlook', 'Über den Microsoft-365-Connector; nur für konkrete freigegebene Aufgaben', 'Kein allgemeiner Postfachzugriff'),
+    (cai('outlook', 'Outlook E-Mail', 'Outlook', 'Über den Microsoft-365-Connector; nur für konkrete freigegebene Aufgaben', probe_id='m365')
+     | {'grenzen': 'Connector hat weite Rechte (Mail.Send, Files.ReadWrite.All); D | R nutzt nur Lesen und nur auf Auftrag'}
+     if probed('m365') else
+     fehlt('outlook', 'Outlook E-Mail', 'Outlook', 'Über den Microsoft-365-Connector; nur für konkrete freigegebene Aufgaben', 'Kein allgemeiner Postfachzugriff')),
     comp('ponytail', 'Ponytail', 'Ponytail', 'conn', 'none', (None, None, None, None), 'Weder im Repo noch im Connector-Verzeichnis gefunden', 'Nicht installiert', 'registry', NOWS,
          grenzen='Erst nach Quelle und Prüfung aufnehmen'),
     comp('graphify', 'Graphify', 'Graphify', 'conn', 'wait', (True, None, True, None), 'Lokaler Pilot: Abhängigkeitsgraph ohne Sprachmodell', 'Kein CI-Beleg', 'registry', NOWS,
          version='0.9.137', abh=('github',), url=f'{G}/blob/{BR}/engineering-team/TOOL-REGISTRY.json'),
     reverse_api_comp(),
+    comp('extra', 'Weitere Connectoren', 'Weitere', 'conn', 'none', (True, True, False, False),
+         ', '.join((PROBES.get('verzeichnis') or {}).get('weitere') or []) or '–', 'Verbunden in claude.ai, nicht Teil von D | R', 'claude', (PROBES.get('verzeichnis') or {}).get('at') or NOWS,
+         grenzen='Nicht für D | R genutzt; generierende Dienste können Credits kosten', info='Getrennt geführt, damit nichts doppelt zählt'),
     comp('abgelehnt', 'Bewusst nicht verbunden', 'Abgelehnt', 'conn', 'none', (False, False, False, False),
          ', '.join(t['name'].split(' / ')[0] for t in REG if t.get('mode') in ('not-connected', 'evaluated')), 'Laut Registry absichtlich draußen', 'registry', NOWS,
          grenzen='Kein Handlungsbedarf'),

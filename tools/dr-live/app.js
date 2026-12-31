@@ -119,10 +119,10 @@
   function memberPos(cl) {
     const ms = cl.members, n = ms.length, p = pos(cl.id), out = [], GAP = 70, span = 360 - GAP;
     const start = (ANG[cl.id] ?? 0) + 180 + GAP / 2;
-    const two = n > 8, inner = two ? Math.ceil(n / 2) : n;
+    const two = n > 8, big = n > 12, inner = big ? Math.round(n * .4) : two ? Math.ceil(n / 2) : n;
     ms.forEach((m, i) => {
       const ring = two && i >= inner ? 1 : 0, k = ring ? n - inner : inner, j = ring ? i - inner : i;
-      const r = ring ? 98 : (two ? 58 : 66), a = (start + span * (k > 1 ? (j + (ring ? .5 : 0)) / (k - (ring ? 0 : 1)) : .5)) * Math.PI / 180;
+      const r = ring ? (big ? 122 : 98) : (big ? 64 : two ? 58 : 66), a = (start + span * (k > 1 ? (j + (ring ? .5 : 0)) / (k - (ring ? 0 : 1)) : .5)) * Math.PI / 180;
       out.push({ m, x: p.x + r * Math.cos(a), y: p.y + r * Math.sin(a) });
     });
     return out;
@@ -277,7 +277,7 @@
     const cl = DATA.system.cluster.find(c => c.id === CLUSTER[id]);
     const chip = d => { const t = BYID[d]; return t ? h('button', { type: 'button', onclick: () => openMember(d, true) }, dot(t.status), t.name) : h('span', { class: 'src', text: d }); };
     show({ kind: `${cl ? cl.name : ''} · ${word(m.status, m)}`, title: m.name }, () => [
-      h('div', { class: 'hero-top' }, pill(m.status, m), h('span', { class: 'src ' + m.quelle, text: (DATA.system.zentrum.quellen || {})[m.quelle] || m.quelle })),
+      h('div', { class: 'hero-top' }, pill(m.status, m), m.art ? h('span', { class: 'src art', text: m.art }) : null, h('span', { class: 'src ' + m.quelle, text: (DATA.system.zentrum.quellen || {})[m.quelle] || m.quelle })),
       S(m.status) === 'wait' || S(m.status) === 'fail' ? askBox(problemText(cl ? cl.name : 'Stack', m.name, word(m.status, m), m.ergebnis, [m.aktiv, m.grenzen, m.info].filter(Boolean).join(' · '), m.at || m.sync), m.name) : null,
       h('div', { class: 'levels', role: 'list', 'aria-label': 'Vier Ebenen' }, ...LV.map((l, i) => {
         const v = (m.stufen || [])[i], c = v === true ? 'y' : v === false ? 'n' : 'u';
@@ -288,7 +288,7 @@
         h('dt', { text: 'Aktivität' }), h('dd', { text: m.aktiv || '–' }),
         h('dt', { text: 'Ergebnis' }), h('dd', { text: m.ergebnis || '–' }),
         h('dt', { text: 'Version' }), h('dd', { text: m.version || '–' }),
-        h('dt', { text: 'Sync' }), h('dd', { text: m.quelle === 'bericht' ? `Bericht ${abs(m.sync)} (kein Live-Wert)` : `${abs(m.at || m.sync)} · ${rel(m.at || m.sync)}` }),
+        h('dt', { text: 'Geprüft' }), h('dd', { text: m.quelle === 'bericht' ? `Bericht ${abs(m.sync)} (kein Live-Wert)` : `${abs(m.at || m.sync)} · ${rel(m.at || m.sync)}` }),
         h('dt', { text: 'Grenzen' }), h('dd', { text: m.grenzen || '–' }),
         m.info ? h('dt', { text: 'Hinweis' }) : null, m.info ? h('dd', { text: m.info }) : null),
       (m.abh || []).length ? h('p', { class: 'label', text: 'Hängt ab von' }) : null,

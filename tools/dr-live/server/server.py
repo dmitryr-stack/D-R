@@ -9,7 +9,7 @@
 #   DRLIVE_ACCESS_KEY      Zugangsschlüssel für die Oberfläche (Pflicht, außer DRLIVE_LOCAL=1 → nur 127.0.0.1)
 #   DRLIVE_GH_TOKEN        nur lesendes GitHub-Token (fein granuliert: Actions, Contents, Pull requests, Metadata: read)
 #   DRLIVE_WEBHOOK_SECRET  Geheimnis des GitHub-Webhooks (ohne: /webhook ist aus, nur Poll)
-#   PORT (8787) · DRLIVE_DATA_DIR · DRLIVE_POLL_S (60) · DRLIVE_FULL_S (600) · DRLIVE_MIN_GAP_S (60)
+#   PORT (8787) · DRLIVE_DATA_DIR · DRLIVE_POLL_S (60) · DRLIVE_FULL_S (600) · DRLIVE_MIN_GAP_S (90)
 import hashlib, hmac, http.cookies, json, os, queue, subprocess, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -23,7 +23,7 @@ GH_TOKEN = os.environ.get('DRLIVE_GH_TOKEN', '')
 DATA_DIR = os.environ.get('DRLIVE_DATA_DIR') or os.path.join(HERE, 'data')
 POLL_S = float(os.environ.get('DRLIVE_POLL_S', 60))
 FULL_S = float(os.environ.get('DRLIVE_FULL_S', 600))
-MIN_GAP_S = float(os.environ.get('DRLIVE_MIN_GAP_S', 60))
+MIN_GAP_S = float(os.environ.get('DRLIVE_MIN_GAP_S', 90))
 COLLECT_CMD = json.loads(os.environ['DRLIVE_COLLECT_CMD']) if os.environ.get('DRLIVE_COLLECT_CMD') else [sys.executable, '-I', os.path.join(APP, 'collect.py')]
 RELEVANT = {'push', 'workflow_run', 'workflow_job', 'check_run', 'check_suite', 'pull_request', 'pull_request_review', 'release', 'create', 'delete', 'status'}
 MAX_CLIENTS = 32

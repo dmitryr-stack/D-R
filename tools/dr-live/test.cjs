@@ -99,7 +99,7 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       await p.locator('#list .row').filter({ hasText: 'Sechs Cases' }).click(); await p.waitForTimeout(380);
       await p.locator('#nodes .n').nth(1).click(); await p.waitForSelector('#sheet[open]');
       assert(await p.locator('#s-body .lv').count() === 4, 'vier Ebenen');
-      for (const k of ['Aktivität', 'Ergebnis', 'Version', 'Sync', 'Grenzen']) assert(await p.locator('#s-body dt', { hasText: k }).count() === 1, 'Feld ' + k);
+      for (const k of ['Aktivität', 'Ergebnis', 'Version', 'Geprüft', 'Grenzen']) assert(await p.locator('#s-body dt', { hasText: k }).count() === 1, 'Feld ' + k);
       const first = await p.textContent('#s-title');
       await p.locator('#s-body .deps button').first().click();
       assert((await p.textContent('#s-title')) !== first && await p.isVisible('#s-back'), 'Abhängigkeit öffnet Karte mit Zurück');
