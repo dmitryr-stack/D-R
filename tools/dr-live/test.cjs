@@ -104,8 +104,9 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       // 4. Karte einer Komponente: vier Ebenen, Abhängigkeit mit Zurück
       await p.locator('#list .row').filter({ hasText: 'Sechs Cases' }).click(); await p.waitForTimeout(380);
       await p.locator('#nodes .n').nth(1).click(); await p.waitForSelector('#sheet[open]');
-      assert(await p.locator('#s-body .lv').count() === 4, 'vier Ebenen');
-      for (const k of ['Aktivität', 'Ergebnis', 'Version', 'Geprüft', 'Grenzen']) assert(await p.locator('#s-body dt', { hasText: k }).count() === 1, 'Feld ' + k);
+      assert(await p.locator('#s-body .lv').count() === 3, 'drei Ebenen bei Cases');
+      await p.locator('#sheet').evaluate(e => { e.scrollTop = 400; }); assert(await p.locator('#s-close, #sheet .close').first().evaluate(e => { const r = e.getBoundingClientRect(), s = e.closest('dialog').getBoundingClientRect(); return r.top >= s.top - 1 && r.bottom <= innerHeight; }), 'Schließen bleibt beim Scrollen sichtbar');
+      for (const k of ['Aktivität', 'Ergebnis', 'Version', 'Zuletzt', 'Grenzen']) assert(await p.locator('#s-body dt', { hasText: k }).count() === 1, 'Feld ' + k);
       const first = await p.textContent('#s-title');
       await p.locator('#s-body .deps button').first().click();
       assert((await p.textContent('#s-title')) !== first && await p.isVisible('#s-back'), 'Abhängigkeit öffnet Karte mit Zurück');

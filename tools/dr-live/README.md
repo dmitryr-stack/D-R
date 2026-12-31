@@ -30,5 +30,6 @@ Bericht 31.12. (als „Bericht“ markiert)┘
 
 - Die Seite selbst darf GitHub nicht abfragen (Sandbox ohne fremde Hosts). Den Stand schreibt Claude Code.
   Mit dem GitHub-Connector in claude.ai könnte die Seite für den Owner beim Öffnen selbst lesen.
+- Eine Freigabe des Owners steht mit genauem Commit in `collect.py` (`FREIGABE`); jeder spätere Commit braucht eine neue.
 - Supabase, Vercel, Sites, Lovable und AppDeploy sind nur über den Bericht von Dot belegt (ChatGPT-Seite).
 - Werte mit Quelle „Bericht“ sind Schnappschüsse, keine Live-Werte.

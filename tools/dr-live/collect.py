@@ -439,10 +439,10 @@ for i, (d, name, what, key) in enumerate(CASES):
     lc = lc[0] if lc else None
     kb = round(sum(SIZE.get(p, 0) for p in files) / 1024)
     parts = [
-        {'name': 'Web-App gebaut', 'info': f'dist/{d}: {len(files)} Dateien · {kb} KB', 'wert': f'{kb} KB', 'status': 'ok' if files else 'fail', 'at': lc['commit']['author']['date'] if lc else NOWS, 'url': f'{G}/tree/{BR}/dist/{d}'},
-        {'name': 'Offline (PWA)', 'info': ('Manifest und gemeinsamer Service Worker /sw.js · tests/offline.test.cjs in CI' if man and shared else 'Manifest und Service Worker' if man and sw else 'Service Worker ohne Manifest' if sw else 'Manifest ohne Service Worker' if man else 'Nicht offline-fähig'),
+        {'name': 'Web-App gebaut', 'info': f'{len(files)} Dateien in dist/{d}', 'wert': f'{kb} KB', 'status': 'ok' if files else 'fail', 'at': lc['commit']['author']['date'] if lc else NOWS, 'url': f'{G}/tree/{BR}/dist/{d}'},
+        {'name': 'Offline (PWA)', 'info': ('Offline-Test läuft in der CI' if man and shared else 'Manifest und Service Worker' if man and sw else 'Service Worker ohne Manifest' if sw else 'Manifest ohne Service Worker' if man else 'Nicht offline-fähig'),
          'status': 'ok' if man and sw else 'wait', 'at': NOWS},
-        {'name': 'Tests', 'info': (f"{len(tests)} Testdatei{'' if len(tests) == 1 else 'en'} · Quality checks {'grün' if q_ok else 'rot'}" if tests else 'Keine eigene Testdatei gefunden'),
+        {'name': 'Tests', 'info': (f"Testdatei{'' if len(tests) == 1 else 'en'}, Quality checks {'grün' if q_ok else 'rot'}" if tests else 'Keine eigene Testdatei gefunden'),
          'wert': str(len(tests)), 'status': ('ok' if q_ok else 'fail') if tests else 'wait', 'at': quality['updated_at'] if quality else NOWS, 'url': quality['html_url'] if quality else G + '/actions'},
         {'name': 'Letzte Änderung', 'info': (lc['commit']['message'].split('\n')[0] if lc else '–'), 'wert': (lc['sha'][:7] if lc else ''), 'status': 'ok', 'at': lc['commit']['author']['date'] if lc else NOWS, 'url': lc['html_url'] if lc else G},
         {'name': 'Abnahme am Gerät', 'info': 'Nicht bestätigt', 'status': 'wait', 'at': NOWS}]
@@ -531,10 +531,15 @@ def src(path):
 try: Q_YML = base64.b64decode(CACHE[f'repos/{REPO}/contents/.github/workflows/quality.yml?ref={BR}']['content']).decode('utf-8', 'replace')
 except (KeyError, ValueError): Q_YML = ''
 UNIT_IN_CI = bool(re.search(r'npm (run )?test\b|node --test', Q_YML))
-# CI-Stand des Kandidaten: nur Läufe genau für den aktuellen Commit des Arbeitszweigs
-_head = {r_['workflow_id']: r_ for r_ in reversed(_all) if r_['head_branch'] == BR and r_['head_sha'] == HEAD_FULL}.values()
-_hs = [STATE(r_['conclusion']) if r_['status'] == 'completed' else 'run' for r_ in _head]
-BR_CI = 'ohne Lauf' if not _hs else 'rot' if 'fail' in _hs else 'läuft' if 'run' in _hs else 'grün' if set(_hs) == {'ok'} else 'unklar'
+# CI-Stand eines Commits: nur Läufe genau für diesen Commit auf dem Arbeitszweig
+def ci_stand(sha):
+    laeufe = {r_['workflow_id']: r_ for r_ in reversed(_all) if r_['head_branch'] == BR and r_['head_sha'] == sha}.values()
+    st = [STATE(r_['conclusion']) if r_['status'] == 'completed' else 'run' for r_ in laeufe]
+    return 'ohne Lauf' if not st else 'rot' if 'fail' in st else 'läuft' if 'run' in st else 'grün' if set(st) == {'ok'} else 'unklar'
+BR_CI = ci_stand(HEAD_FULL)
+# Freigabe des Owners gilt nur für genau diesen Commit; spätere Commits brauchen eine neue
+FREIGABE, FREIGABE_AT = '0f410910c935b053a3f5f9058506023154cd3594', '2026-12-31T08:55:00Z'
+FREI_CI = ci_stand(FREIGABE)
 # Zahlen und Farbe je Prüfung stehen in den Zeilen *_RESULT der Job-Logs; ohne Zeile keine Zahl
 def qa_zahlen():
     q = next((r_ for r_ in _all if r_['path'].endswith('eval-browser-qa.yml') and r_['head_branch'] == BR and r_['status'] == 'completed'), None)
@@ -573,7 +578,7 @@ offen = [
     SERVER_ITEM,
     {'name': 'Unit-Tests in CI' if UNIT_IN_CI else 'Unit-Tests nicht in CI', 'info': f"{sum(p.startswith('tests/') and p.endswith('.test.cjs') for p in tree)} Testdateien " + ('laufen bei jedem Push und PR; Wächter ci-runs-unit-tests' if UNIT_IN_CI else 'laufen nur lokal; Quality checks prüft CSS, Eval-Engine und Team'),
      'wert': 'in CI' if UNIT_IN_CI else 'P0', 'status': 'ok' if UNIT_IN_CI else 'wait', 'at': NOWS, 'url': f'{G}/blob/{BR}/.github/workflows/quality.yml'},
-    {'name': 'RC211 nicht veröffentlicht', 'info': f"Kandidat {HEAD_FULL[:7]}, CI {BR_CI}. Freigabe durch den Owner offen", 'wert': 'P0', 'status': 'wait', 'at': NOWS, 'url': f'{G}/tree/{BR}'},
+    {'name': 'RC211 nicht veröffentlicht', 'info': f"Freigabe erteilt für {FREIGABE[:7]}, CI {FREI_CI}. Dot veröffentlicht", 'wert': 'P0', 'status': 'wait', 'at': FREIGABE_AT, 'url': f'{G}/commit/{FREIGABE}'},
     {'name': 'Echte Geräte', 'info': 'Test auf iPhone und Android fehlt, bisher nur Emulation', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
     {'name': 'Offene PRs aufräumen', 'info': ', '.join([f'{len(prs)} offen'] + [f'{n} {t}' for n, t in ((PR_STAT['Rot'], 'rot'), (PR_STAT['Konflikt'], 'mit Konflikt'), (PR_STAT['Bereit'], 'bereit'), (drafts, 'Entwurf' if drafts == 1 else 'Entwürfe')) if n]), 'wert': 'P1', 'status': 'wait' if PR_STAT['Konflikt'] or PR_STAT['Rot'] or PR_STAT['Bereit'] else 'ok', 'at': NOWS, 'url': G + '/pulls'},
     {'name': 'Belegungsplan offline', 'info': 'Manifest ohne Service Worker' if not sw_plan else 'Gemeinsamer /sw.js bedient den Plan; offline im Browser geprüft (Kaltstart, Speichern, Cache-Update)', 'wert': 'P1' if not sw_plan else 'ok', 'status': 'ok' if sw_plan else 'wait', 'at': NOWS, 'url': f'{G}/tree/{BR}/dist/belegungsplan'},
@@ -588,7 +593,8 @@ STACK15 = {'name': 'Stack15', 'info': 'Integrationstest im Quality-Lauf ' + ('gr
            'status': 'ok' if ST15_OK else 'wait', 'at': quality['updated_at'] if quality else NOWS, 'url': quality['html_url'] if quality else f'{G}/actions'}
 doku = [
     {'kurz': 'Versionen', 'titel': 'Versionen', 'punkte': [
-        {'name': BR, 'info': f'Kandidat, CI {BR_CI}', 'wert': HEAD_FULL[:7], 'status': 'ok' if BR_CI == 'grün' else 'fail' if BR_CI == 'rot' else 'wait', 'at': commits[0]['commit']['author']['date'], 'url': commits[0]['html_url']}]
+        {'name': 'Kandidat RC211', 'info': f'Vom Owner freigegeben, CI {FREI_CI}', 'wert': FREIGABE[:7], 'status': 'ok' if FREI_CI == 'grün' else 'fail' if FREI_CI == 'rot' else 'wait', 'at': FREIGABE_AT, 'url': f'{G}/commit/{FREIGABE}'},
+        {'name': BR, 'info': f'Arbeitszweig, CI {BR_CI}', 'wert': HEAD_FULL[:7], 'status': 'ok' if BR_CI == 'grün' else 'fail' if BR_CI == 'rot' else 'wait', 'at': commits[0]['commit']['author']['date'], 'url': commits[0]['html_url']}]
         + [{'name': 'RC' + re.sub(r'\D', '', b['name']), 'info': enthalten(b), 'wert': b['commit']['sha'][:7], 'status': 'ok',
             'at': rc_c['commit']['author']['date'], 'url': rc_c['html_url']} for b in RC for rc_c in [api(f"repos/{REPO}/commits/{b['commit']['sha']}")]]},
     {'kurz': 'Beschlüsse', 'titel': 'Entscheidungen', 'punkte': [
@@ -644,6 +650,30 @@ def wf_comp(id, name, kurz, gruppe, item, what, abh, grenzen=''):
     return comp(id, name, kurz, gruppe, s, (True, True, True, s == 'ok'), f"{item['name']} · {item['info'].split(' · ')[0]}",
                 {'ok': 'Letzter Lauf grün', 'fail': 'Letzter Lauf rot' + (': ' + item['ursache'] if item.get('ursache') else '')}.get(s, 'Läuft gerade'),
                 'github', NOWS, abh=abh, grenzen=grenzen, url=item['url'], info=what) | {'at': item['at']}
+# Registertexte sind englisch. Die Übersetzung hängt am genauen Wortlaut: ändert sich das Register, erscheint wieder das Original.
+DE = {
+    'scope, evidence, TDD, audit-first, independent review and visual system': 'Umfang klären, Nachweise, TDD, unabhängiges Review, visuelles System',
+    'Diff review, mutation proof, evidence and rollback, release security': 'Diff-Review, Mutationsnachweis, Rollback, sichere Releases',
+    'Smallest behavior-preserving change, scope invariants and comparable measurements': 'Kleinste sichere Änderung, fester Umfang, vergleichbare Messungen',
+    'integrated methodology: scoped roles, TDD and verification loop, context and cost discipline; selected principles rewritten for D | R': 'Abgegrenzte Rollen, TDD und Prüfschleife, sparsamer Kontext',
+    'Contract glossary, public-seam TDD, fresh standards/spec reviewers': 'Begriffsglossar, TDD an öffentlichen Schnittstellen, frische Reviewer',
+    'Dated knowledge index, source-linked claims, supersession, lint': 'Datierter Wissensindex, Aussagen mit Quelle, Prüfung auf Veraltetes',
+    'Small product brief, limits, scenarios and measurable acceptance': 'Kurzes Produktbriefing, Grenzen, Szenarien, messbare Abnahme',
+    'Requirement-to-task-to-exact-head evidence and contract trace': 'Nachweis von der Anforderung über die Aufgabe bis zum Commit',
+    'Isolated scoped execution envelope and bounded tool/evidence policy': 'Abgegrenzte Ausführung, feste Regeln für Werkzeuge und Nachweise',
+    'Exact-head required check evidence, CI triage and bounded recheck': 'Pflichtprüfungen je Commit, CI-Fehler einordnen, begrenzt neu prüfen',
+    'Affected-diff review of gate leakage, developer experience, complexity and atomicity': 'Review der Änderung auf Lücken, Bedienbarkeit, Komplexität und Umfang',
+    'Deterministic local discovery, mirrored instructions, startup, validation and docs checks': 'Lokale Prüfung von Anleitungen, Start, Validierung und Dokumentation',
+    'Dependency graph, scoped writes and verified handoffs': 'Abhängigkeiten planen, Schreibrechte begrenzen, Übergaben prüfen',
+    'Measured checkpoints, retrospectives and evidence-linked practice': 'Messbare Zwischenstände, Rückblicke, Übung mit Nachweisen',
+}
+def kit_quelle(t):
+    d = re.search(r'[A-Z][A-Z0-9-]*\.(?:md|json)', t.get('evidence', ''))
+    return 'Beschrieben in ' + d.group(0) if d else ''
+def kit_grenzen(t):
+    r = t.get('restriction', '')
+    if re.match(r'No upstream|Offline method only|methodology only', r): return 'Nur Methode: keine fremden Skripte, keine bezahlten Aufrufe'
+    return r or 'Nur Methode, keine Laufzeit'
 def ecc_comp():
     """ECC ist eine integrierte Methodik (PROVENANCE.json), kein installiertes ausführbares Plugin."""
     t = next((x for n, x in REGN.items() if n.startswith('ECC')), None)
@@ -652,11 +682,11 @@ def ecc_comp():
                     'Lizenzdatei im Kit', 'Kein eigener Registry-Eintrag', 'registry', NOWS, abh=('github',), url=f'{G}/blob/{BR}/engineering-team/ECC-LICENSE.txt')
     ok = t.get('mode') == 'applied' and q_ok
     ver = re.search(r'release ([\d.]+)', t.get('evidence', ''))
-    return comp('ecc', 'ECC', 'ECC', 'kit', 'ok' if ok else 'wait', (False, None, t.get('mode') == 'applied', ok),
-                t.get('flow', ''), 'Integrierte Methodik · Registry-Eintrag aus PROVENANCE.json' + (' · Kompatibilitätsprüfung grün' if q_ok else ' · Kompatibilitätsprüfung nicht grün') + Q_NOTE,
+    return comp('ecc', 'ECC', 'ECC', 'kit', 'ok' if ok else 'wait', (True, None, t.get('mode') == 'applied', ok),
+                DE.get(t.get('flow', ''), t.get('flow', '')), 'Kompatibilitätsprüfung ' + ('grün' if q_ok else 'nicht grün'),
                 'registry', NOWS, version=ver.group(1) if ver else '', abh=('github',),
-                grenzen='Bewusst kein ausführbares Plugin installiert: ' + t.get('restriction', ''),
-                url=f'{G}/blob/{BR}/engineering-team/PROVENANCE.json', info=t.get('evidence', ''))
+                grenzen=kit_grenzen(t),
+                url=f'{G}/blob/{BR}/engineering-team/PROVENANCE.json', info=kit_quelle(t))
 def reg_comp(id, name, kurz, regname, abh=('github',)):
     t = REGN.get(regname)
     if not t:
@@ -665,9 +695,9 @@ def reg_comp(id, name, kurz, regname, abh=('github',)):
     pin = re.search(r'pinned ([0-9a-f]{7})', t.get('evidence', '')) or re.search(r'/tag/(v[\w.]+)', t.get('url', ''))
     applied = t.get('mode') == 'applied'
     return comp(id, name, kurz, 'kit', 'ok' if applied and q_ok else 'wait', (True, None, applied, applied and q_ok),
-                t.get('flow', ''), ('Methode angewendet · Kompatibilitätsprüfung grün' if applied and q_ok else 'Modus: ' + t.get('mode', '?')),
-                'registry', NOWS, version=pin.group(1) if pin else '', abh=abh, grenzen=t.get('restriction', 'Nur Methode, keine Laufzeit'),
-                url=f'{G}/blob/{BR}/engineering-team/TOOL-REGISTRY.json', info=t.get('evidence', ''))
+                DE.get(t.get('flow', ''), t.get('flow', '')), ('Kompatibilitätsprüfung grün' if applied and q_ok else 'Kompatibilitätsprüfung nicht grün' if applied else 'Modus: ' + t.get('mode', '?')),
+                'registry', NOWS, version=pin.group(1) if pin else '', abh=abh, grenzen=kit_grenzen(t),
+                url=f'{G}/blob/{BR}/engineering-team/TOOL-REGISTRY.json', info=kit_quelle(t))
 
 head_sha = commits[0]['sha'][:7] if commits else ''
 cl = claude_commits[0] if claude_commits else None
@@ -728,9 +758,9 @@ def CONN_TXT(name):
     return 'claude.ai: Anmeldung begonnen, nicht abgeschlossen' if INC(name) == 'fail' else 'in claude.ai nicht verbunden'
 INFRA = [
     comp('github', 'GitHub', 'GitHub', 'infra', ('wait' if PR_STAT['Rot'] else 'ok') if gh_ok else 'fail', (True, True, True, True),
-         f"Letzter Push {repo['pushed_at'][11:16]} UTC · {len(prs)} PRs offen" + (f" · {PR_STAT['Rot']} mit roten Checks" if PR_STAT['Rot'] else ''),
-         f'{BR} @ {head_sha}', 'github', NOWS, version=head_sha, grenzen='main enthält nur den ersten Commit · Seite selbst darf GitHub nicht abfragen', url=G,
-         info=f"Claude Code liest und schreibt über die Sitzung (Rechte: {'Admin' if (repo.get('permissions') or {}).get('admin') else 'lesen'}); Veröffentlichung nur nach Freigabe") | {'at': repo['pushed_at']},
+         ('Kein PR offen' if not prs else f"{len(prs)} {'PR' if len(prs) == 1 else 'PRs'} offen") + (f", {PR_STAT['Rot']} mit roten Checks" if PR_STAT['Rot'] else ''),
+         f'Arbeitszweig {BR}', 'github', NOWS, version=head_sha, grenzen='main enthält nur den ersten Commit', url=G,
+         info='Veröffentlichung nur nach Freigabe durch den Owner') | {'at': repo['pushed_at']},
     comp('actions', 'GitHub Actions', 'Actions', 'infra', 'fail' if red_wf else 'ok', (True, True, True, not red_wf),
          f'{len(wf_items)} Workflows · {sum(1 for r_ in recent if r_["status"] != "completed")} laufen gerade', f'{green_wf} von {len(wf_items)} grün',
          'github', NOWS, abh=('github',), grenzen='Nur lesende Rechte, Aktionen fest gepinnt', url=G + '/actions'),
@@ -833,10 +863,10 @@ for n in case_nodes:
     P = {p['name']: p for p in n['teile']}
     off = P['Offline (PWA)']['status'] == 'ok'
     CASEC.append(comp('case-' + n['id'], n['name'], CASE_K.get(n['name'], n['name']), 'cases', 'ok' if n['status'] == 'ok' and off else 'wait',
-                      (True, None, True, n['status'] == 'ok'), n['info'].split(' · ')[0] + ' · ' + P['Web-App gebaut']['wert'],
+                      (P['Web-App gebaut']['status'] == 'ok', None, n['status'] == 'ok', off), n['info'].split(' · ')[0] + ' · ' + P['Web-App gebaut']['wert'],
                       n['result'] + ('' if off else ' · nicht offline'), 'github', NOWS, version=P['Letzte Änderung'].get('wert', ''),
-                      abh=('github', 'actions', 'playwright', 'sites'), grenzen='Nicht am echten Gerät abgenommen; inoffizielles Konzept',
-                      url=n['url'], info=n['info']) | {'at': n.get('at'), 'teile': n['teile']})
+                      abh=('github', 'actions', 'playwright', 'sites'), grenzen='Nicht am echten Gerät geprüft' + ('' if n['name'] == 'Belegungsplan' else '; inoffizielles Konzept'),
+                      url=n['url'], info=n['info'].split(' · ')[3]) | {'at': n.get('at'), 'teile': n['teile']})
 # Owner, 31.12.: nur funktionierende Werkzeuge zeigen. Nicht verbunden, bewusst aus, manuell oder ohne Beleg wird ausgeblendet.
 # Ein Ausfall eines genutzten Werkzeugs (Beleg aus GitHub) bleibt sichtbar.
 # Nur Quellen, die der Sammler selbst abruft: kein Bericht (Snapshot) und keine einmalige Probe (Owner, 31.12.).
@@ -903,7 +933,7 @@ live_more = [
     {'kurz': 'Tests', 'titel': 'Tests und Nachweise', 'wert': f"{CI_N['pass']}/{CI_N['tests']}" if CI_N and CI_N['tests'] else '–', 'sub': 'Unit in CI' if CI_N and CI_N['tests'] else 'nicht in CI',
      'status': 'fail' if any(p['status'] == 'fail' for p in nach) else 'ok' if UNIT_IN_CI else 'wait', 'punkte': nach},
     {'kurz': 'Blocker', 'titel': 'Offene Fragen und Blocker', 'wert': str(len(todo)), 'sub': f'{len(P0)} davon P0', 'status': 'wait' if todo else 'ok', 'punkte': todo},
-    {'kurz': 'Versionen', 'titel': 'Versionen und Releases', 'wert': HEAD_FULL[:7] or '–', 'sub': 'Kandidat',
+    {'kurz': 'Versionen', 'titel': 'Versionen und Releases', 'wert': FREIGABE[:7], 'sub': 'freigegeben',
      'status': 'wait', 'punkte': vers},
 ]
 proc_group['kurz'] = 'Prozesse'; proc_group['sub'] = f"laufen · {len(proc_group['punkte'])} in 24 h"
