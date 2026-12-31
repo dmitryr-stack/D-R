@@ -1,0 +1,46 @@
+'use strict';
+// Only public static files. No API responses, accounts or submitted forms.
+const prefix='dr-the-salon-public-', version=prefix+'immersive-9';
+const pages=["/the-salon/", "/the-salon/app/"];
+const files=[
+  "/assets/app-scale.css?v=3","/assets/dr-native-foundation.css?v=2","/assets/dr-case-immersive.css?v=9","/assets/dr-inter-400.woff2","/assets/dr-inter-700.woff2","/assets/dr-case-immersive.js?v=9","/assets/dr-finish-salon.css?v=foundation-1",
+  "/assets/app-scale.js?v=3",
+  "/assets/task-ui.css?v=2","/assets/project-admin.css?v=13",
+  "/assets/project-admin.js?v=23",
+  "/assets/return-swipe.js?v=5","/assets/visitor-the-salon.css?v=2","/assets/visitor-picker.js?v=master-1",
+  "/project-scroll.js?v=10",
+  "/the-salon/app/app.css?v=master-1",
+  "/the-salon/app/app.js?v=pilot-5",
+  "/the-salon/app/app.webmanifest",
+  "/the-salon/locale.js?v=5",
+  "/the-salon/app/icon-192.png",
+  "/the-salon/app/icon-512.png",
+  "/the-salon/app/icon.svg",
+  "/the-salon/dr-return.css?v=6",
+  "/the-salon/media/editorial.css?v=11",
+  "/the-salon/media/mark.svg",
+  "/the-salon/media/balayage.webp",
+  "/the-salon/media/monochrome.css?v=5",
+  "/the-salon/media/salon-team-1440.webp",
+  "/the-salon/media/salon-team-720.webp",
+  "/the-salon/media/silver-form.svg",
+  "/the-salon/salon.css?v=single-nav-2",
+  "/the-salon/salon.js?v=pilot-4"
+];
+self.addEventListener('install',event=>event.waitUntil(
+ caches.open(version).then(cache=>cache.addAll([...pages,...files])).then(()=>self.skipWaiting())
+));
+self.addEventListener('activate',event=>event.waitUntil(
+ caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())
+));
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url);
+ if(req.method!=='GET'||u.origin!==self.location.origin)return;
+ const path=u.pathname.replace(/\/index\.html$/,'/');
+ if(req.mode==='navigate'&&pages.includes(path)){
+  const fallback=async()=>await (await caches.open(version)).match(path)||Response.error();
+  event.respondWith(fetch(req).then(r=>r.status>=500?fallback():r).catch(fallback));
+ }else if(files.includes(u.pathname+u.search)){
+  event.respondWith(caches.open(version).then(async cache=>await cache.match(req)||fetch(req)));
+ }
+});

@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "name": "Hofliebe \u00b7 Demo",
+  "short_name": "Hofliebe",
+  "display": "standalone",
+  "background_color": "#184831",
+  "theme_color": "#184831",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

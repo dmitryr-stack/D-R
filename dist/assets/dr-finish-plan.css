@@ -1,0 +1,15 @@
+/* D | R SIGNATURE: neutral reading surfaces, graphite chrome, brand-specific optical accent. */
+@media (forced-colors:none){
+:root{--dr-accent:#17636e;--dr-bright:#7ee6d7;--dr-stage:#172f3a;--dr-tint:#def4f0}
+
+html[data-compact-case=plan][data-plan-app=true] body{background:linear-gradient(145deg,#ecf2f7,#cad8e5)!important}
+html[data-compact-case=plan] body #calendar{background:linear-gradient(150deg,#fff,#edf3f7)!important;box-shadow:var(--dr-sh);border:1px solid var(--dr-line);border-radius:16px}
+html[data-compact-case=plan] body .week-nav button{background:#fff;box-shadow:0 3px 12px #172b4015;border-color:var(--dr-line)}
+html[data-compact-case=plan] body .week-nav #today{background:linear-gradient(130deg,var(--dr-stage),#245463);color:#fff;box-shadow:inset 0 1px #ffffff32;font-weight:750}
+html[data-compact-case=plan] body .week-nav #today span{color:#fff}html[data-compact-case=plan] body .week-nav #today b{color:#193245!important;background:#d6f1f1!important}
+html[data-compact-case=plan] body #calendar .dayhead{background:linear-gradient(125deg,#243748,#182b38);color:#fff;box-shadow:inset 3px 0 var(--dr-bright);border-radius:8px}
+html[data-compact-case=plan] body #calendar .dayhead[aria-current=date]{background:linear-gradient(125deg,#135762,#1c7d79);box-shadow:inset 4px 0 var(--dr-bright)}
+html[data-compact-case=plan] body #calendar .lesson-slot{box-shadow:inset 0 0 0 1px #18384b22;border-radius:8px}
+html[data-compact-case=plan] body #calendar .slot.planned{background:linear-gradient(150deg,#fff,#eaf0f6);color:#243647}
+
+}

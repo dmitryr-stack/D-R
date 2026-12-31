@@ -1,0 +1,52 @@
+name: D | R isolated browser QA
+on:
+  push:
+    branches: [dot/eval-browser-qa, dot/flagship-references, dot/dr-master]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install pinned browser test client (temporary runner directory)
+        run: npm install --prefix "$RUNNER_TEMP/dr-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+      - name: Assemble local public and owner-only previews
+        run: |
+          node scripts/build-preview.mjs
+          node scripts/build-owner-preview.mjs "$RUNNER_TEMP/dr-owner-qa"
+      - name: Run local-only Chromium smoke and Workflow test
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -x "$CHROMIUM_PATH"
+          node scripts/eval-browser-qa.cjs "$RUNNER_TEMP/dr-owner-qa"
+
+  webkit-phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install pinned WebKit testing client
+        run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/dr-webkit"
+          npm install --prefix "$RUNNER_TEMP/dr-browser" --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node "$RUNNER_TEMP/dr-browser/node_modules/playwright/cli.js" install --with-deps webkit
+      - name: Assemble static preview
+        run: node scripts/build-preview.mjs
+      - name: Run local-only WebKit iPhone emulation
+        run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/dr-webkit"
+          export NODE_PATH="$RUNNER_TEMP/dr-browser/node_modules"
+          node scripts/eval-webkit-phone.cjs

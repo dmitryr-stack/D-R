@@ -1,0 +1,13 @@
+/* D | R Signature */
+@media (forced-colors:none){
+:root{--dr-accent:#87445e;--dr-bright:#f7b6d0;--dr-stage:#30212d;--dr-tint:#f6e5ec}
+
+
+html.salon-task.salon-app body .heading{background:linear-gradient(130deg,var(--dr-stage),#694458);padding:16px 14px!important;border-radius:16px;margin-block:0 12px;box-shadow:var(--dr-sh)}
+html.salon-task.salon-app body .heading h1{color:#fff!important;font-size:clamp(1.55rem,6.6vw,2.5rem);letter-spacing:-.045em}
+html.salon-task.salon-app body .heading p{color:#f5e3ee!important}
+html.salon-task.salon-app body #leistungen .service.pane{background:linear-gradient(145deg,#fff,#f6f3f6);border:1px solid var(--dr-line);border-inline-start:4px solid var(--dr-accent);border-radius:12px;box-shadow:var(--dr-sh);grid-template-columns:minmax(0,1fr) 44px}
+html.salon-task.salon-app body #leistungen .service :is(h2,p){grid-column:1;min-width:0}html.salon-task.salon-app body #leistungen .service .tile{grid-column:2;grid-row:1/3;align-self:start}html.salon-task.salon-app body #leistungen .service button[data-price]{grid-column:1/-1;background:var(--dr-stage);color:#fff;border-radius:9px}
+html.salon-task.salon-app body #leistungen .service button[data-price][aria-pressed=true]{background:var(--dr-bright);color:#35222d;box-shadow:inset 0 0 0 2px var(--dr-accent)}
+
+}

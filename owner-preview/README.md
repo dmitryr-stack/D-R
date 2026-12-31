@@ -1,0 +1,5 @@
+# Owner-only preview (synthetic data)
+
+These files are intentionally outside `dist/` and are excluded from normal site, native, and admin builds. The private repository keeps this source recoverable. After `node scripts/build-preview.mjs`, explicitly run `node scripts/build-owner-preview.mjs /path/to/fresh-owner-only-directory` and deploy only to the owner's already restricted preview Site. This directory is not an authorization boundary; the hosting audience must remain owner-only. No API credentials, cookies, or actual customer records are included. Browser storage continues to use `dr-flowdesk-preview-orders-v1`. Updating the app does not clear stored records. Use invented sample data only.
+
+Upgraded same-origin tabs serialize writes using Web Locks where supported; each mutation re-reads current data, rejects stale conflicts and preserves unrelated edits. Without Web Locks, re-read/conflict detection is best effort, not atomic; avoid concurrent editing and refresh old-version tabs. No remote storage or production Worker interaction.

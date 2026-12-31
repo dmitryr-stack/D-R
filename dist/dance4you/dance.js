@@ -1,0 +1,175 @@
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id);
+ const {days:weekdays,courses,berlinDay,clock,match,nextRegular}=DanceData;
+ const days=[...weekdays,'Samstag','Sonntag'];let managed=null;const timeOf=c=>c.id==='pilot-managed'?c.time:clock(c);
+ const format=c=>c.name+' · '+days[c.day]+' '+timeOf(c);
+ const language=$('dance-language'),i18n=DanceI18n,applyLocale=i18n.bind(document);
+ const languageKey='dr.dance.lang',galleryLanguage='dr.gallery.language';
+ function initialLanguage(){
+  const candidates=[new URLSearchParams(location.search).get('lang')];
+  try{candidates.push(sessionStorage.getItem(galleryLanguage))}catch{}
+  try{candidates.push(localStorage.getItem(languageKey))}catch{}
+  return candidates.find(v=>['de','en','ru'].includes(v))||'de';
+ }
+ let lang=initialLanguage();
+ const independentApp=typeof document==='object'&&document.documentElement?.dataset?.compactCase==='dance4you';
+ const tr=key=>i18n.tr(lang,key),localDay=d=>tr(days[d]),localName=c=>c.id==='pilot-managed'?c.name:tr(c.name);
+ const localFormat=c=>(c.id==='pilot-managed'?tr('Demo ·')+' ':'')+localName(c)+' · '+localDay(c.day)+' '+timeOf(c);
+ const slotsText=n=>n?(lang==='en'?n+' available places':lang==='ru'?'Свободных мест: '+n:n+' freie Plätze'):tr('Ausgebucht');
+ const form=$('trial-form'),course=$('trial-course'),draft=$('draft'),out=$('draft-text'),status=$('form-status'),mail=$('open-mail');
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const timed=()=>{
+  const day=berlinDay();
+  const announce=day>='2026-12-21'&&day<'2027-01-11';
+  $('holiday').hidden=!announce;
+  $('regular-schedule-note').hidden=!announce;
+ };
+ const el=(tag,text,klass)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(klass)e.className=klass;return e};
+ function renderOptions(){
+  const selected=course.value;
+  for(const opt of [...course.options].slice(1))opt.remove();
+  for(const c of courses)course.append(new Option(localFormat(c),c.id));
+  if(isManagedAvailable())course.append(new Option(localFormat(managed),managed.id));
+  course.value=selected;
+  if(course.selectedIndex<0)course.selectedIndex=0;
+ }
+ function isManagedAvailable(){return !!managed&&managed.running==='Findet statt'&&managed.slots>0;}
+ const selectedCourse=()=>course.value==='pilot-managed'?managed:courses.find(c=>c.id===course.value);
+ const calendar=$('trial-calendar');
+ calendar?.addEventListener('click',()=>{
+  const text=DanceData.calendarEvent(course.value,lang);
+  showNext();
+  if(!text)return;
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
+  link.download='DANCE4YOU-'+course.value+'.ics';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ });
+ function showNext(){
+  const c=selectedCourse(),next=$('trial-next');
+  const iso=c&&c.id!=='pilot-managed'?nextRegular(c):null;
+  next.hidden=!iso;
+  if(calendar){
+   calendar.hidden=!iso;
+   calendar.querySelector('span').textContent=({de:'Zum Kalender hinzufügen (.ics)',en:'Add to calendar (.ics)',ru:'В календарь (.ics)'})[lang];
+  }
+  next.textContent=iso?tr('Nächster regulärer Termin (unverbindlich):')+' '+i18n.date(lang,iso)+' · '+timeOf(c)+'. '+tr('Bitte die Teilnahme mit der Schule bestätigen.'):'';
+ }
+ renderOptions();
+ course.disabled=false;$('prepare').disabled=false;$('filters').hidden=false;
+ let selectedDay=0;
+ const weekRail=$('week-rail');
+ const weekButtons=[0,1,2,3,4,5,6,7].map(i=>{
+  const b=el('button','','week-day');b.type='button';
+  b.dataset.weekDay=String(i);
+  b.append(el('span',''),el('small',''));
+  b.onclick=()=>{selectedDay=i;render()};
+  return b;
+ });
+ weekRail.replaceChildren(...weekButtons);weekRail.hidden=false;
+ let draftRevision=0;
+ function syncCourseChoice(){if(!independentApp)return;const value=course.value;for(const b of document.querySelectorAll('[data-select-course]')){const on=b.dataset.selectCourse===value;b.setAttribute('aria-pressed',String(on));b.textContent=tr(on?'Vorgemerkt':'Vormerken');b.setAttribute('aria-label',b.textContent+' · '+b.dataset.courseLabel);}const notice=$('course-selection'),chosen=selectedCourse();if(notice){notice.hidden=!chosen;notice.textContent=chosen?tr('Kurs für die Anfrage vorgemerkt.')+' '+localName(chosen):'';}}
+ function resetDraft(){draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext();syncCourseChoice()}
+ const evening=$('evening');
+ let afterWork=false;
+ if(evening)evening.onclick=()=>{afterWork=!afterWork;render()};
+ const clearFilters=$('clear-filters');
+ clearFilters.onclick=()=>{
+  selectedDay=0;afterWork=false;
+  for(const id of ['style','audience'])$(id).value='';
+  render();weekButtons[0].focus({preventScroll:true});
+ };
+ function render(){
+  const filters={style:$('style').value,audience:$('audience').value};
+  let all=match(filters);if(managed&&!filters.style&&!filters.audience)all.push(managed);
+  if(evening){
+   evening.textContent=({de:'Ab 18 Uhr',en:'From 6 pm',ru:'С 18:00'})[lang];
+   evening.setAttribute('aria-pressed',String(afterWork));
+   if(afterWork)all=all.filter(c=>timeOf(c)>='18:00');
+  }
+  if(selectedDay>5&&managed?.day!==selectedDay)selectedDay=0;
+  clearFilters.hidden=!(afterWork||selectedDay||filters.style||filters.audience);
+  all.sort((a,b)=>a.day-b.day||timeOf(a).localeCompare(timeOf(b)));
+  const data=selectedDay?all.filter(c=>c.day===selectedDay):all;
+  weekButtons.forEach((b,i)=>{
+   b.hidden=i>5&&managed?.day!==i;
+   const count=i?all.filter(c=>c.day===i).length:all.length;
+   b.firstElementChild.textContent=i?(lang==='ru'?['','Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]:localDay(i).slice(0,2)):tr('Alle');
+   b.lastElementChild.textContent=' '+count;
+   b.setAttribute('aria-label',b.firstElementChild.textContent+' '+count+' · '+(i?localDay(i):tr('Alle Tage'))+', '+i18n.count(lang,count));
+   b.setAttribute('aria-pressed',String(i===selectedDay));
+  });
+  $('course-count').textContent=i18n.count(lang,data.length);
+  const list=[];
+  for(const d of [1,2,3,4,5,6,7]){
+   const today=data.filter(c=>c.day===d);if(!today.length)continue;
+   const box=el('section','','day-group');box.append(el('h3',localDay(d),'day-title'));
+   for(const c of today){
+    const row=el('article','','course'),time=el('time',timeOf(c),'time'),body=el('div','','course-copy');
+    time.dateTime=timeOf(c);
+    const custom=c.id==='pilot-managed';
+    const sourceAge=c.age||'',age=lang==='en'?sourceAge.replace('ab ','ages ').replace(/\s*Jahren/,'+').replace('Jahre','years'):lang==='ru'?sourceAge.replace('ab ','от ').replace(/Jahre[n]?/,'лет'):sourceAge;
+    body.append(el('h4',localName(c)),el('p',custom?tr('Pilotkurs')+(c.effectiveDate?' · '+i18n.date(lang,c.effectiveDate):'')+' · '+(c.running==='Fällt aus'?tr('Fällt aus'):slotsText(c.slots)):[c.teacher,age].filter(Boolean).join(' · ')));
+    if(custom&&(c.running==='Fällt aus'||!c.slots)){row.append(time,body);box.append(row);continue;}
+    const link=el(independentApp?'button':'a',tr(independentApp?'Vormerken':'Probetraining'),'small-action');
+    if(independentApp){link.type='button';link.dataset.selectCourse=c.id;link.dataset.courseLabel=localFormat(c);link.setAttribute('aria-pressed',String(course.value===c.id));}else link.href='#probe';
+    link.setAttribute('aria-label',link.textContent+' · '+localFormat(c));
+    link.addEventListener('click',()=>{course.value=c.id;resetDraft()});
+    row.append(time,body,link);box.append(row);
+   }
+   list.push(box);
+  }
+  if(!list.length)list.push(el('p',tr('Keine passenden Kurse. Wähle einen anderen Tag oder ändere die Filter.'),'empty'));
+  $('course-list').replaceChildren(...list);syncCourseChoice();
+ }
+ for(const id of ['style','audience'])$(id).addEventListener('change',render);
+ form.addEventListener('input',resetDraft);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const c=selectedCourse(),custom=c?.id==='pilot-managed';
+  if(course.value==='pilot-managed'&&!isManagedAvailable()){renderOptions();resetDraft();status.textContent=tr('Der Demokurs ist nicht mehr verfügbar. Bitte wähle einen anderen Kurs.');return;}
+  const next=c&&!custom?nextRegular(c):null;
+  const name=form.elements.name.value.trim().replace(/[\r\n]/g,' ');
+  const message=['Hallo DANCE4YOU-Team,','','ich interessiere mich für ein Probetraining.',c?'Wunschkurs: '+format(c)+(c.effectiveDate?' · '+c.effectiveDate.split('-').reverse().join('.'):''):'Ich freue mich über eine Kursempfehlung.',...(next?['Möglicher regulärer Termin (unverbindlich): '+i18n.date('de',next)]:[]),'Erfahrung: '+form.elements.level.value,'Könnt ihr mir bitte sagen, wann ein Platz frei ist und was das Probetraining kostet?','','Vielen Dank!'+(name?'\n'+name:'')].join('\n');
+  out.value=custom?'D | R · Demo – nicht versenden\n'+message:message;mail.hidden=custom;if(custom)mail.removeAttribute('href');else mail.href='mailto:D4Y-konstanz@yogaforall.eu?subject='+encodeURIComponent('Anfrage zum Probetraining')+'&body='+encodeURIComponent(message);
+  draftRevision++;draft.hidden=false;status.textContent=tr('Entwurf bereit. Es wurde nichts versendet.');
+  $('copy-draft').focus({preventScroll:true});
+  draft.scrollIntoView({block:'nearest',behavior:media.matches?'instant':'smooth'});
+ });
+ $('copy-draft').addEventListener('click',async()=>{
+  if(draft.hidden)return;
+  const revision=draftRevision;
+  try{await navigator.clipboard.writeText(out.value);if(revision===draftRevision)status.textContent=tr('Entwurf kopiert.')}catch{if(revision!==draftRevision)return;out.focus();out.select();status.textContent=tr('Text markiert. Du kannst ihn jetzt kopieren.')}
+ });
+ function updateLanguage(){
+  try{sessionStorage.setItem(galleryLanguage,lang)}catch{}try{localStorage.setItem(languageKey,lang)}catch{}
+  applyLocale(lang);
+  for(const tab of document.querySelectorAll('[data-project-tabs] a[href="#probe"]')){
+   tab.setAttribute('aria-label',lang==='de'?'Probe · Probetraining':tr('Probetraining'));
+  }
+  language.value=lang;language.hidden=false;language.disabled=false;$('language-label').hidden=false;
+  for(const link of document.querySelectorAll('.footer a.web-only,.footer a.app-only')){
+   const url=new URL(link.href,location.href);url.searchParams.set('lang',lang);link.href=url.pathname+url.search+url.hash;
+  }
+  renderOptions();if(draft.hidden)resetDraft();else{status.textContent=tr('Entwurf bereit. Es wurde nichts versendet.');showNext();}timed();render();
+ }
+ language.addEventListener('change',()=>{
+  lang=i18n.normalize(language.value);const url=new URL(location.href);url.searchParams.set('lang',lang);
+  try{history.replaceState(history.state,'',url)}catch{}updateLanguage();
+ });
+ updateLanguage();addEventListener('pageshow',()=>{timed();render();showNext()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){timed();showNext();}});
+ document.addEventListener('DOMContentLoaded',()=>window.drWatchProject?.(x=>{
+  const selected=course.value==='pilot-managed';
+  const d=days.indexOf(x?.day);
+  if(!managed&&!x)return;
+  managed=x&&d>0&&typeof x.course==='string'&&Number.isInteger(x.slots)&&x.slots>=0&&typeof x.time==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x.time)&&['Findet statt','Fällt aus'].includes(x.running)?{id:'pilot-managed',name:x.course,day:d,time:x.time,slots:x.slots,running:x.running,effectiveDate:x.effectiveDate}:null;
+  renderOptions();
+  if(selected){resetDraft();if(!isManagedAvailable())status.textContent=tr('Der Demokurs ist nicht mehr verfügbar. Bitte wähle einen anderen Kurs.');}
+  render();
+ }),{once:true});
+
+ if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/dance4you/sw.js',{scope:'/dance4you/'}).catch(()=>{});
+})();

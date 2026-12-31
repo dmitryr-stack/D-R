@@ -1,0 +1,109 @@
+/* Mobile app shell: one 44px navigation row, one safe area, no redundant website switch. */
+.case-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:860px){
+ html[data-compact-case]{--dr-case-header-size:44px;--dr-safe-header:calc(44px + env(safe-area-inset-top,0px));--case-dock:70px;--case-fill:calc(100dvh - var(--dr-safe-header) - var(--case-dock) - env(safe-area-inset-bottom,0px))}
+ html[data-compact-case] body header[data-case-mast]{padding-block:env(safe-area-inset-top,0px) 0!important}
+ html[data-compact-case] body header[data-case-mast][data-case-row]{padding-block:env(safe-area-inset-top,0px) 0!important;min-height:var(--dr-safe-header)!important}
+ html[data-compact-case] body .dr-case-header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px!important;padding-block:0;box-sizing:border-box}
+ html[data-compact-case] body .dr-case-header>.dr-case-return{order:0;flex:0 0 44px;margin:0;min-width:44px;min-height:44px;justify-content:center}
+ html[data-compact-case] body .dr-case-header>.dr-case-brand{order:3;min-width:0;flex:1 1 auto;max-inline-size:none;margin-inline-start:auto;justify-content:flex-end;text-align:right;align-items:flex-end}
+ html[data-compact-case] body .dr-case-header>.dr-case-brand :is(b,strong){font-size:clamp(.88rem,4vw,1.05rem);line-height:1.04}
+ html[data-compact-case] body .dr-case-header>.dr-case-brand small{font-size:.62rem;line-height:1.1;letter-spacing:.04em}
+ html[data-compact-case] body .dr-case-header>.dr-case-brand img{display:block;width:25px;height:25px}
+ html[data-compact-case] body .dr-case-header :is(select,.language,.locale-control){order:1;margin:0;min-height:44px;max-width:77px;min-width:44px;flex:none}
+ html[data-compact-case] body .dr-case-header select{font-size:16px;min-height:44px;width:62px;padding:3px 4px;box-shadow:none;border:0;border-radius:8px;background:transparent;color:inherit}
+ html[data-compact-case="plan"] body .dr-case-header>.demo{order:2;margin:0;flex:none;white-space:nowrap;font-size:.62rem;padding:3px 4px}
+ html[data-compact-case="plan"] body .dr-case-header .mark{display:none}
+ html[data-compact-case="plan"] body .dr-case-header .brand{gap:0;display:grid;align-content:center}
+ html[data-compact-case="plan"] body .dr-case-header select{color:#fff;color-scheme:dark}
+ html[data-compact-case="plan"] body .dr-case-header>.dr-project-admin{order:2;margin:0;flex:none}
+ html[data-compact-case="dance4you"] body .dr-case-header .brand{font-size:clamp(.96rem,4.3vw,1.2rem)}
+ html[data-compact-case="dance4you"] body .dr-case-header .brand>span{display:inline}
+ html[data-compact-case="dance4you"] body .dr-case-header select{color-scheme:dark}
+ html[data-compact-case="the-salon"] body .dr-case-header>.brand{display:grid;justify-items:end;align-content:center}
+ html[data-compact-case="the-salon"] body>.shell{padding-top:calc(var(--dr-safe-header) + 10px)}
+ html[data-compact-case="freshbites"] body .demo-meta{min-height:0;margin-block:4px 0}
+ html[data-compact-case="freshbites"] body .hero-media{height:auto;min-height:120px;max-height:440px;align-self:stretch}
+ html[data-compact-case="freshbites"] body .hero-media img{width:100%;height:100%;object-fit:cover}
+ html[data-compact-case="freshbites"] body #start:not([hidden]){min-height:max(0px,calc(var(--case-fill) - 24px));grid-template-rows:auto minmax(120px,1fr);align-content:stretch;gap:12px;padding-block:8px 14px}
+ html[data-compact-case="the-salon"] body #start:not([hidden]){min-height:max(0px,calc(var(--case-fill) - 20px));display:grid;grid-template-rows:auto minmax(112px,1fr) auto;align-content:stretch;gap:10px}
+ html[data-compact-case="the-salon"] body #start:not([hidden]) .task-editorial{height:auto;min-height:112px;max-height:280px}
+ html[data-compact-case="the-salon"] body #leistungen:not([hidden]){display:grid;min-height:max(0px,calc(var(--case-fill) - 20px));grid-template-rows:auto repeat(3,minmax(min-content,1fr));gap:8px}
+ html[data-compact-case="the-salon"] body #leistungen:not([hidden]) .service{margin:0;align-content:space-evenly}
+ html[data-compact-case="dance4you"] body .hero .poster img{height:clamp(140px,calc(100dvh - 460px),310px);max-height:none;object-fit:cover}
+ html[data-compact-case="dance4you"] body .hero .poster{width:100%;max-width:none}
+ /* Do not impose a viewport height on long forms or naturally scrolling lists. */
+ html[data-compact-case="plan"] body #calendar{min-height:max(0px,calc(var(--case-fill) - 85px));align-content:stretch}
+}
+@media(max-width:350px){html[data-compact-case="plan"] body .dr-case-header>.demo{font-size:.58rem}html[data-compact-case="plan"] body .dr-case-header select{width:48px}html[data-compact-case="freshbites"] body .dr-case-header>.wordmark img{display:none}}
+
+/* Keep the visible mast on one surface; a short feather avoids an opaque seam. */
+@media(max-width:860px){
+ html[data-compact-case] body header[data-case-mast]::before{inset-block-end:-7px;mask-image:linear-gradient(to bottom,#000 calc(100% - 8px),transparent);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 8px),transparent);backdrop-filter:none;-webkit-backdrop-filter:none}
+ html[data-compact-case] body .dr-case-header:not(:has(.dr-project-admin)){display:grid;grid-template-columns:minmax(44px,1fr) auto minmax(0,1fr)}
+ html[data-compact-case] body .dr-case-header:not(:has(.dr-project-admin))>.dr-case-return{grid-column:1;grid-row:1;justify-self:start}
+ html[data-compact-case] body .dr-case-header:not(:has(.dr-project-admin))>:is(select,.language,.locale-control){grid-column:2;grid-row:1;justify-self:center}
+ html[data-compact-case] body .dr-case-header:not(:has(.dr-project-admin))>.dr-case-brand{grid-column:3;grid-row:1;justify-self:end;width:100%;margin:0}
+ html[data-compact-case] body .dr-case-header>.dr-case-brand :is(b,strong){white-space:normal;overflow-wrap:normal}
+ html[data-compact-case="plan"] body .dr-case-header:not(:has(.dr-project-admin))>.demo{position:absolute;inset-inline-start:60px;top:calc(env(safe-area-inset-top,0px) + 15px)}
+ html[data-compact-case="plan"] body .dr-case-header:not(:has(.dr-project-admin)) .brand strong{font-size:clamp(.70rem,3.8vw,1.05rem)}
+ html[data-compact-case="dance4you"] body .hero .poster{max-height:none;height:clamp(140px,calc(100dvh - 460px),310px)}
+ html[data-compact-case="dance4you"] body .hero .poster img{height:100%;max-height:none}
+}
+/* The desktop app routes retain the old continuous content, but not oversized
+   intrinsic images or uncapped decorative dock icons. */
+html[data-compact-case="the-salon"] .task-editorial img{display:block;width:100%;height:auto;max-width:100%}
+html[data-compact-case="the-salon"] main,html[data-compact-case="the-salon"] main>section{min-width:0;max-width:100%}
+@media(max-width:860px){html[data-compact-case="the-salon"] .task-editorial img{height:100%;object-fit:cover}}
+@media(min-width:861px){
+ html[data-compact-case="dance4you"] .app-tabs{grid-template-columns:repeat(5,minmax(0,1fr));min-height:64px}
+ html[data-compact-case="dance4you"] .app-tabs svg,html[data-compact-case="freshbites"] .tabs svg,html[data-compact-case="the-salon"] .tabs svg{width:24px;height:24px}
+ html[data-compact-case="plan"] #plan-language{min-height:44px}
+}
+
+@media(max-width:860px){html[data-compact-case] body .dr-case-header>a.dr-case-brand{min-height:44px;align-items:center;align-content:center}}
+
+/* Contextual selection is local to the task, with honest feedback rather than a tab jump. */
+.case-inline-selection:not([hidden]){display:block;color:inherit;font-size:.84rem;line-height:1.35;padding:9px 12px;border:1px solid currentColor;border-radius:10px;margin:6px 0;overflow-wrap:anywhere}
+html[data-compact-case] :is(.choose-bowl,button[data-price],button[data-select-course])[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor;font-weight:800}
+html[data-compact-case="the-salon"] #leistungen:has(#service-selection:not([hidden])){grid-template-rows:auto auto repeat(3,minmax(min-content,1fr))}
+html[data-compact-case="the-salon"] #leistungen:has(#service-selection[hidden]){grid-template-rows:auto repeat(3,minmax(min-content,1fr))}
+html[data-compact-case="dance4you"] button[data-select-course]{border:1px solid #ffc69b;background:transparent;color:#ffc69b}
+@media(max-width:860px){html[data-compact-case="freshbites"] body #start .hero-media{max-height:520px}html[data-compact-case="dance4you"] body .hero .poster{height:clamp(150px,calc(100dvh - 390px),390px)}}
+
+/* The official DR mark and one genuine native locale picker. Decorative icons
+   are inline vectors, and never intercept the select's 44px touch target. */
+html[data-compact-case] body .dr-case-header .dr-case-return span{display:inline-flex;align-items:center;font:400 1.36rem/1 Georgia,'Times New Roman',serif;letter-spacing:-.05em;gap:.22em}
+html[data-compact-case] body .dr-case-header .dr-case-return i{width:max(1px,.014em);height:.9em;background:currentColor}
+html[data-compact-case] body .dr-case-header .case-language{order:1;grid-column:2;grid-row:1;justify-self:center;position:relative;display:flex;align-items:center;width:82px;min-width:82px;max-width:82px;height:44px;min-height:44px;margin:0;padding:0;color:inherit;flex:none}
+html[data-compact-case] body .dr-case-header .case-language select{appearance:none;-webkit-appearance:none;display:block;width:82px;max-width:82px;min-width:82px;height:44px;min-height:44px;margin:0;padding:0 20px 0 26px;background:none;border:0;border-radius:8px;color:inherit;font:650 16px/1 system-ui,sans-serif;cursor:pointer;text-align:center}
+html[data-compact-case] body .dr-case-header .case-language .case-globe,html[data-compact-case] body .dr-case-header .case-language .case-caret{position:absolute;width:18px;height:18px;pointer-events:none;top:50%;transform:translateY(-50%);flex:none}
+html[data-compact-case] body .dr-case-header .case-language .case-globe{left:5px}html[data-compact-case] body .dr-case-header .case-language .case-caret{right:4px;width:13px;height:13px}
+html[data-compact-case] body .dr-case-header .case-language select:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+html[data-compact-case="plan"] body .dr-case-header .case-language select,html[data-compact-case="dance4you"] body .dr-case-header .case-language select{color:#fff;color-scheme:dark}
+html[data-compact-case="the-salon"] body .dr-case-header .case-language select,html[data-compact-case="freshbites"] body .dr-case-header .case-language select{color:#302c26;color-scheme:light}
+
+/* Same root wordmark and language color on every case. The dark palettes receive
+   a continuous warm/aqua header ground so the navy mark remains legible. */
+html[data-compact-case] body .dr-case-header>.dr-case-return,html[data-compact-case] body .dr-case-header .case-language,html[data-compact-case] body .dr-case-header .case-language select{color:#17253b!important}
+html[data-compact-case] body .dr-case-header .case-language select{color-scheme:light}
+html[data-compact-case="plan"] body header[data-case-mast]{color:#17253b!important;background:none!important}
+html[data-compact-case="plan"] body header[data-case-mast]::before{background:linear-gradient(112deg,#dfede8,#bbdcd9 70%,#afd1d4)!important;backdrop-filter:none}
+html[data-compact-case="plan"] body .dr-case-header .brand small{color:#35535c}
+html[data-compact-case="dance4you"] body header[data-case-mast]{color:#17253b!important;background:none!important}
+html[data-compact-case="dance4you"] body header[data-case-mast]::before{background:linear-gradient(110deg,#f3e7d8,#ddc3aa 65%,#c9ac95)!important;backdrop-filter:none}
+html[data-compact-case="dance4you"] body .dr-case-header .brand small{color:#3f332d}
+html[data-compact-case="dance4you"] body .dr-case-header .brand .case-brand-name{color:#17253b;white-space:nowrap}
+html[data-compact-case="dance4you"] body .dr-case-header .brand .case-brand-name>span{color:#885333}
+html[data-compact-case] body .dr-case-header .dr-case-brand:has(.case-emblem){display:flex!important;align-items:center;justify-content:flex-end;gap:4px;text-align:right;min-width:0}
+html[data-compact-case] body .dr-case-header .dr-case-brand .case-emblem{display:block;width:24px;height:24px;flex:none;object-fit:contain}
+html[data-compact-case] body .dr-case-header .case-brand-name{display:grid;align-content:center;justify-items:end;line-height:1.04;min-width:0}
+html[data-compact-case="dance4you"] body .dr-case-header .case-brand-name{display:block;font-size:.95rem}
+html[data-compact-case="plan"] body .dr-case-header .brand>div{min-width:0;max-width:100%}
+@media(max-width:375px){
+ html[data-compact-case] body .dr-case-header .dr-case-brand .case-emblem,html[data-compact-case="freshbites"] body .dr-case-header .wordmark img{display:block;width:17px;height:17px}
+ html[data-compact-case] body .dr-case-header .dr-case-brand :is(b,strong){font-size:.72rem;overflow-wrap:normal;word-break:normal}
+ html[data-compact-case] body .dr-case-header .dr-case-brand small{font-size:.51rem;letter-spacing:0}
+ html[data-compact-case="dance4you"] body .dr-case-header .case-brand-name{font-size:.74rem;letter-spacing:-.04em}
+ html[data-compact-case="plan"] body .dr-case-header .brand strong{font-size:.68rem}
+}

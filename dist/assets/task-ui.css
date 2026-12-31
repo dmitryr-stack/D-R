@@ -1,0 +1,120 @@
+/* DR visitor task surfaces: compact headings, one interaction per row,
+   quiet opaque panels and a stable signed-in-independent dock. */
+html.fresh-task{--task-ink:#213b2b;--task-muted:#405746;--task-paper:#fffdf6;--task-line:#e2e8d8;--task-accent:#31563d;--task-accent-soft:#dce7c9;--task-dock:#f7f9ee;--task-gradient:linear-gradient(155deg,#fffaf0,#edf2e4)}
+html.salon-task{--task-ink:#352820;--task-muted:#625247;--task-paper:#fffaf4;--task-line:#e4d7cb;--task-accent:#684838;--task-accent-soft:#e9d8c6;--task-dock:#fbf4eb;--task-gradient:linear-gradient(150deg,#fffaf5,#eae0d6)}
+html :is(.task-optional) summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:720;gap:12px;list-style:none}html .task-optional summary::-webkit-details-marker{display:none}html .task-optional summary::after{content:'+';font-size:1.3rem}html .task-optional[open] summary::after{content:'−'}html .task-optional>label{display:grid;gap:6px;margin-block:8px 4px}html .task-optional{border-top:1px solid var(--task-line)}
+@media(max-width:900px){
+ html:is(.fresh-task,.salon-task) body{color:var(--task-ink);background:var(--task-gradient);min-height:100dvh}
+ html.fresh-task main>section:not(#start),html.salon-task:not(.salon-app) .section{padding-block:24px}
+ html.fresh-task .section-head h2,html.salon-task .heading h1,html.salon-task #leistungen #services-title,html.salon-task:not(.salon-app) .section-heading h2{font:750 clamp(1.65rem,6.8vw,2.4rem)/1.12 system-ui;letter-spacing:-.04em;color:var(--task-ink);margin:0}
+ html.fresh-task .section-head,html.salon-task .heading{background:transparent;box-shadow:none;padding:0 2px;margin-block:0 14px;display:grid;gap:6px}
+ html.fresh-task .section-head .kicker,html.salon-task .heading .eyebrow{display:none}
+ html.fresh-task .section-head>p:not(.kicker),html.salon-task .heading>p:not(.eyebrow){color:var(--task-muted);font-size:.875rem;line-height:1.38}
+ html.fresh-task body #start{gap:12px;padding-block:12px 18px;align-content:start}
+ html.fresh-task body .hero-copy .kicker{padding:0;background:none;font-size:.73rem;letter-spacing:.08em}
+ html.fresh-task body .hero-copy h1{font:780 clamp(2.1rem,9vw,3rem)/1.02 system-ui;letter-spacing:-.055em;margin:8px 0 7px}
+ html.fresh-task body .hero-copy h1 em{font-size:.92em;letter-spacing:-.055em}
+ html.fresh-task body .hero-copy .lead{font-size:.9rem;line-height:1.4;margin-bottom:12px}
+ html.fresh-task body .hero-media{aspect-ratio:auto;height:clamp(110px,22vh,150px);border-radius:16px;box-shadow:none}
+ html.fresh-task body .hero-media figcaption{bottom:8px;left:10px}
+ html.fresh-task body .hero-media figcaption strong{font-size:.9rem}
+ html.fresh-task .task-home-action .button{width:100%;justify-content:space-between;text-align:left;background:var(--task-accent);color:#fff;border-radius:12px;min-height:48px}
+ html.fresh-task .actions.narrow-links .button{border-radius:12px}
+ html.fresh-task .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#e5eadc;padding:3px;border-radius:13px;margin:0 0 9px}
+ html.fresh-task .filters button{min-width:0;min-height:44px;padding:4px 2px;border-radius:10px;font-size:clamp(.65rem,3vw,.855rem);line-height:1.18;background:none;overflow-wrap:anywhere;hyphens:auto}
+ html.fresh-task .filters [aria-pressed=true]{background:var(--task-paper);color:var(--task-ink);box-shadow:0 1px 5px #213b2b17}
+ html.fresh-task body .menu-grid{display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--task-line);border-radius:17px;background:var(--task-paper);overflow:hidden}
+ html.fresh-task body .menu-grid .menu-card{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 10px;padding:12px 14px;border:0;border-bottom:1px solid var(--task-line);border-radius:0;background:var(--task-paper);align-items:center}
+ html.fresh-task body .menu-grid .menu-card:last-child{border-bottom:0}
+ html.fresh-task .menu-card .menu-top{grid-column:1/-1}
+ html.fresh-task .menu-card .kicker{font-size:.63rem;letter-spacing:.06em}
+ html.fresh-task body .menu-grid .menu-card h3{grid-column:1;font:730 1rem/1.25 system-ui;letter-spacing:-.015em;margin:0;color:var(--task-ink)}
+ html.fresh-task body .menu-grid .menu-card p{grid-column:1;font-size:.82rem;line-height:1.3;margin:0;color:var(--task-muted)}
+ html.fresh-task .menu-grid .choose-bowl{grid-column:2;grid-row:2/4;min-height:44px;min-width:44px;max-width:110px;margin:0;padding:4px 9px;border-radius:12px;font-size:.75rem;line-height:1.14;overflow-wrap:anywhere;hyphens:auto}
+ html.fresh-task .menu-card:not(:has(.choose-bowl)) :is(h3,p){grid-column:1/-1!important}
+ html.fresh-task .builder-layout{gap:10px}
+ html.fresh-task body .builder{border:1px solid var(--task-line);border-radius:17px;padding:12px;gap:12px;background:var(--task-paper)}
+ html.fresh-task .builder fieldset{border-bottom:1px solid var(--task-line);padding-bottom:10px}
+ html.fresh-task .builder legend>.legend-label,html.fresh-task .builder .dressing{font-size:.94rem}
+ html.fresh-task .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ html.fresh-task #extras{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.fresh-task .choices span{display:flex;width:100%;min-height:44px;padding:5px 3px;border-radius:10px;font-size:.79rem;line-height:1.2;overflow-wrap:anywhere;text-align:center}
+ html.fresh-task .builder select{margin-top:-7px}
+ html.fresh-task .builder .actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ html.fresh-task .builder .primary{background:var(--task-accent);color:white;border-radius:12px}
+ html.fresh-task body .receipt{background:var(--task-paper);color:var(--task-ink);border:1px solid var(--task-line);box-shadow:none;border-radius:17px;padding:14px;gap:8px}
+ html.fresh-task .receipt>img{display:none}
+ html.fresh-task .receipt h3{color:var(--task-ink);font:730 1.18rem/1.2 system-ui}
+ html.fresh-task .receipt :is(.kicker,dt,p:not(.kicker),dd,#bowl-status){color:var(--task-muted)}
+ html.fresh-task .receipt dl>div{border-bottom:1px solid var(--task-line);padding-bottom:4px}
+ html.fresh-task .receipt .light{background:var(--task-accent-soft);color:var(--task-ink);border-radius:12px}
+ html.fresh-task .receipt :focus-visible{outline-color:var(--task-accent)}
+ html.fresh-task .visit-grid .visit-card{background:var(--task-paper);border:1px solid var(--task-line);border-radius:17px;padding:14px;gap:7px}
+ html.fresh-task .visit-card h3{font:730 1.1rem/1.2 system-ui}
+ html.fresh-task .visit-card .text-link{width:100%;border-top:1px solid var(--task-line)}
+ html.salon-task.salon-app body .hero{min-height:0;padding:4px 0 0;background:none;color:var(--task-ink);border:0;border-radius:0;box-shadow:none;gap:5px}
+ html.salon-task.salon-app body .hero :is(.eyebrow,h1,#start-title span,.hero-intro){color:var(--task-ink);text-shadow:none}
+ html.salon-task.salon-app body .hero h1{font:750 clamp(2.0rem,8vw,2.8rem)/1.1 system-ui;letter-spacing:-.045em;margin:3px 0}
+ html.salon-task.salon-app body .hero #start-title span{display:inline;margin:0 0 0 .24em;font:inherit;color:#86634d}
+ html.salon-task.salon-app body .hero .hero-intro{font-size:.9rem;line-height:1.4;color:var(--task-muted)}
+ html.salon-task.salon-app body .hero .task-home-action{margin-top:7px;background:var(--task-accent);color:#fff;border-radius:12px;justify-content:space-between;padding-inline:14px}
+ html.salon-task .task-editorial{margin:0;overflow:hidden;border-radius:15px;position:relative;height:112px;background:var(--task-paper)}
+ html.salon-task .task-editorial img{width:100%;height:100%;object-fit:cover;object-position:center 45%}
+ html.salon-task .task-editorial figcaption{position:absolute;inset:auto 10px 8px;padding:5px 8px;border-radius:6px;background:var(--task-paper);color:var(--task-ink);font-size:.74rem;font-weight:680;justify-self:start}
+ html.salon-task.salon-app body .salon-team{background:var(--task-paper);border:1px solid var(--task-line);border-radius:16px;padding:10px;display:grid;grid-template-columns:1fr;gap:8px}
+ html.salon-task.salon-app .salon-team .salon-team-intro{padding:0 2px}
+ html.salon-task.salon-app .salon-team h2{font:730 1.12rem/1.2 system-ui;color:var(--task-ink);margin:.2em 0}
+ html.salon-task.salon-app .salon-team p{font-size:.8rem;color:var(--task-muted)}
+ html.salon-task.salon-app .salon-team-photo{border-radius:10px}
+ html.salon-task.salon-app .salon-team-photo img{height:clamp(110px,22vh,150px);width:100%;object-fit:contain;background:var(--task-paper)}
+ html.salon-task.salon-app #leistungen{gap:0}
+ html.salon-task.salon-app #leistungen .service.pane{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;border:1px solid var(--task-line);border-bottom:0;border-radius:0;background:var(--task-paper);padding:12px;color:var(--task-ink);box-shadow:none}
+ html.salon-task.salon-app #leistungen .service.pane:nth-child(2){border-radius:16px 16px 0 0}
+ html.salon-task.salon-app #leistungen .service.pane:last-child{border-bottom:1px solid var(--task-line);border-radius:0 0 16px 16px}
+ html.salon-task.salon-app #leistungen .service .tile{grid-column:1;grid-row:1/3;align-self:start;border-radius:12px;background:var(--task-accent-soft);color:var(--task-accent);width:40px;height:40px}
+ html.salon-task.salon-app #leistungen .service h2{grid-column:2;grid-row:1;font-size:1rem}
+ html.salon-task.salon-app #leistungen .service p{grid-column:2;font-size:.82rem;line-height:1.35;color:var(--task-muted)}
+ html.salon-task.salon-app #leistungen .service .button{grid-column:2;min-height:44px;border-radius:10px;background:var(--task-accent-soft);color:var(--task-ink);font-size:.8rem;margin:4px 0 0}
+ html.salon-task.salon-app :is(.form,.quick,.tip){background:var(--task-paper);border:1px solid var(--task-line);color:var(--task-ink);border-radius:16px;padding:12px;box-shadow:none}
+ html.salon-task.salon-app .form{gap:8px}
+ html.salon-task.salon-app .form :is(input,textarea,select){border-radius:10px;background:#fffdf9;font-size:16px}
+ html.salon-task.salon-app .form .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ html.salon-task.salon-app .form .actions button{min-height:44px;padding:6px;font-size:.78rem;text-align:center;justify-content:center}
+ html.salon-task.salon-app .form .primary{background:var(--task-accent);color:#fff;border-radius:11px}
+ html.salon-task.salon-app .form .secondary{background:var(--task-accent-soft);color:var(--task-ink);border-radius:11px}
+ html.salon-task.salon-app .quick .row{padding-block:7px;min-height:54px;border-color:var(--task-line)}
+ html.salon-task:not(.salon-app) .hero{padding-block:calc(76px + env(safe-area-inset-top)) 12px;gap:14px}
+ html.salon-task:not(.salon-app) .hero::before{background:none}
+ html.salon-task:not(.salon-app) .hero h1{font-size:clamp(2rem,10vw,3.8rem);line-height:1.05;margin:6px 0}
+ html.salon-task:not(.salon-app) .hero .hero-intro{font-size:.94rem;line-height:1.4;margin-bottom:10px}
+ html.salon-task:not(.salon-app) .editorial-cover{min-block-size:0;height:145px;border-radius:15px;overflow:hidden}
+ html.salon-task:not(.salon-app) .editorial-cover .salon-cover-photo{height:100%;width:100%;object-fit:cover;object-position:center 45%}
+ html.salon-task:not(.salon-app) .service-grid{gap:0;border:1px solid var(--task-line);border-radius:16px;overflow:hidden}
+ html.salon-task:not(.salon-app) .service-grid .service{border:0;border-bottom:1px solid var(--task-line);background:var(--task-paper);border-radius:0;box-shadow:none;padding:14px;display:grid;gap:5px}
+ html.salon-task:not(.salon-app) .service-grid .service:last-child{border-bottom:0}
+ html.salon-task:not(.salon-app) .service-grid .service h3{font:750 1.15rem/1.2 system-ui}
+ html.salon-task:not(.salon-app) .service-grid .service p{font-size:.875rem;line-height:1.35}
+ html.salon-task:not(.salon-app) .booking{padding:14px;border-radius:17px;background:var(--task-paper);border:1px solid var(--task-line);color:var(--task-ink);box-shadow:none}
+ html.salon-task:not(.salon-app) .booking :is(h2,h3,label,.form-note,#booking-status,.optional,.section-heading p,.section-heading .eyebrow,#price-hint){color:var(--task-ink)}
+ html.salon-task:not(.salon-app) .booking form :is(input,textarea,select){background:#fffdf9;border-color:#cdbdad;color:var(--task-ink);color-scheme:light;border-radius:10px}
+ html.salon-task:not(.salon-app) .booking :is(input,textarea)::placeholder{color:var(--task-muted)}
+ html.salon-task:not(.salon-app) .booking .pill.dark{background:var(--task-accent);color:#fff;border-radius:12px}
+ html.salon-task:not(.salon-app) .booking .pill.light{border-radius:10px}
+ html.salon-task:not(.salon-app) .booking :focus-visible{outline-color:var(--task-accent)}
+}
+@media(max-width:860px) and (orientation:portrait){
+ html.fresh-task[data-layout=app] .tabs,html.salon-task.salon-app .tabs{position:fixed;inset:auto 0 0;margin-inline:auto;transform:none;width:min(100%,530px);grid-template-columns:repeat(4,minmax(0,1fr));min-height:66px;padding:5px 10px max(5px,env(safe-area-inset-bottom));gap:2px;background:var(--task-dock);color:var(--task-ink);border:0;border-top:1px solid var(--task-line);border-radius:19px 19px 0 0;box-shadow:0 -4px 16px #2c302015;backdrop-filter:none;-webkit-backdrop-filter:none;contain:none}
+ html.fresh-task[data-layout=app] .tabs a,html.salon-task.salon-app .tabs a{min-height:55px;min-width:0;position:relative;display:grid;grid-template-rows:34px auto;align-content:center;justify-items:center;gap:1px;padding:2px 0;background:none;color:var(--task-muted);border-radius:11px;font-size:clamp(.65rem,3vw,.76rem);line-height:1.12;text-wrap:nowrap;transition:none}
+ html.fresh-task[data-layout=app] .tabs a::before,html.salon-task.salon-app .tabs a::before{display:none}
+ html.fresh-task[data-layout=app] .tabs a svg,html.salon-task.salon-app .tabs a svg{width:25px;height:25px;align-self:center;position:relative;z-index:1;box-sizing:content-box}
+ html.fresh-task[data-layout=app] .tabs a[aria-current=location],html.salon-task.salon-app .tabs a[aria-current=location]{color:var(--task-accent);background:none}
+ html.fresh-task[data-layout=app] .tabs a[aria-current=location]::after,html.salon-task.salon-app .tabs a[aria-current=location]::after{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:35px;height:35px;border-radius:50%;background:var(--task-accent-soft);pointer-events:none}
+ html.fresh-task[data-layout=app] .tabs a:focus-visible,html.salon-task.salon-app .tabs a:focus-visible{outline:2px solid var(--task-accent);outline-offset:-3px}
+ html.fresh-task[data-layout=app] main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ html.fresh-task[data-layout=app] .foot{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ html.fresh-task[data-layout=app],html.salon-task.salon-app{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ html.salon-task.salon-app body>.shell{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ html.fresh-task[data-layout=app] [data-screen]+[data-screen],html.salon-task.salon-app [data-screen]+[data-screen]{margin-block-start:0}
+}
+/* At the smallest phones, allow full readable ingredient captions. */
+@media(max-width:355px){html.fresh-task .builder .choices{grid-template-columns:repeat(2,minmax(0,1fr))}html.fresh-task .builder .choices:not(#extras)>label:last-child:nth-child(odd){grid-column:1/-1}html.fresh-task .choices span{overflow-wrap:normal;hyphens:auto}}
