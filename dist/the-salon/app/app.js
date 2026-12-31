@@ -43,6 +43,7 @@ if(estimator){
   const amount=cells[cells.length>1?Number(tier.value):0]?.textContent.trim()??'',digits=amount.match(/\d+(?:[.,]\d+)?/);
   const n=Math.max(1,Math.min(4,Math.round(Number(people.value)||1))),min=/^(ab|from|от)/.test(amount);
   count.textContent=n;
+  consult.forEach((a,i)=>{const b=a.querySelector('[data-salon-from]'),v=document.querySelectorAll('[data-estimate]')[i]?.querySelectorAll('td')[0];if(b&&v)b.textContent=v.textContent.trim();});
   const unit=digits?Number(digits[0].replace(',','.')):null,quote=unit===null?null:unit*n,next=formatQuote(quote,min);
   if(total.textContent!==next){
    total.textContent=next;

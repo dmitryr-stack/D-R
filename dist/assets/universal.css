@@ -100,3 +100,11 @@ html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-o
 html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>#freshProject>.show>h2{font-size:clamp(1.3rem,2.3vw,1.95rem)!important}
 }
 @media(max-width:760px){html.classic-gallery[data-dr-universal] #profil .composition.hero-composition{row-gap:2px;padding-top:calc(var(--bar) + env(safe-area-inset-top,0px) + 10px);padding-bottom:12px}html.classic-gallery[data-dr-universal] #profil .intro.hero-brand #name{font-size:clamp(3.8rem,18vw,5.4rem)}html.classic-gallery[data-dr-universal] #profil .dr-statement__you{font-size:clamp(2.6rem,11.5vw,4rem)}}
+/* Großes Gerät: Kopf und Hauptaufgabe der App sind auf der Karte lesbar, die Bühne beschneidet unten. */
+@media screen{
+html.classic-gallery[data-style]:is([data-tone],:not([data-tone]))[data-mobile-only][data-dr-universal] #projekt>article[data-project]:is(#planProject,#schwakProject,#thermeProject,#salonProject,#freshProject,#danceProject)>.show>.project-media{place-items:start center!important;padding:22px 10px 0!important;height:clamp(256px,77vw,400px)!important}
+html.classic-gallery[data-style][data-mobile-only][data-dr-universal] #projekt>article[data-project] .project-media .campaign-phone{width:min(72%,264px)!important;max-width:none!important;height:auto!important;max-height:none!important;padding:6px;border-radius:19px}
+html.classic-gallery[data-style][data-mobile-only][data-dr-universal] #projekt>article[data-project] .project-media .campaign-phone img{height:auto!important;border-radius:13px}
+#projekt article[data-project] .project-media::before,#projekt article[data-project] .project-media::after{display:none}
+html.classic-gallery[data-style] footer.site-footer.dr-footer-shell{justify-items:center;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+}
