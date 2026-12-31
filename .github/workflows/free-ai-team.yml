@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Offline regression suite
@@ -59,7 +59,7 @@ jobs:
       - name: Restore exact advisory receipt (no source or secrets)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'free-review' }}
         id: receipt-cache
-        uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7
+        uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
         with:
           path: .dr-ai-receipts
           key: ${{ runner.os }}-dr-team-v3-${{ inputs.target_sha }}-${{ inputs.role }}-${{ hashFiles('scripts/token_router.py', 'scripts/team_router.py', 'scripts/free_team.py', 'scripts/autonomous_team.py') }}
@@ -77,7 +77,7 @@ jobs:
         run: python3 scripts/token_router.py
       - name: Save validated receipt
         if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'free-review' && steps.receipt-cache.outputs.cache-hit != 'true' && hashFiles('.dr-ai-receipts/*.json') != '' }}
-        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
         with:
           path: .dr-ai-receipts
           key: ${{ steps.receipt-cache.outputs.cache-primary-key }}
