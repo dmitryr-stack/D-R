@@ -564,6 +564,19 @@
       "output": "project-local method and evidence; no upstream runtime/external inference"
     },
     {
+      "tool": "ECC (Everything Claude Code)",
+      "roles": [
+        "coordinator",
+        "developer",
+        "qa",
+        "security",
+        "performance"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified evidence only",
+      "output": "project-local method and evidence; no ECC installer, hooks or upstream runtime"
+    },
+    {
       "tool": "Matt Pocock Skills",
       "roles": [
         "product",
