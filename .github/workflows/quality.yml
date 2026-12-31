@@ -1,5 +1,11 @@
 name: D | R quality checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [main, dot/dr-bodensee]
+  pull_request:
+concurrency:
+  group: quality-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
