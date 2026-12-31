@@ -33,8 +33,11 @@ def _get_token(path):
         time.sleep(1 + attempt)
     raise SystemExit(f'GET {path}: Netzwerkfehler')
 def job_log(job_id):
-    """Job-Log mit Token: GitHub leitet auf einen Speicher-Link um, der ohne Authorization-Header geladen wird."""
+    """Job-Log mit Token: GitHub leitet auf einen Speicher-Link um, der ohne Authorization-Header geladen wird. Ohne Token: gh-CLI."""
     import urllib.request
+    if not TOKEN:
+        try: return subprocess.run(['gh', 'api', f'repos/{REPO}/actions/jobs/{job_id}/logs'], capture_output=True, text=True, timeout=60).stdout
+        except (OSError, subprocess.TimeoutExpired): return ''
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, *a, **k): return None
     req = urllib.request.Request(f'https://api.github.com/repos/{REPO}/actions/jobs/{job_id}/logs',
@@ -297,6 +300,21 @@ q_ok = bool(quality) and STATE(quality['conclusion']) == 'ok'
 ST15_OK = q_ok and 'engineering-team/tests/test_compatibility.py' in tree  # Stack15-Integrationstest läuft im Quality-Lauf
 def wf(name):
     return next((i for i in wf_items if i['name'] == name), None)
+# Nemotron Ultra: grün nur mit bestätigter API-Antwort (Zeile DR_ULTRA_RESULT im Log), nicht nach der Farbe des Workflows
+ULTRA_IT, ULTRA = wf('Nemotron-Check'), None
+_m = re.search(r'/runs/(\d+)', (ULTRA_IT or {}).get('url', ''))
+if _m:
+    try:
+        for _j in api(f'repos/{REPO}/actions/runs/{_m.group(1)}/jobs')['jobs']:
+            _r = re.search(r'DR_ULTRA_RESULT (\{.*\})', job_log(_j['id']) or '')
+            if _r: ULTRA = json.loads(_r.group(1)); break
+    except (SystemExit, ValueError):
+        ULTRA = None
+ULTRA_OK = bool(ULTRA) and ULTRA.get('status') == 'PASS' and (ULTRA.get('output_tokens') or 0) > 0
+ULTRA_ST = 'ok' if ULTRA_OK else 'fail' if ULTRA and ULTRA.get('status') == 'FAIL' else 'none'
+ULTRA_TXT = (f"API antwortet · {ULTRA['output_tokens']} Token in {ULTRA.get('seconds', '?')} s · Kosten {ULTRA.get('cost_usd', '?')} USD" if ULTRA_OK else
+             f"API-Fehler HTTP {ULTRA.get('http_status', '?')} · {ULTRA.get('reason', 'ohne Grund')}" if ULTRA_ST == 'fail' else 'Keine bestätigte API-Antwort im letzten Lauf')
+ULTRA_ITEM = dict(ULTRA_IT, status=ULTRA_ST, ursache=ULTRA_TXT) if ULTRA_IT else None
 # ---------- Bericht: Handoff-Schnappschuss von Dot (manuell, kein Live-Wert) ----------
 REP_AT, REP = '2026-12-31T01:00:00Z', 'Bericht 31.12.'
 def rep(name, s, wert, info):
@@ -315,11 +333,11 @@ ai_parts = [
     rep('Codex', 'ok', 'Bericht', f'Code, Tests und Architektur; Commits ohne Codex-Kennung ({len(codex)} Treffer)'),
     beleg('Gemini API', wf('Gemini-Check'), 'Free Tier'),
     beleg('OpenRouter', wf('OpenRouter-Check'), 'freies Modell'),
-    beleg('Nemotron Ultra', wf('Nemotron-Check'), 'über OpenRouter'),
+    beleg('Nemotron Ultra', ULTRA_ITEM, 'über OpenRouter'),
     beleg('Free AI Team', wf('Free AI Team'), 'offline Plan'),
 ]
 ai_parts += [rep('Dot / ChatGPT', 'ok', 'Bericht', 'Koordination und Abnahme; Beitrag nicht als Commit trennbar'),
-             rep('Nemotron Super', 'wait', 'Bericht', 'früher geprüfter Architektur-Weg, keine frische Prüfung'),
+             rep('Nemotron Super', 'none', 'Keine Daten', 'keine eigene Prüfung; früher geprüfter Architektur-Weg'),
              rep('Grok', 'wait', 'manuell', 'Randfälle und UX von Hand; kein automatischer Beitrag'),
              rep('Perplexity', 'wait', 'manuell', 'Quellenrecherche von Hand; keine Verbindung zu GitHub'),
              rep('Antigravity', 'fail', 'Bericht', 'früher HTTP 403, Anbindung nicht bestätigt')]
@@ -334,7 +352,7 @@ conn_parts = [
     {'name': 'GitHub', 'info': f'REST-API antwortet · {BR} @ {commits[0]["sha"][:7]}', 'wert': 'läuft', 'status': 'ok', 'at': repo['pushed_at'], 'url': G, 'beleg': 1},
     beleg('OpenRouter API', wf('OpenRouter-Check'), 'freies Modell'),
     beleg('Gemini API', wf('Gemini-Check'), 'Free Tier'),
-    beleg('NVIDIA Nemotron', wf('Nemotron-Check'), 'über OpenRouter'),
+    beleg('NVIDIA Nemotron', ULTRA_ITEM, 'über OpenRouter'),
     beleg('Playwright · WebKit · axe', wf('Browser-QA'), 'Browser-Tests'),
 ]
 SEEN = {'GitHub connector', 'Playwright + Chromium / WebKit + axe'}
@@ -410,7 +428,7 @@ for i, (d, name, what, key) in enumerate(CASES):
                        'result': ('Läuft im Web-Build' if works else 'Teilweise: ohne ' + ', '.join(fehlt)), 'at': lc['commit']['author']['date'] if lc else NOWS,
                        'url': f'{G}/tree/{BR}/dist/{d}', 'teile': parts})
 
-AI_SORTED = sorted(ai_parts, key=lambda p: ({'fail': 0, 'ok': 1, 'wait': 2, 'off': 3}[p['status']], not p.get('beleg'), p.get('quelle') == 'bericht'))
+AI_SORTED = sorted(ai_parts, key=lambda p: ({'fail': 0, 'ok': 1, 'wait': 2, 'none': 3, 'off': 3}[p['status']], not p.get('beleg'), p.get('quelle') == 'bericht'))
 nodes = [
     {'id': 'github', 'name': 'GitHub', 'kind': 'Repository', 'status': 'ok', 'info': f"{REPO} · {'öffentlich' if not repo['private'] else 'privat'}",
      'result': '@ ' + commits[0]['sha'][:7], 'at': repo['pushed_at'], 'url': G, 'links': ['actions', 'ai', 'kit', 'conn'],
@@ -606,9 +624,14 @@ AI = [
     comp('grok', 'Grok', 'Grok', 'ai', 'wait', (True, True, False, None), 'Randfälle und UX von Hand', 'Kein automatischer Beitrag', 'bericht', REP_AT, grenzen='Keine Verbindung zu GitHub'),
     comp('perplexity', 'Perplexity', 'Perplexity', 'ai', 'wait', (True, True, False, None), 'Quellenrecherche von Hand', 'Kein automatischer Beitrag', 'bericht', REP_AT, grenzen='Keine Verbindung zu GitHub'),
     wf_comp('openrouter', 'OpenRouter', 'OpenRouter', 'ai', wf('OpenRouter-Check'), 'Freies Modell, gedeckelte Prüfung', ('actions',), 'Nur kostenlose Modelle'),
-    comp('nsuper', 'Nemotron Super', 'Nemo Super', 'ai', 'wait', (True, None, False, None), 'Früher geprüfter Architektur-Weg', 'Keine frische Prüfung', 'bericht', REP_AT, abh=('openrouter',)),
+    comp('nsuper', 'Nemotron Super', 'Nemo Super', 'ai', 'none', (None, None, None, None), 'Keine eigene Prüfung', 'Keine Daten · Quelle: Bericht von Dot', 'bericht', REP_AT, abh=('openrouter',),
+         grenzen='Keine doppelte Prüfung nur für einen grünen Punkt', info='Früher geprüfter Architektur-Weg; Status allein aus dem Bericht von Dot'),
     wf_comp('freeai', 'Free AI Team', 'Free AI', 'ai', wf('Free AI Team'), 'Drei freie Review-Rollen mit Null-Preis-Wächter; Standard offline', ('actions', 'openrouter'), 'Nur kostenlose Anbieter; Notbremse aktiv'),
-    wf_comp('nultra', 'Nemotron Ultra', 'Nemo Ultra', 'ai', wf('Nemotron-Check'), 'Eine freie Architektur-Anfrage über OpenRouter', ('openrouter', 'actions'), 'Bei Anbieter-Ausfall nur Warnung, kein Fallback'),
+    (comp('nultra', 'Nemotron Ultra', 'Nemo Ultra', 'ai', ULTRA_ST, (True, ULTRA_OK or (False if ULTRA_ST == 'fail' else None), True, ULTRA_OK or None),
+          f"{ULTRA_IT['name']} · {ULTRA.get('model', '') if ULTRA else ''}", ULTRA_TXT, 'github', NOWS, abh=('openrouter', 'actions'),
+          grenzen='Bei Anbieter-Ausfall nur Warnung, kein Fallback', url=ULTRA_IT['url'],
+          info='Eine freie Architektur-Anfrage über OpenRouter · grün nur bei bestätigter API-Antwort (DR_ULTRA_RESULT PASS), früher HTTP 404') | {'at': ULTRA_IT['at']}
+     if ULTRA_IT else wf_comp('nultra', 'Nemotron Ultra', 'Nemo Ultra', 'ai', None, 'Eine freie Architektur-Anfrage über OpenRouter', ('openrouter', 'actions'))),
 ]
 st15 = next((b for b in branches if b['name'] == 'dot/dr-stack15'), None)
 KIT = [
@@ -775,8 +798,7 @@ def ci_counts():
     if not q: return None
     try:
         jobs = api(f"repos/{REPO}/actions/runs/{q['id']}/jobs")['jobs']
-        if TOKEN: r = type('R', (), {'stdout': job_log(jobs[0]['id'])})
-        else: r = subprocess.run(['gh', 'api', f"repos/{REPO}/actions/jobs/{jobs[0]['id']}/logs"], capture_output=True, text=True, timeout=60)
+        r = type('R', (), {'stdout': job_log(jobs[0]['id'])})
         CALLS[0] += 1
     except (SystemExit, IndexError, subprocess.TimeoutExpired):
         return None
