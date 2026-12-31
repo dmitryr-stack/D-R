@@ -29,3 +29,11 @@ jobs:
           python3 engineering-team/tools/check_stack4.py
       - name: Verify local agent compatibility and synthetic startup
         run: python3 engineering-team/tools/check_compatibility.py --startup
+      - name: D | R Life server test (synthetic data, no internet, no secrets)
+        run: |
+          python3 -I -m py_compile tools/dr-live/collect.py tools/dr-live/build.py tools/dr-live/server/server.py
+          node --check tools/dr-live/app.js
+          sudo unshare --net env -i PATH="$PATH" PY="$(command -v python3)" sh -euc '
+            ip link set lo up
+            if "$PY" -I -c "import socket; socket.create_connection((\"1.1.1.1\", 443), 3)" 2>/dev/null; then echo "Internet reachable"; exit 1; fi
+            "$PY" -I tools/dr-live/server/test_server.py'
