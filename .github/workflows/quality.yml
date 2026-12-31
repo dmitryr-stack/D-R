@@ -19,6 +19,8 @@ jobs:
         run: |
           node scripts/compile-pilot-case-css.mjs --check
           node scripts/compile-schwaketenbad-css.mjs --check
+      - name: Unit tests (build admin, then tests/*.test.cjs)
+        run: npm test
       - name: Run Eval Engine (all six original checks)
         run: node scripts/eval-engine.cjs
       - name: Validate engineering team and four-source wiki evidence
