@@ -234,7 +234,7 @@ jobs:
       - name: Compare seven routes on five viewports
         run: |
           python -m pip install --only-binary=:all: playwright==1.51.0 Pillow==12.2.0
-          PYTHONPATH=engineering-team/tests python -m unittest test_stack12.VisualPrecision
+          PYTHONPATH=engineering-team/tests python -m unittest test_stack12.Gates.test_pixels test_stack12.VisualPrecision
           node scripts/build-preview.mjs
           (cd reference && node scripts/build-preview.mjs)
           chrome="$(command -v google-chrome)"
