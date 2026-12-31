@@ -75,9 +75,12 @@
         h('span', { class: 'w' }, WORD[gs]));
     }));
   }
-  function row(p) {
-    const st = S(p.status), inner = [dot(st), h('span', { class: 'mid' }, h('span', { class: 't', text: p.name }), p.info ? h('span', { class: 'i2', text: p.info }) : null),
+  // Probleme (Prüfen, Rot) öffnen eine Detailkarte mit „Mit Claude klären“; alles andere verlinkt direkt.
+  function row(p, ctx) {
+    const st = S(p.status), problem = (st === 'wait' || st === 'fail') && typeof ctx === 'string';
+    const inner = [dot(st), h('span', { class: 'mid' }, h('span', { class: 't', text: p.name }), p.info ? h('span', { class: 'i2', text: p.info }) : null),
       h('span', { class: 'r' }, p.wert ? h('span', { class: 'st ' + st, text: p.wert }) : null, p.at ? h('span', { class: 'ago', text: rel(p.at) }) : null)];
+    if (problem) return h('li', null, h('button', { type: 'button', class: 'row', onclick: () => openItem(p, ctx) }, ...inner));
     return h('li', null, p.url ? h('a', { class: 'row', href: p.url, target: '_blank', rel: 'noopener' }, ...inner) : h('div', { class: 'row' }, ...inner));
   }
   function statsBox(stats) {
@@ -87,7 +90,7 @@
     const g = DATA.live.gruppen[i];
     show({ kind: 'Live · ' + WORD[S(g.status)], title: g.titel, back: null }, () => [
       statsBox(g.stats),
-      h('div', { class: 'card' }, h('ul', null, ...(g.punkte || []).map(row))),
+      h('div', { class: 'card' }, h('ul', null, ...(g.punkte || []).map(p => row(p, g.titel)))),
       !(g.punkte || []).length ? h('p', { class: 'note', text: 'Keine Einträge.' }) : null]);
   }
 
@@ -128,7 +131,7 @@
     g.append(s('circle', { r: r + 9, fill: 'transparent' }), s('circle', { class: 'b', r }), s('circle', { class: 'ring', r: r - 1.5 }));
     const sym = s('path', { class: 'sym', d: PATH[S(st)], transform: `translate(${-r * .22} ${-r * .62 + (sub ? 0 : r * .05)}) scale(${r / 54})` });
     if (r >= 20) g.append(sym);
-    const t = s('text', { y: r >= 20 ? (sub ? r * .08 : r * .18) : r + 8, 'font-size': r >= 20 ? Math.min(12, r * .4) : 7.4 }); t.textContent = label; g.append(t);
+    const t = s('text', { y: r >= 20 ? (sub ? r * .08 : r * .18) : r + 8, 'font-size': r >= 20 ? Math.min(12, r * .4) : 8.2 }); t.textContent = label; g.append(t);
     if (sub) { const t2 = s('text', { class: 's', y: r * .48, 'font-size': Math.min(9.5, r * .3) }); t2.textContent = sub; g.append(t2); }
     if (r < 20) { const sm = s('path', { class: 'sym', d: PATH[S(st)], transform: `translate(${-r * .55} ${-r * .55}) scale(${r / 21.8})` }); g.append(sm); }
     g.addEventListener('click', act);
@@ -185,6 +188,7 @@
 
   function renderList() {
     const sys = DATA.system;
+    $('v-stack').classList.toggle('focus', !!focus);
     if (!focus) {
       $('list-label').textContent = 'Bereiche';
       $('list').replaceChildren(...sys.cluster.map(cl => h('li', null, h('button', { type: 'button', class: 'row', onclick: () => expand(cl.id) },
@@ -265,8 +269,9 @@
       (USED[id] || []).length ? h('p', { class: 'label', text: 'Genutzt von' }) : null,
       (USED[id] || []).length ? h('div', { class: 'deps' }, ...USED[id].map(chip)) : null,
       m.teile ? h('p', { class: 'label', text: 'Bestandteile' }) : null,
-      m.teile ? h('div', { class: 'card' }, h('ul', null, ...m.teile.map(row))) : null,
+      m.teile ? h('div', { class: 'card' }, h('ul', null, ...m.teile.map(p => row(p, m.name)))) : null,
       probeBox(m),
+      S(m.status) === 'wait' || S(m.status) === 'fail' ? askBox(problemText(cl ? cl.name : 'Stack', m.name, word(m.status, m), m.ergebnis, [m.aktiv, m.grenzen, m.info].filter(Boolean).join(' · '), m.at || m.sync), 'm|' + m.id) : null,
       m.url ? h('div', { class: 'acts' }, h('a', { class: 'btn primary', href: m.url, target: '_blank', rel: 'noopener' }, 'Quelle öffnen')) : null], push);
   }
   // Direkte Probe über die claude.ai-Connectoren des Betrachters (nur auf Knopfdruck; zeigt nur Antwortzeit, nie Kontodaten)
@@ -284,6 +289,56 @@
       } }, 'Verbindung jetzt prüfen');
       box.prepend(h('div', { class: 'acts' }, btn));
     });
+    return box;
+  }
+
+  function openItem(p, ctx) {
+    const st = S(p.status);
+    show({ kind: ctx + ' · ' + WORD[st], title: p.name }, () => [
+      h('div', { class: 'hero-top' }, pill(st, null, WORD[st] + (p.wert ? ' · ' + p.wert : ''))),
+      p.info ? h('p', { class: 'lead', text: p.info }) : null,
+      h('dl', { class: 'facts' }, h('dt', { text: 'Stand' }), h('dd', { text: p.at ? `${abs(p.at)} · ${rel(p.at)}` : '–' })),
+      askBox(problemText(ctx, p.name, WORD[st], p.wert, p.info, p.at), ctx + '|' + p.name),
+      p.url && /^https:\/\//.test(p.url) ? h('div', { class: 'acts' }, h('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener' }, 'Quelle öffnen')) : null], true);
+  }
+  function problemText(ctx, name, status, wert, info, at) {
+    return ['D | R Live: Problem zur Klärung', 'Bereich: ' + ctx, 'Punkt: ' + name, 'Status: ' + status + (wert ? ' (' + wert + ')' : ''),
+      info ? 'Details: ' + info : '', at ? 'Stand: ' + abs(at) : '', 'Bitte erklären, was los ist, und eine Lösung vorschlagen.'].filter(Boolean).join('\n').slice(0, 3500);
+  }
+  // Senden an Claude über die Kommentare der Seite: ein Thread für alle Meldungen, damit die Seite nicht volläuft.
+  let comments = null;
+  const commentsReady = (async () => { try { comments = window.claude && window.claude.use ? await window.claude.use('comments') : null; } catch { comments = null; } })();
+  const ASK_ERR = { consent_required: 'Nicht gesendet: die Erlaubnis zum Kommentieren fehlt.', forbidden: 'Nicht gesendet: hier nicht erlaubt.', claude_unavailable: 'Nicht gesendet: Claude ist gerade nicht erreichbar.',
+    rate_limited: 'Nicht gesendet: bitte kurz warten.', writers_only: 'Nur der Owner kann an Claude senden.', thread_limit: 'Nicht gesendet: zu viele Kommentare auf der Seite.', unavailable: 'Nicht gesendet: gerade nicht möglich.' };
+  const TKEY = 'drlive-claude-thread';
+  // Automatisch: das Antippen eines Problems (Prüfen, Rot) sendet es sofort an Claude. Gleiches Problem höchstens alle 15 min.
+  const SENT = 'drlive-claude-sent', AGAIN = 15 * 60000;
+  const sentLog = () => { try { return JSON.parse(localStorage.getItem(SENT)) || {}; } catch { return {}; } };
+  async function sendText(text) {
+    let tid = null; try { tid = localStorage.getItem(TKEY); } catch {}
+    const send = async t => (t ? comments.sendToClaude({ threadId: t, text }) : comments.sendToClaude({ anchor: await comments.anchorFor($('title')), text }));
+    let r;
+    try { r = await send(tid); } catch (e) { if (tid && e && ['not_found', 'reply_limit', 'invalid'].includes(e.code)) r = await send(null); else throw e; }
+    try { localStorage.setItem(TKEY, r.threadId); } catch {}
+  }
+  function askBox(text, key) {
+    const out = h('p', { class: 'probe-out ask-out', role: 'status' }), box = h('div', { class: 'ask', hidden: true }, out);
+    const go = async btn => {
+      if (btn) btn.disabled = true;
+      out.textContent = 'An Claude gesendet …';
+      const mark = v => { const log = sentLog(); if (v) log[key] = v; else delete log[key]; try { localStorage.setItem(SENT, JSON.stringify(log)); } catch {} };
+      mark(Date.now()); // sofort merken: erneutes Zeichnen der Karte sendet nicht doppelt
+      try { await sendText(text); out.textContent = 'An Claude gesendet · Antwort kommt im Chat.'; }
+      catch (e) { mark(null); out.textContent = ASK_ERR[e && e.code] || 'Senden nicht bestätigt.'; if (btn) btn.disabled = false; }
+    };
+    if (!comments) return null;
+    box.hidden = false;
+    const last = sentLog()[key];
+    if (last && Date.now() - last < AGAIN) {
+      out.textContent = `Bereits an Claude gesendet (${rel(new Date(last).toISOString())}).`;
+      const btn = h('button', { type: 'button', class: 'btn', onclick: () => go(btn) }, 'Erneut senden');
+      box.prepend(h('div', { class: 'acts' }, btn));
+    } else go(null);
     return box;
   }
 

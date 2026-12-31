@@ -103,7 +103,10 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage();
     await p.addInitScript(d => {
       const subs = []; window.__push = x => subs.forEach(f => f({ exists: true, data: () => x, metadata: { fromCache: false } }));
-      window.claude = { use: async n => (n === 'db' ? { doc: () => ({ onSnapshot: f => { subs.push(f); } }) } : null) };
+      window.__sent = [];
+      const comments = { canSendToClaude: async () => 'available', anchorFor: async () => ({ path: 'h1', x: 0, y: 0 }),
+        sendToClaude: async o => { window.__sent.push(o); return { threadId: o.threadId || 't1', commentId: 'c' + window.__sent.length }; } };
+      window.claude = { use: async n => (n === 'db' ? { doc: () => ({ onSnapshot: f => { subs.push(f); } }) } : n === 'comments' ? comments : null) };
       window.__d = d;
     }, data);
     await p.goto('file://' + file); await p.waitForTimeout(100);
@@ -112,6 +115,33 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     await p.evaluate(() => { const d = structuredClone(window.__d); d.system.zentrum.titel = 'Test-Titel'; d.at = new Date().toISOString(); window.__push(d); });
     assert((await p.textContent('#g-title')) === 'Test-Titel', 'Live-Dokument v4 übernommen');
     assert((await p.textContent('#link')) === 'Live', 'Zustand Live');
+    // 8. Problem antippen → sofort an Claude (erst neuer Thread, dann derselbe Thread), kein Doppelversand
+    const gi = data.live.gruppen.findIndex(g => (g.punkte || []).filter(x => ['wait', 'fail'].includes(x.status)).length >= 2);
+    await p.locator('#tiles .tile').nth(gi).click(); await p.waitForSelector('#sheet[open]');
+    await p.locator('#s-body button.row').nth(0).click(); await p.waitForTimeout(150);
+    assert(await p.isVisible('#s-back'), 'Detailkarte mit Zurück');
+    let sent = await p.evaluate(() => window.__sent);
+    assert(sent.length === 1 && sent[0].anchor && /Problem zur Klärung/.test(sent[0].text), 'Antippen sendet sofort mit Anker');
+    await p.evaluate(() => { const d = structuredClone(window.__d); d.at = new Date().toISOString(); window.__push(d); }); await p.waitForTimeout(100);
+    assert((await p.evaluate(() => window.__sent.length)) === 1, 'neue Daten senden nicht erneut');
+    await p.click('#s-back'); await p.locator('#s-body button.row').nth(0).click(); await p.waitForTimeout(150);
+    assert((await p.evaluate(() => window.__sent.length)) === 1, 'gleiches Problem nicht doppelt');
+    assert(await p.getByRole('button', { name: 'Erneut senden' }).count() === 1, 'Erneut senden angeboten');
+    await p.click('#s-back'); await p.locator('#s-body button.row').nth(1).click(); await p.waitForTimeout(150);
+    sent = await p.evaluate(() => window.__sent);
+    assert(sent.length === 2 && sent[1].threadId === 't1', 'zweites Problem im selben Thread');
+    await p.keyboard.press('Escape');
+    // Komponente mit Status Prüfen hat den Knopf, grüne nicht
+    await p.click('.dock button[data-v=stack]');
+    const warn = data.system.cluster.flatMap(c => c.members).find(m => m.status === 'wait');
+    await p.locator('#list .row').filter({ hasText: data.system.cluster.find(c => c.members.includes(warn)).name }).click(); await p.waitForTimeout(380);
+    const n0 = await p.evaluate(() => window.__sent.length);
+    await p.locator('#list .row').filter({ hasText: warn.name }).first().click(); await p.waitForTimeout(150);
+    assert((await p.evaluate(() => window.__sent.length)) === n0 + 1, 'Komponente mit Status Prüfen wird gesendet');
+    await p.keyboard.press('Escape');
+    const ok = data.system.cluster.find(c => c.members.includes(warn)).members.find(m => m.status === 'ok');
+    if (ok) { await p.locator('#list .row').filter({ hasText: ok.name }).first().click(); await p.waitForTimeout(150);
+      assert((await p.evaluate(() => window.__sent.length)) === n0 + 1, 'grüne Komponente wird nicht gesendet'); }
     await ctx.close();
     console.log('ALLE TESTS OK');
   } finally { await b.close(); }
