@@ -239,15 +239,18 @@ def pr_item(p):
     ruht = idle > 7
     if red: tag, st = 'Checks rot', 'fail'
     elif ready: tag, st = 'bereit', 'ok'
+    elif d.get('mergeable') is False: tag, st = 'Konflikt', 'wait'
+    elif p.get('draft'): tag, st = 'Entwurf', 'off'  # Entwurf ist kein Problem: neutral, nicht gelb
     elif ruht: tag, st = f'ruht {idle} T', 'wait'
-    else: tag, st = 'Entwurf' if p.get('draft') else 'offen', 'wait'
+    else: tag, st = 'Checks laufen' if ck and ck[2] else 'offen', 'wait'
+    PR_STAT['Konflikt'] += tag == 'Konflikt'
     PR_STAT['Bereit'] += ready; PR_STAT['Rot'] += red; PR_STAT['Ruht'] += ruht and not red; PR_STAT[review] += 1
     ck_txt = (f'Checks {ck[0]}/{sum(ck)} grün' if ck and sum(ck) else 'keine Checks') if ck is not None else 'Checks unbekannt'
     merge = {'clean': 'mergebar', 'dirty': 'Konflikt', 'blocked': 'blockiert', 'behind': 'veraltet'}.get(d.get('mergeable_state'), '')
     info = ' · '.join(x for x in [ck_txt, merge, review, f"+{d['additions']} −{d['deletions']}", f"{d['changed_files']} Dateien",
                                   'Entwurf' if p.get('draft') else '', f'ruht {idle} T' if ruht else ''] if x)
     # Rang: rot zuerst, dann bereit (Handlung möglich), dann offen, ruhend zuletzt
-    rank = 0 if red else 1 if ready else 3 if ruht else 2
+    rank = 0 if red else 1 if tag == 'Konflikt' else 2 if ready else 4 if ruht or p.get('draft') else 3
     return {'name': f"#{p['number']} {p['title']}", 'info': info, 'wert': tag, 'status': st, 'at': p['updated_at'], 'url': p['html_url'], '_r': rank}
 pr_items = sorted((pr_item(p) for p in prs), key=lambda x: (x['_r'], -iso(x['at']).timestamp()))
 for x in pr_items: x.pop('_r')
@@ -259,7 +262,7 @@ for p in closed:
                      'wert': 'merged' if m else 'zu', 'status': 'ok', 'at': p['merged_at'] or p['closed_at'], 'url': p['html_url']})
 pr_items += sorted(closed_items, key=lambda x: x['at'], reverse=True)
 if not releases:
-    pr_items.append({'name': 'Keine Releases', 'info': f'{len(tags)} Tags, 0 Releases auf GitHub', 'status': 'wait', 'at': NOWS, 'url': G + '/releases'})
+    pr_items.append({'name': 'Keine Releases', 'info': f'{len(tags)} Tags, 0 Releases auf GitHub', 'status': 'off', 'at': NOWS, 'url': G + '/releases'})
 
 # ---------- Fehler: je Workflow der jüngste Fehlschlag; offen, solange der letzte Lauf dieses Workflows rot ist ----------
 latest_wf = {short(w['name']): i for w, i in zip(sorted(wfs, key=lambda w: -(last[w['id']][1])), wf_items)}
@@ -483,11 +486,11 @@ for x in proc:
     del x['m'], x['n']
 for p in prs:
     if p['updated_at'] >= H24:
-        proc.append({'name': f"PR #{p['number']}", 'info': p['title'][:70] + ' · aktualisiert', 'wert': 'Entwurf' if p.get('draft') else 'offen', 'status': 'wait', 'at': p['updated_at'], 'url': p['html_url']})
+        proc.append({'name': f"PR #{p['number']}", 'info': p['title'][:70] + ' · aktualisiert', 'wert': 'Entwurf' if p.get('draft') else 'offen', 'status': 'off', 'at': p['updated_at'], 'url': p['html_url']})
 c24 = [c for c in commits if c['commit']['author']['date'] >= H24]
 if c24:
     proc.append({'name': f"{len(c24)} Commit{'' if len(c24) == 1 else 's'} auf {BR}", 'info': c24[0]['commit']['message'].split('\n')[0][:70], 'wert': c24[0]['sha'][:7], 'status': 'ok', 'at': c24[0]['commit']['author']['date'], 'url': c24[0]['html_url']})
-P_ORD = {'wait': 0, 'fail': 1, 'ok': 2}
+P_ORD = {'wait': 0, 'fail': 1, 'ok': 2, 'off': 3}
 proc.sort(key=lambda x: (P_ORD.get(x['status'], 3) if x['wert'] in ('läuft', 'wartet', 'rot') else 3, x['at']), reverse=False)
 proc = sorted([x for x in proc if x['wert'] in ('läuft', 'wartet')], key=lambda x: x['at'], reverse=True) + \
        sorted([x for x in proc if x['wert'] == 'rot'], key=lambda x: x['at'], reverse=True) + \
@@ -513,15 +516,14 @@ sw_plan = any(p == 'dist/belegungsplan/sw.js' for p in tree) or shared_sw('beleg
 # Nachweis statt Behauptung: nur ein Lauf auf dem Server (Zugangsschlüssel und Token in seiner Umgebung) meldet Betrieb
 SERVER_ITEM = ({'name': 'Produktiver Serverbetrieb', 'info': 'Dieser Stand kommt direkt vom Server: GitHub-API, bedingter Poll und SSE', 'wert': 'live', 'status': 'ok', 'at': NOWS}
                if TOKEN and os.environ.get('DRLIVE_ACCESS_KEY') else
-               {'name': 'Produktiver Serverbetrieb', 'info': 'Server ist lokal geprüft (27/27). Es fehlt der Start auf dem Host mit lesendem Token; Nachweis über /health und /events steht aus.', 'wert': 'P0', 'status': 'wait', 'at': NOWS})
+               {'name': 'Produktiver Serverbetrieb', 'info': 'Host ist eingerichtet, Server geprüft (27/27). Es fehlen zwei Schlüssel vom Owner; danach Nachweis über /health und /events.', 'wert': 'P0', 'status': 'wait', 'at': NOWS})
 offen = [
     SERVER_ITEM,
     {'name': 'Unit-Tests in CI' if UNIT_IN_CI else 'Unit-Tests nicht in CI', 'info': f"{sum(p.startswith('tests/') and p.endswith('.test.cjs') for p in tree)} Testdateien " + ('laufen bei jedem Push und PR; Wächter ci-runs-unit-tests' if UNIT_IN_CI else 'laufen nur lokal; Quality checks prüft CSS, Eval-Engine und Team'),
      'wert': 'in CI' if UNIT_IN_CI else 'P0', 'status': 'ok' if UNIT_IN_CI else 'wait', 'at': NOWS, 'url': f'{G}/blob/{BR}/.github/workflows/quality.yml'},
-    {'name': 'RC211 nicht veröffentlicht', 'info': f"Kandidat dot/dr-rc211 @ {rc['commit']['sha'][:7] if rc else '?'} · CI grün · öffentlich bleibt RC210 ({REP})", 'wert': 'P0', 'status': 'wait', 'at': NOWS, 'url': f'{G}/tree/dot/dr-rc211'},
+    {'name': 'RC211 nicht veröffentlicht', 'info': f"Kandidat dot/dr-rc211 @ {rc['commit']['sha'][:7] if rc else '?'} · CI grün · Veröffentlichung nicht live prüfbar", 'wert': 'P0', 'status': 'wait', 'at': NOWS, 'url': f'{G}/tree/dot/dr-rc211'},
     {'name': 'Echte Geräte', 'info': 'iPhone und Android nicht am Gerät geprüft; nur WebKit- und Chromium-Emulation', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
-    {'name': 'Privates Repository', 'info': 'Für Claude nicht sichtbar; vor jedem Abgleich Zugriff und Privatsphäre bestätigen', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
-    {'name': 'Offene PRs aufräumen', 'info': f'{len(prs)} offen, davon {drafts} Entwürfe auf alten Basiszweigen; main enthält nur den ersten Commit', 'wert': 'P1', 'status': 'wait' if prs else 'ok', 'at': NOWS, 'url': G + '/pulls'},
+    {'name': 'Offene PRs aufräumen', 'info': f"{len(prs)} offen: {PR_STAT['Konflikt']} mit Konflikt, {PR_STAT['Bereit']} bereit, {drafts} Entwürfe", 'wert': 'P1', 'status': 'wait' if PR_STAT['Konflikt'] or PR_STAT['Rot'] or PR_STAT['Bereit'] else 'ok', 'at': NOWS, 'url': G + '/pulls'},
     {'name': 'Belegungsplan offline', 'info': 'Manifest ohne Service Worker' if not sw_plan else 'Gemeinsamer /sw.js bedient den Plan; offline im Browser geprüft (Kaltstart, Speichern, Cache-Update)', 'wert': 'P1' if not sw_plan else 'ok', 'status': 'ok' if sw_plan else 'wait', 'at': NOWS, 'url': f'{G}/tree/{BR}/dist/belegungsplan'},
 ]
 offen.sort(key=lambda p: p['status'] == 'ok')
@@ -781,7 +783,9 @@ for n in case_nodes:
                       url=n['url'], info=n['info']) | {'at': n.get('at'), 'teile': n['teile']})
 # Owner, 31.12.: nur funktionierende Werkzeuge zeigen. Nicht verbunden, bewusst aus, manuell oder ohne Beleg wird ausgeblendet.
 # Ein Ausfall eines genutzten Werkzeugs (Beleg aus GitHub) bleibt sichtbar.
-def zeigen(m): return m['status'] == 'ok' or (m['quelle'] == 'github' and m['status'] in ('fail', 'wait'))
+# Nur Quellen, die der Sammler selbst abruft: kein Bericht (Snapshot) und keine einmalige Probe (Owner, 31.12.).
+LIVE_Q = ('github', 'registry')
+def zeigen(m): return m['quelle'] in LIVE_Q and (m['status'] == 'ok' or (m['quelle'] == 'github' and m['status'] in ('fail', 'wait')))
 AUSGEBLENDET = [m['id'] for m in AI + INFRA + CONN if not zeigen(m)]
 AI, INFRA, CONN = ([m for m in ms if zeigen(m)] for ms in (AI, INFRA, CONN))
 for _m in AI + KIT + INFRA + CONN + CASEC: _m['abh'] = [a for a in _m['abh'] if a not in AUSGEBLENDET]
@@ -803,7 +807,7 @@ P0 = [p for p in offen if p.get('wert') == 'P0' and p['status'] != 'ok']
 G_ST = 'fail' if CORE_FAIL else 'wait' if P0 else 'ok'
 system = {'zentrum': {'id': 'dr', 'name': 'D | R', 'status': G_ST,
                       'titel': ('Störung: ' + ', '.join(CORE_FAIL[:3])) if CORE_FAIL else (f'Läuft · {len(P0)} Blocker P0' if P0 else 'Läuft, nichts offen'),
-                      'zahl': cnt(ALL), 'ausgeblendet': AUSGEBLENDET, 'quellen': SRC, 'version': head_sha, 'zweig': BR, 'probe_at': PROBES.get('at')},
+                      'zahl': cnt(ALL), 'ausgeblendet': AUSGEBLENDET, 'quellen': {k: v for k, v in SRC.items() if any(m['quelle'] == k for m in ALL)}, 'version': head_sha, 'zweig': BR, 'probe_at': PROBES.get('at')},
           'cluster': cluster}
 
 # ======================= Live-Kacheln =======================
@@ -835,14 +839,14 @@ CSTAT = {c['id']: c['status'] for c in cluster}
 live_more = [
     {'kurz': 'Cases', 'titel': 'Sechs mobile Cases', 'wert': f'{cases_ok}/{len(CASEC)}', 'sub': 'bereit', 'status': CSTAT['cases'],
      'punkte': [{'name': m['name'], 'info': m['ergebnis'], 'wert': m['version'], 'status': m['status'], 'at': m.get('at'), 'url': m.get('url')} for m in CASEC]},
-    {'kurz': 'AI Team', 'titel': 'AI Team: Aktivität und Beitrag', 'wert': f'{len(ai_live)} live', 'sub': f"{sum(m['quelle'] == 'bericht' for m in AI)} laut Bericht",
+    {'kurz': 'AI Team', 'titel': 'AI Team: Aktivität und Beitrag', 'wert': f'{len(ai_live)} live', 'sub': 'belegt in GitHub',
      'status': CSTAT['ai'],
      'punkte': [{'name': m['name'], 'info': ('Bericht · ' if m['quelle'] == 'bericht' else '') + m['aktiv'], 'wert': {'ok': 'läuft', 'wait': 'prüfen', 'fail': 'Fehler', 'none': '–'}[m['status']],
                  'status': m['status'] if m['status'] != 'none' else 'off', 'at': m.get('at') or (REP_AT if m['quelle'] == 'bericht' else None), 'url': m.get('url')} for m in sorted(AI, key=lambda m: (m['quelle'] != 'github', ORD[m['status']]))]},
     {'kurz': 'Tests', 'titel': 'Tests und Nachweise', 'wert': f"{CI_N['pass']}/{CI_N['tests']}" if CI_N and CI_N['tests'] else '–', 'sub': 'Unit in CI' if CI_N and CI_N['tests'] else 'nicht in CI',
      'status': 'fail' if any(p['status'] == 'fail' for p in nach) else 'ok' if UNIT_IN_CI else 'wait', 'punkte': nach},
-    {'kurz': 'Blocker', 'titel': 'Offene Fragen und Blocker', 'wert': str(len(todo)), 'sub': f'{len(P0)} davon P0', 'status': 'wait' if todo else 'ok', 'punkte': offen},
-    {'kurz': 'Versionen', 'titel': 'Versionen und Releases', 'wert': (rc['name'].split('-')[-1].upper() if rc else '–'), 'sub': 'Kandidat · RC210 öffentlich',
+    {'kurz': 'Blocker', 'titel': 'Offene Fragen und Blocker', 'wert': str(len(todo)), 'sub': f'{len(P0)} davon P0', 'status': 'wait' if todo else 'ok', 'punkte': todo},
+    {'kurz': 'Versionen', 'titel': 'Versionen und Releases', 'wert': (rc['name'].split('-')[-1].upper() if rc else '–'), 'sub': 'Kandidat',
      'status': 'wait', 'punkte': vers},
 ]
 proc_group['kurz'] = 'Prozesse'; proc_group['sub'] = f"laufen · {len(proc_group['punkte'])} in 24 h"
@@ -857,7 +861,7 @@ data = {'v': 4, 'at': NOWS, 'dauer': round(time.time() - T0, 1), 'anfragen': CAL
             {'kurz': 'Commits', 'titel': 'Commits auf ' + BR, 'at': cm_items[0]['at'] if cm_items else None, 'sub': 'letzter', 'status': 'ok', 'punkte': cm_items,
              'stats': [{'k': 'Claude', 'v': str(sum(i['wert'] == 'Claude' for i in cm_items))}, {'k': 'Owner', 'v': str(sum(i['wert'] == 'Owner' for i in cm_items))},
                        {'k': 'Head', 'v': head_sha or '–'}]},
-            {'kurz': 'PRs', 'titel': 'Pull Requests', 'wert': str(len(prs)), 'sub': (f"offen · {PR_STAT['Rot']} rot" if PR_STAT['Rot'] else 'offen'), 'status': 'wait' if prs else 'ok',
+            {'kurz': 'PRs', 'titel': 'Pull Requests', 'wert': str(len(prs)), 'sub': (f"offen · {PR_STAT['Rot']} rot" if PR_STAT['Rot'] else 'offen'), 'status': 'wait' if PR_STAT['Rot'] or PR_STAT['Konflikt'] else 'ok',
              'stats': [{'k': 'Bereit', 'v': str(PR_STAT['Bereit'])}, {'k': 'Rot', 'v': str(PR_STAT['Rot'])}, {'k': 'Ruht', 'v': str(PR_STAT['Ruht'])}],
              'punkte': pr_items}, proc_group] + live_more},
         'system': system}

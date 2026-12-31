@@ -37,8 +37,9 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       await p.click('.dock button[data-v=stack]');
       assert(!(await p.isHidden('#v-stack')) && await p.isHidden('#v-live'), 'Stack sichtbar');
       assert(await p.locator('#nodes .n').count() === 1 + data.system.cluster.length, 'Zentrum und Bereiche');
-      const tot = data.system.cluster.flatMap(c => c.members).filter(m => m.gruppe !== 'cases' && !(m.status === 'ok' || (m.quelle === 'github' && ['fail', 'wait'].includes(m.status))));
+      const tot = data.system.cluster.flatMap(c => c.members).filter(m => m.gruppe !== 'cases' && !(['github', 'registry'].includes(m.quelle) && (m.status === 'ok' || (m.quelle === 'github' && ['fail', 'wait'].includes(m.status)))));
       assert(!tot.length, 'nur funktionierende Werkzeuge: ' + tot.map(m => m.id));
+      assert(!/Bericht|Snapshot/.test(JSON.stringify(data)), 'keine Werte aus dem Bericht');
       const da = new Set(data.system.cluster.flatMap(c => c.members.map(m => m.id)));
       assert(data.system.cluster.every(c => c.members.every(m => (m.abh || []).every(a => da.has(a)))), 'keine Abhängigkeit auf ausgeblendete Komponenten');
       assert(await p.locator('#z-in, #z-out, #z-home').count() === 0, 'keine Zoom-Knöpfe');
@@ -161,7 +162,7 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     assert((await p.textContent('#g-title')) === 'Test-Titel', 'Live-Dokument v4 übernommen');
     assert((await p.textContent('#link')) === 'Live', 'Zustand Live');
     // 8. Problem antippen → sofort an Claude (erst neuer Thread, dann derselbe Thread), kein Doppelversand
-    const gi = data.live.gruppen.findIndex(g => (g.punkte || []).filter(x => ['wait', 'fail'].includes(x.status)).length >= 2);
+    const gi = data.live.gruppen.findIndex(g => (g.punkte || []).length > 1 && g.punkte.slice(0, 2).every(x => ['wait', 'fail'].includes(x.status)));
     await p.locator(`#tiles .tile[data-key="tile.${data.live.gruppen[gi].kurz}"]`).click(); await p.waitForSelector('#sheet[open]');
     await p.locator('#s-body button.row').nth(0).click(); await p.waitForTimeout(150);
     assert(await p.isVisible('#s-back'), 'Detailkarte mit Zurück');

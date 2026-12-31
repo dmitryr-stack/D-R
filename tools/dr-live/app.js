@@ -258,7 +258,7 @@
       h('p', { class: 'lead', text: z.titel }),
       h('dl', { class: 'stats' }, ...['ok', 'wait', 'fail'].map(k => h('div', null, h('dt', { text: WORD[k] }), h('dd', { text: String(z.zahl[k] || 0) })))),
       h('dl', { class: 'facts' }, h('dt', { text: 'Zweig' }), h('dd', { text: z.zweig }), h('dt', { text: 'Head' }), h('dd', { text: z.version }),
-        h('dt', { text: 'Stand' }), h('dd', { text: `${abs(DATA.at)} · ${rel(DATA.at)}` }), h('dt', { text: 'Ohne Daten' }), h('dd', { text: String(z.zahl.none || 0) })),
+        h('dt', { text: 'Stand' }), h('dd', { text: `${abs(DATA.at)} · ${rel(DATA.at)}` }), ...(z.zahl.none ? [h('dt', { text: 'Ohne Daten' }), h('dd', { text: String(z.zahl.none) })] : [])),
       h('p', { class: 'label', text: 'Quellen' }),
       h('dl', { class: 'facts' }, ...Object.entries(z.quellen).flatMap(([k, v]) => [h('dt', null, h('span', { class: 'src ' + k, text: k })), h('dd', { text: v })])),
       h('p', { class: 'label', text: 'Bereiche' }),
