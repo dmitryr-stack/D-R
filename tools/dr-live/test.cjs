@@ -70,7 +70,8 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       }
       // Gesamtstatus antippen → offene Punkte
       await p.click('.dock button[data-v=live]'); await p.click('#hero'); await p.waitForSelector('#sheet[open]');
-      assert((await p.textContent('#s-title')) === 'Offene Punkte' && await p.locator('#s-body .row').count() > 3, 'Posteingang offener Punkte');
+      const offen = new Set([...data.system.cluster.flatMap(c => c.members), ...data.live.gruppen.flatMap(g => g.punkte || [])].filter(x => ['wait', 'fail'].includes(x.status)).map(x => x.name.toLowerCase().trim()));
+      assert((await p.textContent('#s-title')) === 'Offene Punkte' && await p.locator('#s-body .row').count() === offen.size, `Posteingang zeigt alle ${offen.size} offenen Punkte je einmal`);
       await p.keyboard.press('Escape'); await p.waitForTimeout(100);
       assert(/^\d+$/.test((await p.textContent('.dock button[data-v=live] .cnt')) || ''), 'Zähler am Live-Tab');
       await p.click('.dock button[data-v=stack]'); await p.waitForTimeout(250);
@@ -142,6 +143,8 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     }
     // 7. Live-Daten: v4 wird übernommen, fremdes Schema ignoriert
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage();
+    // Feste Beispielprobleme: der Test hängt nicht davon ab, wie viele Blocker gerade offen sind
+    data.live.gruppen.find(g => g.kurz === 'Blocker').punkte = ['Testproblem A', 'Testproblem B'].map(name => ({ name, info: 'Beispiel', wert: 'P0', status: 'wait' }));
     await p.addInitScript(d => {
       const subs = []; window.__push = x => subs.forEach(f => f({ exists: true, data: () => x, metadata: { fromCache: false } }));
       window.__sent = [];
@@ -162,7 +165,7 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     assert((await p.textContent('#g-title')) === 'Test-Titel', 'Live-Dokument v4 übernommen');
     assert((await p.textContent('#link')) === 'Live', 'Zustand Live');
     // 8. Problem antippen → sofort an Claude (erst neuer Thread, dann derselbe Thread), kein Doppelversand
-    const gi = data.live.gruppen.findIndex(g => (g.punkte || []).length > 1 && g.punkte[0].name !== g.punkte[1].name && g.punkte.slice(0, 2).every(x => ['wait', 'fail'].includes(x.status)));
+    const gi = data.live.gruppen.findIndex(g => g.kurz === 'Blocker');
     await p.locator(`#tiles .tile[data-key="tile.${data.live.gruppen[gi].kurz}"]`).click(); await p.waitForSelector('#sheet[open]');
     await p.locator('#s-body button.row').nth(0).click(); await p.waitForTimeout(150);
     assert(await p.isVisible('#s-back'), 'Detailkarte mit Zurück');
@@ -205,6 +208,14 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     const ok = wcl.members.find(m => m.status === 'ok');
     if (ok) { await p.locator(`#nodes .n[aria-label^="${ok.name}:"]`).first().click(); await p.waitForTimeout(150);
       assert((await p.evaluate(() => window.__sent.length)) === n0 + 1, 'grüne Komponente wird nicht gesendet'); }
+    // Laufende Prüfung ist neutral: kein „Prüfen“, kein Senden an Claude
+    const R = JSON.parse(JSON.stringify(D)); R.at = new Date(Date.now() + 1000).toISOString().replace(/\.\d+Z/, 'Z');
+    const rg = R.live.gruppen.find(g => g.kurz === 'Prozesse'); rg.punkte = [{ name: 'Testlauf', status: 'run', wert: 'läuft', info: 'gestartet' }, ...rg.punkte];
+    await p.keyboard.press('Escape'); await p.evaluate(d => window.__push(d), R); await p.waitForTimeout(150);
+    await p.click('.dock button[data-v=live]'); await p.locator('#tiles .tile[data-key="tile.Prozesse"]').click(); await p.waitForSelector('#sheet[open]');
+    const rr = p.locator('#s-body .row').filter({ hasText: 'Testlauf' });
+    assert((await rr.evaluate(e => e.tagName)) !== 'BUTTON', 'laufende Prüfung öffnet keine Problemkarte');
+    assert((await rr.locator('.dot').getAttribute('aria-label')) === 'Läuft gerade', 'laufende Prüfung heißt „Läuft gerade“');
     await ctx.close();
     console.log('ALLE TESTS OK');
   } finally { await b.close(); }
