@@ -2,8 +2,8 @@
 html[data-dr-finish=schwak]{--imm-photo:url('/pools/schwimmbad.webp');--imm-top:#082d5240;--imm-mid:#092c51a0;--imm-base:#071d35;--imm-glass:#163b5ed9;--imm-a:#c1f0ff;--imm-b:#087caa}
 html[data-dr-finish=therme]{--imm-photo:url('/pools/therme.webp');--imm-top:#153b3240;--imm-mid:#123a38a0;--imm-base:#092923;--imm-glass:#1d4940db;--imm-a:#d9f4d0;--imm-b:#358a76}
 html[data-dr-finish=plan]{--imm-photo:url('/belegungsplan/water.webp');--imm-top:#103d5838;--imm-mid:#113f5aa0;--imm-base:#082739;--imm-glass:#204a5cdb;--imm-a:#a4f0e2;--imm-b:#277a85}
-html[data-dr-finish=salon]{--imm-photo:url('/the-salon/media/balayage.webp');--imm-top:#42283240;--imm-mid:#392238a8;--imm-base:#291d30;--imm-glass:#513249db;--imm-a:#f9ddc9;--imm-b:#b66887}
-html[data-dr-finish=fresh]{--imm-photo:url('/freshbites/assets/hero.webp');--imm-top:#26382038;--imm-mid:#253f28aa;--imm-base:#14281d;--imm-glass:#2f4a32db;--imm-a:#dff4bd;--imm-b:#5c9348}
+html[data-dr-finish=salon]{--imm-photo:url('/the-salon/media/balayage-m.webp');--imm-top:#42283240;--imm-mid:#392238a8;--imm-base:#291d30;--imm-glass:#513249db;--imm-a:#f9ddc9;--imm-b:#b66887}
+html[data-dr-finish=fresh]{--imm-photo:url('/freshbites/assets/hero-m.webp');--imm-top:#26382038;--imm-mid:#253f28aa;--imm-base:#14281d;--imm-glass:#2f4a32db;--imm-a:#dff4bd;--imm-b:#5c9348}
 html[data-dr-finish=dance]{--imm-photo:url('/dance4you/studio.webp');--imm-top:#37204f38;--imm-mid:#302443ad;--imm-base:#20162f;--imm-glass:#48365cdb;--imm-a:#ffe3bf;--imm-b:#a96cc4}
 @media (max-width:860px) and (orientation:portrait){
  html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]){--imm-dock:76px;color-scheme:dark;scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
