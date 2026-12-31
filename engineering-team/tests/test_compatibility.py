@@ -27,6 +27,16 @@ class Compatibility(unittest.TestCase):
     def test_role_permissions(self):
         f=self.root/".claude/agents/engineering-security-reviewer.md";f.write_text(f.read_text().replace("Read, Grep, Glob","Read, Write, Bash"))
         self.assertIn("claude-readonly-mirrors",self.failed())
+    def test_web_kit_permission_drift(self):
+        f=self.root/".claude/agents/architect.md";f.write_text(f.read_text().replace("Read, Grep, Glob","Read, Grep, Glob, Bash"))
+        self.assertIn("web-kit-agents",self.failed())
+    def test_unlisted_agent(self):
+        shutil.copy2(self.root/".claude/agents/planner.md",self.root/".claude/agents/extra.md")
+        self.assertIn("claude-readonly-mirrors",self.failed())
+    def test_unlisted_skill(self):
+        for root in [".agents/skills",".claude/skills"]:
+            shutil.copytree(self.root/root/"seo",self.root/root/"extra")
+        self.assertIn("skill-mirror-parity",self.failed())
     def test_cold_test_missing_pretest(self):
         f=self.root/"package.json";d=json.loads(f.read_text());del d["scripts"]["pretest"];f.write_text(json.dumps(d))
         self.assertIn("cold-test-contract",self.failed())

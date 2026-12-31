@@ -16,6 +16,61 @@ import os
 
 ROOT=Path(__file__).resolve().parents[2]
 ACTION_PIN=re.compile(r"uses:\s*[^\s@]+@[0-9a-f]{40}(?:\s|$)")
+# Web kit (PR #95), approved by the owner on 31.12.2026. Exact allowlist: a new agent,
+# a changed tool list or an unlisted skill still fails.
+WEB_KIT_AGENTS={
+    "a11y-architect":"Read, Write, Edit, Grep, Glob",
+    "architect":"Read, Grep, Glob",
+    "build-error-resolver":"Read, Write, Edit, Bash, Grep, Glob",
+    "code-architect":"Read, Grep, Glob, Bash",
+    "code-explorer":"Read, Grep, Glob",
+    "code-reviewer":"Read, Grep, Glob, Bash",
+    "database-reviewer":"Read, Grep, Glob, Bash",
+    "doc-updater":"Read, Write, Edit, Bash, Grep, Glob",
+    "e2e-runner":"Read, Write, Edit, Bash, Grep, Glob",
+    "performance-optimizer":"Read, Write, Edit, Bash, Grep, Glob",
+    "planner":"Read, Grep, Glob",
+    "refactor-cleaner":"Read, Write, Edit, Bash, Grep, Glob",
+    "security-reviewer":"Read, Grep, Glob, Bash",
+    "seo-specialist":"Read, Grep, Glob, WebSearch, WebFetch",
+    "silent-failure-hunter":"Read, Grep, Glob, Bash",
+    "tdd-guide":"Read, Write, Edit, Bash, Grep",
+    "typescript-reviewer":"Read, Grep, Glob, Bash",
+}
+WEB_KIT_SKILLS={
+    "accessibility",
+    "api-design",
+    "architecture-decision-records",
+    "backend-patterns",
+    "browser-qa",
+    "codebase-onboarding",
+    "coding-standards",
+    "context-budget",
+    "cost-tracking",
+    "database-migrations",
+    "deployment-patterns",
+    "design-system",
+    "documentation-lookup",
+    "e2e-testing",
+    "error-handling",
+    "frontend-a11y",
+    "frontend-design-direction",
+    "git-workflow",
+    "github-ops",
+    "i18n-sync",
+    "liquid-glass-design",
+    "make-interfaces-feel-better",
+    "mcp-dependency-review",
+    "motion-foundations",
+    "production-audit",
+    "safe-css-optimization",
+    "search-first",
+    "security-review",
+    "seo",
+    "tdd-workflow",
+    "verification-loop",
+    "web-perimeter-owasp-2025-audit",
+}
 def read(p): return p.read_text(encoding="utf-8")
 def frontmatter(p):
     text=read(p)
@@ -50,15 +105,20 @@ def run_checks(root=ROOT):
     except (ValueError,OSError,TypeError):
         record("codex-role-discovery",False,"invalid local template")
     claude=list((root/".claude/agents").glob("*.md"))
+    core=[p for p in claude if p.stem not in WEB_KIT_AGENTS]
     mirrors=True
-    for p in claude:
+    for p in core:
         f,body=frontmatter(p)
         if set(f)!={"name","description","model","tools"} or f.get("name")!=p.stem or body!=roles.get(p.stem) or f.get("model")!="inherit" or f.get("tools")!="Read, Grep, Glob": mirrors=False
-    record("claude-readonly-mirrors",len(claude)==9 and mirrors,f"{len(claude)} matching read-only templates; external Claude execution NOT RUN")
+    record("claude-readonly-mirrors",len(core)==9 and mirrors,f"{len(core)} matching read-only templates; external Claude execution NOT RUN")
+    kit={p.stem:frontmatter(p)[0] for p in claude if p.stem in WEB_KIT_AGENTS}
+    record("web-kit-agents",set(kit)==set(WEB_KIT_AGENTS) and all(set(f)=={"name","description","model","tools"} and f["name"]==n and f["model"]=="inherit" and f["tools"]==WEB_KIT_AGENTS[n] for n,f in kit.items()),f"{len(kit)} allowlisted web kit agents, some with Bash/Write; runtime NOT RUN")
     left=root/".agents/skills"; right=root/".claude/skills"; a=skill_tree(left);b=skill_tree(right)
     skills=[p for p in left.glob("*/SKILL.md")]
-    record("skill-mirror-parity",a==b and len(skills)==11,f"{len(skills)} skills / {len(a)} files, byte comparison")
-    record("skill-discovery",len(skills)==11 and all(frontmatter(p)[0].get("name")==p.parent.name and frontmatter(p)[0].get("description") for p in skills),"frontmatter names and descriptions")
+    expected_skills=11+len(WEB_KIT_SKILLS)
+    listed={p.parent.name for p in skills if not p.parent.name.startswith("engineering-")}==WEB_KIT_SKILLS
+    record("skill-mirror-parity",a==b and len(skills)==expected_skills and listed,f"{len(skills)} skills / {len(a)} files, byte comparison")
+    record("skill-discovery",len(skills)==expected_skills and all(frontmatter(p)[0].get("name")==p.parent.name and frontmatter(p)[0].get("description") for p in skills),"frontmatter names and descriptions")
     flow=json.loads(read(team/"TEAM-FLOW.json")); reg=json.loads(read(team/"TOOL-REGISTRY.json")); names={x["name"]:x for x in reg["tools"]}
     routes={x["tool"]:x for x in flow["toolRoutes"]}
     refs={role["implementation"] for role in flow["roles"].values() if role["implementation"].startswith(".codex/agents/")}
