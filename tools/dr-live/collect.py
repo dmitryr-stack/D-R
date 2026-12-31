@@ -338,7 +338,7 @@ ai_parts = [
 ]
 ai_parts += [rep('Dot / ChatGPT', 'ok', 'Bericht', 'Koordination und Abnahme; Beitrag nicht als Commit trennbar'),
              rep('Nemotron Super', 'none', 'Keine Daten', 'keine eigene Prüfung; früher geprüfter Architektur-Weg'),
-             rep('Grok', 'wait', 'manuell', 'Randfälle und UX von Hand; kein automatischer Beitrag'),
+             rep('Grok', 'none', 'manuell', 'manueller Reviewer für Randfälle und UX; kein automatischer Beitrag'),
              rep('Perplexity', 'wait', 'manuell', 'Quellenrecherche von Hand; keine Verbindung zu GitHub'),
              rep('Antigravity', 'fail', 'Bericht', 'früher HTTP 403, Anbindung nicht bestätigt')]
 has = lambda pre: any(p.startswith(pre) for p in tree)
@@ -622,7 +622,8 @@ AI = [
          f'{len(claude_commits)} der letzten 100 Commits auf {BR}', 'github', NOWS, abh=('github', 'actions'),
          grenzen='Privates Repository nicht sichtbar', url=cl['html_url'] if cl else G) | ({'at': cl['commit']['author']['date']} if cl else {}),
     wf_comp('gemini', 'Gemini', 'Gemini', 'ai', wf('Gemini-Check'), 'Free Tier, ein fiktiver Eingabetext je Prüfung', ('actions',), 'Kein Review echter Repo-Inhalte; Gemini-App-Connector nicht bestätigt, hier nur die API'),
-    comp('grok', 'Grok', 'Grok', 'ai', 'wait', (True, True, False, None), 'Randfälle und UX von Hand', 'Kein automatischer Beitrag', 'bericht', REP_AT, grenzen='Keine Verbindung zu GitHub'),
+    comp('grok', 'Grok', 'Grok', 'ai', 'none', (True, True, False, None), 'Manueller Reviewer: Randfälle und UX', 'Manuell · kein automatischer Beitrag (Owner, 31.12.)', 'bericht', REP_AT,
+         grenzen='Keine Verbindung zu GitHub; xAI-API kostenpflichtig, nicht verbunden') | {'wort': 'Manuell'},
     comp('perplexity', 'Perplexity', 'Perplexity', 'ai', 'wait', (True, True, False, None), 'Quellenrecherche von Hand', 'Kein automatischer Beitrag', 'bericht', REP_AT, grenzen='Keine Verbindung zu GitHub'),
     wf_comp('openrouter', 'OpenRouter', 'OpenRouter', 'ai', wf('OpenRouter-Check'), 'Freies Modell, gedeckelte Prüfung', ('actions',), 'Nur kostenlose Modelle'),
     comp('nsuper', 'Nemotron Super', 'Nemo Super', 'ai', 'none', (None, None, None, None), 'Keine eigene Prüfung', 'Keine Daten · Quelle: Bericht von Dot', 'bericht', REP_AT, abh=('openrouter',),
