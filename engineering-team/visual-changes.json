@@ -1,13 +1,11 @@
 {
-  "base": "86b38afc7c338ec5fd7ccaf165c232dcb8fcb2c1",
+  "base": "a4cc79da8434a02ce810fb934a5b6f7097d55c61",
   "routes": [
-    "home",
     "aqua",
     "therme",
     "plan",
     "salon",
-    "fresh",
-    "dance"
+    "fresh"
   ],
-  "reason": "One main task per start screen, one new function per app, calmer small type and a readable portfolio header, requested by the owner"
+  "reason": "Content text from 12px and lighter start photos, following the owner's mobile standard"
 }

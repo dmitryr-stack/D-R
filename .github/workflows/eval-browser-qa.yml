@@ -49,6 +49,7 @@ jobs:
           node scripts/qa-pool-motion.cjs preview
           QA_RESPONSE_MS=500 node scripts/one-task-qa.cjs preview
           node scripts/width-qa.cjs preview
+          QA_START_MS=4000 node scripts/standard-qa.cjs preview
           node scripts/rc209-spatial-touch-qa.cjs preview
       - name: WCAG automated accessibility on 13 local screens
         run: |

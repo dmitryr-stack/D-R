@@ -46,3 +46,10 @@ test('A saved Freshbites bowl is named in the chosen language and its price stay
  assert.match(js,/resume\.lastElementChild\.textContent=savedDraft\?bowlName\(savedDraft\)/);assert.match(js,/render\(\);showResume\(\);/);
  assert.match(css,/\.receipt dl>div:last-child dd\{flex:none;white-space:nowrap\}/);assert.match(css,/body #bowl-status\{color:#e9f7cf\}/);
 });
+test('The owner standard is measured in CI and only choices stay on the device',()=>{
+ assert.match(read('.github/workflows/eval-browser-qa.yml'),/node scripts\/standard-qa\.cjs preview/);
+ const salon=read('dist/the-salon/app/app.js'),dance=read('dist/dance4you/dance.js');
+ assert.deepEqual([...salon.matchAll(/localStorage\.setItem\(([^)]*)\)/g)].map(m=>m[1]),['choiceKey,[goal.value,tier.value,people.value]']);
+ assert.ok(dance.indexOf("courseKey='dr.dance.course'")<dance.indexOf('localStorage.getItem(courseKey)'),'key must exist before it is read');
+ for(const [html,sw,file] of [['the-salon/app/index.html','the-salon/sw.js','/the-salon/media/balayage-m.webp'],['freshbites/app/index.html','freshbites/app/sw.js','/freshbites/assets/hero-m.webp']]){assert.ok(read('dist/'+html).includes(file));assert.ok(read('dist/'+sw).includes(file))}
+});

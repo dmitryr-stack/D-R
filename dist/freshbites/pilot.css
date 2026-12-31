@@ -1,5 +1,5 @@
 /* Generated pilot case CSS; edit styles/pilot-case-themes.css. */
-html[data-dr-finish=fresh]{--imm-photo:url('/freshbites/assets/hero.webp');--imm-top:#26382038;--imm-mid:#253f28aa;--imm-base:#14281d;--imm-glass:#2f4a32db;--imm-a:#dff4bd;--imm-b:#5c9348}
+html[data-dr-finish=fresh]{--imm-photo:url('/freshbites/assets/hero-m.webp');--imm-top:#26382038;--imm-mid:#253f28aa;--imm-base:#14281d;--imm-glass:#2f4a32db;--imm-a:#dff4bd;--imm-b:#5c9348}
 @media (max-width:860px) and (orientation:portrait){
 html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]){--imm-dock:76px;color-scheme:dark;scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 html[data-dr-finish]:is([data-pool-app=true],[data-visitor-app],[data-plan-app=true]) body{position:relative;isolation:isolate;min-height:100dvh;background:linear-gradient(155deg,var(--imm-glass),var(--imm-base))!important;color:#f5f8fc}

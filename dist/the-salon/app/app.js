@@ -37,7 +37,12 @@ const estimator=document.querySelector('#salon-estimator');
 if(estimator){
  const $=id=>document.querySelector('#salon-'+id),goal=$('goal'),tier=$('tier'),people=$('people'),total=$('total'),count=$('count'),recommendation=$('recommendation'),confirm=$('estimate-confirm'),tiers=$('tier-choice');
  const ids=['Schnitt & Styling','Farbe & Balayage','Barber & Bart','Beratung'],titles=['Damen · Schnitt & Styling','Balayage','Herrenschnitt klassisch','Flaunt Extensions / Verdichtung'];
+
+ // Nur die Auswahl bleibt auf dem Gerät, nie Name oder Telefon.
+ const choiceKey='dr.salon.choice',remember=()=>{try{localStorage.setItem(choiceKey,[goal.value,tier.value,people.value])}catch{}};
+ try{const kept=localStorage.getItem(choiceKey);if(/^[0-3],[01],[1-4]$/.test(kept))[goal.value,tier.value,people.value]=kept.split(',')}catch{}
  function update(e){
+  if(e?.type==='input')remember();
   const index=Number(goal.value),row=document.querySelectorAll('[data-estimate]')[index],cells=row?.querySelectorAll('td')??[];
   $('tier-label').hidden=cells.length<2;if(tiers){tiers.hidden=cells.length<2;[...tiers.children].forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===Number(tier.value)));b.lastElementChild.textContent=cells[i]?.textContent.trim()??''})}
   const amount=cells[cells.length>1?Number(tier.value):0]?.textContent.trim()??'',digits=amount.match(/\d+(?:[.,]\d+)?/);
@@ -53,7 +58,7 @@ if(estimator){
   recommendation.textContent=valid?[tr(expected),cells.length>1&&tr(['Stylist','Master'][Number(tier.value)]),n>1&&unit!==null&&n+' × '+formatQuote(unit,min)].filter(Boolean).join(' · '):tr('auf Anfrage');confirm.disabled=!valid;
   return valid?{expected,n,cells,quote,min}:null;
  }
- chooseEstimate=(index,id)=>{if(ids[index]!==id)return false;service.value=id;setPriceQuestion(false);clearDraft();goal.value=String(index);tier.value='0';people.value='1';if(!update())return false;showEstimate();return true;};
+ chooseEstimate=(index,id)=>{if(ids[index]!==id)return false;service.value=id;setPriceQuestion(false);clearDraft();goal.value=String(index);tier.value='0';people.value='1';remember();if(!update())return false;showEstimate();return true;};
  for(const field of [goal,tier,people])field.addEventListener('input',update);
  [...tiers?.children??[]].forEach((b,i)=>b.addEventListener('click',()=>{tier.value=String(i);update({type:'input'});}));
  confirm.addEventListener('click',()=>{const chosen=update();if(!chosen)return;service.value=chosen.expected;setPriceQuestion(true);clearDraft();estimateNote=[titles[Number(goal.value)],chosen.cells.length>1?['Stylist','Master'][Number(tier.value)]:'',chosen.n,chosen.quote,chosen.min];syncEstimateNote();openScreen('#termin');});

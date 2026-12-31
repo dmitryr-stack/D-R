@@ -17,6 +17,6 @@
 /* Kleinschrift: ab 12 px, ohne Sperrung, ohne Versalien. Wortmarken bleiben. #_ hebt nur die Spezifität. Quellen: docs/dr-design-references-ui213.md */
 html[data-dr-finish] body :is(#_ #_ #_,p,small,dd,h3,summary,.time,.today-tag,.day-title,.eyebrow,.kicker,.kicker span,.pool-title-city,.data-caption,.route-map-label,nav a span,nav button span,.section-head p span,.fresh-hero span,figcaption,figcaption span):not([class*=brand],[class*=brand] *){letter-spacing:0!important;text-transform:none!important}
 html[data-dr-finish] body :is(#_ #_ #_,.eyebrow,.kicker,.kicker span,.pool-title-city){font-size:.82rem!important;font-family:inherit!important}
-html[data-dr-finish] body :is(#_ #_ #_,.visit-plan-meta,.data-caption,.route-map-label,.plan-data-note,#plan-focus-note){font-size:.76rem!important}
+html[data-dr-finish] body :is(#_ #_ #_,.visit-plan-meta,.data-caption,.route-map-label,.plan-data-note,#plan-focus-note,.thermal-visit button>small,.day-scale span,figcaption,figcaption>span,.week small,.quote-group,.quote-group span,.range-scale small,.sw-draft-note,.plan-week-overview small,.today-tag,.dayhead small,.route-schematic-note,#trial-form small,.tariffs small,.day-flag){font-size:.76rem!important}
 html[data-dr-finish]:not([data-dr-finish=salon],[data-dr-finish=therme]) body :is(#_ #_ #_,h1,h1 em,.estimate){font-weight:700!important}
 html[data-dr-finish] body :is(#_,h1,h2,h1 em,h2 em,h1 span,h2 span,.estimate,#bowl-live-total,.fresh-quick strong,.tariffs dd,.plan-visual-title){font-weight:700!important}

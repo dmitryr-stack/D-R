@@ -5,7 +5,8 @@ const {days:weekdays,courses,berlinDay,clock,match,nextRegular,nextScheduled}=Da
 const days=[...weekdays,'Samstag','Sonntag'];let managed=null;const timeOf=c=>c.id==='pilot-managed'?c.time:clock(c);
 const format=c=>c.name+' · '+days[c.day]+' '+timeOf(c);
 const language=$('dance-language'),i18n=DanceI18n,applyLocale=i18n.bind(document);
-const languageKey='dr.dance.lang',galleryLanguage='dr.gallery.language';
+// Auf dem Gerät bleiben Sprache und Kurskennung, nie der Name.
+const languageKey='dr.dance.lang',galleryLanguage='dr.gallery.language',courseKey='dr.dance.course';
 function initialLanguage(){
 const candidates=[new URLSearchParams(location.search).get('lang')];
 try{candidates.push(sessionStorage.getItem(galleryLanguage))}catch{}
@@ -68,6 +69,7 @@ calendar.querySelector('span').textContent=({de:'Zum Kalender hinzufügen (.ics)
 next.textContent=iso?tr('Nächster regulärer Termin (unverbindlich):')+' '+i18n.date(lang,iso)+' · '+timeOf(c)+'. '+tr('Bitte die Teilnahme mit der Schule bestätigen.'):'';
 }
 renderOptions();
+try{course.value=localStorage.getItem(courseKey)||''}catch{}if(course.selectedIndex<0)course.value='';
 course.disabled=false;$('prepare').disabled=false;$('filters').hidden=false;
 let selectedDay=0,todayMode=false;
 const todayButton=$('today-schedule'),homeToday=$('home-today');
@@ -84,7 +86,7 @@ return b;
 weekRail.replaceChildren(...weekButtons);weekRail.hidden=false;
 let draftRevision=0,draftNext=null,selectionVisible=false;
 function syncCourseChoice(){if(!independentApp)return;const value=course.value;selectionVisible=false;for(const b of document.querySelectorAll('[data-select-course]')){const on=b.dataset.selectCourse===value;selectionVisible||=on;b.setAttribute('aria-pressed',String(on));b.textContent=tr(on?'Vorgemerkt':'Vormerken');b.setAttribute('aria-label',b.textContent+' · '+b.dataset.courseLabel);}const notice=$('course-selection'),chosen=selectedCourse();if(notice){notice.hidden=!chosen;notice.textContent=chosen?tr('Kurs für die Anfrage vorgemerkt.')+' '+localFormat(chosen)+(selectionVisible?'':' · '+({de:'Nicht im Filter',en:'Outside filter',ru:'Вне фильтра'})[lang]):'';$('course-selection-next').hidden=!chosen;}}
-function resetDraft(){draftNext=null;draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext();syncCourseChoice();renderMatch()}
+function resetDraft(){try{localStorage.setItem(courseKey,course.value)}catch{}draftNext=null;draftRevision++;draft.hidden=true;out.value='';mail.removeAttribute('href');status.textContent='';showNext();syncCourseChoice();renderMatch()}
 function refreshNext(now){const c=selectedCourse(),next=c&&c.id!=='pilot-managed'?nextRegular(c,now):null;if(!draft.hidden&&draftNext!==next){resetDraft();status.textContent=({de:'Termin geändert. Entwurf neu erstellen.',en:'Suggested date has changed. Recreate draft.',ru:'Дата изменилась. Создай черновик заново.'})[lang];return false}showNext(now);return true}
 const ageText=c=>{
 const sourceAge=c.age||'',age=lang==='en'?sourceAge.replace('ab ','ages ').replace(/\s*Jahren/,'+').replace('Jahre','years'):lang==='ru'?sourceAge.replace('ab ','от ').replace(/Jahre[n]?/,'лет'):sourceAge;

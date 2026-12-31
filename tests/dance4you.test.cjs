@@ -23,7 +23,7 @@ test('Dance app is installable and trial remains a local draft',()=>{
  assert.match(js,/drWatchProject/);
  assert.doesNotMatch(js,/fetch\(/);
  assert.doesNotMatch(js,/sendBeacon/);
- assert.deepEqual([...js.matchAll(/localStorage\.setItem\(([^)]*)\)/g)].map(m=>m[1]),['languageKey,lang']);
+ assert.deepEqual([...js.matchAll(/localStorage\.setItem\(([^)]*)\)/g)].map(m=>m[1]).sort(),['courseKey,course.value','languageKey,lang']);
  assert.match(read('dance4you/sw.js'),/scope|\/dance4you\//);
  assert.equal(JSON.parse(read('dance4you/manifest.webmanifest')).start_url,'/dance4you/app/');
  assert.match(read('index.html'),/href="\/dance4you\/app\/(?:\?view=app)?"/);
