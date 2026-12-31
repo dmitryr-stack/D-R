@@ -37,6 +37,10 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       await p.click('.dock button[data-v=stack]');
       assert(!(await p.isHidden('#v-stack')) && await p.isHidden('#v-live'), 'Stack sichtbar');
       assert(await p.locator('#nodes .n').count() === 1 + data.system.cluster.length, 'Zentrum und Bereiche');
+      const tot = data.system.cluster.flatMap(c => c.members).filter(m => m.gruppe !== 'cases' && !(m.status === 'ok' || (m.quelle === 'github' && ['fail', 'wait'].includes(m.status))));
+      assert(!tot.length, 'nur funktionierende Werkzeuge: ' + tot.map(m => m.id));
+      const da = new Set(data.system.cluster.flatMap(c => c.members.map(m => m.id)));
+      assert(data.system.cluster.every(c => c.members.every(m => (m.abh || []).every(a => da.has(a)))), 'keine Abhängigkeit auf ausgeblendete Komponenten');
       assert(await p.locator('#z-in, #z-out, #z-home').count() === 0, 'keine Zoom-Knöpfe');
       // Ein Tipp: Karte offen → Knoten dahinter antippen öffnet sofort dessen Karte; Fokus nicht auf dem ×
       {
@@ -187,14 +191,17 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     assert((await p.getAttribute('#s-body .dot-send', 'target')) === '_blank', 'An Dot öffnet neuen Tab');
     await p.keyboard.press('Escape');
     // Komponente mit Status Prüfen hat den Knopf, grüne nicht
+    // Echte Daten zeigen nur funktionierende Werkzeuge: für diese Prüfung bekommt eine Komponente den Status Prüfen
+    const D = JSON.parse(JSON.stringify(data)); D.at = new Date().toISOString().replace(/\.\d+Z/, 'Z');
+    const wcl = D.system.cluster.find(c => c.id === 'infra'), warn = wcl.members.find(m => m.id === 'actions'); warn.status = 'wait'; wcl.status = 'wait';
+    await p.evaluate(d => window.__push(d), D); await p.waitForTimeout(150);
     await p.click('.dock button[data-v=stack]');
-    const warn = data.system.cluster.flatMap(c => c.members).find(m => m.status === 'wait');
-    await p.locator('#list .row').filter({ hasText: data.system.cluster.find(c => c.members.includes(warn)).name }).click(); await p.waitForTimeout(380);
+    await p.locator('#list .row').filter({ hasText: wcl.name }).click(); await p.waitForTimeout(380);
     const n0 = await p.evaluate(() => window.__sent.length);
     await p.locator(`#nodes .n[aria-label^="${warn.name}:"]`).first().click(); await p.waitForTimeout(150);
     assert((await p.evaluate(() => window.__sent.length)) === n0 + 1, 'Komponente mit Status Prüfen wird gesendet');
     await p.keyboard.press('Escape');
-    const ok = data.system.cluster.find(c => c.members.includes(warn)).members.find(m => m.status === 'ok');
+    const ok = wcl.members.find(m => m.status === 'ok');
     if (ok) { await p.locator(`#nodes .n[aria-label^="${ok.name}:"]`).first().click(); await p.waitForTimeout(150);
       assert((await p.evaluate(() => window.__sent.length)) === n0 + 1, 'grüne Komponente wird nicht gesendet'); }
     await ctx.close();

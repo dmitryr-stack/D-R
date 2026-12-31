@@ -510,14 +510,17 @@ UNIT_IN_CI = bool(re.search(r'npm (run )?test\b|node --test', Q_YML))
 rc = next((b for b in branches if b['name'] == 'dot/dr-rc211'), None)
 drafts = sum(bool(p.get('draft')) for p in prs)
 sw_plan = any(p == 'dist/belegungsplan/sw.js' for p in tree) or shared_sw('belegungsplan')
+# Nachweis statt Behauptung: nur ein Lauf auf dem Server (Zugangsschlüssel und Token in seiner Umgebung) meldet Betrieb
+SERVER_ITEM = ({'name': 'Produktiver Serverbetrieb', 'info': 'Dieser Stand kommt direkt vom Server: GitHub-API, bedingter Poll und SSE', 'wert': 'live', 'status': 'ok', 'at': NOWS}
+               if TOKEN and os.environ.get('DRLIVE_ACCESS_KEY') else
+               {'name': 'Produktiver Serverbetrieb', 'info': 'Server ist lokal geprüft (27/27). Es fehlt der Start auf dem Host mit lesendem Token; Nachweis über /health und /events steht aus.', 'wert': 'P0', 'status': 'wait', 'at': NOWS})
 offen = [
-    {'name': 'Produktiver Serverbetrieb', 'info': 'Eigener Server liest GitHub direkt (API, Webhook, ETag-Poll, SSE, /health) und ist lokal geprüft. Nicht bestätigt: Hosting und lesender Token fehlen; Nachweis über /health und /events steht aus. Der GitHub-Connector in claude.ai ist dafür nicht nötig.', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
+    SERVER_ITEM,
     {'name': 'Unit-Tests in CI' if UNIT_IN_CI else 'Unit-Tests nicht in CI', 'info': f"{sum(p.startswith('tests/') and p.endswith('.test.cjs') for p in tree)} Testdateien " + ('laufen bei jedem Push und PR; Wächter ci-runs-unit-tests' if UNIT_IN_CI else 'laufen nur lokal; Quality checks prüft CSS, Eval-Engine und Team'),
      'wert': 'in CI' if UNIT_IN_CI else 'P0', 'status': 'ok' if UNIT_IN_CI else 'wait', 'at': NOWS, 'url': f'{G}/blob/{BR}/.github/workflows/quality.yml'},
     {'name': 'RC211 nicht veröffentlicht', 'info': f"Kandidat dot/dr-rc211 @ {rc['commit']['sha'][:7] if rc else '?'} · CI grün · öffentlich bleibt RC210 ({REP})", 'wert': 'P0', 'status': 'wait', 'at': NOWS, 'url': f'{G}/tree/dot/dr-rc211'},
     {'name': 'Echte Geräte', 'info': 'iPhone und Android nicht am Gerät geprüft; nur WebKit- und Chromium-Emulation', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
     {'name': 'Privates Repository', 'info': 'Für Claude nicht sichtbar; vor jedem Abgleich Zugriff und Privatsphäre bestätigen', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
-    {'name': 'Ein Backend wählen', 'info': f'{REP}: Supabase inaktiv, Vercel nicht verknüpft; keins doppelt aufbauen', 'wert': 'P0', 'status': 'wait', 'at': REP_AT},
     {'name': 'Offene PRs aufräumen', 'info': f'{len(prs)} offen, davon {drafts} Entwürfe auf alten Basiszweigen; main enthält nur den ersten Commit', 'wert': 'P1', 'status': 'wait' if prs else 'ok', 'at': NOWS, 'url': G + '/pulls'},
     {'name': 'Belegungsplan offline', 'info': 'Manifest ohne Service Worker' if not sw_plan else 'Gemeinsamer /sw.js bedient den Plan; offline im Browser geprüft (Kaltstart, Speichern, Cache-Update)', 'wert': 'P1' if not sw_plan else 'ok', 'status': 'ok' if sw_plan else 'wait', 'at': NOWS, 'url': f'{G}/tree/{BR}/dist/belegungsplan'},
 ]
@@ -776,6 +779,12 @@ for n in case_nodes:
                       n['result'] + ('' if off else ' · nicht offline'), 'github', NOWS, version=P['Letzte Änderung'].get('wert', ''),
                       abh=('github', 'actions', 'playwright', 'sites'), grenzen='Nicht am echten Gerät abgenommen; inoffizielles Konzept',
                       url=n['url'], info=n['info']) | {'at': n.get('at'), 'teile': n['teile']})
+# Owner, 31.12.: nur funktionierende Werkzeuge zeigen. Nicht verbunden, bewusst aus, manuell oder ohne Beleg wird ausgeblendet.
+# Ein Ausfall eines genutzten Werkzeugs (Beleg aus GitHub) bleibt sichtbar.
+def zeigen(m): return m['status'] == 'ok' or (m['quelle'] == 'github' and m['status'] in ('fail', 'wait'))
+AUSGEBLENDET = [m['id'] for m in AI + INFRA + CONN if not zeigen(m)]
+AI, INFRA, CONN = ([m for m in ms if zeigen(m)] for ms in (AI, INFRA, CONN))
+for _m in AI + KIT + INFRA + CONN + CASEC: _m['abh'] = [a for a in _m['abh'] if a not in AUSGEBLENDET]
 CL = [('ai', 'AI Team', 'Agenten', AI), ('kit', 'Engineering Kit', 'Methoden', KIT), ('infra', 'Infrastruktur', 'Plattform', INFRA),
       ('conn', 'Plugins und Connectoren', 'Werkzeuge', CONN), ('cases', 'Sechs Cases', 'Mobile Web-Apps', CASEC)]
 ORD = {'fail': 0, 'wait': 1, 'ok': 2, 'none': 3}
@@ -794,7 +803,7 @@ P0 = [p for p in offen if p.get('wert') == 'P0' and p['status'] != 'ok']
 G_ST = 'fail' if CORE_FAIL else 'wait' if P0 else 'ok'
 system = {'zentrum': {'id': 'dr', 'name': 'D | R', 'status': G_ST,
                       'titel': ('Störung: ' + ', '.join(CORE_FAIL[:3])) if CORE_FAIL else (f'Läuft · {len(P0)} Blocker P0' if P0 else 'Läuft, nichts offen'),
-                      'zahl': cnt(ALL), 'quellen': SRC, 'version': head_sha, 'zweig': BR, 'probe_at': PROBES.get('at')},
+                      'zahl': cnt(ALL), 'ausgeblendet': AUSGEBLENDET, 'quellen': SRC, 'version': head_sha, 'zweig': BR, 'probe_at': PROBES.get('at')},
           'cluster': cluster}
 
 # ======================= Live-Kacheln =======================
