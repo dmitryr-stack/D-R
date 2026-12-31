@@ -55,9 +55,9 @@ main>section.enter{animation:rise .26s cubic-bezier(.2,.9,.3,1)}
 .st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;white-space:nowrap;padding:3px 8px 3px 5px;border-radius:99px}
 .st svg{width:14px;height:14px;stroke-width:2.6}
 .st.ok{color:var(--ok);background:var(--ok-bg)}.st.wait{color:var(--wait);background:var(--wait-bg)}
-.st.fail{color:var(--fail);background:var(--fail-bg)}.st.none{color:var(--none);background:var(--none-bg)}
+.st.fail{color:var(--fail);background:var(--fail-bg)}.st.none,.st.run{color:var(--none);background:var(--none-bg)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--none-d)}
-.dot.ok{background:var(--ok-d)}.dot.wait{background:var(--wait-d)}.dot.fail{background:var(--fail-d)}.dot.none{background:transparent;border:2px solid var(--none-d)}
+.dot.ok{background:var(--ok-d)}.dot.wait{background:var(--wait-d)}.dot.fail{background:var(--fail-d)}.dot.none{background:transparent;border:2px solid var(--none-d)}.dot.run{background:var(--none-d);animation:pulse 2.4s infinite}
 
 /* Live: Gesamtstatus */
 .hero{padding:14px 16px 12px;background:linear-gradient(160deg,rgba(70,75,84,.62),rgba(34,37,42,.62) 72%)}

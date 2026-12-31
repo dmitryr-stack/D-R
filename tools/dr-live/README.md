@@ -7,6 +7,7 @@ Mobiles Beobachtungszentrum für das Engineering-Ökosystem D | R. Zwei Tabs:
   Jede Komponente zeigt vier Ebenen (installiert, autorisiert, integriert, Beitrag), Aktivität, Ergebnis, Version,
   Abhängigkeiten in beide Richtungen, Grenzen, Sync-Zeit und Quelle.
 
+Laufende Prüfungen sind neutral („Läuft gerade“), der Workflow behält sein letztes Ergebnis.
 Status: Läuft (grün, belegt) · Prüfen (orange) · Rot (Fehler oder nicht verbunden) · Keine Daten (grau). Immer mit Wort und Symbol.
 
 ## Datenfluss (ein Datenstand, kein Sprachmodell)
@@ -19,6 +20,7 @@ Bericht 31.12. (als „Bericht“ markiert)┘
 ```
 
 - `python3 -I collect.py` → `life.json` (rund 65 GitHub-Anfragen, etwa 8 s, 0 KI-Token).
+  Mit `DRLIVE_HEALTH_URL=https://…/health` prüft der Lauf auch den Server; ohne die Variable steht er als „ungeprüft“ da.
 - `python3 -I build.py` → `index.html`.
 - `node test.cjs $PWD/index.html [axe.min.js]` → Verhaltenstest bei 320/390/430 px, Offline, Live-Daten, optional axe.
 

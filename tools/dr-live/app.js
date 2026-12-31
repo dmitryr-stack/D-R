@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const SVG = 'http://www.w3.org/2000/svg';
   const S = s => (s === 'off' || !s ? 'none' : s);
-  const WORD = { ok: 'Läuft', wait: 'Prüfen', fail: 'Rot', none: 'Keine Daten' };
+  const WORD = { ok: 'Läuft', wait: 'Prüfen', fail: 'Rot', run: 'Läuft gerade', none: 'Keine Daten' };
   const MEAN = { ok: 'läuft und belegt', wait: 'prüfen oder Aufmerksamkeit', fail: 'Fehler oder nicht verbunden', none: 'keine belegten Daten' };
   const HERO = { ok: 'Alles grün', wait: 'Aufmerksamkeit', fail: 'Störung', none: 'Keine Daten' };
   const PATH = { ok: 'M5 12.5l4.5 4.5L19 7.5', wait: 'M12 6.5v7M12 17.2v.3', fail: 'M7 7l10 10M17 7L7 17', none: 'M7 12h10' };
