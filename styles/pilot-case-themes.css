@@ -372,6 +372,8 @@ html[data-dr-finish=fresh][data-visitor-app][data-case-task] body .receipt :is(h
 html[data-dr-finish=fresh][data-visitor-app][data-case-task] body .receipt h3{font:800 1.7rem/1.05 system-ui,sans-serif!important;letter-spacing:-.04em}
 html[data-dr-finish=fresh][data-visitor-app][data-case-task] body .receipt dl{border-block:1px dashed #9aae73;padding-block:10px}
 html[data-dr-finish=fresh][data-visitor-app][data-case-task] body .receipt dl dd{max-width:58%;overflow-wrap:anywhere}
+html[data-dr-finish=fresh][data-visitor-app][data-case-task] body .receipt dl>div:last-child dd{flex:none;white-space:nowrap}
+html[data-dr-finish=fresh][data-visitor-app][data-case-task] body #bowl-status{color:#e9f7cf}
 html[data-dr-finish=fresh][data-visitor-app][data-case-task] body .receipt .button.light{min-height:44px!important;background:#244b30!important;color:#fffef2!important;border-radius:10px!important}
 html[data-dr-finish=fresh][data-visitor-app][data-case-task] body #besuch .visit-card{
  background:linear-gradient(150deg,#fffef6,#eef4d9)!important;border:1px solid var(--market-line)!important;border-left:5px solid #4f783d!important;border-radius:12px!important
