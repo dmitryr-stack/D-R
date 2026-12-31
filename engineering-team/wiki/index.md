@@ -6,13 +6,13 @@ A small source-linked index of shared engineering facts. The source of truth rem
 - [Source-linked decisions](decisions.md)
 - [Review rules](review-rules.md)
 - [Dated log](log.md)
-- [Four pinned source references](../STACK4-SOURCES.json)
-- [Engineering workflow](../STACK4-WORKFLOW.md)
+- [Four pinned source references](../SOURCES.json)
+- [Engineering workflow](../WORKFLOW.md)
 
 Each claim has a stable ID, date, status, exact ref and evidence. Use `verified`, `proposed`, `contradicted`, or `superseded`. For a contradiction add a new dated entry and supersede the old one; do not silently rewrite history. A historical check is not present-day proof or release authorization. Run `python3 engineering-team/tools/check_stack4.py` before updating the index.
 
 - [Deep audit and compatibility](../DEEP-AUDIT.md)
 
-- [Delivery, task plans and learning checkpoints](../STACK9-WORKFLOW.md)
+- [Delivery, task plans and learning checkpoints](../WORKFLOW.md)
 
-- [Seven engineering stacks in one workflow](../STACK15-WORKFLOW.md)
+- [Seven engineering stacks in one workflow](../WORKFLOW.md)

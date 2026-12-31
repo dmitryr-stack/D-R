@@ -32,14 +32,14 @@ test('Small print stays at 12px or more, without tracking or capitals, and page 
 });
 test('Owner criteria run in CI for all six apps',()=>{
  const qa=read('scripts/one-task-qa.cjs');for(const app of ['schwaketenbad','bodensee-therme','belegungsplan','the-salon','freshbites','dance4you'])assert.ok(qa.includes('/'+app+'/'));
- assert.match(read('.github/workflows/eval-browser-qa.yml'),/QA_RESPONSE_MS=500 node scripts\/one-task-qa\.cjs preview/);
+ assert.match(read('.github/workflows/quality.yml'),/QA_RESPONSE_MS=500 node scripts\/one-task-qa\.cjs preview/);
 });
 test('Scrolled portfolio header keeps white controls on a dark ground',()=>{
  const css=read('dist/assets/universal.css');assert.match(css,/#bar\.scrolled:not\(\.open\)::before\{background:linear-gradient\(180deg,#071a33 0,#0a2140 62%/);
 });
 test('Every app is measured for sideways overflow at nine phone widths including 360px',()=>{
  const qa=read('scripts/width-qa.cjs');assert.match(qa,/widths=\[320,344,360,375,384,390,393,412,430\]/);
- assert.match(read('.github/workflows/eval-browser-qa.yml'),/node scripts\/width-qa\.cjs preview/);
+ assert.match(read('.github/workflows/quality.yml'),/node scripts\/width-qa\.cjs preview/);
 });
 test('A saved Freshbites bowl is named in the chosen language and its price stays on one line',()=>{
  const js=read('dist/freshbites/fresh.js'),css=read('dist/freshbites/pilot.css');
@@ -47,7 +47,7 @@ test('A saved Freshbites bowl is named in the chosen language and its price stay
  assert.match(css,/\.receipt dl>div:last-child dd\{flex:none;white-space:nowrap\}/);assert.match(css,/body #bowl-status\{color:#e9f7cf\}/);
 });
 test('The owner standard is measured in CI and only choices stay on the device',()=>{
- assert.match(read('.github/workflows/eval-browser-qa.yml'),/node scripts\/standard-qa\.cjs preview/);
+ assert.match(read('.github/workflows/quality.yml'),/node scripts\/standard-qa\.cjs preview/);
  const salon=read('dist/the-salon/app/app.js'),dance=read('dist/dance4you/dance.js');
  assert.deepEqual([...salon.matchAll(/localStorage\.setItem\(([^)]*)\)/g)].map(m=>m[1]),['choiceKey,[goal.value,tier.value,people.value]']);
  assert.ok(dance.indexOf("courseKey='dr.dance.course'")<dance.indexOf('localStorage.getItem(courseKey)'),'key must exist before it is read');

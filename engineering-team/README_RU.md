@@ -53,14 +53,14 @@
 
 ## Четыре инженерных источника
 
-Добавлены методы gstack, pstack, Matt Pocock Skills и Karpathy LLM Wiki. Пакеты не запускаются и не меняют провайдеров. Существующие 30 ролей и 11 навыков сохранены; [рабочий протокол](STACK4-WORKFLOW.md), [пинованные источники](STACK4-SOURCES.json), [wiki](wiki/index.md).
+Добавлены методы gstack, pstack, Matt Pocock Skills и Karpathy LLM Wiki. Пакеты не запускаются и не меняют провайдеров. Существующие 30 ролей и 11 навыков сохранены; [рабочий протокол](WORKFLOW.md), [пинованные источники](SOURCES.json), [wiki](wiki/index.md).
 
 ## Усиленный аудит и совместимость
 
 [Thermos и Agent Compatibility](DEEP-AUDIT.md) добавлены как методы, не как отдельные агенты. 30 шаблонов Codex, 9 Claude, 11 общих навыков. Локальная диагностика: `npm run test:team`, синтетический старт: `npm run check:startup`. Внешний Cursor scanner NOT RUN.
 
 ### Stack9
-[Cursor Team Kit, Orchestrate и Teaching](STACK9-WORKFLOW.md) — проверка CI, безопасная координация задач и измеримое обучение. Три локальных валидатора, существующие роли сохранены. 32 позиции реестра, 30 Codex и 9 Claude-шаблонов; внешний Cursor SDK не установлен.
+[Cursor Team Kit, Orchestrate и Teaching](WORKFLOW.md) — проверка CI, безопасная координация задач и измеримое обучение. Три локальных валидатора, существующие роли сохранены. 32 позиции реестра, 30 Codex и 9 Claude-шаблонов; внешний Cursor SDK не установлен.
 
 ### Stack15
-[Семь инженерных стеков](STACK15-WORKFLOW.md): gstack, pstack, ECC, Superpowers уже применялись; BMAD, GitHub Spec Kit и OpenHands SDK добавлены в виде локальных методов. 30 Codex и 9 Claude-шаблонов без изменений, 36 позиций реестра (ECC — методология, без исполняемых компонентов). SDK и внешние модели не запускаются.
+[Семь инженерных стеков](WORKFLOW.md): gstack, pstack, ECC, Superpowers уже применялись; BMAD, GitHub Spec Kit и OpenHands SDK добавлены в виде локальных методов. 30 Codex и 9 Claude-шаблонов без изменений, 36 позиций реестра (ECC — методология, без исполняемых компонентов). SDK и внешние модели не запускаются.

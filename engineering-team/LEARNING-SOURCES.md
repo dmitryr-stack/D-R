@@ -25,4 +25,4 @@ Additional references: https://github.com/pbakaus/impeccable (critique), https:/
 https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me — stress-test consequential design assumptions; resolve facts in the repo/tests first, ask the owner only for genuine decisions. Use an independent reviewer, not a fictional interrogator or a reason to block routine implementation.
 https://www.youtube.com/shorts/PAr7kYj0Wvg — role-bounded content production with editorial quality gates and manual publication approval; adapted in docs/dr-media-workflow.md. No outside platform or credential access inferred.
 
-Four additional official pinned references are recorded in STACK4-SOURCES.json and applied via STACK4-WORKFLOW.md. Their installers, hooks, external providers and raw notes remain disabled.
+Four additional official pinned references are recorded in SOURCES.json and applied via WORKFLOW.md. Their installers, hooks, external providers and raw notes remain disabled.

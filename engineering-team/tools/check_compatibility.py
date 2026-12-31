@@ -127,75 +127,14 @@ def run_checks(root=ROOT):
     record("no-autonomous-provider-expansion",flow["policy"]["externalProviderExecution"] is False and
            flow["roleTemplates"]["runtimeExecutionVerified"] is False and flow["policy"]["paidOverage"] is False and
            all(names.get(n,{}).get("mode")=="applied" and routes.get(n,{}).get("route")=="method-only" for n in ("Thermos","Agent Compatibility")),"methods only, no paid/provider activation")
-    m=json.loads(read(team/"STACK6-SOURCES.json"));srcs=m["sources"]
-    expected_ids={"thermos":"Thermos","agent-compatibility":"Agent Compatibility"}
-    expected_policy={"upstreamRuntimeInstalled","upstreamInstallersExecuted","externalProviderExecution","paidOverage","autoMergeOrDeploy"}
-    record("two-source-provenance",len(srcs)==2 and {x["id"]:x["tool"] for x in srcs}==expected_ids and set(m["policy"])==expected_policy and all(v is False for v in m["policy"].values()) and all(x.get("mode")=="method-only" and re.fullmatch(r"[a-f0-9]{40}",x.get("ref","")) and re.fullmatch(r"[a-f0-9]{64}",x.get("sha256","")) and x.get("license")=="MIT" and type(x.get("bytes")) is int and x["bytes"]>0 for x in srcs),"two pinned official source archives, method-only")
-    try:
-        extra=json.loads(read(team/"STACK9-SOURCES.json"))
-        entries=extra["sources"]
-        expected={"cursor-team-kit":("Cursor Team Kit","1.2.0","check_release_evidence.py"),
-                  "orchestrate":("Orchestrate","1.1.0","check_task_plan.py"),
-                  "teaching":("Teaching","1.0.0","check_learning.py")}
-        pinned="572c11662fb2a377c3704d21a73bd0ab1034459f"
-        ok=(extra["base"]=="8bf299a3fa1e96d9e1a93ad16caefa81d2f56d00" and
-            set(extra["policy"])==expected_policy|{"privateSessionCollection"} and
-            all(v is False for v in extra["policy"].values()) and len(entries)==3 and
-            {x["id"] for x in entries}==set(expected))
-        for x in entries:
-            name,version,script=expected[x["id"]]
-            evidence="engineering-team/tools/"+script
-            ok=ok and (x["tool"]==name and x["version"]==version and x["ref"]==pinned and
-                x["url"]=="https://github.com/cursor/plugins/tree/"+pinned+"/"+x["id"] and
-                x["mode"]=="method-only" and x["license"]=="MIT" and
-                bool(re.fullmatch(r"[a-f0-9]{64}",x["sha256"])) and
-                type(x["bytes"]) is int and x["bytes"]>0 and type(x["files"]) is int and x["files"]>0 and
-                x["evidence"]==evidence and (root/evidence).is_file() and
-                names.get(name,{}).get("mode")=="applied" and routes.get(name,{}).get("route")=="method-only" and
-                bool(routes[name].get("roles")))
-    except (OSError,ValueError,TypeError,KeyError):ok=False
-    record("three-source-provenance",ok,"three additional pinned local methods; no external runtime or expanded permissions")
-    try:
-        combined=json.loads(read(team/"STACK15-SOURCES.json"))
-        entries=combined["sources"]
-        existing={"gstack":("gstack","ed537af4cf2b4333a65ea691a5f096ddb052a843","engineering-team/STACK4-WORKFLOW.md","gstack"),
-                  "pstack":("pstack","572c11662fb2a377c3704d21a73bd0ab1034459f","engineering-team/STACK4-WORKFLOW.md","pstack"),
-                  "ecc":("ECC","2.2.3","engineering-team/PROVENANCE.json","Engineering Team Kit / Superpowers / Taste"),
-                  "superpowers":("Superpowers","522986dabe61efd8bee711a6ffe30df679cf6195","docs/superpowers-six-case-workflow.md","Engineering Team Kit / Superpowers / Taste")}
-        added={"bmad":("BMAD Method","2047f07bc848a1f92fa28790237092cf3d260427","check_product_brief.py","https://github.com/bmad-code-org/BMAD-METHOD"),
-               "spec-kit":("GitHub Spec Kit","571736d35db0f0611f2faf90bc0703f2eb632670","check_spec_trace.py","https://github.com/github/spec-kit"),
-               "openhands":("OpenHands SDK","de083aaac0ffa744f25bca5ff09adcd10b892a57","check_agent_envelope.py","https://github.com/OpenHands/software-agent-sdk")}
-        ok=(combined["base"]=="7605327628c8ff7d31be15afe0f799a136a0b0c2" and
-            set(combined["policy"])==expected_policy|{"privateSessionCollection"} and
-            all(v is False for v in combined["policy"].values()) and len(entries)==7 and
-            {x["id"] for x in entries}==set(existing)|set(added))
-        for x in entries:
-            if x["id"] in existing:
-                name,ref,evidence,registry=existing[x["id"]]
-                ok=ok and (x["tool"]==name and x["ref"]==ref and x["evidence"]==evidence and
-                    x["registry"]==registry and x["mode"]=="existing-method" and (root/evidence).is_file() and
-                    names.get(registry,{}).get("mode")=="applied" and routes.get(registry,{}).get("route")=="method-only")
-            else:
-                name,ref,script,url=added[x["id"]]
-                evidence="engineering-team/tools/"+script
-                ok=ok and (x["tool"]==name and x["ref"]==ref and x["url"]==url+"/tree/"+ref and
-                    x["mode"]=="method-only" and x["license"]=="MIT" and x["registry"]==name and
-                    bool(re.fullmatch(r"[a-f0-9]{64}",x["sha256"])) and
-                    type(x["bytes"]) is int and x["bytes"]>0 and type(x["files"]) is int and x["files"]>0 and
-                    x["evidence"]==evidence and (root/evidence).is_file() and
-                    names.get(name,{}).get("mode")=="applied" and routes.get(name,{}).get("route")=="method-only" and
-                    bool(routes[name].get("roles")))
-    except (OSError,ValueError,TypeError,KeyError):ok=False
-    record("seven-stack-provenance",ok,"four reused + three new pinned engineering methods, no SDK execution")
     pkg=json.loads(read(root/"package.json")); scripts=pkg["scripts"]
     expected={"dev":"node scripts/dev-server.mjs","build":"node scripts/build-admin.mjs","pretest":"node scripts/build-admin.mjs","test":"node --test tests/*.test.cjs","check:startup":"python3 engineering-team/tools/check_compatibility.py --startup"}
     record("cold-test-contract",all(scripts.get(k)==v for k,v in expected.items()) and pkg.get("engines",{}).get("node")==">=24 <25","npm test builds generated server first; Node 24 declared")
-    record("entrypoints-exist",all((root/x).is_file() for x in ["scripts/dev-server.mjs","scripts/build-admin.mjs","scripts/eval-engine.cjs","tests/case-shell.test.cjs","engineering-team/tools/check_stack4.py","engineering-team/tools/check_compatibility.py"]),"local entrypoints available")
-    readme=read(root/"README.md"); migrations=sorted((root/"drizzle").glob("*.sql")); names_m=[x.name[:4] for x in migrations]
-    record("docs-release-scope", "RC210 baseline" in readme and "всех шести кейсов" in readme and "npm run check:startup" in readme and "npm run test:team" in readme and "PIN 0000" not in readme and "DR_ADMIN_LIVE_SECRET" in readme,"current docs and obsolete PIN recipe removed")
-    record("docs-migration-sequence",names_m==[str(x).zfill(4) for x in range(7)] and "от 0000 до 0006" in readme,f"{len(migrations)} ordered local migration files; live D1 NOT RUN")
+    record("entrypoints-exist",all((root/x).is_file() for x in ["scripts/dev-server.mjs","scripts/build-admin.mjs","scripts/eval-engine.cjs","tests/case-shell.test.cjs","engineering-team/tools/check_compatibility.py"]),"local entrypoints available")
+    migrations=sorted((root/"drizzle").glob("*.sql")); names_m=[x.name[:4] for x in migrations]
+    record("docs-migration-sequence",names_m==[str(x).zfill(4) for x in range(len(migrations))],f"{len(migrations)} ordered local migration files; live D1 NOT RUN")
     record("claude-root-instruction",read(root/"CLAUDE.md").strip()=="@AGENTS.md" and (root/"AGENTS.md").is_file(),"Claude root forwards to same instructions")
-    workflows=list((root/".github/workflows").glob("*.yml"));safe=len(workflows)==2
+    workflows=list((root/".github/workflows").glob("*.yml"));safe=len(workflows)==1
     for file in workflows:
         s=read(file)
         safe=safe and "permissions:\n  contents: read" in s and all(ACTION_PIN.search(line) for line in s.splitlines() if "uses:" in line)

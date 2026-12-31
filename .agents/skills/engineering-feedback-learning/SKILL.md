@@ -14,6 +14,6 @@ Improve the process, not a model's weights. At a meaningful milestone gather onl
 
 Use a compact decisions log: date, project/version, finding, evidence, classification, action and owner. Report only newly meaningful outcomes.
 
-For D | R, read engineering-team/STACK4-WORKFLOW.md for the selected four method adaptations and engineering-team/wiki/index.md for dated evidence. Use the actual relevant skill and do not install upstream runtimes.
+For D | R, read engineering-team/WORKFLOW.md for the selected four method adaptations and engineering-team/wiki/index.md for dated evidence. Use the actual relevant skill and do not install upstream runtimes.
 
-For D | R, apply the Teaching-derived checkpoint and retrospective rules in engineering-team/STACK9-WORKFLOW.md. Verify practice against actual measurable evidence; no private transcript ingestion or model-weight changes.
+For D | R, apply the Teaching-derived checkpoint and retrospective rules in engineering-team/WORKFLOW.md. Verify practice against actual measurable evidence; no private transcript ingestion or model-weight changes.

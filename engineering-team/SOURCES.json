@@ -1,0 +1,268 @@
+{
+  "stack4": {
+    "schemaVersion": 1,
+    "captured": "2026-12-29",
+    "policy": {
+      "upstreamInstallersExecuted": false,
+      "upstreamRuntimeInstalled": false,
+      "externalProviderExecution": false,
+      "paidOverage": false,
+      "automaticMergeOrDeploy": false
+    },
+    "sources": [
+      {
+        "id": "gstack",
+        "tool": "gstack",
+        "status": "applied",
+        "release": "v1.116.1.0",
+        "ref": "ed537af4cf2b4333a65ea691a5f096ddb052a843",
+        "url": "https://github.com/garrytan/gstack/releases/tag/v1.116.1.0",
+        "license": "MIT",
+        "archive": "gstack-v1.116.1.0-ed537af4.zip",
+        "sha256": "d42eac565f6d190a2ec45691ae2ad6bde05e65565c7ed807843c80ff1a2f656f",
+        "bytes": 33232120,
+        "files": 5021,
+        "archiveAudience": "restricted-drive-source",
+        "application": "Diff review, mutation proof, evidence and rollback, release security",
+        "evidencePath": "engineering-team/STACK4-WORKFLOW.md"
+      },
+      {
+        "id": "pstack",
+        "tool": "pstack",
+        "status": "applied",
+        "release": null,
+        "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
+        "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/pstack",
+        "license": "MIT",
+        "archive": "pstack-572c1166.zip",
+        "sha256": "62717f6db7b0ee44dabea9ddb92d06d30ece4b75e1467058e576c0dcc69cd167",
+        "bytes": 3603078,
+        "files": 643,
+        "archiveAudience": "restricted-drive-source",
+        "application": "Smallest behavior-preserving change, scope invariants and comparable measurements",
+        "evidencePath": "engineering-team/STACK4-WORKFLOW.md"
+      },
+      {
+        "id": "matt-skills",
+        "tool": "Matt Pocock Skills",
+        "status": "applied",
+        "release": "v1.3.2",
+        "ref": "d1478fcb140db0b93c0c8df17bcfd311844749d0",
+        "url": "https://github.com/mattpocock/skills/releases/tag/v1.3.2",
+        "license": "MIT",
+        "archive": "matt-skills-v1.3.2.zip",
+        "sha256": "26835ac5de4e25a1d0bc05e17e3b8eb34d4bb75d0de85cdc9b9dc4ac3a2a2d6a",
+        "bytes": 363952,
+        "files": 175,
+        "archiveAudience": "restricted-drive-source",
+        "application": "Contract glossary, public-seam TDD, fresh standards/spec reviewers",
+        "evidencePath": "engineering-team/STACK4-WORKFLOW.md"
+      },
+      {
+        "id": "llm-wiki",
+        "tool": "Karpathy LLM Wiki",
+        "status": "applied",
+        "release": null,
+        "ref": "ac46de1ad27f92b28ac95459c782c07f6b8c964a",
+        "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f",
+        "license": "No explicit license observed; only original summaries in public repo",
+        "archive": "llm-wiki-ac46de1a-private-reference.zip",
+        "sha256": "a6a89f5b847f92989a69541a14ed4a525cc9fbcf0994af1ce2c262d598630e0a",
+        "bytes": 5507,
+        "files": 1,
+        "archiveAudience": "restricted-drive-source",
+        "application": "Dated knowledge index, source-linked claims, supersession, lint",
+        "evidencePath": "engineering-team/wiki/index.md"
+      }
+    ]
+  },
+  "stack6": {
+    "schemaVersion": 1,
+    "captured": "2026-12-29",
+    "policy": {
+      "upstreamRuntimeInstalled": false,
+      "upstreamInstallersExecuted": false,
+      "externalProviderExecution": false,
+      "paidOverage": false,
+      "autoMergeOrDeploy": false
+    },
+    "sources": [
+      {
+        "id": "thermos",
+        "tool": "Thermos",
+        "version": "1.0.0",
+        "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
+        "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/thermos",
+        "license": "MIT",
+        "archive": "thermos-572c1166.zip",
+        "sha256": "153f29596958089507eae2e67741bd7a6158ed517a9e1868e74317aca75e76b4",
+        "bytes": 71443,
+        "files": 10,
+        "mode": "method-only"
+      },
+      {
+        "id": "agent-compatibility",
+        "tool": "Agent Compatibility",
+        "version": "1.0.0",
+        "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
+        "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/agent-compatibility",
+        "license": "MIT",
+        "archive": "agent-compatibility-572c1166.zip",
+        "sha256": "063befd5e40661cc8e8458599c100ba5a6f703825cd9f7504d1b77d8bc59a4ba",
+        "bytes": 36070,
+        "files": 10,
+        "mode": "method-only"
+      }
+    ]
+  },
+  "stack9": {
+    "schemaVersion": 1,
+    "captured": "2026-12-29",
+    "base": "8bf299a3fa1e96d9e1a93ad16caefa81d2f56d00",
+    "policy": {
+      "upstreamRuntimeInstalled": false,
+      "upstreamInstallersExecuted": false,
+      "externalProviderExecution": false,
+      "paidOverage": false,
+      "autoMergeOrDeploy": false,
+      "privateSessionCollection": false
+    },
+    "sources": [
+      {
+        "id": "cursor-team-kit",
+        "tool": "Cursor Team Kit",
+        "version": "1.2.0",
+        "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
+        "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/cursor-team-kit",
+        "license": "MIT",
+        "archive": "cursor-team-kit-572c1166.zip",
+        "sha256": "32cb55863e59396ba2a0f6ec21ee2b59f9a1d417d15735044b5b5dae3ef817e9",
+        "bytes": 98237,
+        "files": 29,
+        "mode": "method-only",
+        "evidence": "engineering-team/tools/check_release_evidence.py"
+      },
+      {
+        "id": "orchestrate",
+        "tool": "Orchestrate",
+        "version": "1.1.0",
+        "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
+        "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/orchestrate",
+        "license": "MIT",
+        "archive": "orchestrate-572c1166.zip",
+        "sha256": "f63ee5b22c53fa5b739316de71c7aa86e7ae5e7a3ff7c2639ed745189c4a0f82",
+        "bytes": 260931,
+        "files": 84,
+        "mode": "method-only",
+        "evidence": "engineering-team/tools/check_task_plan.py"
+      },
+      {
+        "id": "teaching",
+        "tool": "Teaching",
+        "version": "1.0.0",
+        "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
+        "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/teaching",
+        "license": "MIT",
+        "archive": "teaching-572c1166.zip",
+        "sha256": "90cf06a4a5a5f5c90c836b2f05afeeed96ad0e8cf6bb9e0690ad793887452bd7",
+        "bytes": 60235,
+        "files": 6,
+        "mode": "method-only",
+        "evidence": "engineering-team/tools/check_learning.py"
+      }
+    ]
+  },
+  "stack15": {
+    "schemaVersion": 1,
+    "base": "7605327628c8ff7d31be15afe0f799a136a0b0c2",
+    "captured": "2026-12-29",
+    "policy": {
+      "upstreamRuntimeInstalled": false,
+      "upstreamInstallersExecuted": false,
+      "externalProviderExecution": false,
+      "paidOverage": false,
+      "autoMergeOrDeploy": false,
+      "privateSessionCollection": false
+    },
+    "sources": [
+      {
+        "id": "gstack",
+        "tool": "gstack",
+        "url": "https://github.com/garrytan/gstack/releases/tag/v1.116.1.0",
+        "ref": "ed537af4cf2b4333a65ea691a5f096ddb052a843",
+        "evidence": "engineering-team/STACK4-WORKFLOW.md",
+        "registry": "gstack",
+        "mode": "existing-method"
+      },
+      {
+        "id": "pstack",
+        "tool": "pstack",
+        "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/pstack",
+        "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
+        "evidence": "engineering-team/STACK4-WORKFLOW.md",
+        "registry": "pstack",
+        "mode": "existing-method"
+      },
+      {
+        "id": "ecc",
+        "tool": "ECC",
+        "url": "https://github.com/affaan-m/ECC",
+        "ref": "2.2.3",
+        "evidence": "engineering-team/PROVENANCE.json",
+        "registry": "Engineering Team Kit / Superpowers / Taste",
+        "mode": "existing-method"
+      },
+      {
+        "id": "superpowers",
+        "tool": "Superpowers",
+        "url": "https://github.com/obra/superpowers/releases/tag/v7.1.0",
+        "ref": "522986dabe61efd8bee711a6ffe30df679cf6195",
+        "evidence": "docs/superpowers-six-case-workflow.md",
+        "registry": "Engineering Team Kit / Superpowers / Taste",
+        "mode": "existing-method"
+      },
+      {
+        "id": "bmad",
+        "tool": "BMAD Method",
+        "ref": "2047f07bc848a1f92fa28790237092cf3d260427",
+        "url": "https://github.com/bmad-code-org/BMAD-METHOD/tree/2047f07bc848a1f92fa28790237092cf3d260427",
+        "license": "MIT",
+        "archive": "bmad-2047f07b.zip",
+        "sha256": "c32f231e40d458f4317db6e058b940e8941b2c0c845f08607f8d245cb89041e2",
+        "bytes": 3938144,
+        "files": 1303,
+        "mode": "method-only",
+        "evidence": "engineering-team/tools/check_product_brief.py",
+        "registry": "BMAD Method"
+      },
+      {
+        "id": "spec-kit",
+        "tool": "GitHub Spec Kit",
+        "ref": "571736d35db0f0611f2faf90bc0703f2eb632670",
+        "url": "https://github.com/github/spec-kit/tree/571736d35db0f0611f2faf90bc0703f2eb632670",
+        "license": "MIT",
+        "archive": "spec-571736d3.zip",
+        "sha256": "11a643c79ee909cb856fccf61c58435392e15c5e14a8f78770a943b6dedf766b",
+        "bytes": 6388663,
+        "files": 1102,
+        "mode": "method-only",
+        "evidence": "engineering-team/tools/check_spec_trace.py",
+        "registry": "GitHub Spec Kit"
+      },
+      {
+        "id": "openhands",
+        "tool": "OpenHands SDK",
+        "ref": "de083aaac0ffa744f25bca5ff09adcd10b892a57",
+        "url": "https://github.com/OpenHands/software-agent-sdk/tree/de083aaac0ffa744f25bca5ff09adcd10b892a57",
+        "license": "MIT",
+        "archive": "openhands-de083aaa.zip",
+        "sha256": "01f15f41af879566c607d3c2fcef49281a8bfc15a2e86f1015e29fb1ed06bef5",
+        "bytes": 8497795,
+        "files": 2454,
+        "mode": "method-only",
+        "evidence": "engineering-team/tools/check_agent_envelope.py",
+        "registry": "OpenHands SDK"
+      }
+    ]
+  }
+}

@@ -12,3 +12,5 @@
 !/.env.example
 *.sqlite
 *.sqlite3
+__pycache__/
+node_modules/

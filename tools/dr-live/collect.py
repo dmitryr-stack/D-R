@@ -5,7 +5,7 @@ import json, subprocess, datetime as dt, re, base64, os, collections, time
 from concurrent.futures import ThreadPoolExecutor
 T0 = time.time()
 
-REPO, BR = 'dmitryr-stack/D-R', os.environ.get('DRLIVE_BRANCH', 'dot/dr-bodensee')
+REPO, BR = 'dmitryr-stack/D-R', os.environ.get('DRLIVE_BRANCH', 'main')
 G = 'https://github.com/' + REPO
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get('DRLIVE_OUT') or os.path.join(HERE, 'life.json')
@@ -378,7 +378,7 @@ conn_parts = [
     beleg('OpenRouter API', wf('OpenRouter-Check'), 'freies Modell'),
     beleg('Gemini API', wf('Gemini-Check'), 'Free Tier'),
     beleg('NVIDIA Nemotron', ULTRA_ITEM, 'über OpenRouter'),
-    beleg('Playwright · WebKit · axe', wf('Browser-QA'), 'Browser-Tests'),
+    beleg('Playwright · WebKit · axe', wf('Quality checks'), 'Browser-Tests'),
 ]
 SEEN = {'GitHub connector', 'Playwright + Chromium / WebKit + axe'}
 REP_CONN = {  # Verbindung laut Bericht; Beitrag zu D | R nur, wo genannt
@@ -546,7 +546,7 @@ FREI = FREIGABE == KANDIDAT
 KAND_CI = ci_stand(KANDIDAT)
 # Zahlen und Farbe je Prüfung stehen in den Zeilen *_RESULT der Job-Logs; ohne Zeile keine Zahl
 def qa_zahlen():
-    q = next((r_ for r_ in _all if r_['path'].endswith('eval-browser-qa.yml') and r_['head_branch'] == BR and r_['status'] == 'completed'), None)
+    q = next((r_ for r_ in _all if r_['path'].endswith('quality.yml') and r_['head_branch'] == BR and r_['status'] == 'completed'), None)
     if not q: return None, {}
     try: jobs = [j for j in api(f"repos/{REPO}/actions/runs/{q['id']}/jobs")['jobs'] if j['name'] in ('browser', 'webkit-phone')]
     except SystemExit: return q, {}
@@ -735,7 +735,7 @@ KIT = [
     comp('stack15', 'Stack15+', 'Stack15+', 'kit', 'ok' if st15 and q_ok else 'wait', (True, None, True, bool(st15)),
          'Rollen, Methoden und Prüfungen in engineering-team/', 'Integrationstest test_stack15_integration im Quality-Lauf', 'github', NOWS,
          version=st15['commit']['sha'][:7] if st15 else '', abh=('github', 'actions'), grenzen='30 Rollen-Vorlagen, keine 30 laufenden Bots',
-         url=f'{G}/tree/dot/dr-stack15', info='Zweig dot/dr-stack15 und STACK15-SOURCES.json'),
+         url=f'{G}/tree/dot/dr-stack15', info='Zweig dot/dr-stack15 und SOURCES.json'),
     reg_comp('superpowers', 'Superpowers · Taste', 'Superpowers', 'Engineering Team Kit / Superpowers / Taste'),
     reg_comp('gstack', 'gstack', 'gstack', 'gstack'),
     reg_comp('pstack', 'pstack', 'pstack', 'pstack'),
@@ -809,7 +809,7 @@ def fehlt(id, name, kurz, info, grenzen, dir_ok=True):
                 grenzen=grenzen, info=info + (' · Weg: ' + ROUTE.format(name) if dir_ok else ''))
 def qa_step(prefix):
     """Ergebnis eines benannten Schritts im letzten abgeschlossenen Browser-QA-Lauf auf BR (eine Anfrage)."""
-    q = next((r_ for r_ in recent if r_['path'].endswith('eval-browser-qa.yml') and r_['head_branch'] == BR and r_['status'] == 'completed'), None)
+    q = next((r_ for r_ in recent if r_['path'].endswith('quality.yml') and r_['head_branch'] == BR and r_['status'] == 'completed'), None)
     if not q: return None
     try: jobs = api(f"repos/{REPO}/actions/runs/{q['id']}/jobs")['jobs']
     except SystemExit: return None
@@ -824,7 +824,7 @@ def reverse_api_comp():
     return comp('reverseapi', 'Reverse API Engineer', 'Reverse API', 'conn', 'ok' if s['ok'] else 'fail', (True, None, True, s['ok']),
                 'Lokaler Pilot: Beobachtung der Admin-API in Browser-QA', ('CI-Schritt grün' if s['ok'] else 'CI-Schritt rot') + ' · ' + s['name'][:60],
                 'github', NOWS, version='0.20.0 · dca472c', url=s['url'], **base) | {'at': s['at']}
-qa_item = wf('Browser-QA')
+qa_item = wf('Quality checks')
 CONN = [
     wf_comp('playwright', 'Playwright · WebKit · axe', 'Playwright', 'conn', qa_item, 'Browser-QA in Chromium und WebKit, Barrierefreiheit mit axe', ('actions',), 'Emulation, kein echtes Gerät'),
     comp('ghconn', 'GitHub-Connector', 'GitHub-Conn.', 'conn', 'none', (False, False, None, None), 'Optional · bewusst nicht verbunden',

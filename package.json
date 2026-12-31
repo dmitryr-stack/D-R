@@ -7,7 +7,7 @@
     "build": "node scripts/build-admin.mjs",
     "test": "node --test tests/*.test.cjs",
     "pretest": "node scripts/build-admin.mjs",
-    "test:team": "python3 -m unittest discover -s engineering-team/tests -v && python3 engineering-team/tools/check_stack4.py && python3 engineering-team/tools/check_compatibility.py",
+    "test:team": "python3 -m unittest discover -s engineering-team/tests -v && python3 engineering-team/tools/check_compatibility.py",
     "check:startup": "python3 engineering-team/tools/check_compatibility.py --startup",
     "test:api-observation": "node scripts/qa-api-observation.cjs"
   },

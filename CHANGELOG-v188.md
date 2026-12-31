@@ -1,8 +1,0 @@
-# D | R v188 — Daily-use studio / private pilot
-- Direct website and app actions on all five portfolio cards; removed redundant gallery dialogs, QR/share and copy controls, and duplicate price-preview flow. Three BGK pool previews open the corresponding actual case directly; PWA installation guidance is inline.
-- Web case lock opens a dedicated server-validated admin login rather than a second popup. Five editors now have per-case colours, a compact saved-revision indicator, tactile controls and responsive layout, without inserting new navigation.
-- Enabled browser pinch zoom while retaining ordinary touch gestures and accessibility focus. Updated shared asset versions and all six service workers; same-origin configuration reads allow authentication of a private preview.
-- Independently provisioned new, empty D1 database for v188; original site and v185–v187 remain unchanged. Live configuration updates are polled every four seconds (not a measured hosted SLA). All public demo data are examples. No actual orders, reservations or customer records.
-- 155 automated tests, internal route/asset checks and nine asset-size budget gates passed. Static and native sample assets built. Native binaries and physical device checks still require devices/SDKs.
-- Browser QA: gallery → BGK Web → admin → test login → save a note into local in-memory database → return to BGK → displayed note verified; no horizontal overflow at 1363 CSS px in the tested case. Actual iPhone/Android and hosted admin identity still require verification.
-- Shared agent development contract: AGENTS.md and CLAUDE.md, ready for a private GitHub repository.
