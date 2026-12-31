@@ -129,7 +129,8 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     assert((await p.evaluate(() => window.__sent.length)) === 1, 'ohne localStorage kein Doppelversand');
     await p.click('#s-back'); await p.locator('#s-body button.row').nth(0).click(); await p.waitForTimeout(150);
     assert((await p.evaluate(() => window.__sent.length)) === 1, 'gleiches Problem nicht doppelt');
-    assert(await p.getByRole('button', { name: 'Erneut senden' }).count() === 1, 'Erneut senden angeboten');
+    assert(await p.getByRole('button', { name: 'Erneut senden' }).count() === 0, 'kein Erneut-senden-Knopf');
+    assert(/Bereits an Claude gesendet/.test(await p.textContent('#s-body')), 'Hinweis bereits gesendet');
     await p.click('#s-back'); await p.locator('#s-body button.row').nth(1).click(); await p.waitForTimeout(150);
     sent = await p.evaluate(() => window.__sent);
     assert(sent.length === 2 && sent[1].threadId === 't1', 'zweites Problem im selben Thread');

@@ -271,7 +271,7 @@
       m.teile ? h('p', { class: 'label', text: 'Bestandteile' }) : null,
       m.teile ? h('div', { class: 'card' }, h('ul', null, ...m.teile.map(p => row(p, m.name)))) : null,
       probeBox(m),
-      S(m.status) === 'wait' || S(m.status) === 'fail' ? askBox(problemText(cl ? cl.name : 'Stack', m.name, word(m.status, m), m.ergebnis, [m.aktiv, m.grenzen, m.info].filter(Boolean).join(' · '), m.at || m.sync), 'm|' + m.id) : null,
+      S(m.status) === 'wait' || S(m.status) === 'fail' ? askBox(problemText(cl ? cl.name : 'Stack', m.name, word(m.status, m), m.ergebnis, [m.aktiv, m.grenzen, m.info].filter(Boolean).join(' · '), m.at || m.sync), m.name) : null,
       m.url ? h('div', { class: 'acts' }, h('a', { class: 'btn primary', href: m.url, target: '_blank', rel: 'noopener' }, 'Quelle öffnen')) : null], push);
   }
   // Direkte Probe über die claude.ai-Connectoren des Betrachters (nur auf Knopfdruck; zeigt nur Antwortzeit, nie Kontodaten)
@@ -298,7 +298,7 @@
       h('div', { class: 'hero-top' }, pill(st, null, WORD[st] + (p.wert ? ' · ' + p.wert : ''))),
       p.info ? h('p', { class: 'lead', text: p.info }) : null,
       h('dl', { class: 'facts' }, h('dt', { text: 'Stand' }), h('dd', { text: p.at ? `${abs(p.at)} · ${rel(p.at)}` : '–' })),
-      askBox(problemText(ctx, p.name, WORD[st], p.wert, p.info, p.at), ctx + '|' + p.name),
+      askBox(problemText(ctx, p.name, WORD[st], p.wert, p.info, p.at), p.name),
       p.url && /^https:\/\//.test(p.url) ? h('div', { class: 'acts' }, h('a', { class: 'btn', href: p.url, target: '_blank', rel: 'noopener' }, 'Quelle öffnen')) : null], true);
   }
   function problemText(ctx, name, status, wert, info, at) {
@@ -325,6 +325,7 @@
     THREAD = r.threadId; try { localStorage.setItem(TKEY, r.threadId); } catch {}
   }
   function askBox(text, key) {
+    key = String(key).split('|').pop().toLowerCase();
     const out = h('p', { class: 'probe-out ask-out', role: 'status' }), box = h('div', { class: 'ask', hidden: true }, out);
     const go = async btn => {
       if (btn) btn.disabled = true;
@@ -338,9 +339,7 @@
     box.hidden = false;
     const last = sentLog()[key];
     if (last && Date.now() - last < AGAIN) {
-      out.textContent = `Bereits an Claude gesendet (${rel(new Date(last).toISOString())}).`;
-      const btn = h('button', { type: 'button', class: 'btn', onclick: () => go(btn) }, 'Erneut senden');
-      box.prepend(h('div', { class: 'acts' }, btn));
+      out.textContent = `Bereits an Claude gesendet (${rel(new Date(last).toISOString())}) · Antwort kommt im Chat.`;
     } else go(null);
     return box;
   }
