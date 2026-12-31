@@ -86,7 +86,7 @@ main>section.enter{animation:rise .26s cubic-bezier(.2,.9,.3,1)}
 
 /* Stack: Karte */
 .map{padding:0}
-#graph{display:block;width:100%;height:auto;aspect-ratio:1/1;max-height:58vh;touch-action:none;user-select:none;-webkit-user-select:none}
+#graph{display:block;width:100%;height:auto;aspect-ratio:1/1;max-height:58vh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #graph .n{cursor:pointer;outline:none}
 #graph .n circle.b{fill:rgba(46,49,56,.92);stroke:var(--edge);stroke-width:1}
 #graph .n:focus-visible circle.b{stroke:var(--accent);stroke-width:3}

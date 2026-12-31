@@ -38,6 +38,11 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       assert(!(await p.isHidden('#v-stack')) && await p.isHidden('#v-live'), 'Stack sichtbar');
       assert(await p.locator('#nodes .n').count() === 1 + data.system.cluster.length, 'Zentrum und Bereiche');
       assert(await p.locator('#z-in, #z-out, #z-home').count() === 0, 'keine Zoom-Knöpfe');
+      // Karte ist statisch: Mausrad und Ziehen verändern den Ausschnitt nicht
+      const vb0 = await p.getAttribute('#graph', 'viewBox'), gb = await p.locator('#graph').boundingBox();
+      await p.mouse.move(gb.x + 20, gb.y + 20); await p.mouse.wheel(0, -400); await p.mouse.down(); await p.mouse.move(gb.x + 120, gb.y + 120); await p.mouse.up();
+      await p.waitForTimeout(250);
+      assert((await p.getAttribute('#graph', 'viewBox')) === vb0, 'Karte bleibt statisch');
       // Live und Stack zeigen denselben Status je Bereich
       const tile = k => p.locator('#tiles .tile').filter({ hasText: k }).first().getAttribute('class');
       for (const [k, id] of [['AI Team', 'ai'], ['Cases', 'cases']]) {

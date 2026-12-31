@@ -96,7 +96,7 @@
   const ANG = { ai: -90, kit: -18, infra: 54, cases: 126, conn: 198 };
   const SHORT = { ai: 'AI Team', kit: 'Kit', infra: 'Infra', conn: 'Connect', cases: 'Cases' };
   const pos = id => { const a = (ANG[id] ?? 0) * Math.PI / 180; return { x: C.x + RING * Math.cos(a), y: C.y + RING * Math.sin(a) }; };
-  let focus = null, vb = { x: 0, y: 0, w: 360, h: 360 }, anim = 0, moved = false;
+  let focus = null, vb = { x: 0, y: 0, w: 360, h: 360 }, anim = 0;
   const HOME = { x: 30, y: 19, w: 300, h: 300 };
 
   // Mitglieder auf einem Bogen, der zur Mitte D | R eine Lücke lässt (keine Überdeckung mit dem Zentrum)
@@ -131,7 +131,7 @@
     const t = s('text', { y: r >= 20 ? (sub ? r * .08 : r * .18) : r + 8, 'font-size': r >= 20 ? Math.min(12, r * .4) : 7.4 }); t.textContent = label; g.append(t);
     if (sub) { const t2 = s('text', { class: 's', y: r * .48, 'font-size': Math.min(9.5, r * .3) }); t2.textContent = sub; g.append(t2); }
     if (r < 20) { const sm = s('path', { class: 'sym', d: PATH[S(st)], transform: `translate(${-r * .55} ${-r * .55}) scale(${r / 21.8})` }); g.append(sm); }
-    g.addEventListener('click', () => { if (!moved) act(); });
+    g.addEventListener('click', act);
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
     return g;
   }
@@ -182,38 +182,6 @@
     const m = document.querySelector('.map'); if (m.getBoundingClientRect().top < 0) m.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   function home() { focus = null; drawGraph(); renderList(); setVB(HOME); }
-  function zoomBy(f, cx, cy) {
-    const w = Math.min(520, Math.max(110, vb.w * f));
-    cx = cx ?? vb.x + vb.w / 2; cy = cy ?? vb.y + vb.h / 2;
-    const t = { x: cx - (cx - vb.x) * (w / vb.w), y: cy - (cy - vb.y) * (w / vb.h), w, h: w };
-    setVB(t, 180);
-  }
-  // Ziehen und Zwei-Finger-Zoom
-  (() => {
-    const g = $('graph'), pts = new Map(); let last = null;
-    const toUnits = (dx) => dx * vb.w / g.getBoundingClientRect().width;
-    g.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; last = null; });
-    g.addEventListener('pointermove', e => {
-      if (!pts.has(e.pointerId)) return;
-      const prev = pts.get(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pts.size === 1) {
-        const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
-        if (!moved && Math.hypot(e.clientX - (last?.x0 ?? prev.x), e.clientY - (last?.y0 ?? prev.y)) < 1) return;
-        last = last || { x0: prev.x, y0: prev.y };
-        if (Math.hypot(e.clientX - last.x0, e.clientY - last.y0) > 6) moved = true;
-        if (moved) { cancelAnimationFrame(anim); vb.x -= toUnits(dx); vb.y -= toUnits(dy); g.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
-      } else if (pts.size === 2) {
-        const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (last && last.d) { moved = true; const r = g.getBoundingClientRect(), mx = vb.x + ((a.x + b.x) / 2 - r.left) * vb.w / r.width, my = vb.y + ((a.y + b.y) / 2 - r.top) * vb.h / r.height;
-          const w = Math.min(520, Math.max(110, vb.w * last.d / d)); vb = { x: mx - (mx - vb.x) * w / vb.w, y: my - (my - vb.y) * w / vb.h, w, h: w }; g.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
-        last = { ...(last || {}), d };
-      }
-    });
-    const up = e => { pts.delete(e.pointerId); if (!pts.size) setTimeout(() => (moved = false), 0); };
-    g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up); g.addEventListener('pointerleave', up);
-    g.addEventListener('wheel', e => { e.preventDefault(); const r = g.getBoundingClientRect();
-      zoomBy(e.deltaY > 0 ? 1.18 : 1 / 1.18, vb.x + (e.clientX - r.left) * vb.w / r.width, vb.y + (e.clientY - r.top) * vb.h / r.height); }, { passive: false });
-  })();
 
   function renderList() {
     const sys = DATA.system;
