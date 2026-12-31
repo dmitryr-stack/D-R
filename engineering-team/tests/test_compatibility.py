@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 from pathlib import Path
 import shutil
 import tempfile
@@ -36,7 +37,7 @@ class Compatibility(unittest.TestCase):
     def test_migration_gap(self):
         next((self.root/"drizzle").glob("0003*")).unlink();self.assertIn("docs-migration-sequence",self.failed())
     def test_unpinned_action(self):
-        f=self.root/".github/workflows/quality.yml";s=f.read_text();f.write_text(s.replace("actions/checkout@11d5960a326750d5838078e36cf38b85af677262","actions/checkout@main"))
+        f=self.root/".github/workflows/quality.yml";s=f.read_text();u=re.sub(r"actions/checkout@[0-9a-f]{40}","actions/checkout@main",s);self.assertNotEqual(u,s);f.write_text(u)
         self.assertIn("ci-permissions-and-pins",self.failed())
     def test_provider_escalation(self):
         f=self.root/"engineering-team/TEAM-FLOW.json";d=json.loads(f.read_text());d["policy"]["externalProviderExecution"]=True;f.write_text(json.dumps(d))
