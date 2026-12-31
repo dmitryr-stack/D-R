@@ -53,6 +53,8 @@
 
   let DATA = null, BYID = {}, CLUSTER = {}, USED = {};
   const sheet = $('sheet'), body = $('s-body');
+  document.addEventListener('pointerdown', e => { document.documentElement.classList.add('touch'); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.remove('touch'); }, true);
 
   // ---------------- Live ----------------
   function renderLive(d) {
@@ -213,6 +215,7 @@
     trail.push({ meta, build });
     paint();
     if (!sheet.open) sheet.showModal();
+    $('s-title').focus({ preventScroll: true }); // Fokus auf den Titel, nicht auf den ×-Knopf: kein Ring beim Öffnen
     sheet.scrollTop = 0;
   }
   function paint() {
@@ -223,7 +226,16 @@
   }
   $('s-back').onclick = () => { trail.pop(); paint(); };
   $('s-close').onclick = () => sheet.close();
-  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+  // Ein Tipp außerhalb des Blatts schließt es UND trifft gleich das Ziel darunter (kein zweiter Tipp nötig).
+  sheet.addEventListener('click', e => {
+    if (e.target !== sheet) return;
+    const r = sheet.getBoundingClientRect();
+    if (e.clientY >= r.top && e.clientX >= r.left && e.clientX <= r.right) return;
+    sheet.close();
+    const t = document.elementFromPoint(e.clientX, e.clientY);
+    const hit = t && t.closest('#graph .n, .row, .tile, .dock button, button, a');
+    if (hit) hit.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }));
+  });
   sheet.addEventListener('close', () => { trail.length = 0; });
 
   function openCenter() {

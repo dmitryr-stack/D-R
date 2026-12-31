@@ -38,6 +38,25 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
       assert(!(await p.isHidden('#v-stack')) && await p.isHidden('#v-live'), 'Stack sichtbar');
       assert(await p.locator('#nodes .n').count() === 1 + data.system.cluster.length, 'Zentrum und Bereiche');
       assert(await p.locator('#z-in, #z-out, #z-home').count() === 0, 'keine Zoom-Knöpfe');
+      // Ein Tipp: Karte offen → Knoten dahinter antippen öffnet sofort dessen Karte; Fokus nicht auf dem ×
+      {
+        const cl0 = data.system.cluster.find(c => c.members.length >= 3);
+        await p.locator('#graph .n').filter({ hasText: cl0.kurz || cl0.name }).first().click().catch(() => {});
+        await p.waitForTimeout(400);
+        const nodes = p.locator('#graph .n');
+        if (await nodes.count() > 3) {
+          await nodes.nth(1).click(); await p.waitForSelector('#sheet[open]');
+          assert((await p.evaluate(() => document.activeElement && document.activeElement.id)) === 's-title', 'Fokus auf Titel, nicht auf ×');
+          const t1 = await p.textContent('#s-title');
+          const bb = await nodes.nth(2).boundingBox(), sb = await p.locator('#sheet').boundingBox();
+          if (bb && bb.y + bb.height / 2 < sb.y - 4) {
+            await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(250);
+            assert(await p.isVisible('#sheet[open]') && (await p.textContent('#s-title')) !== t1, 'ein Tipp öffnet den nächsten Knoten');
+          }
+          await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+          await nodes.first().click(); await p.waitForTimeout(400);
+        }
+      }
       // Karte ist statisch: Mausrad und Ziehen verändern den Ausschnitt nicht
       const vb0 = await p.getAttribute('#graph', 'viewBox'), gb = await p.locator('#graph').boundingBox();
       await p.mouse.move(gb.x + 20, gb.y + 20); await p.mouse.wheel(0, -400); await p.mouse.down(); await p.mouse.move(gb.x + 120, gb.y + 120); await p.mouse.up();

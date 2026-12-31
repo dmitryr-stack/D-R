@@ -89,7 +89,7 @@ main>section.enter{animation:rise .26s cubic-bezier(.2,.9,.3,1)}
 #graph{display:block;width:100%;height:auto;aspect-ratio:1/1;max-height:58vh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #graph .n{cursor:pointer;outline:none}
 #graph .n circle.b{fill:rgba(46,49,56,.92);stroke:var(--edge);stroke-width:1}
-#graph .n:focus-visible circle.b{stroke:var(--accent);stroke-width:3}
+html:not(.touch) #graph .n:focus-visible circle.b{stroke:var(--accent);stroke-width:3}
 #graph .n .ring{fill:none;stroke-width:3}
 #graph .n.ok .ring{stroke:var(--ok-d)}#graph .n.wait .ring{stroke:var(--wait-d)}#graph .n.fail .ring{stroke:var(--fail-d)}#graph .n.none .ring{stroke:var(--none-d);stroke-dasharray:3 3}
 #graph text{fill:var(--text);font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -209,3 +209,8 @@ main>section{height:100%;display:flex;flex-direction:column;min-height:0}
 #v-stack .row .ago{display:none}
 #v-stack.focus .label+.card{max-height:30%}
 #v-stack .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Touch: keine Fokusringe oder Markierungen nach dem Tippen; mit Tastatur (Tab) bleiben sie sichtbar */
+html.touch :focus, html.touch :focus-visible{outline:none}
+#s-title:focus{outline:none}
+button,a,.tile,.row,#graph .n{-webkit-touch-callout:none}
