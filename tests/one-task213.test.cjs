@@ -41,3 +41,8 @@ test('Every app is measured for sideways overflow at nine phone widths including
  const qa=read('scripts/width-qa.cjs');assert.match(qa,/widths=\[320,344,360,375,384,390,393,412,430\]/);
  assert.match(read('.github/workflows/eval-browser-qa.yml'),/node scripts\/width-qa\.cjs preview/);
 });
+test('A saved Freshbites bowl is named in the chosen language and its price stays on one line',()=>{
+ const js=read('dist/freshbites/fresh.js'),css=read('dist/freshbites/pilot.css');
+ assert.match(js,/resume\.lastElementChild\.textContent=savedDraft\?bowlName\(savedDraft\)/);assert.match(js,/render\(\);showResume\(\);/);
+ assert.match(css,/\.receipt dl>div:last-child dd\{flex:none;white-space:nowrap\}/);assert.match(css,/body #bowl-status\{color:#e9f7cf\}/);
+});
