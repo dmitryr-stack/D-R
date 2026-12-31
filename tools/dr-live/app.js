@@ -74,8 +74,6 @@
         h('span', { class: 'k' }, dot(gs), g.kurz), h('span', { class: 'v', text: val }), h('span', { class: 's', text: g.sub || '' }),
         h('span', { class: 'w' }, WORD[gs]));
     }));
-    $('foot').textContent = `Ein Datenstand für beide Tabs: GitHub REST API (${d.anfragen} Anfragen, ${String(d.dauer).replace('.', ',')} s, 0 KI-Token), Tool-Registry im Repo, ` +
-      `Proben über claude.ai-Connectoren ${abs(z.probe_at)} und Bericht vom 31.12. (als „Bericht“ markiert). Die Seite darf GitHub nicht selbst abfragen; den Stand schreibt Claude Code.`;
   }
   function row(p) {
     const st = S(p.status), inner = [dot(st), h('span', { class: 'mid' }, h('span', { class: 't', text: p.name }), p.info ? h('span', { class: 'i2', text: p.info }) : null),
@@ -175,7 +173,6 @@
       for (const o of mp) N.append(node(o.x, o.y, 11, o.m.status, trunc(o.m.kurz || o.m.name, 11), null,
         `${o.m.name}: ${word(o.m.status, o.m)}. ${o.m.ergebnis}. Karte öffnen`, () => openMember(o.m.id)));
     }
-    $('crumb').textContent = focus ? 'D | R › ' + sys.cluster.find(c => c.id === focus).name + ' · Mitte antippen schließt' : 'Bereich antippen zum Aufklappen';
   }
   function expand(id) {
     focus = id; const p = pos(id), mp = memberPos(DATA.system.cluster.find(c => c.id === id));
@@ -235,9 +232,6 @@
     return h('button', { type: 'button', class: 'row', onclick: () => openMember(m.id, back) }, dot(m.status),
       h('span', { class: 'mid' }, h('span', { class: 't', text: m.name }), h('span', { class: 'i2', text: m.ergebnis })),
       h('span', { class: 'r' }, pill(m.status, m), h('span', { class: 'ago', text: m.quelle === 'bericht' ? 'Bericht' : rel(m.at || m.sync) })));
-  }
-  function legend() {
-    $('legend').replaceChildren(...['ok', 'wait', 'fail', 'none'].map(k => h('span', { class: 'chip ' + k }, icon(k), h('span', null, h('b', { text: WORD[k] }), ' · ' + MEAN[k]))));
   }
 
   // ---------------- Blatt mit Verlauf (zurück) ----------------
@@ -365,7 +359,7 @@
       for (const cl of d.system.cluster) for (const m of cl.members) { BYID[m.id] = m; CLUSTER[m.id] = cl.id; }
       for (const m of Object.values(BYID)) for (const a of m.abh || []) (USED[a] = USED[a] || []).push(m.id);
       if (focus && !d.system.cluster.some(c => c.id === focus)) focus = null;
-      renderLive(d); drawGraph(); renderList(); legend();
+      renderLive(d); drawGraph(); renderList();
       if (!focus && !anim) { vb = { ...HOME }; $('graph').setAttribute('viewBox', '30 19 300 300'); }
       if (sheet.open && trail.length) paint();
       return true;
