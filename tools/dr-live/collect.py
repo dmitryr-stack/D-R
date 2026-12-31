@@ -123,7 +123,11 @@ try:
     tools = len(reg.get('tools', reg) if isinstance(reg, dict) else reg)
 except (KeyError, ValueError):
     reg, tools = {}, None
-branches = api(f'repos/{REPO}/branches?per_page=100')
+branches = api(f'repos/{REPO}/branches?per_page=100').copy()
+page = 2
+while len(branches) == (page - 1) * 100:
+    branches.extend(api(f'repos/{REPO}/branches?per_page=100&page={page}'))
+    page += 1
 # Läufe der letzten 14 Tage (bis 200) für Trends und Tagesverlauf
 _p1 = api(f'repos/{REPO}/actions/runs?per_page=100&created=%3E%3D{SINCE}')
 _pages = range(2, min(6, -(-_p1['total_count'] // 100)) + 1)  # alle Läufe der 14 Tage, höchstens 500
@@ -322,7 +326,8 @@ Q_HEAD = bool(quality)
 if not quality and _qb: quality = (api(_qb)['workflow_runs'] or [None])[0]  # Head-Lauf läuft noch: letzter abgeschlossener Lauf von BR
 Q_NOTE = (f" · Quality-Lauf für Head {HEAD_FULL[:7]}" if Q_HEAD else ' · Quality-Lauf für älteren Commit, Head noch ohne Ergebnis') if quality else ' · Kein Quality-Lauf auf ' + BR
 q_ok = bool(quality) and STATE(quality['conclusion']) == 'ok'
-ST15_OK = q_ok and 'engineering-team/tests/test_compatibility.py' in tree  # Stack15-Integrationstest läuft im Quality-Lauf
+st15 = all('engineering-team/' + f in tree for f in ('SOURCES.json', 'WORKFLOW.md', 'tests/test_stack15_integration.py'))
+ST15_OK = st15 and Q_HEAD and q_ok
 def wf(name):
     return next((i for i in wf_items if i['name'] == name), None)
 # Nemotron Ultra: grün nur mit bestätigter API-Antwort (Zeile DR_ULTRA_RESULT im Log), nicht nach der Farbe des Workflows
@@ -345,6 +350,18 @@ REP_AT, REP = '2026-12-31T01:00:00Z', 'Bericht 31.12.'
 def rep(name, s, wert, info):
     return {'name': name, 'info': f'{REP}: {info}', 'wert': wert, 'status': s, 'at': REP_AT, 'quelle': 'bericht'}
 
+def browser_evidence():
+    if not Q_HEAD: return None
+    try:
+        jobs = api(f"repos/{REPO}/actions/runs/{quality['id']}/jobs")['jobs']
+    except SystemExit:
+        return None
+    results = {j['name']: j.get('conclusion') for j in jobs}
+    pair = [results.get(k) for k in ('browser', 'webkit-phone')]
+    if not all(pair) or 'skipped' in pair: return None
+    return {'name': 'Browser-QA', 'info': HEAD_FULL[:7], 'url': quality['html_url'],
+            'at': quality['updated_at'], 'status': 'ok' if pair == ['success', 'success'] else 'fail'}
+qa_item = browser_evidence()
 def beleg(name, item, what):
     """Zeile mit Beleg aus einem Workflow-Lauf."""
     if not item: return {'name': name, 'info': f'{what} · kein Lauf gefunden', 'status': 'wait', 'at': NOWS, 'url': G + '/actions'}
@@ -378,7 +395,7 @@ conn_parts = [
     beleg('OpenRouter API', wf('OpenRouter-Check'), 'freies Modell'),
     beleg('Gemini API', wf('Gemini-Check'), 'Free Tier'),
     beleg('NVIDIA Nemotron', ULTRA_ITEM, 'über OpenRouter'),
-    beleg('Playwright · WebKit · axe', wf('Quality checks'), 'Browser-Tests'),
+    beleg('Playwright · WebKit · axe', qa_item, 'Browser-Tests'),
 ]
 SEEN = {'GitHub connector', 'Playwright + Chromium / WebKit + axe'}
 REP_CONN = {  # Verbindung laut Bericht; Beitrag zu D | R nur, wo genannt
@@ -730,12 +747,11 @@ AI = [
           info='Eine freie Architektur-Anfrage über OpenRouter · grün nur bei bestätigter API-Antwort (DR_ULTRA_RESULT PASS), früher HTTP 404') | {'at': ULTRA_IT['at']}
      if ULTRA_IT else wf_comp('nultra', 'Nemotron Ultra', 'Nemo Ultra', 'ai', None, 'Eine freie Architektur-Anfrage über OpenRouter', ('openrouter', 'actions'))),
 ]
-st15 = next((b for b in branches if b['name'] == 'dot/dr-stack15'), None)
 KIT = [
-    comp('stack15', 'Stack15+', 'Stack15+', 'kit', 'ok' if st15 and q_ok else 'wait', (True, None, True, bool(st15)),
+    comp('stack15', 'Stack15+', 'Stack15+', 'kit', 'ok' if ST15_OK else 'wait', (True, None, True, bool(st15)),
          'Rollen, Methoden und Prüfungen in engineering-team/', 'Integrationstest test_stack15_integration im Quality-Lauf', 'github', NOWS,
-         version=st15['commit']['sha'][:7] if st15 else '', abh=('github', 'actions'), grenzen='30 Rollen-Vorlagen, keine 30 laufenden Bots',
-         url=f'{G}/tree/dot/dr-stack15', info='Zweig dot/dr-stack15 und SOURCES.json'),
+         version=HEAD_FULL[:7] if st15 else '', abh=('github', 'actions'), grenzen='30 Rollen-Vorlagen, keine 30 laufenden Bots',
+         url=f'{G}/blob/{HEAD_FULL}/engineering-team/SOURCES.json', info=f'{BR} · SOURCES.json'),
     reg_comp('superpowers', 'Superpowers · Taste', 'Superpowers', 'Engineering Team Kit / Superpowers / Taste'),
     reg_comp('gstack', 'gstack', 'gstack', 'gstack'),
     reg_comp('pstack', 'pstack', 'pstack', 'pstack'),
@@ -824,7 +840,6 @@ def reverse_api_comp():
     return comp('reverseapi', 'Reverse API Engineer', 'Reverse API', 'conn', 'ok' if s['ok'] else 'fail', (True, None, True, s['ok']),
                 'Lokaler Pilot: Beobachtung der Admin-API in Browser-QA', ('CI-Schritt grün' if s['ok'] else 'CI-Schritt rot') + ' · ' + s['name'][:60],
                 'github', NOWS, version='0.20.0 · dca472c', url=s['url'], **base) | {'at': s['at']}
-qa_item = wf('Quality checks')
 CONN = [
     wf_comp('playwright', 'Playwright · WebKit · axe', 'Playwright', 'conn', qa_item, 'Browser-QA in Chromium und WebKit, Barrierefreiheit mit axe', ('actions',), 'Emulation, kein echtes Gerät'),
     comp('ghconn', 'GitHub-Connector', 'GitHub-Conn.', 'conn', 'none', (False, False, None, None), 'Optional · bewusst nicht verbunden',
@@ -909,13 +924,13 @@ def ci_counts():
     if not q: return None
     try:
         jobs = api(f"repos/{REPO}/actions/runs/{q['id']}/jobs")['jobs']
-        r = type('R', (), {'stdout': job_log(jobs[0]['id'])})
-        CALLS[0] += 1
-    except (SystemExit, IndexError, subprocess.TimeoutExpired):
+        verify = next((j for j in jobs if j['name'] == 'verify'), None)
+        if not verify or verify.get('conclusion') == 'skipped': return None
+        log = job_log(verify['id']) or ''
+    except (SystemExit, subprocess.TimeoutExpired):
         return None
-    log = r.stdout
     g = lambda rx: (lambda m: int(m.group(1)) if m else None)(re.search(rx, log))
-    return {'tests': g(r'ℹ tests (\d+)'), 'pass': g(r'ℹ pass (\d+)'), 'fail': g(r'ℹ fail (\d+)'), 'team': g(r'Ran (\d+) tests'),
+    return {'tests': g(r'(?:ℹ|#) tests (\d+)'), 'pass': g(r'(?:ℹ|#) pass (\d+)'), 'fail': g(r'(?:ℹ|#) fail (\d+)'), 'team': g(r'Ran (\d+) tests'),
             'compat': (lambda m: m.group(1) + '/' + m.group(2) if m else None)(re.search(r'"passed": (\d+), "total": (\d+)', log)),
             'at': q['updated_at'], 'url': q['html_url'], 'sha': q['head_sha'][:7]}
 CI_N = ci_counts()

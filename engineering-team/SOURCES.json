@@ -24,7 +24,7 @@
         "files": 5021,
         "archiveAudience": "restricted-drive-source",
         "application": "Diff review, mutation proof, evidence and rollback, release security",
-        "evidencePath": "engineering-team/STACK4-WORKFLOW.md"
+        "evidencePath": "engineering-team/WORKFLOW.md"
       },
       {
         "id": "pstack",
@@ -40,7 +40,7 @@
         "files": 643,
         "archiveAudience": "restricted-drive-source",
         "application": "Smallest behavior-preserving change, scope invariants and comparable measurements",
-        "evidencePath": "engineering-team/STACK4-WORKFLOW.md"
+        "evidencePath": "engineering-team/WORKFLOW.md"
       },
       {
         "id": "matt-skills",
@@ -56,7 +56,7 @@
         "files": 175,
         "archiveAudience": "restricted-drive-source",
         "application": "Contract glossary, public-seam TDD, fresh standards/spec reviewers",
-        "evidencePath": "engineering-team/STACK4-WORKFLOW.md"
+        "evidencePath": "engineering-team/WORKFLOW.md"
       },
       {
         "id": "llm-wiki",
@@ -190,7 +190,7 @@
         "tool": "gstack",
         "url": "https://github.com/garrytan/gstack/releases/tag/v1.116.1.0",
         "ref": "ed537af4cf2b4333a65ea691a5f096ddb052a843",
-        "evidence": "engineering-team/STACK4-WORKFLOW.md",
+        "evidence": "engineering-team/WORKFLOW.md",
         "registry": "gstack",
         "mode": "existing-method"
       },
@@ -199,7 +199,7 @@
         "tool": "pstack",
         "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/pstack",
         "ref": "572c11662fb2a377c3704d21a73bd0ab1034459f",
-        "evidence": "engineering-team/STACK4-WORKFLOW.md",
+        "evidence": "engineering-team/WORKFLOW.md",
         "registry": "pstack",
         "mode": "existing-method"
       },
