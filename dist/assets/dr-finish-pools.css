@@ -117,3 +117,4 @@ html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #time
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard :is(strong,small:last-child){grid-column:2;text-align:end}
 html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] body #times .timecard small:not(:last-child){grid-area:2/1}
 @media(forced-colors:active){.scale-entry{fill:CanvasText;stroke:Canvas}}
+@media(max-width:345px){html[data-dr-finish][data-facility][data-pool-app=true] body #home>.panel .today-line .facts>div{flex-wrap:wrap!important;gap:0 6px!important}}
