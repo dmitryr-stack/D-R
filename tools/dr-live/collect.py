@@ -515,8 +515,8 @@ drafts = sum(bool(p.get('draft')) for p in prs)
 sw_plan = any(p == 'dist/belegungsplan/sw.js' for p in tree) or shared_sw('belegungsplan')
 # Nachweis statt Behauptung: nur ein Lauf auf dem Server (Zugangsschlüssel und Token in seiner Umgebung) meldet Betrieb
 SERVER_ITEM = ({'name': 'Produktiver Serverbetrieb', 'info': 'Dieser Stand kommt direkt vom Server: GitHub-API, bedingter Poll und SSE', 'wert': 'live', 'status': 'ok', 'at': NOWS}
-               if TOKEN and os.environ.get('DRLIVE_ACCESS_KEY') else
-               {'name': 'Produktiver Serverbetrieb', 'info': 'Host ist eingerichtet, Server geprüft (27/27). Es fehlen zwei Schlüssel vom Owner; danach Nachweis über /health und /events.', 'wert': 'P0', 'status': 'wait', 'at': NOWS})
+               if TOKEN and os.environ.get('DRLIVE_SERVER') == '1' else
+               {'name': 'Produktiver Serverbetrieb', 'info': 'Host ist eingerichtet, Server automatisch geprüft (CI, ohne Netz und Schlüssel). Es fehlen zwei Schlüssel vom Owner; danach Nachweis über /health und /events.', 'wert': 'P0', 'status': 'wait', 'at': NOWS})
 offen = [
     SERVER_ITEM,
     {'name': 'Unit-Tests in CI' if UNIT_IN_CI else 'Unit-Tests nicht in CI', 'info': f"{sum(p.startswith('tests/') and p.endswith('.test.cjs') for p in tree)} Testdateien " + ('laufen bei jedem Push und PR; Wächter ci-runs-unit-tests' if UNIT_IN_CI else 'laufen nur lokal; Quality checks prüft CSS, Eval-Engine und Team'),

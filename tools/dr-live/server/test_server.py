@@ -1,20 +1,26 @@
-# Prüft den D | R Live Server ohne Netz: Zugang, Webhook-Signatur, SSE-Lieferung, Bestätigung ohne Änderung,
+# Eigenständig: erfundener Datenstand, keine Datei aus dem Repo nötig, kein Netz außer 127.0.0.1, keine echten Schlüssel.
+# Prüft den D | R Live Server: Zugang, Webhook-Signatur, SSE-Lieferung, Bestätigung ohne Änderung,
 # Fehler des Sammlers (letzter Stand bleibt) und Neustart mit gespeichertem Stand.
 # Aufruf: python3 -I server/test_server.py
 import hashlib, hmac, json, os, shutil, socket, subprocess, sys, tempfile, threading, time, urllib.request, urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)
-ok = lambda c, m: print('ok  ', m) if c else sys.exit('FEHLER ' + m)
+ZAHL = [0]
+def ok(c, m):
+    if not c: sys.exit('FEHLER ' + m)
+    ZAHL[0] += 1; print('ok  ', m)
 
 tmp = tempfile.mkdtemp()
 src = os.path.join(tmp, 'src.json')
-base = json.load(open(os.path.join(APP, 'life.json'), encoding='utf-8'))
+base = {'v': 4, 'at': '2026-01-01T00:00:00Z', 'dauer': 0, 'anfragen': 0, 'live': {'titel': 'Testdaten', 'gruppen': []},
+        'system': {'zentrum': {'titel': 'Testdaten </script>', 'zahl': {'ok': 0}, 'quellen': {}}, 'cluster': []}}
 json.dump(base, open(src, 'w'))
 fake = os.path.join(tmp, 'fake_collect.py')
 open(fake, 'w').write('''import json, os, sys, time
 mode = open(os.environ["FAKE_MODE"]).read().strip()
-if mode == "fail": sys.exit("GitHub nicht erreichbar")
+open(os.environ["FAKE_ENV"], "w").write(" ".join(sorted(k for k in os.environ if k.startswith("DRLIVE_"))))
+if mode == "fail": sys.exit("GitHub nicht erreichbar " + os.environ.get("DRLIVE_GH_TOKEN", ""))
 d = json.load(open(os.environ["FAKE_SRC"]))
 d["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 if mode.startswith("titel:"): d["system"]["zentrum"]["titel"] = mode[6:]
@@ -22,11 +28,11 @@ json.dump(d, open(os.environ["DRLIVE_OUT"], "w"))
 ''')
 modef = os.path.join(tmp, 'mode'); open(modef, 'w').write('same')
 s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
-KEY, SECRET = 'test-zugang-123', 'test-webhook-geheim'
-env = dict(os.environ, PORT=str(port), DRLIVE_LOCAL='1', DRLIVE_ACCESS_KEY=KEY, DRLIVE_WEBHOOK_SECRET=SECRET,
+KEY, SECRET = 'test-zugang-nur-fuer-tests', 'test-webhook-geheim'
+envf = os.path.join(tmp, 'env')
+env = dict({k: v for k, v in os.environ.items() if not k.startswith(('DRLIVE_', 'GH_', 'GITHUB_'))}, PORT=str(port), DRLIVE_LOCAL='1', DRLIVE_ACCESS_KEY=KEY, DRLIVE_WEBHOOK_SECRET=SECRET,
            DRLIVE_DATA_DIR=os.path.join(tmp, 'data'), DRLIVE_COLLECT_CMD=json.dumps([sys.executable, '-I', fake]),
-           FAKE_SRC=src, FAKE_MODE=modef, DRLIVE_MIN_GAP_S='0', DRLIVE_FULL_S='3600', DRLIVE_GH_TOKEN='')
-env.pop('DRLIVE_GH_TOKEN')
+           FAKE_SRC=src, FAKE_MODE=modef, FAKE_ENV=envf, DRLIVE_MIN_GAP_S='0', DRLIVE_FULL_S='3600')
 U = f'http://127.0.0.1:{port}'
 
 def start(e=None):
@@ -43,6 +49,12 @@ def req(path, data=None, headers=None, method=None):
     try:
         with opener.open(r, timeout=5) as x: return x.status, dict(x.headers), x.read()
     except urllib.error.HTTPError as e: return e.code, dict(e.headers), e.read()
+
+def roh(text, t=5):  # rohe Anfrage: Fälle, die urllib gar nicht erst sendet
+    with socket.create_connection(('127.0.0.1', port), timeout=t) as c:
+        c.sendall(text.encode('latin-1'))
+        try: return c.recv(200).decode('latin-1')
+        except TimeoutError: return 'HÄNGT'
 
 def wait_health(pred, t=10):
     for _ in range(int(t * 10)):
@@ -84,7 +96,16 @@ try:
     c, _, _ = req('/login', b'key=falsch'); ok(c == 401, 'falscher Schlüssel abgelehnt')
     c, h, _ = req('/login', b'key=' + KEY.encode()); ok(c == 303 and 'HttpOnly' in h['Set-Cookie'] and 'SameSite=Strict' in h['Set-Cookie'], 'richtiger Schlüssel setzt HttpOnly-Cookie')
     cookie = h['Set-Cookie'].split(';')[0]
-    c, h, body = req('/', headers={'Cookie': cookie}); ok(c == 200 and b'name="drlive-sse"' in body and b'"v":4' in body, 'Seite mit SSE-Hinweis und eingebettetem Stand')
+    ok({'DRLIVE_ACCESS_KEY', 'DRLIVE_WEBHOOK_SECRET'}.isdisjoint(open(envf).read().split()), 'Sammler bekommt weder Zugangsschlüssel noch Webhook-Geheimnis')
+    c, _, _ = req('/', headers={'Cookie': 'drl=' + '0' * 64}); ok(c == 303, 'gefälschtes Cookie abgelehnt')
+    ok(' 401 ' in roh('GET /life.json HTTP/1.1\r\nHost: x\r\nCookie: drl="\xe4"\r\n\r\n').split('\n')[0], 'Cookie mit Sonderzeichen → 401 statt Absturz')
+    ok(' 400 ' in roh('POST /login HTTP/1.1\r\nHost: x\r\nContent-Length: -1\r\n\r\n').split('\n')[0], 'negative Content-Length → 400, keine hängende Verbindung')
+    ok(' 400 ' in roh('POST /webhook HTTP/1.1\r\nHost: x\r\nContent-Length: abc\r\n\r\n').split('\n')[0], 'ungültige Content-Length → 400')
+    ok(' 413 ' in roh('POST /login HTTP/1.1\r\nHost: x\r\nContent-Length: 100000\r\n\r\n').split('\n')[0], 'übergroße Anmeldung → 413')
+    ok(' 401 ' in roh('POST /webhook HTTP/1.1\r\nHost: x\r\nX-Hub-Signature-256: \xe4\r\nContent-Length: 2\r\n\r\n{}').split('\n')[0], 'Signatur mit Sonderzeichen → 401 statt Absturz')
+    ok(req('/../server/server.py', headers={'Cookie': cookie})[0] == 404 and req('/data/last.json', headers={'Cookie': cookie})[0] == 404, 'keine Dateien außerhalb der festen Pfade')
+    c, h, body = req('/', headers={'Cookie': cookie}); ok(b'Testdaten </script>' not in body and b'Testdaten \\u003c/script>' in body, 'Daten können kein Skript in die Seite einschleusen')
+    ok(c == 200 and b'name="drlive-sse"' in body and b'"v":4' in body, 'Seite mit SSE-Hinweis und eingebettetem Stand')
     ok("frame-ancestors 'none'" in h['Content-Security-Policy'], 'Sicherheits-Header gesetzt')
     c, h, _ = req('/life.json', headers={'Cookie': cookie}); etag = h['ETag']
     c, _, _ = req('/life.json', headers={'Cookie': cookie, 'If-None-Match': etag}); ok(c == 304, 'ETag: unveränderter Stand → 304')
@@ -147,9 +168,23 @@ try:
     ok(st['github_api'] is True and st['api_at'], 'API erholt → wieder ok mit Zeit der letzten erfolgreichen Antwort')
 finally:
     p.terminate(); p.wait(5); api.shutdown()
-    shutil.rmtree(tmp, ignore_errors=True)
+
+# Auch im Fehlertext des Sammlers erscheint das Token nicht
+open(modef, 'w').write('fail'); GEHEIM = 'test-token-darf-nicht-erscheinen'
+p = start(dict(env, DRLIVE_GH_TOKEN=GEHEIM, DRLIVE_API_BASE='http://127.0.0.1:9/', DRLIVE_POLL_S='60'))
+try:
+    c, h, _ = req('/login', b'key=' + KEY.encode()); sse = SSE(h['Set-Cookie'].split(';')[0])
+    ok(sse.wait('status') and wait_health(lambda s: s['sammler'] is False)['sammler'] is False, 'Sammler-Fehler mit Token im Text ausgelöst')
+    time.sleep(.3); gesendet = ' '.join(e[1] for e in sse.events)
+    ok('nicht erreichbar' in gesendet and GEHEIM not in gesendet, 'Token im Fehlertext wird geschwärzt (SSE)')
+finally:
+    p.terminate(); aus = p.communicate(timeout=5)[0]
+ok(GEHEIM not in aus and KEY not in aus and SECRET not in aus, 'keine Schlüssel im Protokoll')
+shutil.rmtree(tmp, ignore_errors=True)
 
 # Ohne Zugangsschlüssel und ohne LOCAL startet der Server nicht
 r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'server.py')], env={k: v for k, v in env.items() if k not in ('DRLIVE_ACCESS_KEY', 'DRLIVE_LOCAL')}, capture_output=True, text=True, timeout=10)
 ok(r.returncode != 0 and 'DRLIVE_ACCESS_KEY fehlt' in r.stderr, 'ohne Zugangsschlüssel kein öffentlicher Start')
-print('SERVER-TESTS OK')
+r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'server.py')], env=dict({k: v for k, v in env.items() if k != 'DRLIVE_LOCAL'}, DRLIVE_ACCESS_KEY='zu-kurz'), capture_output=True, text=True, timeout=10)
+ok(r.returncode != 0 and 'mindestens 20 Zeichen' in r.stderr and 'zu-kurz' not in r.stderr, 'zu kurzer Zugangsschlüssel: kein öffentlicher Start')
+print(f'SERVER-TESTS OK · {ZAHL[0]} Prüfungen')

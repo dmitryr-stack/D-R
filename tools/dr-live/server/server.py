@@ -6,7 +6,7 @@
 #   Zeitplan (alle FULL_S)        ─┘
 #
 # Nur Python-Standardbibliothek. Schlüssel kommen ausschließlich aus der Umgebung des Servers:
-#   DRLIVE_ACCESS_KEY      Zugangsschlüssel für die Oberfläche (Pflicht, außer DRLIVE_LOCAL=1 → nur 127.0.0.1)
+#   DRLIVE_ACCESS_KEY      Zugangsschlüssel für die Oberfläche (Pflicht ab 20 Zeichen, außer DRLIVE_LOCAL=1 → nur 127.0.0.1)
 #   DRLIVE_GH_TOKEN        nur lesendes GitHub-Token (fein granuliert: Actions, Contents, Pull requests, Metadata: read)
 #   DRLIVE_WEBHOOK_SECRET  Geheimnis des GitHub-Webhooks (ohne: /webhook ist aus, nur Poll)
 #   PORT (8787) · DRLIVE_DATA_DIR · DRLIVE_POLL_S (60) · DRLIVE_FULL_S (600) · DRLIVE_MIN_GAP_S (90)
@@ -28,10 +28,17 @@ MIN_GAP_S = float(os.environ.get('DRLIVE_MIN_GAP_S', 90))
 COLLECT_CMD = json.loads(os.environ['DRLIVE_COLLECT_CMD']) if os.environ.get('DRLIVE_COLLECT_CMD') else [sys.executable, '-I', os.path.join(APP, 'collect.py')]
 RELEVANT = {'push', 'workflow_run', 'workflow_job', 'check_run', 'check_suite', 'pull_request', 'pull_request_review', 'release', 'create', 'delete', 'status'}
 MAX_CLIENTS = 32
+MAX_BODY = {'/login': 4096, '/webhook': 5_000_000}
+MIN_KEY = 20
 COOKIE = 'drl'
 
 def now_iso(): return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
+def gleich(a, b): return hmac.compare_digest(a.encode('utf-8', 'replace'), b.encode('utf-8', 'replace'))  # auch bei Sonderzeichen ohne Ausnahme
+def schwarz(t):  # Schlüssel nie in Fehlertext oder Protokoll
+    for g in (GH_TOKEN, ACCESS_KEY, WEBHOOK_SECRET.decode()):
+        if g: t = t.replace(g, '***')
+    return t
 
 # ---------------- Zustand ----------------
 class State:
@@ -100,18 +107,20 @@ def collector():
         if wait > 0: time.sleep(wait)
         last = time.time()
         fd, out = tempfile.mkstemp(suffix='.json', dir=DATA_DIR); os.close(fd)
-        env = dict(os.environ, DRLIVE_OUT=out)
+        # Der Sammler bekommt nur, was er braucht: das Lese-Token, nicht Zugangsschlüssel oder Webhook-Geheimnis
+        env = dict({k: v for k, v in os.environ.items() if k not in ('DRLIVE_ACCESS_KEY', 'DRLIVE_WEBHOOK_SECRET')}, DRLIVE_OUT=out, DRLIVE_SERVER='0' if LOCAL else '1')
         try:
             r = subprocess.run(COLLECT_CMD, env=env, capture_output=True, text=True, timeout=300)
-            if r.returncode: raise RuntimeError((r.stderr or r.stdout).strip().splitlines()[-1][:300] if (r.stderr or r.stdout).strip() else f'Exit {r.returncode}')
+            if r.returncode: raise RuntimeError(schwarz((r.stderr or r.stdout).strip().splitlines()[-1])[:300] if (r.stderr or r.stdout).strip() else f'Exit {r.returncode}')
             d = json.load(open(out, encoding='utf-8'))
             if d.get('v') != 4 or 'live' not in d or 'system' not in d: raise RuntimeError('Ungültiges Datenformat')
             changed = STATE.set(d)
             STATE.set_status(ok=True, at=d['at'], fehler=None, grund=reason, sync_at=now_iso())
             log('gesammelt', reason, 'neu' if changed else 'unverändert', d.get('anfragen'), 'Anfragen')
         except Exception as e:  # letzter Stand bleibt; Oberfläche zeigt Fehler und Alter
-            STATE.set_status(ok=False, fehler=str(e)[:300], grund=reason, fehler_at=now_iso())
-            log('Sammeln fehlgeschlagen', reason, e)
+            fehler = schwarz(str(e))[:300]
+            STATE.set_status(ok=False, fehler=fehler, grund=reason, fehler_at=now_iso())
+            log('Sammeln fehlgeschlagen', reason, fehler)
         finally:
             try: os.remove(out)
             except OSError: pass
@@ -181,11 +190,13 @@ def page():
 
 SEC = {'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'",
-       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'}
+       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+       **({} if LOCAL else {'Strict-Transport-Security': 'max-age=31536000'})}
 
 class H(BaseHTTPRequestHandler):
     server_version = 'dr-live'
     sys_version = ''
+    timeout = 30  # langsame oder stumme Verbindungen belegen keinen Thread auf Dauer
     def log_message(self, fmt, *a): pass
 
     def send(self, code, body=b'', ctype='text/plain; charset=utf-8', extra=None):
@@ -196,8 +207,9 @@ class H(BaseHTTPRequestHandler):
 
     def authed(self):
         if LOCAL and not ACCESS_KEY: return True
-        c = http.cookies.SimpleCookie(self.headers.get('Cookie', ''))
-        return COOKIE in c and hmac.compare_digest(c[COOKIE].value, cookie_value())
+        try: c = http.cookies.SimpleCookie(self.headers.get('Cookie', ''))
+        except http.cookies.CookieError: return False
+        return COOKIE in c and gleich(c[COOKIE].value, cookie_value())
 
     def do_HEAD(self): self.do_GET()
 
@@ -223,12 +235,15 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urllib.parse.urlsplit(self.path).path
-        n = int(self.headers.get('Content-Length') or 0)
-        if n > 5_000_000: return self.send(413, b'Zu gross')
+        if path not in MAX_BODY: return self.send(404, b'Nicht gefunden')
+        n = self.headers.get('Content-Length') or '0'
+        if not (n.isascii() and n.isdigit() and len(n) < 12): return self.send(400, b'Content-Length ungueltig')
+        n = int(n)
+        if n > MAX_BODY[path]: return self.send(413, b'Zu gross')
         body = self.rfile.read(n)
         if path == '/login':
             key = urllib.parse.parse_qs(body.decode('utf-8', 'replace')).get('key', [''])[0]
-            if ACCESS_KEY and hmac.compare_digest(key.encode(), ACCESS_KEY.encode()):
+            if ACCESS_KEY and gleich(key, ACCESS_KEY):
                 secure = '' if LOCAL else '; Secure'
                 return self.send(303, b'', extra={'Location': '/', 'Set-Cookie': f'{COOKIE}={cookie_value()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000{secure}'})
             time.sleep(1)  # bremst Raten
@@ -236,12 +251,11 @@ class H(BaseHTTPRequestHandler):
         if path == '/webhook':
             if not WEBHOOK_SECRET: return self.send(404, b'Webhook aus')
             want = 'sha256=' + hmac.new(WEBHOOK_SECRET, body, hashlib.sha256).hexdigest()
-            if not hmac.compare_digest(self.headers.get('X-Hub-Signature-256', ''), want): return self.send(401, b'Signatur ungueltig')
+            if not gleich(self.headers.get('X-Hub-Signature-256', ''), want): return self.send(401, b'Signatur ungueltig')
             ev = self.headers.get('X-GitHub-Event', '')
             STATE.set_status(webhook_at=now_iso(), webhook_event=ev[:40])
             if ev in RELEVANT: wake('webhook:' + ev)
             return self.send(202 if ev in RELEVANT else 200, b'ok')
-        self.send(404, b'Nicht gefunden')
 
     def events(self):
         with STATE.lock:
@@ -268,6 +282,8 @@ class H(BaseHTTPRequestHandler):
 def main():
     if not ACCESS_KEY and not LOCAL:
         sys.exit('DRLIVE_ACCESS_KEY fehlt. Für einen Test nur auf diesem Rechner: DRLIVE_LOCAL=1')
+    if not LOCAL and len(ACCESS_KEY) < MIN_KEY:
+        sys.exit(f'DRLIVE_ACCESS_KEY ist zu kurz: mindestens {MIN_KEY} Zeichen')
     host = '127.0.0.1' if LOCAL else '0.0.0.0'
     port = int(os.environ.get('PORT', 8787))
     for f in (collector, poller): threading.Thread(target=f, daemon=True).start()
