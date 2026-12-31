@@ -379,12 +379,26 @@
     const body = Object.assign({}, SENT_DB, MEM, THREAD ? { _thread: THREAD } : {});
     sentWrite = sentWrite.then(() => DB.doc('checks/sent').set(body)).catch(() => {});
   }
+  // An Dot (ChatGPT): öffnet ChatGPT mit fertigem Text (Problem + Antwort von Claude) und kopiert ihn zusätzlich.
+  // ChatGPT bietet keinen offiziellen Weg, in einen bestehenden Chat zu schreiben; abgeschickt wird in ChatGPT.
+  const DOT_URL = 'https://chatgpt.com/';
+  function dotText(problem, answer) {
+    return `Für Dot (D | R Live):\n\n${problem}\n\nAntwort von Claude:\n${answer}\n\nBitte prüfen und deine Sicht ergänzen.`.slice(0, 6000);
+  }
+  function dotButton(problem, answer) {
+    const t = dotText(problem, answer), href = DOT_URL + '?q=' + encodeURIComponent(t);
+    const a = h('a', { class: 'dot-send', href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'An Dot in ChatGPT senden', title: 'An Dot in ChatGPT' },
+      s('svg', { viewBox: '0 0 24 24', width: 16, height: 16, 'aria-hidden': 'true' }, s('path', { d: 'M3 11.5 20.5 4l-7.5 17.5-2.2-7.8L3 11.5Z', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round' })),
+      h('span', { text: 'An Dot' }));
+    a.addEventListener('click', () => { try { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); } catch {} });
+    return a;
+  }
   function askBox(text, key) {
     key = norm(key);
     const a = ANS[key];
     if (a && a.text) {   // Antwort liegt vor: zeigen, nichts senden
       return h('div', { class: 'ask answer' }, h('p', { class: 'label', text: 'Antwort von Claude' }), h('p', { class: 'lead', text: a.text }),
-        a.at ? h('p', { class: 'probe-out', text: 'Stand ' + abs(a.at) + ' · ' + rel(a.at) }) : null);
+        h('div', { class: 'ask-foot' }, a.at ? h('p', { class: 'probe-out', text: 'Stand ' + abs(a.at) + ' · ' + rel(a.at) }) : h('span'), dotButton(text, a.text)));
     }
     if (!comments) return null;
     const out = h('p', { class: 'probe-out ask-out', role: 'status' }), box = h('div', { class: 'ask' }, out);

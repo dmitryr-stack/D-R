@@ -235,3 +235,8 @@ body{position:fixed;inset:0;height:var(--app-h,100dvh);width:100%}
 .dock button{position:relative}
 .dock .cnt{position:absolute;top:4px;right:calc(50% - 30px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c42b31;color:#fff;font:700 11px/18px var(--font);text-align:center}
 
+/* An Dot (ChatGPT) */
+.ask-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+.ask-foot .probe-out{margin:0}
+.dot-send{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--edge);color:var(--text);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.dot-send:active{background:rgba(255,255,255,.16)}

@@ -182,6 +182,9 @@ const assert = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit
     await p.evaluate(k => window.__pushDoc('checks/answers', { [k]: { text: 'Testantwort von Claude', at: new Date().toISOString() } }), nm);
     await p.waitForTimeout(100);
     assert(/Antwort von Claude[\s\S]*Testantwort/.test(await p.textContent('#s-body')), 'Antwort erscheint in der Karte');
+    const dotHref = await p.getAttribute('#s-body .dot-send', 'href');
+    assert(dotHref && dotHref.startsWith('https://chatgpt.com/?q=') && decodeURIComponent(dotHref).includes('Testantwort') && decodeURIComponent(dotHref).includes('Problem zur Klärung'), 'An Dot: ChatGPT-Link mit Problem und Antwort');
+    assert((await p.getAttribute('#s-body .dot-send', 'target')) === '_blank', 'An Dot öffnet neuen Tab');
     await p.keyboard.press('Escape');
     // Komponente mit Status Prüfen hat den Knopf, grüne nicht
     await p.click('.dock button[data-v=stack]');

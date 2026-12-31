@@ -5,7 +5,7 @@ import json, subprocess, datetime as dt, re, base64, os, collections, time
 from concurrent.futures import ThreadPoolExecutor
 T0 = time.time()
 
-REPO, BR = 'dmitryr-stack/D-R', 'dot/dr-bodensee'
+REPO, BR = 'dmitryr-stack/D-R', os.environ.get('DRLIVE_BRANCH', 'dot/dr-bodensee')
 G = 'https://github.com/' + REPO
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get('DRLIVE_OUT') or os.path.join(HERE, 'life.json')
@@ -95,6 +95,7 @@ prefetch([f'repos/{REPO}', f'repos/{REPO}/actions/runs?per_page=100', f'repos/{R
           f'repos/{REPO}/pulls?state=all&sort=created&direction=desc&per_page=100',
           f'repos/{REPO}/commits?sha={BR}&path=AGENTS.md&per_page=1', f'repos/{REPO}/commits?sha={BR}&path=docs/rc210-mobile-tab-architecture.md&per_page=1'])
 prefetch([f'repos/{REPO}/contents/engineering-team/TOOL-REGISTRY.json?ref={BR}', f'repos/{REPO}/contents/.github/workflows/quality.yml?ref={BR}',
+          f'repos/{REPO}/contents/dist/sw.js?ref={BR}', f'repos/{REPO}/contents/dist/assets/project-admin.js?ref={BR}',
           f'repos/{REPO}/commits?sha={BR}&path=engineering-team&per_page=1'], soft=True)
 repo = api(f'repos/{REPO}')
 runs = api(f'repos/{REPO}/actions/runs?per_page=100')['workflow_runs']
@@ -369,17 +370,26 @@ conn_node = {'id': 'conn', 'name': 'Konnektoren', 'kind': 'Verbindungen', 'statu
              'stats': [{'k': 'Live', 'v': str(len(C['ok']))}, {'k': 'Bericht', 'v': str(len(C_rep))}, {'k': 'Offen', 'v': str(len(C['wait']) + len(C['fail']))}, {'k': 'Grau', 'v': str(len(C['off']))}],
              'links': ['github', 'ai', 'kit'], 'teile_titel': 'Alle Konnektoren: läuft, Fehler, offen, aus', 'teile': conn_parts}
 
+def _txt(path):
+    try: return base64.b64decode(CACHE[f'repos/{REPO}/contents/{path}?ref={BR}']['content']).decode('utf-8', 'replace')
+    except (KeyError, ValueError, TypeError): return ''
+ROOT_SW, PROJ_ADMIN = _txt('dist/sw.js'), _txt('dist/assets/project-admin.js')
+def shared_sw(d):
+    """Fall wird vom gemeinsamen /sw.js (Scope /) bedient: Seite steht im Cache-Plan und die Seite registriert /sw.js selbst."""
+    return f"'{d}/'" in ROOT_SW and ":'/sw.js'" in PROJ_ADMIN
 case_nodes = []
 for i, (d, name, what, key) in enumerate(CASES):
     files = [p for p in tree if p.startswith(f'dist/{d}/')]
     tests = [p for p in tree if p.startswith('tests/') and any(k in p for k in ((key, 'facility', 'pool') if key in ('schwaketen', 'therme') else (key,)))]
-    man, sw = any(p.endswith('.webmanifest') for p in files), any(p.endswith('sw.js') for p in files)
+    man, own = any(p.endswith('.webmanifest') for p in files), any(p.endswith('sw.js') for p in files)
+    shared = not own and shared_sw(d)
+    sw = own or shared
     lc = api(f'repos/{REPO}/commits?sha={BR}&path=dist/{d}&per_page=1')
     lc = lc[0] if lc else None
     kb = round(sum(SIZE.get(p, 0) for p in files) / 1024)
     parts = [
         {'name': 'Web-App gebaut', 'info': f'dist/{d}: {len(files)} Dateien · {kb} KB', 'wert': f'{kb} KB', 'status': 'ok' if files else 'fail', 'at': lc['commit']['author']['date'] if lc else NOWS, 'url': f'{G}/tree/{BR}/dist/{d}'},
-        {'name': 'Offline (PWA)', 'info': ('Manifest und Service Worker' if man and sw else 'Service Worker ohne Manifest' if sw else 'Manifest ohne Service Worker' if man else 'Nicht offline-fähig'),
+        {'name': 'Offline (PWA)', 'info': ('Manifest und gemeinsamer Service Worker /sw.js · tests/offline.test.cjs in CI' if man and shared else 'Manifest und Service Worker' if man and sw else 'Service Worker ohne Manifest' if sw else 'Manifest ohne Service Worker' if man else 'Nicht offline-fähig'),
          'status': 'ok' if man and sw else 'wait', 'at': NOWS},
         {'name': 'Tests', 'info': (f"{len(tests)} Testdatei{'' if len(tests) == 1 else 'en'} · Quality checks {'grün' if q_ok else 'rot'}" if tests else 'Keine eigene Testdatei gefunden'),
          'wert': str(len(tests)), 'status': ('ok' if q_ok else 'fail') if tests else 'wait', 'at': quality['updated_at'] if quality else NOWS, 'url': quality['html_url'] if quality else G + '/actions'},
@@ -473,7 +483,7 @@ except (KeyError, ValueError): Q_YML = ''
 UNIT_IN_CI = bool(re.search(r'npm (run )?test\b|node --test', Q_YML))
 rc = next((b for b in branches if b['name'] == 'dot/dr-rc211'), None)
 drafts = sum(bool(p.get('draft')) for p in prs)
-sw_plan = any(p == 'dist/belegungsplan/sw.js' for p in tree)
+sw_plan = any(p == 'dist/belegungsplan/sw.js' for p in tree) or shared_sw('belegungsplan')
 offen = [
     {'name': 'Live-Abruf ohne Claude', 'info': 'Die Seite darf GitHub nicht selbst abfragen. Mit einem GitHub-Connector in claude.ai holt sie den Stand beim Öffnen selbst; bis dahin schreibt Claude die Daten.', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
     {'name': 'Unit-Tests in CI' if UNIT_IN_CI else 'Unit-Tests nicht in CI', 'info': f"{sum(p.startswith('tests/') and p.endswith('.test.cjs') for p in tree)} Testdateien " + ('laufen bei jedem Push und PR; Wächter ci-runs-unit-tests' if UNIT_IN_CI else 'laufen nur lokal; Quality checks prüft CSS, Eval-Engine und Team'),
@@ -483,7 +493,7 @@ offen = [
     {'name': 'Privates Repository', 'info': 'Für Claude nicht sichtbar; vor jedem Abgleich Zugriff und Privatsphäre bestätigen', 'wert': 'P0', 'status': 'wait', 'at': NOWS},
     {'name': 'Ein Backend wählen', 'info': f'{REP}: Supabase inaktiv, Vercel nicht verknüpft; keins doppelt aufbauen', 'wert': 'P0', 'status': 'wait', 'at': REP_AT},
     {'name': 'Offene PRs aufräumen', 'info': f'{len(prs)} offen, davon {drafts} Entwürfe auf alten Basiszweigen; main enthält nur den ersten Commit', 'wert': 'P1', 'status': 'wait' if prs else 'ok', 'at': NOWS, 'url': G + '/pulls'},
-    {'name': 'Belegungsplan offline', 'info': 'Manifest ohne Service Worker' if not sw_plan else 'Service Worker vorhanden', 'wert': 'P1' if not sw_plan else 'ok', 'status': 'ok' if sw_plan else 'wait', 'at': NOWS, 'url': f'{G}/tree/{BR}/dist/belegungsplan'},
+    {'name': 'Belegungsplan offline', 'info': 'Manifest ohne Service Worker' if not sw_plan else 'Gemeinsamer /sw.js bedient den Plan; offline im Browser geprüft (Kaltstart, Speichern, Cache-Update)', 'wert': 'P1' if not sw_plan else 'ok', 'status': 'ok' if sw_plan else 'wait', 'at': NOWS, 'url': f'{G}/tree/{BR}/dist/belegungsplan'},
 ]
 offen.sort(key=lambda p: p['status'] == 'ok')
 doku = [
@@ -543,6 +553,19 @@ def wf_comp(id, name, kurz, gruppe, item, what, abh, grenzen=''):
     return comp(id, name, kurz, gruppe, s, (True, True, True, s == 'ok'), f"{item['name']} · {item['info'].split(' · ')[0]}",
                 {'ok': 'Letzter Lauf grün', 'fail': 'Letzter Lauf rot' + (': ' + item['ursache'] if item.get('ursache') else '')}.get(s, 'Läuft gerade'),
                 'github', NOWS, abh=abh, grenzen=grenzen, url=item['url'], info=what) | {'at': item['at']}
+def ecc_comp():
+    """ECC ist eine integrierte Methodik (PROVENANCE.json), kein installiertes ausführbares Plugin."""
+    t = next((x for n, x in REGN.items() if n.startswith('ECC')), None)
+    if not t:
+        return comp('ecc', 'ECC', 'ECC', 'kit', 'wait' if 'engineering-team/ECC-LICENSE.txt' in tree else 'none', ('engineering-team/ECC-LICENSE.txt' in tree, None, None, None),
+                    'Lizenzdatei im Kit', 'Kein eigener Registry-Eintrag', 'registry', NOWS, abh=('github',), url=f'{G}/blob/{BR}/engineering-team/ECC-LICENSE.txt')
+    ok = t.get('mode') == 'applied' and q_ok
+    ver = re.search(r'release ([\d.]+)', t.get('evidence', ''))
+    return comp('ecc', 'ECC', 'ECC', 'kit', 'ok' if ok else 'wait', (False, None, t.get('mode') == 'applied', ok),
+                t.get('flow', ''), 'Integrierte Methodik · Registry-Eintrag aus PROVENANCE.json' + (' · Kompatibilitätsprüfung grün' if q_ok else ''),
+                'registry', NOWS, version=ver.group(1) if ver else '', abh=('github',),
+                grenzen='Bewusst kein ausführbares Plugin installiert: ' + t.get('restriction', ''),
+                url=f'{G}/blob/{BR}/engineering-team/PROVENANCE.json', info=t.get('evidence', ''))
 def reg_comp(id, name, kurz, regname, abh=('github',)):
     t = REGN.get(regname)
     if not t:
@@ -585,8 +608,7 @@ KIT = [
     reg_comp('superpowers', 'Superpowers · Taste', 'Superpowers', 'Engineering Team Kit / Superpowers / Taste'),
     reg_comp('gstack', 'gstack', 'gstack', 'gstack'),
     reg_comp('pstack', 'pstack', 'pstack', 'pstack'),
-    comp('ecc', 'ECC', 'ECC', 'kit', 'wait' if 'engineering-team/ECC-LICENSE.txt' in tree else 'none', ('engineering-team/ECC-LICENSE.txt' in tree, None, None, None),
-         'Lizenzdatei im Kit', 'Kein eigener Registry-Eintrag', 'registry', NOWS, abh=('github',), url=f'{G}/blob/{BR}/engineering-team/ECC-LICENSE.txt'),
+    ecc_comp(),
     reg_comp('pocock', 'Matt Pocock Skills', 'Pocock', 'Matt Pocock Skills'),
     reg_comp('wiki', 'LLM Wiki', 'LLM Wiki', 'Karpathy LLM Wiki', abh=('github', 'drive')),
     reg_comp('bmad', 'BMAD', 'BMAD', 'BMAD Method'),
