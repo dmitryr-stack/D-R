@@ -1,0 +1,40 @@
+/* D | R original, bounded UI adaptations of the Awesome AI Motion field guide.
+   No third-party code, media, fonts or runtime. Preserve normal semantics and geometry. */
+@media(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference){
+ /* 01 fade-slide, 02 ripple-rings, 03 state-tween: Aqua. */
+ @keyframes dr-aqua-fade-slide{from{opacity:.82;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes dr-aqua-ripple{from{box-shadow:0 0 0 0 currentColor}to{box-shadow:0 0 0 7px transparent}}
+ html[data-dr-finish=schwak][data-pool-app=true] #home:not([hidden]) .water-view img{animation:dr-aqua-fade-slide 220ms ease-out}
+ html[data-dr-finish=schwak][data-pool-app=true] .case-hero-orb:active svg{animation:dr-aqua-ripple 220ms ease-out;border-radius:50%}
+ html[data-dr-finish=schwak][data-pool-app=true] :is(#times .day,#courses .seg button){transition:color 160ms ease,background-color 160ms ease,border-color 160ms ease}
+ /* 04 shadow-elevation, 05 light-sweep, 06 scale: Therme. */
+ @keyframes dr-therme-sweep{from{transform:translateX(-110%);opacity:.28}to{transform:translateX(110%);opacity:0}}
+ html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .case-immersive-actions a{transition:box-shadow 180ms ease!important}
+ html[data-dr-finish=therme][data-facility=therme][data-pool-app=true] #home .case-immersive-actions a:active{box-shadow:0 5px 16px #19232f35!important}
+ html[data-dr-finish=therme][data-pool-app=true] #home:not([hidden]) .water-view::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(108deg,transparent 30%,#fff5 50%,transparent 70%);animation:dr-therme-sweep 260ms ease-out;opacity:0}
+ html[data-dr-finish=therme][data-pool-app=true] #prices .price-quote .estimate{transition:transform 150ms ease}
+ html[data-dr-finish=therme][data-pool-app=true] #prices .panel:has(input[type=range]:active) .estimate{transform:scale(1.025)}
+ /* 07 active-indicator-glide, 08 color-encoding-transition, 09 border-reveal: Planner. */
+ html[data-dr-finish=plan][data-plan-app=true] .calendar-views{--dr-active-index:0}
+ html[data-dr-finish=plan][data-plan-app=true] .calendar-views:has(>button:nth-child(2)[aria-pressed=true]){--dr-active-index:1}
+ html[data-dr-finish=plan][data-plan-app=true] .calendar-views:has(>button:nth-child(3)[aria-pressed=true]){--dr-active-index:2}
+ html[data-dr-finish=plan][data-plan-app=true] .calendar-views::after{content:'';position:absolute;bottom:2px;left:0;width:33.333%;height:2px;background:linear-gradient(90deg,transparent 42%,#9a9ba1 42% 58%,transparent 58%);pointer-events:none;transform:translateX(calc(var(--dr-active-index)*100%));transition:transform 200ms cubic-bezier(.2,.8,.2,1)}
+ html[data-dr-finish=plan][data-plan-app=true] #calendar .lesson-slot{transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease}
+ html[data-dr-finish=plan][data-plan-app=true] #calendar .lesson-slot:focus-visible{outline-offset:1px;transition:outline-offset 130ms ease}
+ /* 10 accordion-expand, 11 modal-lift: Salon. Content reveal without animating hit targets or sheet geometry. */
+ @keyframes dr-salon-expand{from{clip-path:inset(0 0 8% 0);opacity:.82}to{clip-path:inset(0);opacity:1}}
+ @keyframes dr-salon-lift{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+ html[data-dr-finish=salon][data-visitor-app] details[open]>*:not(summary){animation:dr-salon-expand 180ms ease-out}
+ html[data-dr-finish=salon][data-visitor-app] dialog[open] :is(h2,h3,.dr-picker-heading){animation:dr-salon-lift 200ms ease-out}
+ /* 12 scale-pop and 13 toast-stack: Fresh. Only triggered by actual changed output (see shared JS). */
+ html[data-dr-finish=fresh][data-visitor-app] #bowl-live-total{display:block;transform-origin:left center}
+ html[data-dr-finish=fresh][data-visitor-app] #bowl-status:not(:empty){transform-origin:left center}
+ /* 14 stagger, 15 toggle-slide: Dance. One short entrance, selected switch indicator. */
+ @keyframes dr-dance-stagger{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+ html[data-dr-finish=dance][data-visitor-app] section[data-mobile-home] .case-immersive-actions a>span{animation:dr-dance-stagger 180ms ease-out}
+ html[data-dr-finish=dance][data-visitor-app] section[data-mobile-home] .case-immersive-actions a:nth-of-type(2)>span{animation-delay:35ms}
+ html[data-dr-finish=dance][data-visitor-app] section[data-mobile-home] .case-immersive-actions a:nth-of-type(3)>span{animation-delay:70ms}
+ html[data-dr-finish=dance][data-visitor-app] #evening{position:relative;padding-inline-end:30px!important}
+ html[data-dr-finish=dance][data-visitor-app] #evening::after{content:'';position:absolute;right:13px;top:calc(50% - 4px);border:1px solid currentColor;width:8px;height:8px;border-radius:50%;background:transparent;transition:transform 170ms ease,background-color 170ms ease;pointer-events:none}
+ html[data-dr-finish=dance][data-visitor-app] #evening[aria-pressed=true]::after{transform:translateX(4px);background:currentColor}
+}

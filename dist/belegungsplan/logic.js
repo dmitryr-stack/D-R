@@ -15,6 +15,11 @@ function lessons(d,changes={},pool='demo'){return [...seed(d,pool).filter(x=>!Ob
 function availableStarts(all){const busy=all.filter(x=>x.status!=='cancelled');return Array.from({length:37},(_,i)=>480+i*10).filter(m=>!busy.some(x=>overlap(x,{start:m,end:m+60})));}
 function freeSlots(all){const slots=[];for(const m of availableStarts(all)){if(!slots.length||m>=slots.at(-1)+60)slots.push(m);}return slots;}
 function tally(entries,freeCount=0){const counts={planned:0,arrived:0,noshow:0,cancelled:0,free:freeCount};for(const x of entries){const status=x.status==='departed'?'arrived':x.status;if(Object.hasOwn(counts,status)&&status!=='free')counts[status]++;}return counts;}
+// Operator review is derived only from editable, unresolved sessions on the displayed day.
+function reviewDay(rows,date,now){
+ const pending=rows.filter(x=>x.date===date&&!x.managed&&!x.removed&&x.status==='planned').sort((a,b)=>a.start-b.start||a.end-b.end||String(a.id).localeCompare(String(b.id)));
+ return {count:pending.length,overdue:pending.filter(x=>date<now.date||date===now.date&&x.end<=now.minute).length,first:pending[0]||null};
+}
 const terminal=x=>['departed','noshow','cancelled'].includes(x.status);
 function state(d,m,changes={}){const all=lessons(d,changes),past=all.filter(x=>m>=x.end||terminal(x)),open=all.filter(x=>m<x.end&&!terminal(x)),active=open.find(x=>m>=x.start),next=active||open[0]||null;return{all,past,open,active,next,following:open.filter(x=>x!==next)};}
 // Potential overlaps are advisory: the same pool can have parallel lanes.
@@ -63,5 +68,5 @@ function mergeDraft(latest,pending){
  return latest;
 }
 function demoChanges(){return readStore().demo.changes}
-return{schoolBounds,clubBounds,reasonKeys,withinSchedule,managedLesson,storageKey,readStore,mergeDraft,demoChanges,schools,days,starts,fmt,parseTime,tally,validTime,hasRoom,gaps,weekday,plus,seed,lessons,availableStarts,freeSlots,overlap,potentialOverlap,state,validate,conflict,terminal,statusLabel,statuses,berlin,clubSeed,clubLessons,clubValidate,clubConflict,clubSpans};
+return{reviewDay,schoolBounds,clubBounds,reasonKeys,withinSchedule,managedLesson,storageKey,readStore,mergeDraft,demoChanges,schools,days,starts,fmt,parseTime,tally,validTime,hasRoom,gaps,weekday,plus,seed,lessons,availableStarts,freeSlots,overlap,potentialOverlap,state,validate,conflict,terminal,statusLabel,statuses,berlin,clubSeed,clubLessons,clubValidate,clubConflict,clubSpans};
 });

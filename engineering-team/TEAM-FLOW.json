@@ -1,0 +1,759 @@
+{
+  "schemaVersion": 1,
+  "scope": "D | R · Engineering Team Kit v1.2 · 30-role toolkit + 12 added engineering references (RC210 baseline)",
+  "policy": {
+    "paidOverage": false,
+    "autoInstallExternalTools": false,
+    "sharePrivateSessions": false,
+    "publishRequiresOwnerApproval": true,
+    "mergeRequiresOwnerReleaseWorkflow": true,
+    "externalProviderExecution": false
+  },
+  "roles": {
+    "coordinator": {
+      "implementation": "existing D | R Dot",
+      "task": "scope, select required roles, collect exact-head evidence, check release gates"
+    },
+    "developer": {
+      "implementation": "existing Codex implementation session",
+      "task": "edit only scoped branch and preserve previous releases"
+    },
+    "architecture": {
+      "implementation": ".codex/agents/engineering-architect.toml",
+      "task": "scope boundaries and architecture alternatives"
+    },
+    "api-data": {
+      "implementation": ".codex/agents/engineering-data-reviewer.toml",
+      "task": "contracts and synthetic data checks"
+    },
+    "facts": {
+      "implementation": ".codex/agents/engineering-fact-reviewer.toml",
+      "task": "verified primary sources"
+    },
+    "performance": {
+      "implementation": ".codex/agents/engineering-performance-reviewer.toml",
+      "task": "speed, cost and measurable performance"
+    },
+    "qa": {
+      "implementation": ".codex/agents/engineering-regression-reviewer.toml",
+      "task": "regression, edge cases and evidence"
+    },
+    "security": {
+      "implementation": ".codex/agents/engineering-security-reviewer.toml",
+      "task": "privacy, auth, migrations, safe release"
+    },
+    "silent-failure": {
+      "implementation": ".codex/agents/engineering-silent-failure-reviewer.toml",
+      "task": "hidden errors and recovery"
+    },
+    "ux": {
+      "implementation": ".codex/agents/engineering-ux-reviewer.toml",
+      "task": "actual screen, responsive and accessibility review"
+    },
+    "video": {
+      "implementation": ".codex/agents/engineering-video-reviewer.toml",
+      "task": "short video evidence review only"
+    },
+    "product": {
+      "implementation": ".codex/agents/engineering-product-reviewer.toml",
+      "task": "Read-only product and user journey reviewer focused on business acceptance.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "mobile-platform": {
+      "implementation": ".codex/agents/engineering-mobile-platform-reviewer.toml",
+      "task": "Read-only iOS, Android, PWA and Capacitor platform readiness reviewer.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "design-system": {
+      "implementation": ".codex/agents/engineering-design-system-reviewer.toml",
+      "task": "Read-only design system and visual consistency reviewer for six distinct cases.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "motion-assets": {
+      "implementation": ".codex/agents/engineering-motion-assets-reviewer.toml",
+      "task": "Read-only motion and local relief/3D asset reviewer.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "accessibility": {
+      "implementation": ".codex/agents/engineering-accessibility-reviewer.toml",
+      "task": "Read-only assistant specializing in keyboard, contrast, semantics, motion preference and assistive technology.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "release-devops": {
+      "implementation": ".codex/agents/engineering-release-devops-reviewer.toml",
+      "task": "Read-only exact-head CI, packaging, rollback and owner-gated release reviewer.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "frontend-state": {
+      "implementation": ".codex/agents/engineering-frontend-state-reviewer.toml",
+      "task": "Review native frontend DOM, event handling and state consistency in existing case apps.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "backend-contract": {
+      "implementation": ".codex/agents/engineering-backend-contract-reviewer.toml",
+      "task": "Review HTTP and application boundary contracts with synthetic requests; own the local Reverse API Engineer observation gate and conditional GET conformance.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "migration-history": {
+      "implementation": ".codex/agents/engineering-migration-history-reviewer.toml",
+      "task": "Review schema evolution, history preservation and retention mechanics.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "pwa-cache": {
+      "implementation": ".codex/agents/engineering-pwa-cache-reviewer.toml",
+      "task": "Review offline/cache lifecycle, static asset coherence and local recovery.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "localization": {
+      "implementation": ".codex/agents/engineering-localization-reviewer.toml",
+      "task": "Review DE, EN and RU locale behavior and accurate terminology.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "product-copy": {
+      "implementation": ".codex/agents/engineering-product-copy-reviewer.toml",
+      "task": "Review truthful product language, labels and user-facing instructional content.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "usability-research": {
+      "implementation": ".codex/agents/engineering-usability-research-reviewer.toml",
+      "task": "Review evidence and design of consent-safe usability research.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "brand-identity": {
+      "implementation": ".codex/agents/engineering-brand-identity-reviewer.toml",
+      "task": "Review D | R and separate case brand identities and approved visual language.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "pixel-layout": {
+      "implementation": ".codex/agents/engineering-pixel-layout-reviewer.toml",
+      "task": "Review measurable viewport geometry and screenshot-to-render alignment.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "test-automation": {
+      "implementation": ".codex/agents/engineering-test-automation-reviewer.toml",
+      "task": "Review reproducible test automation, synthetic fixtures and coverage quality.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "privacy-minimization": {
+      "implementation": ".codex/agents/engineering-privacy-minimization-reviewer.toml",
+      "task": "Review minimization of private data, consent boundaries and safe information handling.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "license-governance": {
+      "implementation": ".codex/agents/engineering-license-governance-reviewer.toml",
+      "task": "Review source provenance, dependency and asset-license governance.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "observability": {
+      "implementation": ".codex/agents/engineering-observability-reviewer.toml",
+      "task": "Review redacted logging, runtime diagnostics and operational observability.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "build-reproducibility": {
+      "implementation": ".codex/agents/engineering-build-reproducibility-reviewer.toml",
+      "task": "Review developer tooling, deterministic builds and artifact reproducibility.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    },
+    "customer-handoff": {
+      "implementation": ".codex/agents/engineering-customer-handoff-reviewer.toml",
+      "task": "Review deliverables, documentation and clear customer acceptance handoff.",
+      "mode": "local-role-template",
+      "runtimeExecutionVerified": false
+    }
+  },
+  "toolRoutes": [
+    {
+      "tool": "Codex / internal engineering roles",
+      "roles": [
+        "coordinator",
+        "developer",
+        "architecture",
+        "api-data",
+        "facts",
+        "performance",
+        "qa",
+        "security",
+        "silent-failure",
+        "ux",
+        "video",
+        "product",
+        "mobile-platform",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "migration-history",
+        "pwa-cache",
+        "localization",
+        "product-copy",
+        "usability-research",
+        "brand-identity",
+        "pixel-layout",
+        "test-automation",
+        "privacy-minimization",
+        "license-governance",
+        "observability",
+        "build-reproducibility",
+        "customer-handoff"
+      ],
+      "route": "existing",
+      "input": "approved project scope",
+      "output": "existing branch diff or evidence; fifteen additional role templates not executed"
+    },
+    {
+      "tool": "Agency Agents",
+      "roles": [
+        "architecture",
+        "api-data",
+        "facts",
+        "performance",
+        "qa",
+        "security",
+        "silent-failure",
+        "ux",
+        "video",
+        "product",
+        "mobile-platform",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "migration-history",
+        "pwa-cache",
+        "localization",
+        "product-copy",
+        "usability-research",
+        "brand-identity",
+        "pixel-layout",
+        "test-automation",
+        "privacy-minimization",
+        "license-governance",
+        "observability",
+        "build-reproducibility",
+        "customer-handoff"
+      ],
+      "route": "method-only",
+      "input": "existing role cards",
+      "output": "30-role mapping only; fifteen new cards are local templates, no external execution"
+    },
+    {
+      "tool": "Graphify",
+      "roles": [
+        "architecture",
+        "api-data",
+        "mobile-platform",
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "migration-history",
+        "pwa-cache",
+        "build-reproducibility"
+      ],
+      "route": "local-pilot",
+      "input": "approved code-only snapshot",
+      "output": "local dependency graph"
+    },
+    {
+      "tool": "Playwright + Chromium / WebKit + axe",
+      "roles": [
+        "developer",
+        "qa",
+        "ux",
+        "performance",
+        "silent-failure",
+        "product",
+        "mobile-platform",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "pwa-cache",
+        "localization",
+        "usability-research",
+        "pixel-layout",
+        "test-automation",
+        "privacy-minimization",
+        "observability"
+      ],
+      "route": "existing",
+      "input": "synthetic local fixtures and permitted browser",
+      "output": "test results and screenshots"
+    },
+    {
+      "tool": "Figma / Context7",
+      "roles": [
+        "architecture",
+        "facts",
+        "ux",
+        "product",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "mobile-platform",
+        "brand-identity",
+        "pixel-layout",
+        "localization",
+        "product-copy",
+        "usability-research",
+        "license-governance",
+        "customer-handoff"
+      ],
+      "route": "reference",
+      "input": "non-sensitive design or documentation query when required",
+      "output": "reviewed design/documentation evidence"
+    },
+    {
+      "tool": "OpenClaw",
+      "roles": [],
+      "route": "disabled",
+      "input": null,
+      "output": null
+    },
+    {
+      "tool": "Upscayl",
+      "roles": [],
+      "route": "disabled",
+      "input": null,
+      "output": null
+    },
+    {
+      "tool": "Engineering Team Kit / Superpowers / Taste",
+      "roles": [
+        "coordinator",
+        "developer",
+        "qa",
+        "security",
+        "ux",
+        "product",
+        "mobile-platform",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "migration-history",
+        "pwa-cache",
+        "localization",
+        "product-copy",
+        "usability-research",
+        "brand-identity",
+        "pixel-layout",
+        "test-automation",
+        "privacy-minimization",
+        "license-governance",
+        "observability",
+        "build-reproducibility",
+        "customer-handoff"
+      ],
+      "route": "method-only",
+      "input": "approved scope and exact revision",
+      "output": "existing engineering method and QA evidence"
+    },
+    {
+      "tool": "AffectUI",
+      "roles": [
+        "ux",
+        "developer",
+        "design-system",
+        "motion-assets",
+        "frontend-state",
+        "brand-identity",
+        "pixel-layout"
+      ],
+      "route": "method-only",
+      "input": "existing native interface",
+      "output": "original depth and state feedback"
+    },
+    {
+      "tool": "Arc UI",
+      "roles": [
+        "ux",
+        "developer",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "frontend-state",
+        "pixel-layout"
+      ],
+      "route": "method-only",
+      "input": "existing native select and tab controls",
+      "output": "original state, focus and motion adaptation"
+    },
+    {
+      "tool": "BoardUI",
+      "roles": [
+        "ux",
+        "developer",
+        "product",
+        "design-system",
+        "frontend-state",
+        "brand-identity",
+        "pixel-layout"
+      ],
+      "route": "method-only",
+      "input": "existing operational data",
+      "output": "original visual hierarchy"
+    },
+    {
+      "tool": "Grainient",
+      "roles": [
+        "ux",
+        "developer",
+        "design-system",
+        "motion-assets",
+        "brand-identity",
+        "license-governance"
+      ],
+      "route": "method-only",
+      "input": "existing theme palette",
+      "output": "original CSS gradients; no third-party artwork"
+    },
+    {
+      "tool": "Transitions.dev",
+      "roles": [
+        "ux",
+        "developer",
+        "motion-assets",
+        "accessibility",
+        "frontend-state",
+        "pixel-layout"
+      ],
+      "route": "method-only",
+      "input": "existing motion and states",
+      "output": "original bounded transform/opacity motion"
+    },
+    {
+      "tool": "Open UI",
+      "roles": [
+        "ux",
+        "developer",
+        "product",
+        "mobile-platform",
+        "motion-assets",
+        "accessibility",
+        "frontend-state",
+        "usability-research"
+      ],
+      "route": "method-only",
+      "input": "existing interactions",
+      "output": "original native controls and actual feedback"
+    },
+    {
+      "tool": "Elephant-Goldfish Model",
+      "roles": [
+        "qa",
+        "ux",
+        "security",
+        "product",
+        "mobile-platform",
+        "design-system",
+        "motion-assets",
+        "accessibility",
+        "release-devops",
+        "frontend-state",
+        "backend-contract",
+        "migration-history",
+        "pwa-cache",
+        "localization",
+        "product-copy",
+        "usability-research",
+        "brand-identity",
+        "pixel-layout",
+        "test-automation",
+        "privacy-minimization",
+        "license-governance",
+        "observability",
+        "build-reproducibility",
+        "customer-handoff"
+      ],
+      "route": "method-only",
+      "input": "scoped diff and supplied evidence",
+      "output": "fresh-context independent review"
+    },
+    {
+      "tool": "Reverse API Engineer",
+      "roles": [
+        "api-data",
+        "qa",
+        "mobile-platform",
+        "release-devops",
+        "backend-contract",
+        "observability",
+        "privacy-minimization"
+      ],
+      "route": "local-pilot",
+      "input": "own six case routes and synthetic in-memory configuration fixture, no signed-in session",
+      "output": "allowlisted GET method/path/status evidence and four conditional GET checks; no raw HAR or payloads"
+    },
+    {
+      "tool": "EditHere",
+      "roles": [],
+      "route": "evaluated",
+      "input": "reference only",
+      "output": "requires desktop permissions and edition evaluation"
+    },
+    {
+      "tool": "NVIDIA NOCA",
+      "roles": [],
+      "route": "disabled",
+      "input": null,
+      "output": null
+    },
+    {
+      "tool": "Sleepytoken",
+      "roles": [],
+      "route": "disabled",
+      "input": null,
+      "output": null
+    },
+    {
+      "tool": "ELEA / separate external project",
+      "roles": [],
+      "route": "disabled",
+      "input": null,
+      "output": null
+    },
+    {
+      "tool": "gstack",
+      "roles": [
+        "qa",
+        "release-devops",
+        "security"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified evidence only",
+      "output": "project-local method and evidence; no upstream runtime/external inference"
+    },
+    {
+      "tool": "pstack",
+      "roles": [
+        "architecture",
+        "developer",
+        "performance",
+        "test-automation"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified evidence only",
+      "output": "project-local method and evidence; no upstream runtime/external inference"
+    },
+    {
+      "tool": "ECC (Everything Claude Code)",
+      "roles": [
+        "coordinator",
+        "developer",
+        "qa",
+        "security",
+        "performance"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified evidence only",
+      "output": "project-local method and evidence; no ECC installer, hooks or upstream runtime"
+    },
+    {
+      "tool": "Matt Pocock Skills",
+      "roles": [
+        "product",
+        "qa",
+        "architecture",
+        "test-automation"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified evidence only",
+      "output": "project-local method and evidence; no upstream runtime/external inference"
+    },
+    {
+      "tool": "Karpathy LLM Wiki",
+      "roles": [
+        "facts",
+        "privacy-minimization",
+        "coordinator"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified evidence only",
+      "output": "project-local method and evidence; no upstream runtime/external inference"
+    },
+    {
+      "tool": "Thermos",
+      "roles": [
+        "security",
+        "backend-contract",
+        "pwa-cache",
+        "architecture",
+        "qa",
+        "release-devops"
+      ],
+      "route": "method-only",
+      "input": "authorized local diff, test conditions and evidence",
+      "output": "scoped review or local check; no new model, provider score, or release approval"
+    },
+    {
+      "tool": "Agent Compatibility",
+      "roles": [
+        "test-automation",
+        "build-reproducibility",
+        "release-devops",
+        "coordinator"
+      ],
+      "route": "method-only",
+      "input": "authorized local diff, test conditions and evidence",
+      "output": "scoped review or local check; no new model, provider score, or release approval"
+    },
+    {
+      "tool": "Cursor Team Kit",
+      "roles": [
+        "release-devops",
+        "qa",
+        "build-reproducibility",
+        "test-automation"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified project evidence",
+      "output": "Exact-head required check evidence, CI triage and bounded recheck; no authorization or execution of external runtime"
+    },
+    {
+      "tool": "Orchestrate",
+      "roles": [
+        "coordinator",
+        "developer",
+        "architecture",
+        "qa"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified project evidence",
+      "output": "Dependency graph, scoped writes and verified handoffs; no authorization or execution of external runtime"
+    },
+    {
+      "tool": "Teaching",
+      "roles": [
+        "coordinator",
+        "facts",
+        "test-automation",
+        "qa"
+      ],
+      "route": "method-only",
+      "input": "authorized scoped task and verified project evidence",
+      "output": "Measured checkpoints, retrospectives and evidence-linked practice; no authorization or execution of external runtime"
+    },
+    {
+      "tool": "BMAD Method",
+      "roles": [
+        "product",
+        "architecture",
+        "coordinator",
+        "usability-research"
+      ],
+      "route": "method-only",
+      "input": "authorized scope, independently captured revision and evidence",
+      "output": "Small product brief, limits, scenarios and measurable acceptance; structure only, no execution or authorization"
+    },
+    {
+      "tool": "GitHub Spec Kit",
+      "roles": [
+        "architecture",
+        "product",
+        "qa",
+        "test-automation",
+        "backend-contract"
+      ],
+      "route": "method-only",
+      "input": "authorized scope, independently captured revision and evidence",
+      "output": "Requirement-to-task-to-exact-head evidence and contract trace; structure only, no execution or authorization"
+    },
+    {
+      "tool": "OpenHands SDK",
+      "roles": [
+        "coordinator",
+        "architecture",
+        "security",
+        "privacy-minimization"
+      ],
+      "route": "method-only",
+      "input": "authorized scope, independently captured revision and evidence",
+      "output": "Isolated scoped execution envelope and bounded tool/evidence policy; structure only, no execution or authorization"
+    }
+  ],
+  "hubStages": [
+    {
+      "id": "github",
+      "tool": "GitHub connector",
+      "gate": "scoped branch, no secret, exact head; no automatic merge"
+    },
+    {
+      "id": "ci",
+      "tool": "GitHub Actions / existing CI",
+      "gate": "exact-head checks and independent reviewer evidence; pending or stale is not PASS"
+    },
+    {
+      "id": "drive",
+      "tool": "Google Drive connector",
+      "gate": "coordinator records evidence and limitations in existing team journal; no private data or keys"
+    },
+    {
+      "id": "sites",
+      "tool": "Sites connector",
+      "gate": "existing site only after explicit owner approval, exact-head CI and release workflow, never automatic"
+    }
+  ],
+  "edges": [
+    {
+      "from": "tool",
+      "to": "role",
+      "kind": "role-specific scoped assignment"
+    },
+    {
+      "from": "role",
+      "to": "github",
+      "kind": "coordinator hands off reviewed diff or evidence"
+    },
+    {
+      "from": "github",
+      "to": "ci",
+      "kind": "existing exact-head checks"
+    },
+    {
+      "from": "ci",
+      "to": "drive",
+      "kind": "coordinator journal handoff; integration availability does not prove execution"
+    },
+    {
+      "from": "drive",
+      "to": "sites",
+      "kind": "documentation checkpoint, not a deployment trigger"
+    }
+  ],
+  "roleTemplates": {
+    "existing": 15,
+    "new": 15,
+    "total": 30,
+    "mode": "local-role-templates",
+    "runtimeExecutionVerified": false,
+    "autonomousProvider": false
+  }
+}

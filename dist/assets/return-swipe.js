@@ -9,7 +9,7 @@
   return [requested,saved,document.documentElement?.lang].find(v=>['ru','de','en'].includes(v))||'';
  }
  function back(){const lang=language();return card?'/'+(lang?'?lang='+lang:'')+'#'+card+'Project':'/';}
- function label(){return ({ru:'Вернуться к проекту в D | R',en:'Back to project in D | R'})[language()]||'Zurück zum Projekt in D | R';}
+ function label(){return ({ru:'DR · Вернуться к проекту',en:'DR · Back to project'})[language()]||'DR · Zurück zum Projekt';}
  let start=null;
  const gesture=()=>window.matchMedia('(pointer:coarse)').matches;
  const excluded='input,select,textarea,[contenteditable],[role=slider],dialog,[data-no-swipe],iframe,video';

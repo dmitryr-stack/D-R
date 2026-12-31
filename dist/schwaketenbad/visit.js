@@ -1,5 +1,4 @@
-/* Schwaketenbad's local visit preferences. The pool engine remains the sole
-   owner of dates, tariffs and totals. No account, booking or network writes. */
+/* Local visit preferences; prices remain owned by the pool engine. */
 (function(){
  'use strict';
  const KEY='dr.pool.schwak.visit.v1', DEFAULT=Object.freeze({adult:1,reduced:0,duration:1,family:false});
@@ -29,17 +28,8 @@
  }
  function text(node,value){if(node&&node.textContent!==value)node.textContent=value}
  function el(name,cls){const node=document.createElement(name);if(cls)node.className=cls;return node}
- function summary(parent,kind){
-  let card=parent.querySelector('.sw-visit-summary');if(card)return card;
-  card=el('a','sw-visit-summary');card.href='#prices';card.dataset.swSummary=kind;
-  const left=el('span','sw-visit-details'),label=el('small','sw-visit-label'),date=el('strong','sw-visit-date');left.append(label,date);
-  const right=el('span','sw-visit-total'),caption=el('small','sw-visit-caption'),amount=el('strong','sw-visit-amount');right.append(caption,amount);
-  const arrow=el('span','sw-arrow');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');card.append(left,right,arrow);
-  if(kind==='home'){const panel=parent.querySelector(':scope > .panel');panel?.after(card)}else{const panel=parent.querySelector(':scope > .panel');panel?.querySelector('h2')?.after(card)}return card;
- }
  function render(){
   if(!app())return;const w=copy(),quote=q('.estimate'),date=q('.visit-date-button span'),draft=get();if(!quote||!date||!draft)return;
-  for(const [parent,kind] of [[home,'home'],[settings,'settings']]){const card=summary(parent,kind);text(card.querySelector('.sw-visit-label'),w[0]);text(card.querySelector('.sw-visit-date'),date.textContent);text(card.querySelector('.sw-visit-caption'),w[1]);text(card.querySelector('.sw-visit-amount'),quote.textContent);card.setAttribute('aria-label',w[2]+' · '+date.textContent+' · '+quote.textContent);}
   let bar=prices.querySelector('.sw-draft-tools');if(!bar){bar=el('div','sw-draft-tools');const note=el('small','sw-draft-note'),reset=el('button','sw-draft-reset');reset.type='button';reset.addEventListener('click',()=>{apply(DEFAULT);commit();q('[data-choice-key=duration]')?.focus({preventScroll:true})});bar.append(note,reset);const fields=q('.quantities');fields?.after(bar)}
   text(bar.querySelector('.sw-draft-note'),saved?w[4]:w[5]);text(bar.querySelector('button'),w[3]);bar.querySelector('button').disabled=same(draft,DEFAULT);
   let offline=home.querySelector(':scope > .sw-offline');if(!offline){offline=el('p','sw-offline');offline.setAttribute('role','status');home.prepend(offline)}text(offline,w[6]);offline.hidden=navigator.onLine;
@@ -48,10 +38,9 @@
  function schedule(){if(!app()||hydrating)return;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{render();const next=get();if(next&&!same(next,last)){clearTimeout(timer);timer=setTimeout(commit,180)}})}
  function start(){if(!app())return;if(!applied){applied=true;if(last)apply(last);else{last=get();saved=!!last&&persist(store(),last)}}render()}
  start();
- // The engine replaces panel content after date/language changes. Observe only
- // its small price subtree; no timer, app-wide observer or extra price formula.
+ // Read only the calculator subtree after date/language changes.
  new MutationObserver(schedule).observe(prices,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-quote-kind']});
- for(const pane of [home,settings])new MutationObserver(()=>{if(app()&&!pane.querySelector('.sw-visit-summary'))schedule()}).observe(pane,{childList:true});
+ new MutationObserver(()=>{if(app()&&!home.querySelector('.sw-offline'))schedule()}).observe(home,{childList:true});
  new MutationObserver(()=>{start();schedule()}).observe(html,{attributes:true,attributeFilter:['lang','data-pool-app']});
  prices.addEventListener('input',schedule);prices.addEventListener('change',schedule);prices.addEventListener('pointerup',schedule);
  addEventListener('online',render);addEventListener('offline',render);addEventListener('pageshow',start);addEventListener('pagehide',commit);

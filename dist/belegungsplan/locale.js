@@ -7,6 +7,18 @@ if(!['ru','de','en'].includes(locale)){
  if(!['ru','en'].includes(locale))locale='de';
 }
 const translations={
+ "Status prüfen":["Review attendance","Проверить статус"],
+ "Tagesliste öffnen":["Open day","Открыть день"],
+ "offen":["pending","ожидают отметки"],
+ "überfällig":["overdue","просрочено"],
+ "Keine offenen Status":["No pending attendance","Все статусы отмечены"],
+ "Ansicht wählen":["Choose view","Выбрать вид"],
+ "Arbeitsansicht":["Work view","Рабочий вид"],
+ "Ganze Woche":["Whole week","Вся неделя"],
+ "Tag fokussieren":["Focus a day","Выбрать день"],
+ "Wochenplan":["Week schedule","План недели"],
+ "Tagesfokus":["Day focus","План дня"],
+ "Termine":["Sessions","Занятия"],
  "Keine Termine. Tag öffnen zum Eintragen.":["No sessions. Open the day to add one.","Нет занятий. Откройте день, чтобы добавить."],
  "Keine freie Zeit im Plan. Bitte Zeit für eine mögliche Parallelbelegung prüfen.":["No free time in the schedule. Please check the time for possible parallel use.","Нет свободного времени в расписании. Проверьте время для возможного параллельного использования."],
  "Mögliche Zeitüberschneidung im selben Becken oder Vereinsplan. Parallelbelegung kann möglich sein. Trotzdem speichern?":["Possible time overlap in the same pool or club schedule. Parallel use may be possible. Save anyway?","Возможное пересечение времени в одном бассейне или расписании клуба. Параллельное использование может быть допустимо. Всё равно сохранить?"],
@@ -18,6 +30,7 @@ const translations={
  "Heute":["Today","Сегодня"],
  "Rückgängig": ["Undo", "Отменить"],
  "Der Termin wurde inzwischen geändert.": ["The session has changed since your last edit.", "Занятие уже изменилось."],
+ "Der Tagesplan wurde inzwischen geändert. Bitte Eingaben sichern und den Tageseditor neu öffnen.": ["The day plan has changed. Please copy your entries and reopen the day editor.", "План дня изменился. Скопируйте введённые данные и откройте редактор дня заново."],
  "Schulschwimmen: 08:00–15:00 Uhr.": ["School swimming: 08:00–15:00.", "Школьное плавание: 08:00–15:00."],
  "Sportvereine: 14:00–20:00 Uhr.": ["Sports clubs: 14:00–20:00.", "Спортклубы: 14:00–20:00."],
  "Nur über Administration änderbar": ["Editable in administration only", "Изменяется только в админке"],

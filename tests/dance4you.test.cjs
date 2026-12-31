@@ -18,14 +18,14 @@ test('Holiday reminder uses Konstanz dates and turns off at regular restart',()=
 });
 test('Dance app is installable and trial remains a local draft',()=>{
  const app=read('dance4you/app/index.html'),web=read('dance4you/index.html'),js=read('dance4you/dance.js');
- assert.match(app,/data-layout="app"/);assert.match(web,/data-layout="web"/);
+ assert.match(app,/data-layout="app"/);assert.match(web,/data-dr-redirect="app"/);
  assert.match(app,/form-action 'none'/);assert.match(js,/mailto:D4Y-konstanz@yogaforall\.eu/);
  assert.match(js,/drWatchProject/);
  assert.doesNotMatch(js,/fetch\(/);
  assert.doesNotMatch(js,/sendBeacon/);
- assert.deepEqual([...js.matchAll(/localStorage\.setItem\(([^)]*)\)/g)].map(m=>m[1]),['languageKey,lang']);
+ assert.deepEqual([...js.matchAll(/localStorage\.setItem\(([^)]*)\)/g)].map(m=>m[1]).sort(),['courseKey,course.value','languageKey,lang']);
  assert.match(read('dance4you/sw.js'),/scope|\/dance4you\//);
  assert.equal(JSON.parse(read('dance4you/manifest.webmanifest')).start_url,'/dance4you/app/');
- assert.match(read('index.html'),/href="\/dance4you\/app\/\?view=app"/);
+ assert.match(read('index.html'),/href="\/dance4you\/app\/(?:\?view=app)?"/);
  assert.match(read('portfolio.js'),/#projekt article\[data-project\] a\[href\]/);
 });

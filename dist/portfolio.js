@@ -4,30 +4,30 @@ const T={
     "flowText": "Aufträge, Kunden und Ergebnisse. Demodaten · nur auf diesem Gerät.",
     "flowOpen": "Workflow öffnen",
     "caseTitle": "Was umgesetzt wurde",
-    "casePlanOne": "Öffnet immer die aktuelle Kalenderwoche in Konstanz.",
-    "casePlanTwo": "Getrennte Becken mit Anwesenheitsstatus und dokumentierten Ausnahmen.",
-    "caseSalonOne": "Die gewählte Leistung wird in die Terminanfrage übernommen.",
-    "caseSalonTwo": "Anfragen werden als E-Mail-Entwurf vorbereitet, nicht automatisch verschickt.",
+    "casePlanOne": "Statuswechsel und Anwesenheit direkt in der Wochenmatrix.",
+    "casePlanTwo": "Beispieldaten, lokale Änderungen; keine Live-Synchronisation.",
+    "caseSalonOne": "Leistungswahl, Personenzahl und Stylist beeinflussen die Schätzung.",
+    "caseSalonTwo": "Keine echte Buchung oder automatische E-Mail.",
     "salonRole": "Designkonzept",
-    "salonLead": "Die passende Leistung finden und gezielt einen Termin anfragen.",
-    "salonUse": "Schnitt, Farbe & Barber auf Website und mobiler App entdecken.",
-    "projectOpen": "Demo öffnen",
+    "salonLead": "Leistung wählen, Preisorientierung erhalten und Terminentwurf vorbereiten.",
+    "salonUse": "Schnitt, Farbe & Barber in der App entdecken.",
+    "projectOpen": "App öffnen",
     "salonApp": "Mobile App öffnen",
     "salonQr": "QR-Code zur mobilen Salon-App",
     "salonShare": "Salon-App teilen",
     "salonScan": "Scanne den Code mit der Kamera deines Smartphones, um die mobile Salon-App zu öffnen.",
     "freshRole": "Unabhängiges Konzept",
-    "freshLead": "Die eigene Bowl zusammenstellen, bevor man bestellt.",
+    "freshLead": "Bowl zusammenstellen, Preis sehen, offiziell weiterbestellen.",
     "freshUse": "Zutaten wählen, Menü entdecken und den offiziellen Bestellweg öffnen.",
     "freshApp": "Mobile Freshbites-App öffnen",
     "freshQr": "QR-Code zur mobilen Freshbites-App",
     "freshShare": "Freshbites-App teilen",
     "freshScan": "Scanne den Code mit der Kamera deines Smartphones, um die mobile Freshbites-App zu öffnen.",
-    "caseFreshOne": "Bowl-Zutaten lassen sich zusammenstellen, ohne eine Bestellung auszulösen.",
-    "caseFreshTwo": "Der Entwurf bleibt auf dem Gerät; die offizielle Bestellung ist separat verlinkt.",
+    "caseFreshOne": "Bowl in drei Schritten, Mengenpreis und lokaler Entwurf.",
+    "caseFreshTwo": "Keine Bestellung oder Zahlung in dieser Demo.",
     "freshPhoneTitle": "Deine Bowl.",
     "danceRole": "Designkonzept",
-    "danceLead": "Den passenden Tanzkurs finden statt lange im Stundenplan zu suchen.",
+    "danceLead": "Passenden Kurs nach Tag, Stil und Gruppe finden.",
     "danceUse": "Kurse nach Interesse entdecken und eine Anfrage fürs Probetraining vorbereiten.",
     "danceApp": "Mobile DANCE4YOU-App öffnen",
     "danceQr": "QR-Code zur DANCE4YOU-App",
@@ -35,8 +35,8 @@ const T={
     "danceScan": "Scanne den QR-Code für die mobile DANCE4YOU-App.",
     "dancePhone": "Kurs finden",
     "danceTabs": "Kurse · Probe · Besuch",
-    "caseDanceOne": "Kurse lassen sich nach Tag, Stil und Gruppe filtern.",
-    "caseDanceTwo": "Die App bereitet eine Probetraining-Anfrage vor, ohne einen Termin zu buchen.",
+    "caseDanceOne": "Wochenraster, Mehrfachfilter und passender nächster Termin.",
+    "caseDanceTwo": "Probetraining als Entwurf, keine verbindliche Buchung.",
     "freshPhoneAction": "Bowl zusammenstellen",
     "freshPhoneMenu": "Karte",
     "freshPhoneBowl": "Bowl",
@@ -51,7 +51,7 @@ const T={
     "nLang": "Mehrere Sprachen",
     "nCalc": "Rechner oder Tool",
     "nMap": "Karte und Routen",
-    "nRedo": "Überarbeitung einer Seite",
+    "nRedo": "Überarbeitung einer App",
     "wSoon": "So bald wie möglich",
     "wMonths": "In 1–3 Monaten",
     "wOpen": "Noch offen",
@@ -77,24 +77,25 @@ const T={
     "bye": "Viele Grüße",
     "msgCopied": "Nachricht kopiert",
     "selectIt": "Text markiert, bitte kopieren",
-    "heroWeb": "Websites",
-    "heroApps": "& Web-Apps",
-    "services": "Arbeitsleistungen",
-    "siteTitle": "Websites",
-    "siteBody": "Responsive Unternehmensseiten, Landingpages und Portfolios mit klarer Navigation, hochwertiger Gestaltung und optimierten Ladezeiten.",
-    "appTitle": "Web-Apps & Prozesse",
-    "appBody": "Interaktive Web-Apps für Kunden und Teams: Guides, Terminplanung und digitale Arbeitsabläufe. Datenbanken und Schnittstellen nach Bedarf.",
+    "heroWeb": "Mobile",
+    "heroApps": "Apps",
+    "services": "Leistungen",
+    "siteTitle": "App-Konzeption",
+    "siteBody": "Mobile App-Konzepte, Nutzerszenarien und klickbare Prototypen.",
+    "appTitle": "Apps & Prozesse",
+    "appBody": "Mobile Apps für Kunden und Teams: Guides, Terminplanung und digitale Arbeitsabläufe.",
     "uiTitle": "UX/UI & Produktdesign",
     "uiBody": "Nutzerorientierte Konzeption, Interface-Design und klickbare Prototypen. Mobile-first, konsistente Gestaltung und verständliche Bedienung.",
     "automationTitle": "Routineaufgaben automatisieren",
     "automationBody": "Anfragen aus Formularen und E-Mails in Aufgaben umwandeln, Daten übertragen und Erinnerungen auslösen. Wichtige Schritte bleiben zur Freigabe beim Team.",
     "knowledgeTitle": "KI-Assistenten für Firmenwissen",
     "knowledgeBody": "Ein Assistent beantwortet Fragen zu Handbüchern, Preislisten und Abläufen. Er zeigt die passende Quelle an und sagt, wenn in den Unterlagen keine Antwort steht.",
-    "role": "D | R · Webstudio",
+    "role": "D | R · App Studio",
     "heroPurpose": "Websites & Mobile Apps",
     "heroBenefit": "Digitale Lösungen, die den Arbeitsalltag erleichtern.",
-    "own": "Eigenes Projekt",
+    "own": "Eigenes Projekt · Highlight",
     "how": "Arbeitsweise – vom Konzept zur Übergabe",
+    "layersHint": "Eine App in vier Schichten. Antippen öffnet den Schritt.",
     "copied": "Link kopiert",
     "w": [
       [
@@ -110,7 +111,7 @@ const T={
       [
         "Design & Umsetzung",
         "Mobile-first · Responsive · Barrierearme Bedienung",
-        "Wir gestalten und entwickeln Websites und Web-Apps für Smartphone und Desktop, mit übersichtlicher Navigation im Hoch- und Querformat."
+        "Wir gestalten und entwickeln mobile Apps mit klaren Nutzerwegen, verständlicher Navigation und flexiblen Bildschirmgrößen."
       ],
       [
         "Funktionen & Integration",
@@ -119,8 +120,8 @@ const T={
       ],
       [
         "Prüfung & Abnahme",
-        "Nutzerszenarien · Browser · Automatisierte Tests",
-        "Wir prüfen typische und kritische Abläufe, Eingaben, Anpassung an Bildschirmgrößen sowie Zugänglichkeit und beheben Fehler vor der Abnahme."
+        "Chromium · WebKit · Zugänglichkeit",
+        "Wir prüfen echte Nutzerszenarien in Chromium und WebKit, automatische Zugänglichkeit, Fehlerfälle und Bildschirmgrößen. Eine Prüfung am realen Gerät erfolgt separat."
       ],
       [
         "Übergabe & Betreuung",
@@ -129,7 +130,7 @@ const T={
       ]
     ],
     "profile": "Start",
-    "project": "Projekte",
+    "project": "Apps",
     "method": "Arbeitsweise",
     "nav": "Navigation",
     "lang": "Sprache",
@@ -181,7 +182,7 @@ const T={
     "apple": "In Apple Karten öffnen",
     "undo": "Zurücksetzen rückgängig machen",
     "resetDone": "Formular zurückgesetzt",
-    "bpLead": "Schulschwimmen und Vereinszeiten in einem Wochenplan.",
+    "bpLead": "Tages- und Wochenplan mit Becken, Zeiten und Anwesenheit.",
     "bpUse": "Belegung, Anwesenheit und Ausnahmen bearbeiten. Mit Beispieldaten.",
     "bpShare": "Belegungsplan teilen",
     "bpOpen": "Belegungsplan öffnen",
@@ -203,7 +204,7 @@ const T={
     "bpPlanned": "Geplant",
     "bpDemo": "Belegungsplan · Demo",
     "bpFull": "Vollansicht",
-    "bpMeta": "Sechs interaktive Projekt-Demos zum Ausprobieren.",
+    "bpMeta": "Sechs interaktive App-Demos zum Ausprobieren.",
     "planLaptop": "Belegungsplan am Laptop öffnen (Beispielansicht)",
     "freshTablet": "Freshbites-Website am Tablet öffnen",
     "danceTablet": "DANCE4YOU-Website am Tablet öffnen",
@@ -222,32 +223,32 @@ const T={
     "salonMiniHome": "Start",
     "salonMiniContact": "Kontakt",
     "dr185Title4": "Technologien im Quellcode",
-    "dr185Body4": "HTML · CSS · JavaScript · Service Worker · Worker API · D1/SQL · Capacitor · Node.js · Python · GitHub Actions",
+    "dr185Body4": "HTML · CSS · JavaScript · PWA · Worker API · D1/SQL · Capacitor · Node.js · Python · GitHub Actions · Playwright · axe-core",
     "dr185Title5": "Integrationen & Qualitätsziele",
     "dr185Body5": "Schnittstellen, externe Dienste und KI nur nach Prüfung von Daten, Zugriffsrechten und Projektumfang. Ziele: WCAG 2.2 AA, LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1. Ziele, keine bestätigten Messergebnisse.",
     "compareOpen": "Projekte vergleichen",
     "compareTitle": "6 Projekte · direkt vergleichen",
-    "compareLead": "Wähle die passende Funktion und öffne dieselbe Demo als Website oder App.",
+    "compareLead": "Wähle die passende mobile App und teste ihren Funktionsumfang.",
     "compareWeb": "Web",
-    "compareApp": "App",
+    "compareApp": "App öffnen",
     "qrOpen": "App per QR-Code öffnen",
     "comparePlan": "Belegung, Kalender und Anwesenheit",
     "compareSalon": "Services, Preise und Terminanfrage",
     "compareFresh": "Menü, Bowl-Konfigurator und Auswahl",
     "compareDance": "Kurse, Stundenplan und Probetraining",
-    "serviceIntro": "Digitale Lösungen für Kunden und Teams – von der Idee bis zum geprüften Produkt.",
-    "serviceTitle0": "Websites & Landingpages",
+    "serviceIntro": "Mobile Apps für konkrete Aufgaben im Geschäftsalltag.",
+    "serviceTitle0": "App-Design & Redesign",
     "serviceTitle1": "Mobile Web-Apps & PWA",
-    "serviceTitle2": "Interaktive Werkzeuge",
+    "serviceTitle2": "Interaktive Geschäfts-Apps",
     "serviceTitle3": "Workflow & Admin",
-    "serviceTitle4": "UX/UI & Mehrsprachigkeit",
-    "serviceTitle5": "Qualität & Betreuung",
-    "serviceBody0": "Responsive Unternehmensseiten, Landingpages und Portfolios mit klarer Navigation.",
-    "serviceBody1": "Mobile Web-Apps mit App-Navigation, Hoch-/Querformat und Offline-Funktionen nach Bedarf.",
-    "serviceBody2": "Preisrechner, Kalender, digitale Speisekarten, Kurs- und Serviceauswahl sowie Belegungspläne.",
-    "serviceBody3": "Kunden, Aufträge, Status, CSV und interne Dashboards; Rollen und Datenzugriff je nach Projekt.",
-    "serviceBody4": "Redesigns, klare Nutzerwege, Mehrsprachigkeit und zugängliche Bedienung.",
-    "serviceBody5": "Funktions-, Darstellungs- und Sicherheitstests, Leistung und vereinbarte Wartung.",
+    "serviceTitle4": "API, Daten & KI",
+    "serviceTitle5": "Qualität & Übergabe",
+    "serviceBody0": "Nutzerwege, klickbare Prototypen, mehrsprachige UI und Redesign bestehender Apps.",
+    "serviceBody1": "Installierbare Mobile Web-Apps mit Hoch-/Querformat und Offline-Funktionen nach Bedarf.",
+    "serviceBody2": "Preisrechner, Kalender, Menüs, Kurs- und Serviceauswahl sowie Belegungspläne.",
+    "serviceBody3": "Kunden, Aufträge, Status, CSV; Dashboards, Rollen und Rechte je Projekt.",
+    "serviceBody4": "APIs, Datenbanken, regelbasierte Beratung. Externe KI nur nach Prüfung und Freigabe.",
+    "serviceBody5": "Chromium, WebKit, Zugänglichkeit, GitHub-Quellcode, Versionen und Rückweg.",
     "techOpen": "Technologien & Qualitätsziele",
     "poolIllustration": "Symbolbild",
     "poolRole": "Unabhängiges Designkonzept",
@@ -257,41 +258,55 @@ const T={
     "thermeSubtitle": "Therme · Sauna · Wellness",
     "schwakTask": "Kurse",
     "thermeTask": "Angebote",
-    "schwakLead": "Schwimmbadbesuch und passende Kurse planen.",
-    "thermeLead": "Thermenbesuch, Sauna und Wellness bequem planen.",
-    "schwakProofOne": "Öffnungszeiten, Richtpreise und Kurse an einem Ort.",
-    "schwakProofTwo": "Merkliste lokal, keine Kursbuchung.",
-    "thermeProofOne": "Thermen- und Saunatarife sowie Wellness-Angebote.",
-    "thermeProofTwo": "Richtpreise, offizielle Hinweise und Anfahrt; keine Reservierung."
+    "schwakLead": "Öffnungszeiten, Richtpreise und Kurse direkt in einer App.",
+    "thermeLead": "Therme oder Sauna wählen und den Richtpreis sofort sehen.",
+    "schwakProofOne": "Richtpreis mit Datum, Tarif und Besucherzahl.",
+    "schwakProofTwo": "Kurse lokal merken; keine Onlinebuchung.",
+    "thermeProofOne": "Therme/Sauna: Tarif und Besucherzahl bestimmen den Richtwert.",
+    "thermeProofTwo": "Keine Reservierung oder Live-Tarif-API.",
+    "appPreview": "App-Konzept",
+    "catalogSchwak": "Besuch planen",
+    "catalogTherme": "Auszeit planen",
+    "catalogPlan": "Belegung im Blick",
+    "catalogSalon": "Leistung & Preis",
+    "catalogFresh": "Bowl & Preis",
+    "catalogDance": "Kurs & Probetraining",
+    "schwakProduction": "Produktiv denkbar: freigegebene Live-Tarife und Hinweise.",
+    "thermeProduction": "Produktiv denkbar: Betreiber-API für Tarife und Verfügbarkeit.",
+    "planProduction": "Produktiv denkbar: geschützte Live-Synchronisation der Belegung.",
+    "salonProduction": "Produktiv denkbar: autorisierte Terminbuchung und Kalender-Sync.",
+    "freshProduction": "Produktiv denkbar: freigegebene Bestellung und Bezahlung.",
+    "danceProduction": "Produktiv denkbar: freigegebene Kursplätze und Buchung.",
+    "productionLabel": "In der Produktivversion"
   },
   "en": {
     "flowText": "Orders, clients and results. Demo data · stored only on this device. The demo interface is in German.",
     "flowOpen": "Open Workflow",
     "caseTitle": "What was built",
-    "casePlanOne": "Opens on the current week in Konstanz.",
-    "casePlanTwo": "Separate pools with attendance tracking and recorded exceptions.",
-    "caseSalonOne": "The selected service carries through to the appointment enquiry.",
-    "caseSalonTwo": "Appointment requests are prepared as email drafts, not sent automatically.",
+    "casePlanOne": "Change statuses and attendance inside the weekly grid.",
+    "casePlanTwo": "Sample data, local edits; no live synchronization.",
+    "caseSalonOne": "Service, headcount and stylist determine the estimate.",
+    "caseSalonTwo": "No live booking or automatic email.",
     "salonRole": "Design concept",
-    "salonLead": "Find the right service and prepare an appointment enquiry.",
-    "salonUse": "Explore haircuts, colour and barber services on web and mobile.",
-    "projectOpen": "Open demo",
+    "salonLead": "Choose a service, estimate its price and prepare an appointment draft.",
+    "salonUse": "Explore haircut, colour and barber services in the app.",
+    "projectOpen": "Open app",
     "salonApp": "Open mobile app",
     "salonQr": "QR code for the salon app",
     "salonShare": "Share salon app",
     "salonScan": "Scan this code with your phone camera to open the salon app.",
     "freshRole": "Independent concept",
-    "freshLead": "Build your own bowl before ordering.",
+    "freshLead": "Build your bowl, see its price, then open the official ordering page.",
     "freshUse": "Choose ingredients, explore the menu and open the official ordering page.",
     "freshApp": "Open the Freshbites mobile web app",
     "freshQr": "QR code for the Freshbites app",
     "freshShare": "Share the Freshbites app",
     "freshScan": "Scan this code with your phone camera to open the Freshbites app.",
-    "caseFreshOne": "Visitors can build a bowl without placing an order.",
-    "caseFreshTwo": "Drafts stay on the device; official orders open separately.",
+    "caseFreshOne": "Three-step bowl, group estimate and local draft.",
+    "caseFreshTwo": "No in-demo ordering or payment.",
     "freshPhoneTitle": "Your bowl.",
     "danceRole": "Design concept",
-    "danceLead": "Find a suitable dance class without searching a long timetable.",
+    "danceLead": "Find your class by day, style and group.",
     "danceUse": "Browse classes and prepare a trial lesson enquiry.",
     "danceApp": "Open the DANCE4YOU mobile app",
     "danceQr": "QR code for the DANCE4YOU app",
@@ -299,8 +314,8 @@ const T={
     "danceScan": "Scan the QR code to open the DANCE4YOU mobile app.",
     "dancePhone": "Find a class",
     "danceTabs": "Classes · Trial · Visit",
-    "caseDanceOne": "Filter classes by day, style and group.",
-    "caseDanceTwo": "The app prepares a trial enquiry without booking a place.",
+    "caseDanceOne": "Weekly schedule, combined filters and the next matching class.",
+    "caseDanceTwo": "Trial request draft, not a confirmed booking.",
     "freshPhoneAction": "Build your bowl",
     "freshPhoneMenu": "Menu",
     "freshPhoneBowl": "Bowl",
@@ -315,7 +330,7 @@ const T={
     "nLang": "Several languages",
     "nCalc": "Calculator or tool",
     "nMap": "Map and routes",
-    "nRedo": "Redesign of an existing site",
+    "nRedo": "Redesign an app",
     "wSoon": "As soon as possible",
     "wMonths": "In 1–3 months",
     "wOpen": "Not decided yet",
@@ -341,24 +356,25 @@ const T={
     "bye": "Best regards",
     "msgCopied": "Message copied",
     "selectIt": "Text selected, please copy it",
-    "heroWeb": "Websites",
-    "heroApps": "& web apps",
-    "services": "Services & deliverables",
-    "siteTitle": "Websites",
-    "siteBody": "Responsive company websites, landing pages and portfolios with clear navigation, refined design and optimised loading times.",
-    "appTitle": "Web Apps & Workflows",
-    "appBody": "Interactive web apps for customers and teams: guides, scheduling and digital workflows. Databases and integrations as needed.",
+    "heroWeb": "Mobile",
+    "heroApps": "Apps",
+    "services": "Services",
+    "siteTitle": "App concepts",
+    "siteBody": "Mobile app concepts, user journeys and clickable prototypes.",
+    "appTitle": "Apps & workflows",
+    "appBody": "Mobile apps for customers and teams: guides, scheduling and workflows.",
     "uiTitle": "UX/UI & Product Design",
     "uiBody": "User-centred concepts, interface design and clickable prototypes. Mobile-first, consistent design and clear interaction.",
     "automationTitle": "Routine Task Automation",
     "automationBody": "Turn form and email enquiries into tasks, transfer data and trigger reminders. Your team still approves important steps.",
     "knowledgeTitle": "AI Assistants for Company Knowledge",
     "knowledgeBody": "Ask questions about manuals, price lists and procedures. The assistant shows the relevant source and says when the documents don’t contain an answer.",
-    "role": "D | R · Web studio",
+    "role": "D | R · App Studio",
     "heroPurpose": "Websites & Mobile Apps",
     "heroBenefit": "Digital products that make work simpler.",
-    "own": "Personal project",
+    "own": "Own project · Featured",
     "how": "Our process – concept to handover",
+    "layersHint": "An app in four layers. Tap one to open its step.",
     "copied": "Link copied",
     "w": [
       [
@@ -374,7 +390,7 @@ const T={
       [
         "Design & implementation",
         "Mobile-first · Responsive · Accessible interaction",
-        "We design and build websites and web apps for phones and desktops, with clear portrait and landscape navigation."
+        "We design and build mobile apps with clear user journeys, intuitive navigation and responsive screens."
       ],
       [
         "Features & integration",
@@ -383,8 +399,8 @@ const T={
       ],
       [
         "Testing & acceptance",
-        "User scenarios · Browser · Automated tests",
-        "We test typical and critical flows, inputs, screen layouts and accessibility, and fix issues before acceptance."
+        "Chromium · WebKit · Accessibility",
+        "We verify real user flows in Chromium and WebKit, automated accessibility, error cases and layouts. Real-device checks are separate."
       ],
       [
         "Handover & support",
@@ -393,7 +409,7 @@ const T={
       ]
     ],
     "profile": "Home",
-    "project": "Projects",
+    "project": "Apps",
     "method": "Process",
     "nav": "Navigation",
     "lang": "Language",
@@ -445,7 +461,7 @@ const T={
     "apple": "Open in Apple Maps",
     "undo": "Undo reset",
     "resetDone": "Form reset",
-    "bpLead": "School swimming and sports club sessions in one weekly schedule.",
+    "bpLead": "Day and week schedules with pools, times and attendance.",
     "bpUse": "Edit bookings, attendance and exceptions with sample data.",
     "bpShare": "Share Belegungsplan",
     "bpOpen": "Open Belegungsplan",
@@ -467,7 +483,7 @@ const T={
     "bpPlanned": "Scheduled",
     "bpDemo": "Belegungsplan · Demo",
     "bpFull": "Full view",
-    "bpMeta": "Six interactive project demos to explore.",
+    "bpMeta": "Six interactive mobile app demos to explore.",
     "planLaptop": "Open planner on laptop (sample view)",
     "freshTablet": "Open Freshbites website on tablet",
     "danceTablet": "Open DANCE4YOU website on tablet",
@@ -486,32 +502,32 @@ const T={
     "salonMiniHome": "Home",
     "salonMiniContact": "Contact",
     "dr185Title4": "Technologies in source",
-    "dr185Body4": "HTML · CSS · JavaScript · Service Worker · Worker API · D1/SQL · Capacitor · Node.js · Python · GitHub Actions",
+    "dr185Body4": "HTML · CSS · JavaScript · PWA · Worker API · D1/SQL · Capacitor · Node.js · Python · GitHub Actions · Playwright · axe-core",
     "dr185Title5": "Integrations & quality targets",
     "dr185Body5": "Integrations, external services and AI depend on verified data, access rights and project scope. Targets: WCAG 2.2 AA, LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Targets, not verified measurements.",
     "compareOpen": "Compare projects",
     "compareTitle": "6 projects · compare directly",
-    "compareLead": "Choose the function and open the same demo as a website or app.",
+    "compareLead": "Choose a mobile app and explore its functionality.",
     "compareWeb": "Web",
-    "compareApp": "App",
+    "compareApp": "Open app",
     "qrOpen": "Open app via QR code",
     "comparePlan": "Allocation, calendar and attendance",
     "compareSalon": "Services, prices and appointment enquiries",
     "compareFresh": "Menu, bowl builder and selection",
     "compareDance": "Classes, timetable and trial sessions",
-    "serviceIntro": "Digital solutions for customers and teams – from an idea to a tested product.",
-    "serviceTitle0": "Websites & landing pages",
+    "serviceIntro": "Mobile apps for real day-to-day business tasks.",
+    "serviceTitle0": "App design & redesign",
     "serviceTitle1": "Mobile web apps & PWA",
-    "serviceTitle2": "Interactive tools",
+    "serviceTitle2": "Interactive business apps",
     "serviceTitle3": "Workflow & admin",
-    "serviceTitle4": "UX/UI & localisation",
-    "serviceTitle5": "Quality & support",
-    "serviceBody0": "Responsive business websites, landing pages and portfolios with clear navigation.",
-    "serviceBody1": "Mobile web apps with app-style navigation, portrait/landscape layouts and offline features as needed.",
-    "serviceBody2": "Price calculators, calendars, digital menus, course and service choices, and occupancy schedules.",
-    "serviceBody3": "Customers, orders, statuses, CSV and internal dashboards; roles and data access by project.",
-    "serviceBody4": "Redesigns, clear user journeys, multilingual interfaces and accessible interaction.",
-    "serviceBody5": "Function, layout and security testing, performance and agreed maintenance.",
+    "serviceTitle4": "APIs, data & AI",
+    "serviceTitle5": "Quality & handover",
+    "serviceBody0": "User journeys, clickable prototypes, multilingual UI and redesigns of existing apps.",
+    "serviceBody1": "Installable mobile web apps with portrait/landscape layouts and offline features as needed.",
+    "serviceBody2": "Price calculators, calendars, menus, class and service selection and occupancy schedules.",
+    "serviceBody3": "Customers, orders, statuses, CSV; dashboards, roles and permissions scoped per project.",
+    "serviceBody4": "APIs, databases and rule-based guidance. External AI only after verification and approval.",
+    "serviceBody5": "Chromium, WebKit, accessibility, GitHub source, versions and rollback.",
     "techOpen": "Technologies & quality targets",
     "poolIllustration": "Illustrative image",
     "poolRole": "Independent design concept",
@@ -521,41 +537,55 @@ const T={
     "thermeSubtitle": "Thermal baths · Sauna · Wellness",
     "schwakTask": "Courses",
     "thermeTask": "Offers",
-    "schwakLead": "Plan a swim and find suitable courses.",
-    "thermeLead": "Plan thermal baths, sauna and wellness.",
-    "schwakProofOne": "Opening hours, indicative prices and courses in one place.",
-    "schwakProofTwo": "Local saved courses, no booking.",
-    "thermeProofOne": "Thermal-bath and sauna rates and wellness offers.",
-    "thermeProofTwo": "Indicative rates, official information and directions; no reservation."
+    "schwakLead": "Opening hours, estimated prices and courses in one app.",
+    "thermeLead": "Choose thermal bath or sauna and see an indicative price.",
+    "schwakProofOne": "Indicative admission for the date, ticket and group size.",
+    "schwakProofTwo": "Save courses locally; no online booking.",
+    "thermeProofOne": "Thermal bath/sauna rates respond to ticket and group size.",
+    "thermeProofTwo": "No reservation or live pricing API.",
+    "appPreview": "App concept",
+    "catalogSchwak": "Plan a swim",
+    "catalogTherme": "Plan a retreat",
+    "catalogPlan": "Manage lanes",
+    "catalogSalon": "Service & price",
+    "catalogFresh": "Bowl & price",
+    "catalogDance": "Class & trial",
+    "schwakProduction": "Production option: approved live rates and notices.",
+    "thermeProduction": "Production option: operator API for rates and availability.",
+    "planProduction": "Production option: protected live schedule synchronization.",
+    "salonProduction": "Production option: authorized booking and calendar sync.",
+    "freshProduction": "Production option: approved ordering and payment integration.",
+    "danceProduction": "Production option: approved class capacity and booking.",
+    "productionLabel": "In production"
   },
   "ru": {
     "flowText": "Заказы, клиенты и результаты. Демоданные · только на этом устройстве. Интерфейс демо на немецком.",
     "flowOpen": "Открыть Workflow",
     "caseTitle": "Что сделано",
-    "casePlanOne": "При открытии показывает текущую неделю по времени Констанца.",
-    "casePlanTwo": "Отдельные дорожки для чаш, отметки посещаемости и причины отсутствий.",
-    "caseSalonOne": "Выбранная услуга подставляется в запрос на запись.",
-    "caseSalonTwo": "Запрос записи готовится как черновик письма и не отправляется автоматически.",
+    "casePlanOne": "Меняйте статусы посещения прямо в недельной сетке.",
+    "casePlanTwo": "Пример данных, локальные изменения; без live-синхронизации.",
+    "caseSalonOne": "Услуга, число гостей и стилист влияют на расчёт.",
+    "caseSalonTwo": "Без реальной записи и автоматической отправки.",
     "salonRole": "Дизайн-концепт",
-    "salonLead": "Выбрать подходящую услугу и подготовить запрос на запись.",
-    "salonUse": "Стрижки, окрашивание и барбер на сайте и в мобильной версии.",
-    "projectOpen": "Перейти к демо",
+    "salonLead": "Выберите услугу, рассчитайте ориентир цены и подготовьте запись.",
+    "salonUse": "Стрижки, окрашивание и барбер-услуги в приложении.",
+    "projectOpen": "Открыть приложение",
     "salonApp": "Открыть приложение",
     "salonQr": "QR-код мобильного приложения салона",
     "salonShare": "Поделиться приложением салона",
     "salonScan": "Отсканируй код камерой телефона, чтобы открыть приложение салона.",
     "freshRole": "Независимый концепт",
-    "freshLead": "Собрать свой боул перед заказом.",
+    "freshLead": "Соберите боул, узнайте цену и перейдите к официальному заказу.",
     "freshUse": "Выбрать ингредиенты, посмотреть меню и перейти к официальному заказу.",
     "freshApp": "Открыть веб-приложение Freshbites",
     "freshQr": "QR-код веб-приложения Freshbites",
     "freshShare": "Поделиться приложением Freshbites",
     "freshScan": "Отсканируй код камерой телефона, чтобы открыть приложение Freshbites.",
-    "caseFreshOne": "Можно собрать боул, не оформляя заказ.",
-    "caseFreshTwo": "Черновик остаётся на устройстве. Официальный заказ открывается отдельно.",
+    "caseFreshOne": "Три шага сборки, расчёт количества и черновик.",
+    "caseFreshTwo": "Без заказа и оплаты внутри демо.",
     "freshPhoneTitle": "Твой боул.",
     "danceRole": "Дизайн-концепция",
-    "danceLead": "Найти подходящий танцевальный курс без долгого поиска по расписанию.",
+    "danceLead": "Найдите занятие по дню, стилю и группе.",
     "danceUse": "Выбрать занятие и подготовить запрос на пробную тренировку.",
     "danceApp": "Открыть мобильное приложение DANCE4YOU",
     "danceQr": "QR-код приложения DANCE4YOU",
@@ -563,8 +593,8 @@ const T={
     "danceScan": "Отсканируй QR-код, чтобы открыть мобильное приложение DANCE4YOU.",
     "dancePhone": "Найти занятие",
     "danceTabs": "Курсы · Пробное · Визит",
-    "caseDanceOne": "Занятия можно фильтровать по дню, стилю и группе.",
-    "caseDanceTwo": "Приложение готовит запрос на пробное занятие, не бронируя место.",
+    "caseDanceOne": "Недельное расписание, совместные фильтры и ближайшее занятие.",
+    "caseDanceTwo": "Черновик пробной тренировки, не подтверждённая запись.",
     "freshPhoneAction": "Собрать боул",
     "freshPhoneMenu": "Меню",
     "freshPhoneBowl": "Боул",
@@ -579,7 +609,7 @@ const T={
     "nLang": "Несколько языков",
     "nCalc": "Калькулятор или инструмент",
     "nMap": "Карта и маршруты",
-    "nRedo": "Переделать существующий сайт",
+    "nRedo": "Редизайн приложения",
     "wSoon": "Как можно скорее",
     "wMonths": "Через 1–3 месяца",
     "wOpen": "Пока не знаю",
@@ -605,24 +635,25 @@ const T={
     "bye": "С уважением",
     "msgCopied": "Сообщение скопировано",
     "selectIt": "Текст выделен, скопируй его",
-    "heroWeb": "Сайты",
-    "heroApps": "и веб-приложения",
-    "services": "Услуги и работы",
-    "siteTitle": "Сайты",
-    "siteBody": "Адаптивные сайты компаний, лендинги и портфолио с понятной навигацией, качественным оформлением и оптимизированной загрузкой.",
-    "appTitle": "Веб-приложения и процессы",
-    "appBody": "Интерактивные веб-приложения для клиентов и команд: гиды, расписания и цифровые рабочие процессы. Базы данных и интеграции по необходимости.",
+    "heroWeb": "Мобильные",
+    "heroApps": "приложения",
+    "services": "Услуги",
+    "siteTitle": "Концепция приложения",
+    "siteBody": "Концепции мобильных приложений, сценарии и интерактивные прототипы.",
+    "appTitle": "Приложения и процессы",
+    "appBody": "Мобильные приложения для клиентов и команд: справочники, расписание и рабочие процессы.",
     "uiTitle": "UX/UI и дизайн продуктов",
     "uiBody": "Проектирование под задачи пользователей, дизайн интерфейсов и интерактивные прототипы. Приоритет смартфонов, единая стилистика и понятное управление.",
     "automationTitle": "Автоматизация рутины",
     "automationBody": "Превращаем заявки из форм и писем в задачи, переносим данные и настраиваем напоминания. Важные шаги остаются на подтверждении у команды.",
     "knowledgeTitle": "ИИ-помощники по документам компании",
     "knowledgeBody": "Помощник отвечает на вопросы по инструкциям, прайсам и рабочим процессам, показывает источник и говорит, если в документах ответа нет.",
-    "role": "D | R · Веб-студия",
+    "role": "D | R · App Studio",
     "heroPurpose": "Сайты и мобильные приложения",
     "heroBenefit": "Цифровые решения, которые упрощают работу.",
-    "own": "Свой проект",
+    "own": "Свой проект · Главный кейс",
     "how": "Подход к работе — от концепции до передачи",
+    "layersHint": "Приложение в четырёх слоях. Нажмите слой, чтобы открыть этап.",
     "copied": "Ссылка скопирована",
     "w": [
       [
@@ -638,7 +669,7 @@ const T={
       [
         "Дизайн и реализация",
         "Mobile-first · Адаптивность · Доступность",
-        "Проектируем и разрабатываем сайты и веб-приложения для смартфонов и компьютеров с понятной навигацией в обоих режимах экрана."
+        "Проектируем и разрабатываем мобильные приложения с понятными сценариями, навигацией и адаптивными экранами."
       ],
       [
         "Функции и интеграции",
@@ -647,8 +678,8 @@ const T={
       ],
       [
         "Проверка и приёмка",
-        "Сценарии · Браузер · Автотесты",
-        "Проверяем обычные и критичные сценарии, ввод, адаптивность и доступность; исправляем ошибки до приёмки."
+        "Chromium · WebKit · Доступность",
+        "Проверяем реальные сценарии в Chromium и WebKit, доступность, ошибки и адаптивность. Физические устройства проверяются отдельно."
       ],
       [
         "Передача и поддержка",
@@ -657,7 +688,7 @@ const T={
       ]
     ],
     "profile": "Главная",
-    "project": "Проекты",
+    "project": "Приложения",
     "method": "Подход",
     "nav": "Навигация",
     "lang": "Язык",
@@ -709,7 +740,7 @@ const T={
     "apple": "Открыть в Картах Apple",
     "undo": "Вернуть заполненную заявку",
     "resetDone": "Форма очищена",
-    "bpLead": "Школьное плавание и спортивные секции в одном расписании.",
+    "bpLead": "День и неделя: бассейны, время и статусы посещения.",
     "bpUse": "Менять занятия, отмечать посещения и исключения на тестовых данных.",
     "bpShare": "Поделиться Belegungsplan",
     "bpOpen": "Открыть Belegungsplan",
@@ -731,7 +762,7 @@ const T={
     "bpPlanned": "По плану",
     "bpDemo": "Belegungsplan · Демо",
     "bpFull": "На весь экран",
-    "bpMeta": "Шесть интерактивных демо, которые можно попробовать.",
+    "bpMeta": "Шесть интерактивных демо мобильных приложений.",
     "planLaptop": "Открыть план на ноутбуке (пример)",
     "freshTablet": "Открыть сайт Freshbites на планшете",
     "danceTablet": "Открыть сайт DANCE4YOU на планшете",
@@ -750,32 +781,32 @@ const T={
     "salonMiniHome": "Главная",
     "salonMiniContact": "Контакты",
     "dr185Title4": "Технологии в исходнике",
-    "dr185Body4": "HTML · CSS · JavaScript · Service Worker · Worker API · D1/SQL · Capacitor · Node.js · Python · GitHub Actions",
+    "dr185Body4": "HTML · CSS · JavaScript · PWA · Worker API · D1/SQL · Capacitor · Node.js · Python · GitHub Actions · Playwright · axe-core",
     "dr185Title5": "Интеграции и цели качества",
     "dr185Body5": "Интеграции, внешние сервисы и ИИ зависят от проверенных данных, прав доступа и объёма проекта. Цели: WCAG 2.2 AA, LCP ≤ 2,5 с, INP ≤ 200 мс, CLS ≤ 0,1. Это цели, не подтверждённые измерения.",
     "compareOpen": "Сравнить проекты",
     "compareTitle": "6 проектов · сравнить",
-    "compareLead": "Выбери функцию и открой одну и ту же демоверсию как сайт или приложение.",
+    "compareLead": "Выбери мобильное приложение и попробуй его функции.",
     "compareWeb": "Веб",
-    "compareApp": "App",
+    "compareApp": "Открыть приложение",
     "qrOpen": "Открыть приложение по QR-коду",
     "comparePlan": "Загрузка, календарь и посещаемость",
     "compareSalon": "Услуги, цены и запрос записи",
     "compareFresh": "Меню, конструктор боулов и выбор",
     "compareDance": "Курсы, расписание и пробные занятия",
-    "serviceIntro": "Цифровые решения для клиентов и команд — от идеи до проверенного продукта.",
-    "serviceTitle0": "Сайты и лендинги",
-    "serviceTitle1": "Мобильные веб-приложения и PWA",
-    "serviceTitle2": "Интерактивные инструменты",
+    "serviceIntro": "Мобильные приложения для конкретных задач бизнеса.",
+    "serviceTitle0": "Дизайн и редизайн",
+    "serviceTitle1": "Мобильные приложения и PWA",
+    "serviceTitle2": "Инструменты для бизнеса",
     "serviceTitle3": "Workflow и управление",
-    "serviceTitle4": "UX/UI и языковые версии",
-    "serviceTitle5": "Качество и поддержка",
-    "serviceBody0": "Адаптивные сайты компаний, лендинги и портфолио с понятной навигацией.",
-    "serviceBody1": "Веб-приложения с удобной навигацией, портретным и альбомным режимами и офлайном при необходимости.",
-    "serviceBody2": "Калькуляторы цен, календари, цифровые меню, выбор курсов и услуг, планы загрузки.",
-    "serviceBody3": "Клиенты, заказы, статусы, CSV и внутренние панели; роли и доступ к данным по проекту.",
-    "serviceBody4": "Редизайн, понятные сценарии, языковые версии и доступное управление.",
-    "serviceBody5": "Функциональные, визуальные проверки и безопасность, производительность и согласованная поддержка.",
+    "serviceTitle4": "API, данные и ИИ",
+    "serviceTitle5": "Качество и передача",
+    "serviceBody0": "Сценарии, интерактивные прототипы, многоязычный UI и переработка существующих приложений.",
+    "serviceBody1": "Устанавливаемые веб-приложения, портретный и альбомный формат, офлайн при необходимости.",
+    "serviceBody2": "Калькуляторы цен, календари, меню, выбор курсов и услуг, планы загрузки.",
+    "serviceBody3": "Клиенты, заказы, статусы, CSV; панели, роли и права по проекту.",
+    "serviceBody4": "API, базы данных, консультации по правилам. Внешний ИИ только после проверки и согласования.",
+    "serviceBody5": "Chromium, WebKit, доступность, исходники GitHub, версии и откат.",
     "techOpen": "Технологии и цели качества",
     "poolIllustration": "Иллюстрация",
     "poolRole": "Независимый дизайн-концепт",
@@ -785,12 +816,26 @@ const T={
     "thermeSubtitle": "Термы · Сауна · Велнес",
     "schwakTask": "Курсы",
     "thermeTask": "Услуги",
-    "schwakLead": "Запланировать посещение бассейна и найти курсы.",
-    "thermeLead": "Спланировать посещение терм, сауны и велнес.",
-    "schwakProofOne": "Часы работы, ориентировочные цены и курсы в одном месте.",
-    "schwakProofTwo": "Локальное избранное, без бронирования курсов.",
-    "thermeProofOne": "Тарифы терм и сауны, предложения велнес.",
-    "thermeProofTwo": "Ориентировочные цены, официальные сведения и маршрут; без бронирования."
+    "schwakLead": "Часы работы, ориентир цены и курсы в одном приложении.",
+    "thermeLead": "Выберите термы или сауну и сразу узнайте ориентир цены.",
+    "schwakProofOne": "Ориентир входа по дате, тарифу и числу гостей.",
+    "schwakProofTwo": "Локальный список курсов; без онлайн-записи.",
+    "thermeProofOne": "Термы/сауна: цена зависит от тарифа и числа гостей.",
+    "thermeProofTwo": "Без резервирования и API актуальных тарифов.",
+    "appPreview": "Концепт",
+    "catalogSchwak": "План посещения",
+    "catalogTherme": "План отдыха",
+    "catalogPlan": "Загрузка бассейна",
+    "catalogSalon": "Услуга и цена",
+    "catalogFresh": "Боул и цена",
+    "catalogDance": "Курс и пробное занятие",
+    "schwakProduction": "В боевой версии: согласованные цены и актуальные уведомления.",
+    "thermeProduction": "В боевой версии: API оператора для тарифов и доступности.",
+    "planProduction": "В боевой версии: защищённая синхронизация расписания.",
+    "salonProduction": "В боевой версии: согласованная онлайн-запись и календарь.",
+    "freshProduction": "В боевой версии: согласованные заказ и оплата.",
+    "danceProduction": "В боевой версии: согласованная доступность мест и запись.",
+    "productionLabel": "В боевой версии"
   }
 };
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -814,7 +859,6 @@ function localizeProjectHref(href,lang,base){
  if(dest.origin!==new URL(base).origin||!localizedProjectPaths.has(dest.pathname))return href;
  dest.searchParams.set('lang',lang);return dest.href;
 }
-let updateFocus;
 function setLanguage(l){
  lang=['de','en','ru'].includes(l)?l:'de';t=T[lang];
  document.documentElement.lang=lang;
@@ -835,7 +879,7 @@ function setLanguage(l){
  const alternates=['de_DE','en_GB','ru_RU'].filter(value=>value!==locale);
  all('meta[property="og:locale:alternate"]').forEach((el,i)=>el.content=alternates[i]);
  $('#lang').setAttribute('aria-label',t.lang+' · '+lang.toUpperCase());
- all('[data-plan-link]').forEach(a=>a.href=planUrl(a.dataset.planLink==='app'||a.classList.contains('plan-phone')));
+ all('[data-plan-link]').forEach(a=>a.href=planUrl());
  all('#projekt article[data-project] a[href]').forEach(a=>a.href=localizeProjectHref(a.href,lang,document.baseURI));
  // The miniature screens are decorative. Name the link by the actual task.
  all('.device-link').forEach(link=>{
@@ -845,7 +889,6 @@ function setLanguage(l){
   link.setAttribute('aria-label',label);
   link.title=label;
  });
- updateFocus?.();
  renderPlanPhone();
  const steps=$('#steps'),opened=[...steps.children].map(d=>d.open);steps.replaceChildren();
  t.w.forEach(([title,tools,body],i)=>{
@@ -972,10 +1015,10 @@ addEventListener('popstate',()=>{
 let expansion;
 addEventListener('beforeprint',()=>{expansion=all('details').map(d=>d.open);all('details').forEach(d=>d.open=true)});
 addEventListener('afterprint',()=>all('details').forEach((d,i)=>d.open=expansion?.[i]??d.open));
-function planUrl(app=false){
+function planUrl(){
  const target=new URL('belegungsplan/',location.href);
  target.searchParams.set('lang',lang);
- target.searchParams.set('view',app?'app':'web');
+ target.searchParams.set('view','app');
  return target.href;
 }
 function renderPlanPhone(){
@@ -994,263 +1037,7 @@ function renderPlanPhone(){
 
 // Root keeps only shared project navigation; each pool owns its own data and screens.
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-// Local portfolio preferences. Store only known case keys and the selected theme.
-// Only known project IDs, in most-recent-first order. Accept earlier unordered lists.
-function knownProjects(ids,keys){
- return Array.isArray(ids)?[...new Set(ids.filter(id=>keys.has(id)))]:[];
-}
-// Match local display names and categories without storing or sending search text.
-function focusSearchText(value){return String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();}
-function setupFocus(){
- const index=document.querySelector('.project-index');
- if(!index)return;
- const icons={
-  projects:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
-  saved:'M6 4q0-2 2-2h8q2 0 2 2v17l-6-4-6 4z',
-  recent:'M3 5v5h5 M3.5 10a9 9 0 1 1 1 7 M12 7v5l3 2',
-  profile:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0',
-  arrow:'M5 12h14m-6-6 6 6-6 6',
-  check:'M5 12l5 5L20 6',
-  close:'M6 6l12 12M18 6L6 18',
-  search:'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5'
- };
- const icon=key=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[key]+'"/></svg>';
- const words={
-  de:{
-   projects:'Projekte',saved:'Merkliste',recent:'Zuletzt',profile:'Profil',opened:'Geöffnet',bookmarks:'Gemerkt',
-   save:'Projekt merken',open:'App öffnen',emptySaved:'Tippe neben einem Projekt auf das Lesezeichen, um es hier zu speichern.',
-   emptyRecent:'Öffne eine App oder Website. Die zuletzt geöffneten Projekte erscheinen hier.',
-   search:'Projekte suchen',searchTab:'Suche',clearSearch:'Suche löschen',noMatches:'Keine passenden Projekte. Versuche eine andere Suche.',results:'Projekte in der Auswahl',
-   device:'Auf diesem Gerät',session:'Nur für diese Sitzung',appearance:'Darstellung',themes:['Hell','Dunkel','System'],close:'Schließen',
-   categories:['Schwimmbad','Thermalbad','Belegung','Friseursalon','Café','Tanzkurse'],featured:'Entdecken',resume:'Weiter zu deiner App',workspace:'Deine Apps',details:'Projekt ansehen',launch:'App öffnen',
-   clear:'Verlauf löschen',confirm:'Verlauf löschen? Merkliste und Darstellung bleiben erhalten.',cleared:'Verlauf gelöscht'
-  },
-  en:{
-   projects:'Projects',saved:'Saved',recent:'Recent',profile:'Profile',opened:'Opened',bookmarks:'Saved',
-   save:'Save project',open:'Open app',emptySaved:'Use the bookmark next to a project to save it here.',
-   emptyRecent:'Open an app or website to see your most recent projects here.',
-   search:'Search projects',searchTab:'Search',clearSearch:'Clear search',noMatches:'No matching projects. Try a different search.',results:'Projects in this view',
-   device:'On this device',session:'This session only',appearance:'Appearance',themes:['Light','Dark','System'],close:'Close',
-   categories:['Swimming','Thermal baths','Schedule','Hair studio','Café','Dance classes'],featured:'Discover',resume:'Continue to your app',workspace:'Your apps',details:'View project',launch:'Open app',
-   clear:'Clear history',confirm:'Clear your project history? Your bookmarks and appearance will stay the same.',cleared:'History cleared'
-  },
-  ru:{
-   projects:'Проекты',saved:'Закладки',recent:'Недавние',profile:'Профиль',opened:'Открыто',bookmarks:'В закладках',
-   save:'Сохранить проект',open:'Открыть приложение',emptySaved:'Нажми на значок закладки рядом с проектом, чтобы сохранить его здесь.',
-   emptyRecent:'Открой приложение или сайт. Здесь появятся последние просмотренные проекты.',
-   search:'Поиск проектов',searchTab:'Поиск',clearSearch:'Очистить поиск',noMatches:'Нет подходящих проектов. Попробуй другой запрос.',results:'Проекты в списке',
-   device:'На этом устройстве',session:'Только на время сеанса',appearance:'Оформление',themes:['Светлое','Тёмное','Системное'],close:'Закрыть',
-   categories:['Бассейн','Термы','Расписание','Салон','Кафе','Танцы'],featured:'Откройте для себя',resume:'Вернуться в приложение',workspace:'Ваши приложения',details:'О проекте',launch:'Открыть',
-   clear:'Очистить историю',confirm:'Очистить историю проектов? Закладки и оформление сохранятся.',cleared:'История очищена'
-  }
- };
- const images=['pools/schwimmbad.webp','pools/therme.webp','belegungsplan/water.webp','assets/salon-cover.webp','assets/fresh-cover.webp','assets/dance-cover.webp'];
- const storeKey='dr.portfolio.v1',returnKey='dr.quick.return',media=matchMedia('(prefers-color-scheme:dark)');
- const filters=['projects','saved','recent'];
- let theme=0,filter='projects',persistent=true,seen=[],saved=new Set();
- const featured=document.createElement('section'),heading=document.createElement('div'),searchDialog=document.createElement('dialog'),searchHome=document.createComment('search home');
- const summary=document.createElement('div'),menu=document.createElement('div'),profile=document.createElement('dialog'),empty=document.createElement('p'),searchBox=document.createElement('div');
- searchBox.className='focus-search';searchBox.setAttribute('role','search');
- searchBox.innerHTML=icon('search')+'<input type="search" id="focus-query" autocomplete="off" spellcheck="false" maxlength="120"><span class="focus-result-count" role="status"></span><button type="button" class="focus-search-clear" hidden>'+icon('close')+'</button>';
- const searchInput=searchBox.querySelector('input'),searchCount=searchBox.querySelector('.focus-result-count'),searchClear=searchBox.querySelector('button');
- featured.className='focus-feature';featured.innerHTML='<img alt="" width="320" height="180" decoding="async"><div class="focus-feature-copy"><p></p><h2></h2><button type="button" class="focus-feature-open"></button></div>';
- heading.className='focus-heading';heading.innerHTML='<h2></h2><span></span>';
- const featureImage=featured.querySelector('img'),featureTitle=featured.querySelector('h2'),featureLabel=featured.querySelector('p'),featureButton=featured.querySelector('button');
- summary.className='focus-summary';
- summary.innerHTML=['projects','recent','saved'].map(key=>'<div>'+icon(key)+'<b></b><small></small></div>').join('')+'<div class="focus-meter" aria-hidden="true"></div>';
- menu.className='focus-menu';menu.setAttribute('role','group');
- menu.innerHTML=['projects','saved','search','recent','profile'].map(key=>'<button type="button" data-focus="'+key+'">'+icon(key)+'<span></span></button>').join('');
- const tabs=[...menu.children];
- searchDialog.id='focus-search-dialog';searchDialog.setAttribute('aria-labelledby','focus-search-title');
- searchDialog.innerHTML='<form method="dialog"><button type="submit">'+icon('close')+'</button></form><h2 id="focus-search-title"></h2><div class="focus-search-slot"></div><div class="focus-search-results" aria-live="polite"></div>';
- const searchTrigger=menu.querySelector('[data-focus=search]'),sheetResults=searchDialog.querySelector('.focus-search-results');
- searchTrigger.setAttribute('aria-haspopup','dialog');
- profile.id='focus-profile';profile.setAttribute('aria-labelledby','focus-title');
- profile.innerHTML='<form method="dialog"><button>'+icon('close')+'</button></form><div class="focus-avatar">D | R</div><h2 id="focus-title"></h2><p></p><div class="focus-stats"></div><fieldset><legend></legend><button></button><button></button><button></button></fieldset><button type="button" class="focus-clear"></button><span class="focus-message" role="status"></span>';
- empty.className='focus-empty';empty.setAttribute('role','status');
- const choices=[...profile.querySelectorAll('fieldset button')],clear=profile.querySelector('.focus-clear');
- const rows=[...index.querySelectorAll('a')].map((a,i)=>{
-  const card=document.querySelector(a.hash),id=card.dataset.project;
-  const row=document.createElement('div');
-  row.className='focus-row';row.dataset.case=id;a.before(row);
-  const title=document.createElement('div');
-  title.append(a);
-  row.innerHTML='<img alt=""><button type="button" class="focus-save">'+icon('saved')+'</button><button type="button" class="focus-open">App '+icon('arrow')+'</button>';
-  row.firstChild.src=images[i];row.firstChild.width=48;row.firstChild.height=48;row.firstChild.loading='lazy';row.firstChild.decoding='async';row.firstChild.after(title);
-  const sub=document.createElement('small');title.append(sub);
-  const saveButton=row.querySelector('.focus-save'),openButton=row.querySelector('.focus-open');
-  saveButton.onclick=()=>{
-   if(saved.has(id))saved.delete(id);else saved.add(id);
-   persist();render();
-   if(row.hidden)tabs[1].focus({preventScroll:true});
-  };
-  openButton.onclick=()=>{
-   try{sessionStorage.setItem(returnKey,JSON.stringify({id,filter}))}catch{}
-   card.querySelector('.project-app')?.click();
-  };
-  for(const link of card.querySelectorAll('.project-app,.project-open,.project-media a[href]')){
-   link.addEventListener('click',()=>{
-    seen=[id,...seen.filter(key=>key!==id)];
-    persist();render();
-   });
-  }
-  return {row,id,a,sub,saveButton,openButton};
- });
- const byId=new Map(rows.map(r=>[r.id,r]));
- featured.setAttribute('aria-labelledby','focus-feature-title');featureTitle.id='focus-feature-title';
- featureButton.onclick=()=>{const current=byId.get(featured.dataset.case);if(current)current.openButton.click()};
- const meter=summary.querySelector('.focus-meter');
- meter.innerHTML='<i></i>'.repeat(rows.length);
- function read(){
-  try{
-   const value=JSON.parse(localStorage.getItem(storeKey)||'{}')||{};
-   theme=[0,1,2].includes(value.theme)?value.theme:0;
-   seen=knownProjects(value.seen,byId);
-   saved=new Set(knownProjects(value.saved,byId));
-  }catch{persistent=false}
- }
- function persist(){
-  try{
-   localStorage.setItem(storeKey,JSON.stringify({theme,seen,saved:[...saved]}));
-   persistent=true;
-  }catch{persistent=false}
- }
- function render(){
-  const labels=words[lang];
-  root.dataset.focusTheme=(theme===2?media.matches:theme===1)?'dark':'light';
-  const themeColor=document.querySelector('meta[name=theme-color]');
-  if(themeColor)themeColor.content=root.dataset.focusTheme==='dark'?'#171b22':'#30445f';
-  summary.querySelectorAll('b').forEach((el,i)=>{
-   el.textContent=String([rows.length,seen.length,saved.size][i]).padStart(2,'0');
-   el.nextElementSibling.textContent=[labels.projects,labels.opened,labels.bookmarks][i];
-  });
-  [...meter.children].forEach((el,i)=>el.classList.toggle('filled',i<seen.length));
-  profile.querySelector('.focus-stats').replaceChildren(summary.cloneNode(true));
-  const current=byId.get(seen[0])||rows[0];
-  featured.dataset.case=current.id;featureLabel.textContent=seen.length?labels.resume:labels.featured;
-  featureTitle.textContent=current.a.textContent;featureImage.src=images[rows.indexOf(current)];
-  featureButton.textContent=labels.launch;featureButton.setAttribute('aria-label',labels.launch+' · '+current.a.textContent);
-  featured.hidden=filter!=='projects'||!!focusSearchText(searchInput.value);
-  heading.querySelector('h2').textContent=filter==='projects'?labels.workspace:labels[filter];
-  heading.querySelector('span').textContent=String(filter==='saved'?saved.size:filter==='recent'?seen.length:rows.length);
-  profile.querySelector('form button').setAttribute('aria-label',labels.close);
-  profile.querySelector('h2').textContent=labels.profile;
-  profile.querySelector('p').textContent=labels[persistent?'device':'session'];
-  profile.querySelector('legend').textContent=labels.appearance;
-  clear.textContent=labels.clear;clear.hidden=!seen.length;
-  choices.forEach((b,i)=>{b.textContent=labels.themes[i];b.setAttribute('aria-pressed',String(theme===i))});
-  tabs.forEach(b=>{
-   const key=b.dataset.focus;
-   b.lastChild.textContent=key==='search'?labels.searchTab:labels[key];
-   if(filters.includes(key))b.setAttribute('aria-pressed',String(filter===key));
-  });
-  menu.setAttribute('aria-label','D | R');
-  searchBox.setAttribute('aria-label',labels.search);searchInput.setAttribute('aria-label',labels.search);searchInput.placeholder=labels.search;
-  searchClear.setAttribute('aria-label',labels.clearSearch);searchClear.hidden=!searchInput.value;
-  const query=focusSearchText(searchInput.value);let scopeCount=0,visibleCount=0;
-  index.setAttribute('aria-label',labels[filter]);
-  rows.forEach(({id,row,a,sub,saveButton,openButton},i)=>{
-   const viewed=seen.includes(id);
-   const inScope=filter==='projects'||filter==='saved'&&saved.has(id)||filter==='recent'&&viewed;
-   const matches=!query||focusSearchText([a.textContent,labels.categories[i],id].join(' ')).includes(query);
-   if(inScope)scopeCount++;if(inScope&&matches)visibleCount++;row.hidden=!(inScope&&matches);
-   sub.textContent=labels.categories[i];
-   if(viewed)sub.insertAdjacentHTML('beforeend','<span class="seen-label">'+icon('check')+'<span>'+labels.opened+'</span></span>');
-   row.classList.toggle('viewed',viewed);
-   saveButton.setAttribute('aria-pressed',String(saved.has(id)));
-   saveButton.setAttribute('aria-label',labels.save+' · '+a.textContent);
-   openButton.setAttribute('aria-label','App · '+a.textContent+' · '+labels.open);
-  });
-  searchCount.textContent=visibleCount+' / '+scopeCount;searchCount.setAttribute('aria-label',labels.results+': '+visibleCount+' / '+scopeCount);
-  empty.textContent=filter==='saved'&&!saved.size?labels.emptySaved:filter==='recent'&&!seen.length?labels.emptyRecent:query&&!visibleCount?labels.noMatches:'';
-  searchDialog.querySelector('h2').textContent=labels.search;searchDialog.querySelector('form button').setAttribute('aria-label',labels.close);
-  if(searchDialog.open){
-   const hits=rows.filter(r=>!r.row.hidden);
-   const options=hits.map(({id,a,sub},i)=>{const button=document.createElement('button');button.type='button';button.dataset.result=id;button.setAttribute('aria-label',labels.launch+' · '+a.textContent);const title=document.createElement('strong');title.textContent=a.textContent;const hint=document.createElement('small');hint.textContent=labels.categories[rows.findIndex(r=>r.id===id)];const copy=document.createElement('span');copy.append(title,hint);button.append(copy);button.insertAdjacentHTML('beforeend',icon('arrow'));return button;});
-   if(options.length)sheetResults.replaceChildren(...options);else{const no=document.createElement('p');no.textContent=empty.textContent||labels.noMatches;sheetResults.replaceChildren(no);}
-  }
-  // Keep the keyboard sequence and the visual reading order identical.
-  const ordered=filter==='recent'?[...seen.map(id=>byId.get(id)),...rows.filter(r=>!seen.includes(r.id))]:rows;
-  const active=document.activeElement;
-  ordered.forEach(({row},i)=>{
-   if(index.children[i]!==row)index.insertBefore(row,index.children[i]);
-  });
-  if(index.contains(active)&&active!==document.activeElement)active.focus({preventScroll:true});
-  queueMeasureNavigation();
- }
- function restoreSearch(){if(searchBox.parentNode!==searchHome.parentNode)searchHome.after(searchBox)}
- searchTrigger.onclick=()=>{searchDialog.querySelector('.focus-search-slot').append(searchBox);searchDialog.showModal();render();searchInput.focus({preventScroll:true})};
- searchDialog.addEventListener('close',()=>{restoreSearch();render();if(document.hasFocus())searchTrigger.focus({preventScroll:true})});
- sheetResults.addEventListener('click',e=>{const key=e.target.closest('button[data-result]')?.dataset.result,current=byId.get(key);if(!current)return;searchDialog.close();restoreSearch();searchInput.value='';render();current.openButton.click()});
- const profileButton=menu.querySelector('[data-focus=profile]');
- profileButton.setAttribute('aria-haspopup','dialog');
- profileButton.onclick=()=>{
-  profile.querySelector('.focus-message').textContent='';
-  profile.showModal();
- };
- clear.onclick=()=>{
-  const labels=words[lang];
-  if(!confirm(labels.confirm))return;
-  seen=[];persist();render();
-  profile.querySelector('.focus-message').textContent=labels.cleared;
-  profile.querySelector('form button').focus({preventScroll:true});
- };
- choices.forEach((b,i)=>b.onclick=()=>{theme=i;persist();render()});
- function setFilter(key){
-  filter=filters.includes(key)?key:'projects';
-  try{history.replaceState({...history.state,focusFilter:filter},'')}catch{}
-  render();
- }
- tabs.filter(b=>filters.includes(b.dataset.focus)).forEach(b=>b.onclick=()=>{
-  setFilter(b.dataset.focus);
-  const target=featured.hidden?heading:featured;
-  if(target.getBoundingClientRect().top<$('#bar').getBoundingClientRect().bottom||target.getBoundingClientRect().top>innerHeight*.45)target.scrollIntoView({block:'start',behavior:'instant'});
- });
- searchInput.addEventListener('input',render);
- function clearQuery(){searchInput.value='';render();searchInput.focus({preventScroll:true});}
- searchClear.addEventListener('click',clearQuery);
- searchInput.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&searchInput.value){e.preventDefault();clearQuery();}
-  if(e.key==='Enter'){e.preventDefault();(searchDialog.open?sheetResults.querySelector('button[data-result]'):index.querySelector('.focus-row:not([hidden]) a'))?.focus();}
- });
- document.addEventListener('keydown',e=>{
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')){
-   e.preventDefault();searchBox.scrollIntoView({block:'center',behavior:'instant'});searchInput.focus({preventScroll:true});
-  }
- });
- index.classList.add('focus-list');index.before(featured,heading,searchHome,searchBox);index.after(empty,menu);
- root.classList.add('classic-gallery');
- document.body.append(profile,searchDialog);
- media.addEventListener('change',render);
- addEventListener('storage',e=>{if(!e.key||e.key===storeKey){read();render()}});
- addEventListener('pageshow',e=>{
-  if(e.persisted){
-   try{sessionStorage.removeItem(returnKey)}catch{}
-   if(persistent)read();
-   render();
-  }
- });
- read();
- let back;
- try{
-  const raw=sessionStorage.getItem(returnKey);
-  sessionStorage.removeItem(returnKey);
-  if(raw)back=byId.has(raw)?{id:raw}:JSON.parse(raw);
- }catch{}
- const current=byId.get(back?.id);
- if(current&&current.a.hash===location.hash){
-  history.replaceState(history.state,'','#projekt');
-  setFilter(back.filter);
-  if(current.row.hidden)setFilter('projects');
-  current.openButton.focus({preventScroll:true});
-  window.scrollTo({top:0,behavior:'instant'});
-  current.openButton.scrollIntoView({block:'nearest',behavior:'instant'});
- }else setFilter(history.state?.focusFilter);
- return render;
-}
-
 setLanguage(lang);menus();
-updateFocus=setupFocus();
 if(root.classList.contains('returning')){
  addEventListener('pageshow',()=>requestAnimationFrame(()=>{
   root.classList.remove('returning');queueMeasureNavigation();
@@ -1263,27 +1050,6 @@ document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)renderPlanPhone();
 });
 
-let promptInstall;
-const installedMode=matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: window-controls-overlay)');
-function isInstalled(){return navigator.standalone===true||installedMode.matches||window.Capacitor?.isNativePlatform?.()===true}
-function isAppleTouch(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)}
-function syncInstall(){ $('#install').hidden=isInstalled()||!window.isSecureContext }
-function openInstallHelp(){
- $('#installInstructions').textContent=isAppleTouch()?t.installApple:t.installOther;
- const panel=$('#installDialog');panel.hidden=!panel.hidden;$('#install').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)panel.scrollIntoView({block:'nearest'});
-}
-addEventListener('beforeinstallprompt',event=>{
- event.preventDefault();promptInstall=event;syncInstall();
-});
-addEventListener('appinstalled',()=>{promptInstall=null;$('#install').hidden=true});
-installedMode.addEventListener('change',syncInstall);
-$('#install').onclick=async()=>{
- if(isInstalled())return;
- if(!promptInstall){openInstallHelp();return;}
- const offer=promptInstall;promptInstall=null;
- try {await offer.prompt()} catch {openInstallHelp()}
-};
-syncInstall();
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  addEventListener('load',()=>{
   navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
@@ -1326,3 +1092,8 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   motion.addEventListener('change',()=>{reset();if(!motion.matches)item.classList.remove('case-arrived')});fine.addEventListener('change',reset);
  }
 }
+
+document.querySelectorAll('.campaign-share').forEach(button=>button.addEventListener('click',async()=>{
+ const card=button.closest('[data-project]'),link=card.querySelector('.project-app'),title=card.querySelector('h2').textContent;
+ try{if(navigator.share)await navigator.share({title,url:link.href});else if(navigator.clipboard){await navigator.clipboard.writeText(link.href);button.querySelector('span').textContent=t.copied;setTimeout(()=>button.querySelector('span').textContent=t.shareAction,2000)}else window.prompt(t.shareAction,link.href)}catch(e){if(e.name!=='AbortError')window.prompt(t.shareAction,link.href)}
+}));

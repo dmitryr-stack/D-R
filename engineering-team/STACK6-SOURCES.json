@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "captured": "2026-12-29",
+  "policy": {
+    "upstreamRuntimeInstalled": false,
+    "upstreamInstallersExecuted": false,
+    "externalProviderExecution": false,
+    "paidOverage": false,
+    "autoMergeOrDeploy": false
+  },
+  "sources": [
+    {"id":"thermos","tool":"Thermos","version":"1.0.0","ref":"572c11662fb2a377c3704d21a73bd0ab1034459f","url":"https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/thermos","license":"MIT","archive":"thermos-572c1166.zip","sha256":"153f29596958089507eae2e67741bd7a6158ed517a9e1868e74317aca75e76b4","bytes":71443,"files":10,"mode":"method-only"},
+    {"id":"agent-compatibility","tool":"Agent Compatibility","version":"1.0.0","ref":"572c11662fb2a377c3704d21a73bd0ab1034459f","url":"https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/agent-compatibility","license":"MIT","archive":"agent-compatibility-572c1166.zip","sha256":"063befd5e40661cc8e8458599c100ba5a6f703825cd9f7504d1b77d8bc59a4ba","bytes":36070,"files":10,"mode":"method-only"}
+  ]
+}

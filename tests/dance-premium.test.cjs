@@ -21,11 +21,11 @@ test('Trial suggestions respect Konstanz local time, holidays and same-day class
  assert.equal(nextRegular(mon,new Date('2027-03-29T13:00:00Z')),'2027-04-05');
  assert.equal(nextRegular(null),null);
 });
-test('Both entry points load the locale before the app and support offline assets',()=>{
- for(const page of ['index.html','app/index.html']){
+test('Canonical app loads locale before interactions and supports offline assets',()=>{
+ for(const page of ['app/index.html']){
   const html=read(page);
   assert.match(html,/id="dance-language"[^>]*>\s*<option value="de">DE<\/option><option value="en">EN<\/option><option value="ru">RU<\/option>/);
-  assert.ok(html.indexOf('dance-i18n.js?v=5')<html.indexOf('dance.js?v=master-1'));
+  assert.ok(html.indexOf('dance-i18n.js?v=5')<html.indexOf('dance.js?v=master-2'));
   assert.match(html,/id="trial-next"[^>]*aria-live="polite"/);
  }
  assert.match(read('sw.js'),/dance-i18n\.js\?v=5/);
@@ -57,9 +57,9 @@ test('Actual dance script keeps language, filters, trial draft and demo availabi
  const el=Object.fromEntries(ids.map(id=>[id,new El()]));
  const course=el['trial-course'];course.append(new El('option','default',''));
  const form=el['trial-form'];form.elements={name:{value:'Test user'},level:{value:'Noch keine Tanzerfahrung'}};
- const documentEvents={};let watch,updatedUrl,finishCopy;
+ const documentEvents={};let watch,updatedUrl,finishCopy,now=new Date("2027-01-11T13:59:00Z");
  const ctx={
-  DanceData:require('../dist/dance4you/dance-data.js'),
+  DanceData:{...require('../dist/dance4you/dance-data.js'),nextRegular:c=>nextRegular(c,now)},
   DanceI18n:{...I,bind:()=>()=>{}},
   document:{documentElement:{dataset:{compactCase:'dance4you'}},getElementById:id=>el[id],createElement:tag=>new El(tag),querySelectorAll:()=>[],addEventListener:(k,fn)=>documentEvents[k]=fn},
   location:{search:'?lang=ru',href:'https://example.test/dance4you/app/?lang=ru'},URLSearchParams,URL,
@@ -86,6 +86,11 @@ test('Actual dance script keeps language, filters, trial draft and demo availabi
  assert.equal(course.value,'hiphop8');
  assert.equal(el['course-count'].textContent,'1 class');
  assert.match(el['course-list'].children[0].children[1].children[1].children[1].textContent,/8–11 years/);
+ course.value='modernkids';form.events.submit({preventDefault(){}});
+ assert.match(el['draft-text'].value,/11\.01\.2027/);
+ now=new Date('2027-01-11T14:01:00Z');documentEvents.visibilitychange();
+ assert.equal(el['draft'].hidden,true);assert.equal(el['open-mail'].href,undefined);assert.equal(form.elements.name.value,'Test user');assert.equal(course.value,'modernkids');
+ form.events.submit({preventDefault(){}});assert.match(el['draft-text'].value,/18\.01\.2027/);
  documentEvents.DOMContentLoaded();
  el['clear-filters'].onclick();
  watch({course:'Sample',day:'Samstag',time:'13:00',slots:4,running:'Findet statt',effectiveDate:'2027-01-09'});
@@ -114,7 +119,7 @@ test('Mobile bottom navigation includes direct prices, in document order and all
 });
 
 test('Compact mobile trial destination keeps original accessible description in all three languages',()=>{
- assert.match(read('index.html'),/<a href="#probe" aria-label="Probetraining">Probe<\/a>/);assert.match(read('app/index.html'),/<a href="#probe" aria-label="Probetraining">[\s\S]*?<span>Probe<\/span><\/a>/);
+ assert.match(read('index.html'),/data-dr-redirect="app"/);assert.match(read('app/index.html'),/<a href="#probe" aria-label="Probetraining">[\s\S]*?<span>Probe<\/span><\/a>/);
  assert.equal(I.tr('de','Probe'),'Probe');assert.equal(I.tr('en','Probe'),'Trial');assert.equal(I.tr('ru','Probe'),'Пробное');
  assert.equal(I.tr('ru','Probetraining'),'Пробное занятие');
 });

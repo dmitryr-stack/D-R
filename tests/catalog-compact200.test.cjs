@@ -1,0 +1,2 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const read=f=>fs.readFileSync(path.join(__dirname,'../dist',f),'utf8');
+test('single catalogue contains exactly six live entries and no removed controls',()=>{const h=read('index.html'),js=read('portfolio.js');assert.equal((h.match(/class="btn primary project-open project-app"/g)||[]).length,6);assert.doesNotMatch(h,/portfolio-options|project-index|dr-intake|catalog-save/);assert.doesNotMatch(js,/setupFocus|setFilter\(|searchDialog/);});

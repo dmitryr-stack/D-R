@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "scope": "D | R public project code, synthetic local tests, and approved project documentation",
+  "policy": {
+    "paidOverage": false,
+    "sharePrivateSessions": false,
+    "autoInstallExternalTools": false,
+    "publishRequiresOwnerApproval": true
+  },
+  "tools": [
+    {
+      "name": "Codex / internal engineering roles",
+      "mode": "active",
+      "flow": "scoped parallel code work on the existing project; independent review",
+      "evidence": "RC207 case implementation and fresh review",
+      "roleTemplates": {
+        "existing": 15,
+        "proposedLocal": 15,
+        "total": 30,
+        "mode": "local-role-templates",
+        "newRuntimeExecutionVerified": false
+      }
+    },
+    {
+      "name": "GitHub connector",
+      "mode": "active",
+      "flow": "source branches, commits and exact-head CI",
+      "evidence": "project repository dmitryr-stack/D-R"
+    },
+    {
+      "name": "Sites connector",
+      "mode": "active",
+      "flow": "package verified source; deploy only after owner approval",
+      "evidence": "RC206 publicly deployed; existing site only"
+    },
+    {
+      "name": "Google Drive connector",
+      "mode": "active",
+      "flow": "record source, reviewed evidence and results in existing team journal",
+      "evidence": "project knowledge journal"
+    },
+    {
+      "name": "Playwright + Chromium / WebKit + axe",
+      "mode": "active",
+      "flow": "real local interaction, responsive and accessibility checks",
+      "evidence": "GitHub CI plus local browser evidence"
+    },
+    {
+      "name": "Graphify",
+      "mode": "active-local-pilot",
+      "url": "https://github.com/Graphify-Labs/graphify",
+      "flow": "code-only dependency graph with isolated backend none; supplement HTML routes",
+      "evidence": "0.9.137 tested, 497 nodes / 899 edges, zero LLM tokens in RC206 selected source snapshot"
+    },
+    {
+      "name": "Engineering Team Kit / Superpowers / Taste",
+      "mode": "applied",
+      "flow": "scope, evidence, TDD, audit-first, independent review and visual system",
+      "evidence": "project-local workflow and RC207 tests"
+    },
+    {
+      "name": "ECC (Everything Claude Code)",
+      "mode": "applied",
+      "url": "https://github.com/affaan-m/ECC",
+      "flow": "integrated methodology: scoped roles, TDD and verification loop, context and cost discipline; selected principles rewritten for D | R",
+      "evidence": "release 2.2.3 reviewed 2026-12-27; 49 module decisions and 26 reviewed source SHAs in PROVENANCE.json; MIT licence in ECC-LICENSE.txt",
+      "restriction": "methodology only: no ECC installer, hooks, MCP servers, commands or other executable installed; paid ECC Tools not used"
+    },
+    {
+      "name": "AffectUI",
+      "mode": "applied",
+      "url": "https://affectui.com/",
+      "flow": "depth and truthful state feedback, native CSS adaptation only",
+      "restriction": "React components not installed, no Pro material"
+    },
+    {
+      "name": "Arc UI",
+      "mode": "applied",
+      "url": "https://uiarc.dev/",
+      "flow": "state-aware select, tabs, focus and bounded motion",
+      "restriction": "use current controls; no React migration"
+    },
+    {
+      "name": "BoardUI",
+      "mode": "applied",
+      "url": "https://boardui.com/",
+      "flow": "data hierarchy, operational cards",
+      "restriction": "React/Tailwind kit not installed, no Pro components"
+    },
+    {
+      "name": "Grainient",
+      "mode": "applied",
+      "url": "https://grainient.supply/freebies",
+      "flow": "original gradient palette inspired by textured color",
+      "restriction": "no downloaded redistribution-restricted backgrounds"
+    },
+    {
+      "name": "Transitions.dev",
+      "mode": "applied",
+      "url": "https://transitions.dev/",
+      "flow": "original transform/opacity/scale recipes, reduced motion and genuine state",
+      "restriction": "no Pro code, hosted agent, or global hooks"
+    },
+    {
+      "name": "Open UI",
+      "mode": "applied",
+      "url": "https://github.com/21ar/open-ui",
+      "flow": "reference selection, press, anchored popup and tab response",
+      "restriction": "no third-party commercial recordings or app assets copied"
+    },
+    {
+      "name": "Elephant-Goldfish Model",
+      "mode": "applied",
+      "url": "https://github.com/google/elephant-goldfish-model",
+      "flow": "fresh-context reviewer after scoped design and implementation",
+      "evidence": "independent RC207 source and evidence review; external plugin not installed"
+    },
+    {
+      "name": "Reverse API Engineer",
+      "mode": "active-local-pilot",
+      "url": "https://github.com/kalil0321/reverse-api-engineer",
+      "flow": "Backend Contract Reviewer: discover and verify only D | R local synthetic GET endpoints, endpoint status and conditional GET; use scripts/qa-api-observation.cjs with the existing Playwright runner",
+      "restriction": "Upstream CLI not installed or connected; no account sessions, raw HAR, headers, token capture, requests to external sites, mutating endpoints, model generation or paid calls",
+      "evidence": "Pinned upstream dca472c9d3ac82ec568c71670dd68b83a2abfd19 (0.20.0): 4 synthetic HAR-entry serialization checks; 10/10 D | R local browser/API observations with 0 external or write requests"
+    },
+    {
+      "name": "EditHere",
+      "mode": "evaluated",
+      "url": "https://github.com/Inginnng/EditHere",
+      "flow": "annotated screenshots and exact viewport feedback can enter existing review workflow",
+      "restriction": "desktop/permissions/edition evaluation required before install; no new public review site"
+    },
+    {
+      "name": "NVIDIA NOCA",
+      "mode": "not-connected",
+      "url": "https://github.com/NVIDIA/NOCA",
+      "flow": "research sandbox concept; existing local browser QA already available",
+      "restriction": "no new VM, privileges, target machine credentials or model calls"
+    },
+    {
+      "name": "Sleepytoken",
+      "mode": "not-connected",
+      "url": "https://github.com/erkamyaman/sleepytoken",
+      "flow": "optional future scoped overnight backlog",
+      "restriction": "no private log mining, quota exhaustion, or autonomous run; requires specific allowed tasks/budget"
+    },
+    {
+      "name": "Figma / Context7",
+      "mode": "available-reference",
+      "flow": "design and documentation when appropriate; not required for native RC207",
+      "restriction": "do not claim a completed action unless executed"
+    },
+    {
+      "name": "ELEA / separate external project",
+      "mode": "not-connected",
+      "flow": "approved manual exchange only",
+      "restriction": "no confirmed autonomous API, personal data or expanded access"
+    },
+    {
+      "name": "Agency Agents",
+      "mode": "applied",
+      "url": "https://github.com/msitarzewski/agency-agents",
+      "flow": "local role map: fifteen existing Codex cards plus fifteen original proposed local templates; scoped specialist review and evidence handoff",
+      "evidence": "local role map and offline validation only; 30 role cards, no new autonomous providers",
+      "restriction": "no upstream install/import, provider, connector or execution; fifteen proposed role templates not yet verified by an actual Codex discovery session"
+    },
+    {
+      "name": "OpenClaw",
+      "mode": "not-connected",
+      "url": "https://github.com/openclaw/openclaw",
+      "flow": "none; existing coordinator and approved connectors already cover current workflow",
+      "restriction": "separate gateway and host tools; no verified free inference route; no service, credentials, channels, shell expansion or installer enabled"
+    },
+    {
+      "name": "Upscayl",
+      "mode": "not-connected",
+      "url": "https://github.com/upscayl/upscayl",
+      "flow": "optional future local image finishing for design assets only; preserve original and review output",
+      "restriction": "no confirmed compatible GPU on cloud host; /dev/dri and /dev/nvidia absent in coordinator check; no CPU emulation, downloads, paid service or runtime enabled"
+    },
+    {
+      "name": "gstack",
+      "mode": "applied",
+      "url": "https://github.com/garrytan/gstack/releases/tag/v1.116.1.0",
+      "flow": "Diff review, mutation proof, evidence and rollback, release security",
+      "evidence": "Project-local STACK4-WORKFLOW.md; pinned ed537af4cf2b4333a65ea691a5f096ddb052a843; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
+    },
+    {
+      "name": "pstack",
+      "mode": "applied",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/pstack",
+      "flow": "Smallest behavior-preserving change, scope invariants and comparable measurements",
+      "evidence": "Project-local STACK4-WORKFLOW.md; pinned 572c11662fb2a377c3704d21a73bd0ab1034459f; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
+    },
+    {
+      "name": "Matt Pocock Skills",
+      "mode": "applied",
+      "url": "https://github.com/mattpocock/skills/releases/tag/v1.3.2",
+      "flow": "Contract glossary, public-seam TDD, fresh standards/spec reviewers",
+      "evidence": "Project-local STACK4-WORKFLOW.md; pinned d1478fcb140db0b93c0c8df17bcfd311844749d0; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
+    },
+    {
+      "name": "Karpathy LLM Wiki",
+      "mode": "applied",
+      "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f",
+      "flow": "Dated knowledge index, source-linked claims, supersession, lint",
+      "evidence": "Project-local STACK4-WORKFLOW.md; pinned ac46de1ad27f92b28ac95459c782c07f6b8c964a; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, new providers, paid calls or autonomous publication"
+    },
+    {
+      "name": "Thermos",
+      "mode": "applied",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/thermos",
+      "flow": "Affected-diff review of gate leakage, developer experience, complexity and atomicity",
+      "evidence": "DEEP-AUDIT.md; pinned source; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, external models, mutable scanner installation, automatic merge or production access"
+    },
+    {
+      "name": "Agent Compatibility",
+      "mode": "applied",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/agent-compatibility",
+      "flow": "Deterministic local discovery, mirrored instructions, startup, validation and docs checks",
+      "evidence": "DEEP-AUDIT.md; pinned source; upstream runtime not installed",
+      "restriction": "No upstream scripts/hooks, external models, mutable scanner installation, automatic merge or production access"
+    },
+    {
+      "name": "Cursor Team Kit",
+      "mode": "applied",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/cursor-team-kit",
+      "flow": "Exact-head required check evidence, CI triage and bounded recheck",
+      "evidence": "STACK9-WORKFLOW.md; check_release_evidence.py; source pinned; upstream runtime not installed",
+      "restriction": "Offline method only; no Cursor SDK, external provider, Slack mirror, private sessions, auto merge or deploy"
+    },
+    {
+      "name": "Orchestrate",
+      "mode": "applied",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/orchestrate",
+      "flow": "Dependency graph, scoped writes and verified handoffs",
+      "evidence": "STACK9-WORKFLOW.md; check_task_plan.py; source pinned; upstream runtime not installed",
+      "restriction": "Offline method only; no Cursor SDK, external provider, Slack mirror, private sessions, auto merge or deploy"
+    },
+    {
+      "name": "Teaching",
+      "mode": "applied",
+      "url": "https://github.com/cursor/plugins/tree/572c11662fb2a377c3704d21a73bd0ab1034459f/teaching",
+      "flow": "Measured checkpoints, retrospectives and evidence-linked practice",
+      "evidence": "STACK9-WORKFLOW.md; check_learning.py; source pinned; upstream runtime not installed",
+      "restriction": "Offline method only; no Cursor SDK, external provider, Slack mirror, private sessions, auto merge or deploy"
+    },
+    {
+      "name": "BMAD Method",
+      "mode": "applied",
+      "url": "https://github.com/bmad-code-org/BMAD-METHOD/tree/2047f07bc848a1f92fa28790237092cf3d260427",
+      "flow": "Small product brief, limits, scenarios and measurable acceptance",
+      "evidence": "STACK15-WORKFLOW.md; check_product_brief.py; source pinned; upstream runtime not installed",
+      "restriction": "Offline method only; no external model/agent SDK, cloud runner, private sessions, auto merge or deploy"
+    },
+    {
+      "name": "GitHub Spec Kit",
+      "mode": "applied",
+      "url": "https://github.com/github/spec-kit/tree/571736d35db0f0611f2faf90bc0703f2eb632670",
+      "flow": "Requirement-to-task-to-exact-head evidence and contract trace",
+      "evidence": "STACK15-WORKFLOW.md; check_spec_trace.py; source pinned; upstream runtime not installed",
+      "restriction": "Offline method only; no external model/agent SDK, cloud runner, private sessions, auto merge or deploy"
+    },
+    {
+      "name": "OpenHands SDK",
+      "mode": "applied",
+      "url": "https://github.com/OpenHands/software-agent-sdk/tree/de083aaac0ffa744f25bca5ff09adcd10b892a57",
+      "flow": "Isolated scoped execution envelope and bounded tool/evidence policy",
+      "evidence": "STACK15-WORKFLOW.md; check_agent_envelope.py; source pinned; upstream runtime not installed",
+      "restriction": "Offline method only; no external model/agent SDK, cloud runner, private sessions, auto merge or deploy"
+    }
+  ]
+}

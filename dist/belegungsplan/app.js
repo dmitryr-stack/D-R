@@ -1,9 +1,5 @@
 const $=id=>document.getElementById(id);
-// Resolve the requested surface once. A rotate must never demote an app to a website.
-const planView=new URLSearchParams(location.search).get('view');
-const installedPlan=window.navigator?.standalone===true||window.matchMedia?.('(display-mode: standalone), (display-mode: window-controls-overlay)').matches===true;
-const planApp=planView==='app'||(planView!=='web'&&(installedPlan||window.matchMedia?.('(max-width:650px), (pointer:coarse)').matches===true));
-if(planApp)document.documentElement.dataset.planApp='true';
+document.documentElement.dataset.planApp='true';
 const initial=Plan.berlin(), monday=Plan.plus(initial.date,-initial.day);
 let batchEntries=[];let section="school",pool="demo",week=monday,pickerYear=0,dayDate=null,selectedHour=null,selectedRowId=null,editing=null,cancelTarget=null,toastTimer,quickTarget=null,returnToDay=false,editReturnDay=false,cancelReturn=false,batchReturnDay=false,gesturePending=false,flashId='',flashUntil=0,store=Plan.readStore();
 const poolNames={demo:tr("Sportbecken 2"),kurs:tr("Kursbecken"),club:tr("Sportvereine"),live:"Früherer Echtzeit-Test"};
@@ -86,9 +82,6 @@ function chooseAttendance(x,status,fromDay,control){
  if(result&&fromDay){const replacement=Array.from($('dayRows').querySelectorAll('[data-attendance-id]')).find(el=>el.dataset.attendanceId===x.id&&el.dataset.attendanceStatus===status);replacement?.focus({preventScroll:true});}
  return result;
 }
-// A contextual top-layer dialog is positioned beside its trigger in the visual
-// viewport, not in the document flow or the old bottom sheet. Coordinates are
-// client/layout viewport coordinates, including visualViewport offsets on iOS.
 let contextTarget=null;
 function calendarTrigger(date,id){const c=$('calendar');return id?[...c.querySelectorAll('[data-lesson-id]')].find(e=>e.dataset.lessonId===id&&e.dataset.date===date):c.querySelector('.dayhead[data-date="'+date+'"]');}
 function contextPlacement(a,v,w,h,point){const pad=8,gap=7,left=v.left+pad,right=v.left+v.width-pad,top=v.top+pad,bottom=v.top+v.height-pad,mid=point?.x??(a.left+a.right)/2;let x=Math.max(left,Math.min(right-w,mid-w/2));const low=point?.y??a.bottom,high=point?.y??a.top;let y=low+gap;if(y+h>bottom&&high-gap-h>=top)y=high-gap-h;else if(y+h>bottom)y=Math.max(top,Math.min(bottom-h,high-gap-h));return {x,y:Math.max(top,Math.min(bottom-h,y))};}
@@ -141,6 +134,49 @@ function confirmOverlap(){return confirm(tr('Mögliche Zeitüberschneidung im se
 function originalRowsFor(date){return section==='club'?Plan.clubLessons(date,data().changes):Plan.lessons(date,data().changes,pool);}
 function bounds(){return section==='club'?Plan.clubBounds:Plan.schoolBounds;}
 function suggestedTime(all){const [lo,hi]=bounds(),gap=Plan.gaps(all,lo,hi).find(x=>x.end-x.start>=10);return gap?{start:gap.start,end:Math.min(gap.end,gap.start+60)}:null;}
+let planFocusDay=null,reviewReturn=false;
+function reviewDate(){
+ const today=Plan.berlin(),delta=week===weekOf(today.date)?Math.min(today.day,4):0;
+ return Plan.plus(week,planFocusDay??delta);
+}
+function syncReviewDay(){
+ if(!$('plan-review'))return;
+ const date=reviewDate(),rows=rowsFor(date),{count,overdue,first}=Plan.reviewDay(rows,date,Plan.berlin());
+ $('plan-review').style?.setProperty('--done',rows.length?100-count/rows.length*100+'%':'0%');
+ $('plan-review').setAttribute?.('data-review-state',overdue?'overdue':count?'pending':'complete');
+ $('plan-review-label').textContent=formatDate(date,true)+' · '+count+' '+tr('offen')+(overdue?' · '+overdue+' '+tr('überfällig'):'');
+ $('plan-review-detail').textContent=first?Plan.fmt(first.start)+' · '+first.name:tr('Keine offenen Status');
+ $('plan-review-button').textContent=first?tr('Status prüfen'):tr('Tagesliste öffnen');
+}
+function openReviewDay(){store=readLatest();reviewReturn=true;const date=reviewDate(),{first}=Plan.reviewDay(rowsFor(date),date,Plan.berlin());openDay(date,first?.start??null,first?.id??null);}
+$('plan-review-button')?.addEventListener('click',openReviewDay);
+
+function syncPlanFocus(days){
+ const sessionCount=n=>{const forms={de:{one:'Termin',other:'Termine'},en:{one:'session',other:'sessions'},ru:{one:'занятие',few:'занятия',many:'занятий'}}[locale];return n+' '+(forms[new Intl.PluralRules(locale).select(n)]||forms.other);};
+ const workspace=$('plan-workspace'),calendar=$('calendar');
+ const chosen=Number.isInteger(planFocusDay)&&planFocusDay>=0&&planFocusDay<5?planFocusDay:null;
+ workspace.hidden=false;
+ if(chosen===null)calendar.removeAttribute('data-focus-day');else calendar.dataset.focusDay=String(chosen);
+ $('plan-focus-week').setAttribute('aria-pressed',String(chosen===null));
+ let total=0,minutes=0;
+ for(const [i,row] of days.entries()){
+  const date=Plan.plus(week,i),count=row.querySelectorAll('.lesson-slot').length,button=$('plan-focus-days').querySelectorAll('button')[i];
+  row.hidden=chosen!==null&&i!==chosen;total+=row.hidden?0:count;
+  if(!row.hidden)for(const slot of row.querySelectorAll('.lesson-slot:not(.cancelled)'))minutes+=Number(slot?.dataset?.end||0)-Number(slot?.dataset?.start||0);
+  const dayLabel=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}).format(new Date(date+'T12:00Z')),shortDate=formatDate(date,true);
+  button.querySelector('span').textContent=dayLabel;button.querySelector('b').textContent=shortDate;button.setAttribute('aria-label',dayLabel+' '+shortDate+' · '+Plan.days[i]+' '+formatDate(date)+' · '+sessionCount(count));
+  button.setAttribute('aria-pressed',String(chosen===i));button.setAttribute('aria-current',date===Plan.berlin?.()?.date?'date':'false');
+ }
+ $('plan-focus-note').textContent=(chosen===null?tr('Wochenplan')+' · ':'')+sessionCount(total)+' · '+minutes+' '+({de:'Min. Terminzeit',en:'min session time',ru:'мин занятий'})[locale];
+ if($('plan-review'))syncReviewDay();
+}
+function planMotion(){
+ if(!matchMedia('(prefers-reduced-motion:no-preference) and (forced-colors:none)').matches)return;
+ for(const id of ['calendar','plan-focus-note'])$(id).animate?.([{opacity:.78,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
+}
+function setPlanFocus(day){if(planFocusDay===day)return;planFocusDay=day;syncPlanFocus([...$('calendar').children]);planMotion();}
+$('plan-focus-week').addEventListener('click',()=>setPlanFocus(null));
+for(const button of $('plan-focus-days').querySelectorAll('button'))button.addEventListener('click',()=>setPlanFocus(Number(button.dataset.day)));
 function drawWeek(){const club=section==='club',now=Plan.berlin();$('calendar').classList.toggle('club-calendar',club);$('kw').textContent=tr('KW ')+weekNumber(week);$('range').textContent=formatDate(week,true)+' – '+formatDate(Plan.plus(week,4));$('today').setAttribute('aria-label',$('kw').textContent+' '+$('range').textContent+' · '+tr('Kalenderwoche auswählen'));const days=[];for(let i=0;i<5;i++){const d=Plan.plus(week,i),all=rowsFor(d),row=el('section',null,'day compact-day'+(d===now.date?' today':''));const h=el('h2'),head=btn(null,e=>openDayContext(d,e.currentTarget),'dayhead');head.dataset.date=d;head.setAttribute('aria-expanded','false');head.setAttribute('aria-controls','dayContext');head.setAttribute('aria-haspopup','dialog');const dayLabel=el('b',Plan.days[i]),chevron=el('span','›','day-chevron');
  chevron.setAttribute('aria-hidden','true');
  if(d===now.date){head.setAttribute('aria-current','date');dayLabel.append(' ',el('span',tr('Heute'),'today-tag'));}
@@ -158,10 +194,10 @@ function drawWeek(){const club=section==='club',now=Plan.berlin();$('calendar').
  slot.append(el('span',' · '+details.join(' · '),'sr-only'));
  line.append(slot);}if(all.length)row.append(line);else row.append(el('p',tr('Keine Termine. Tag öffnen zum Eintragen.'),'empty-day'));days.push(row);}replaceWeek(days);}
 function dayAnchor(){return $('calendar').querySelector('.dayhead[data-date="'+dayDate+'"]');}
-function replaceWeek(days){$('calendar').replaceChildren(...days);repositionContext();}
-function closeDayPanel(){if($('dayDialog').open)$('dayDialog').close();dayAnchor()?.focus({preventScroll:true});}
+function replaceWeek(days){syncPlanFocus(days);$('calendar').replaceChildren(...days);repositionContext();}
+function closeDayPanel(){if($('dayDialog').open)$('dayDialog').close();const anchor=reviewReturn?$('plan-review-button'):dayAnchor();reviewReturn=false;anchor?.focus({preventScroll:true});}
 $('dayDialog').addEventListener('cancel',e=>{e.preventDefault();closeDayPanel();});
-function openDay(d,m=null,id=dayDate===d&&selectedHour===m?selectedRowId:null){const panel=$('dayDialog');dayDate=d;selectedHour=m;selectedRowId=id;if(!dayAnchor()){week=weekOf(d);drawWeek();}drawDay();if(!panel.open)panel.showModal();$('closeDay').focus({preventScroll:true});syncUndo();if(m!==null){const rows=$('dayRows'),r=[...rows.children].find(x=>x.dataset.rowId===id)||rows.querySelector('[data-hour="'+m+'"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'});}}}
+function openDay(d,m=null,id=dayDate===d&&selectedHour===m?selectedRowId:null){const panel=$('dayDialog');dayDate=d;selectedHour=m;selectedRowId=id;if(!dayAnchor()){week=weekOf(d);if(planFocusDay!==null)planFocusDay=Plan.weekday(d);drawWeek();}else if(planFocusDay!==null&&planFocusDay!==Plan.weekday(d))setPlanFocus(Plan.weekday(d));drawDay();if(!panel.open)panel.showModal();$('closeDay').focus({preventScroll:true});syncUndo();if(m!==null){const rows=$('dayRows'),r=[...rows.children].find(x=>x.dataset.rowId===id)||rows.querySelector('[data-hour="'+m+'"]');if(r){r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'});}}}
 function managedAttendance(x){const status=el('span',null,'managed-status');status.setAttribute('aria-label',statusLabel(canonical(x.status))+' · '+tr('Pilot'));status.append(icon(x.status),el('span',tr('Pilot')));return status;}
 function drawDay(){if(!dayDate)return;const priorScroll=$('dayDialog').scrollTop,club=section==='club',all=rowsFor(dayDate);$('dayTitle').textContent=(Plan.days[Plan.weekday(dayDate)]||'Tag')+' · '+formatDate(dayDate);const rows=[];for(const x of all){const row=el('div',null,'dayrow school-dayrow'+((selectedRowId?x.id===selectedRowId:x.start===selectedHour)?' target':''));row.dataset.hour=String(x.start);row.dataset.rowId=x.id;row.tabIndex=-1;row.setAttribute('role','group');row.setAttribute('aria-label',x.name+' · '+Plan.fmt(x.start)+'–'+Plan.fmt(x.end));if(x.managed){row.classList.add('managed-dayrow');const name=el('div',null,'managed-name');name.append(el('strong',x.name),el('small',tr('Nur über Administration änderbar')));row.replaceChildren(el('span',Plan.fmt(x.start)+'–'+Plan.fmt(x.end),'hour'),name,managedAttendance(x));rows.push(row);continue;}row.classList.add('attendance-row');const identity=el('div',null,'attendance-identity'),label=el('strong',x.name),sub=el('small',club?x.className:tr('Klasse ')+x.className),time=el('span',Plan.fmt(x.start)+'–'+Plan.fmt(x.end),'attendance-time');identity.append(label,sub);const edit=btn(tr('Bearbeiten'),()=>openEditor(x,x.start,x.end,true),'attendance-edit');edit.setAttribute('aria-label',tr('Termin bearbeiten')+' · '+x.name+' · '+Plan.fmt(x.start));row.replaceChildren(identity,time,attendanceButtons(x,(status,control)=>chooseAttendance(x,status,true,control)),edit);if(x.status==='cancelled')row.append(btn(tr('Grund: ')+(shownReason(x)||tr('Noch nicht dokumentiert')),()=>openCancel(x),'reason-link'));rows.push(row);}if(all.filter(x=>!x.managed).length<6){const add=btn(null,()=>{const t=suggestedTime(rowsFor(dayDate));if(!t){const [lo,hi]=bounds();openEditor(null,lo,Math.min(lo+60,hi),true);$('formError').textContent=tr('Keine freie Zeit im Plan. Bitte Zeit für eine mögliche Parallelbelegung prüfen.');return;}openEditor(null,t.start,t.end,true);},'blank-lesson');add.append(icon('free'),el('span',club?tr('Verein hinzufügen'):tr('Schule hinzufügen')));add.setAttribute('aria-label',club?tr('Verein hinzufügen'):tr('Schule hinzufügen'));rows.push(add);}$('dayRows').replaceChildren(...rows);$('dayDialog').scrollTop=priorScroll;const school=[...Plan.lessons(dayDate,store.demo.changes,'demo'),...Plan.lessons(dayDate,store.kurs.changes,'kurs')];$('clubDayNote').hidden=!club||!all.some(x=>x.status!=='cancelled'&&school.some(y=>y.status!=='cancelled'&&Plan.overlap(x,y)));}
 
@@ -204,16 +240,29 @@ for(const name of Plan.schools){const o=el('option');o.value=name;$('schoolOptio
 function openBatch(){batchReturnDay=$('dayDialog').open;const all=originalRowsFor(dayDate),club=section==='club';$('batchArea').textContent=poolNames[selectedKey()].toUpperCase()+tr(' · TAGESPLAN');$('batchTitle').textContent=Plan.days[Plan.weekday(dayDate)]+' · '+formatDate(dayDate);$('batchError').textContent='';const rows=[];batchEntries=[...all];while(batchEntries.length<6)batchEntries.push(null);batchEntries.forEach((x,i)=>{const row=el('div',null,'batchrow'),times=el('div',null,'batchtimes'),start=el('input'),end=el('input');start.type='time';end.type='time';start.step='60';end.step='60';start.lang=locale;end.lang=locale;const [min,max]=bounds();start.min=end.min=Plan.fmt(min);start.max=end.max=Plan.fmt(max);start.id='batchtime-'+i;end.id='batchend-'+i;start.setAttribute('aria-label',tr('Beginn Termin ')+(i+1));end.setAttribute('aria-label',tr('Ende Termin ')+(i+1));start.value=x?Plan.fmt(x.start):'';end.value=x?Plan.fmt(x.end):'';start.addEventListener('change',()=>{const m=Plan.parseTime(start.value),until=Plan.parseTime(end.value);if(Number.isFinite(m)&&(!Number.isFinite(until)||until<=m))end.value=Plan.fmt(Math.min(bounds()[1],m+60));refreshField(end);});times.append(start,end);const input=el('input');input.id='batch-'+i;if(!club)input.setAttribute('list','schoolOptions');input.setAttribute('aria-label',(club?tr('Verein'):tr('Schule'))+tr(' Termin ')+(i+1));input.maxLength=70;input.value=x?.name||'';input.placeholder=club?tr('Verein'):tr('Schule');const cls=el('input');cls.id='batchclass-'+i;cls.setAttribute('aria-label',(club?tr('Gruppe'):tr('Klasse'))+tr(' Termin ')+(i+1));cls.placeholder=club?tr('Gruppe'):tr('Klasse');cls.maxLength=20;cls.value=x?.className==='–'?'':x?.className||'';row.append(times,input,cls);if(x&&x.status!=='planned'){start.disabled=true;end.disabled=true;input.disabled=true;cls.disabled=true;}installField(start);installField(end);rows.push(row);});$('batchRows').replaceChildren(...rows);$('dayDialog').close();$('batchDialog').showModal();}
 function closeBatch(){$('batchDialog').close();if(batchReturnDay)openDay(dayDate,selectedHour);else restoreContextFocus();}
 $('editWholeDay').addEventListener('click',openBatch);$('closeBatch').addEventListener('click',closeBatch);$('batchDialog').addEventListener('cancel',e=>{e.preventDefault();closeBatch();});
-$('batchForm').addEventListener('submit',e=>{e.preventDefault();const updates=[],proposed=[];for(let i=0;i<batchEntries.length;i++){const x=batchEntries[i],field=$('batch-'+i),name=field.value.trim(),className=$('batchclass-'+i).value.trim()||'–',rawStart=$('batchtime-'+i).value,rawEnd=$('batchend-'+i).value;if(field.disabled){if(x)proposed.push(x);continue;}if(!name){if(x)updates.push({x,after:{...x,removed:true}});continue;}if(!rawStart||!rawEnd){$('batchError').textContent=tr('Bitte Beginn und Ende für ')+name+tr(' wählen.');return;}const after={id:x?.id||'new:'+crypto.randomUUID(),date:dayDate,start:Plan.parseTime(rawStart),end:Plan.parseTime(rawEnd),name,className,status:'planned'};proposed.push(after);if(!x||x.name!==name||x.className!==className||x.start!==after.start||x.end!==after.end)updates.push({x,after});}if(proposed.length>Math.max(6,batchEntries.filter(Boolean).length)){$('batchError').textContent=tr('Maximal sechs Termine pro Tag.');return;}for(const {after:x} of updates){if(x.removed)continue;if(!Plan.validTime(x)){$('batchError').textContent=tr('Ungültige Zeit: ')+x.name;return;}if(!Plan.withinSchedule(x,section==='club')){$('batchError').textContent=tr(section==='club'?'Sportvereine: 14:00–20:00 Uhr.':'Schulschwimmen: 08:00–15:00 Uhr.');return;}}if(!updates.length){closeBatch();return;}const managed=advisoryRows(dayDate,selectedKey()).filter(x=>x.managed);if(updates.some(({after})=>Plan.potentialOverlap(after,[...proposed,...managed]))&&!confirmOverlap())return;$('batchDialog').close();for(const {after} of updates)writeRecord(selectedKey(),after);const ok=persist();drawWeek();announce(ok?tr('Tagesplan gespeichert.'):tr('Speicherung im Browser nicht verfügbar.'));if(batchReturnDay)openDay(dayDate,selectedHour);else restoreContextFocus();});
-$('prev').addEventListener('click',()=>{week=Plan.plus(week,-7);drawWeek();});$('next').addEventListener('click',()=>{week=Plan.plus(week,7);drawWeek();});function isoYear(d){return Number(Plan.plus(weekOf(d),3).slice(0,4));}
+$('batchForm').addEventListener('submit',e=>{e.preventDefault();const updates=[],proposed=[];for(let i=0;i<batchEntries.length;i++){const x=batchEntries[i],field=$('batch-'+i),name=field.value.trim(),className=$('batchclass-'+i).value.trim()||'–',rawStart=$('batchtime-'+i).value,rawEnd=$('batchend-'+i).value;if(field.disabled){if(x)proposed.push(x);continue;}if(!name){if(x)updates.push({x,after:{...x,removed:true}});continue;}if(!rawStart||!rawEnd){$('batchError').textContent=tr('Bitte Beginn und Ende für ')+name+tr(' wählen.');return;}const after={id:x?.id||'new:'+crypto.randomUUID(),date:dayDate,start:Plan.parseTime(rawStart),end:Plan.parseTime(rawEnd),name,className,status:'planned'};proposed.push(after);if(!x||x.name!==name||x.className!==className||x.start!==after.start||x.end!==after.end)updates.push({x,after});}if(proposed.length>Math.max(6,batchEntries.filter(Boolean).length)){$('batchError').textContent=tr('Maximal sechs Termine pro Tag.');return;}for(const {after:x} of updates){if(x.removed)continue;if(!Plan.validTime(x)){$('batchError').textContent=tr('Ungültige Zeit: ')+x.name;return;}if(!Plan.withinSchedule(x,section==='club')){$('batchError').textContent=tr(section==='club'?'Sportvereine: 14:00–20:00 Uhr.':'Schulschwimmen: 08:00–15:00 Uhr.');return;}}if(!updates.length){closeBatch();return;}
+ const snapshot=batchEntries.filter(Boolean);
+ const isCurrentDay=()=>{
+  store=readLatest();
+  const current=originalRowsFor(dayDate);
+  const fields=['id','date','start','end','name','className','status','reason','removed'];
+  return current.length===snapshot.length&&snapshot.every(before=>current.some(now=>fields.every(k=>now[k]===before[k])));
+ };
+ const stale=()=>{$('batchError').textContent=tr('Der Tagesplan wurde inzwischen geändert. Bitte Eingaben sichern und den Tageseditor neu öffnen.');};
+ if(!isCurrentDay()){stale();return;}
+ const managed=advisoryRows(dayDate,selectedKey()).filter(x=>x.managed);
+ if(updates.some(({after})=>Plan.potentialOverlap(after,[...proposed,...managed]))&&!confirmOverlap())return;
+ if(!isCurrentDay()){stale();return;}
+ $('batchDialog').close();for(const {after} of updates)writeRecord(selectedKey(),after);const ok=persist();drawWeek();announce(ok?tr('Tagesplan gespeichert.'):tr('Speicherung im Browser nicht verfügbar.'));if(batchReturnDay)openDay(dayDate,selectedHour);else restoreContextFocus();});
+$('prev').addEventListener('click',()=>{week=Plan.plus(week,-7);drawWeek();planMotion();});$('next').addEventListener('click',()=>{week=Plan.plus(week,7);drawWeek();planMotion();});function isoYear(d){return Number(Plan.plus(weekOf(d),3).slice(0,4));}
 function weekStart(year,number){return Plan.plus(weekOf(String(year)+'-01-04'),(number-1)*7);}
-function drawWeekPicker(){ $('pickerYear').textContent=String(pickerYear);const current=weekOf(Plan.berlin().date),max=weekNumber(String(pickerYear)+'-12-28'),items=[];for(let i=1;i<=max;i++){const start=weekStart(pickerYear,i),b=btn(null,()=>{week=start;$('weekDialog').close();drawWeek();},'week-choice'+(start===week?' selected':'')+(start===current?' current':''));b.append(el('b',tr('KW ')+i),el('small',formatDate(start,true)));b.setAttribute('aria-label',tr('KW ')+i+' · '+formatDate(start,true)+' – '+formatDate(Plan.plus(start,4)));b.setAttribute('aria-pressed',String(start===week));if(start===current)b.setAttribute('aria-current','date');items.push(b);}$('weekChoices').replaceChildren(...items); }
+function drawWeekPicker(){ $('pickerYear').textContent=String(pickerYear);const current=weekOf(Plan.berlin().date),max=weekNumber(String(pickerYear)+'-12-28'),items=[];for(let i=1;i<=max;i++){const start=weekStart(pickerYear,i),b=btn(null,()=>{week=start;$('weekDialog').close();drawWeek();planMotion();},'week-choice'+(start===week?' selected':'')+(start===current?' current':''));b.append(el('b',tr('KW ')+i),el('small',formatDate(start,true)));b.setAttribute('aria-label',tr('KW ')+i+' · '+formatDate(start,true)+' – '+formatDate(Plan.plus(start,4)));b.setAttribute('aria-pressed',String(start===week));if(start===current)b.setAttribute('aria-current','date');items.push(b);}$('weekChoices').replaceChildren(...items); }
 function closeWeek(){$('weekDialog').close();}
 $('today').addEventListener('click',()=>{pickerYear=isoYear(week);drawWeekPicker();$('weekDialog').showModal();$('weekChoices').querySelector('.selected')?.scrollIntoView({block:'nearest'});});
 const currentWeekButton=$('plan-current-week');function syncCurrentWeekButton(){if(!currentWeekButton)return;currentWeekButton.hidden=week===weekOf(Plan.berlin().date);currentWeekButton.textContent=({de:'Aktuelle Woche',en:'Current week',ru:'Текущая неделя'})[document.documentElement.lang]||'Aktuelle Woche'}
-currentWeekButton?.addEventListener('click',()=>{week=weekOf(Plan.berlin().date);drawWeek();});
+currentWeekButton?.addEventListener('click',()=>{week=weekOf(Plan.berlin().date);if(planFocusDay!==null)planFocusDay=Math.min(Plan.berlin().day,4);drawWeek();});
 if(currentWeekButton){new MutationObserver(syncCurrentWeekButton).observe($('kw'),{childList:true,subtree:true,characterData:true});new MutationObserver(syncCurrentWeekButton).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});syncCurrentWeekButton();}
-$('yearPrev').addEventListener('click',()=>{if(pickerYear>1900){pickerYear--;drawWeekPicker();}});$('yearNext').addEventListener('click',()=>{if(pickerYear<2100){pickerYear++;drawWeekPicker();}});$('closeWeek').addEventListener('click',closeWeek);$('currentWeek').addEventListener('click',()=>{week=weekOf(Plan.berlin().date);closeWeek();drawWeek();});
+$('yearPrev').addEventListener('click',()=>{if(pickerYear>1900){pickerYear--;drawWeekPicker();}});$('yearNext').addEventListener('click',()=>{if(pickerYear<2100){pickerYear++;drawWeekPicker();}});$('closeWeek').addEventListener('click',closeWeek);$('currentWeek').addEventListener('click',()=>{week=weekOf(Plan.berlin().date);if(planFocusDay!==null)planFocusDay=Math.min(Plan.berlin().day,4);closeWeek();drawWeek();});
 const tabPositions=new Map();
 const tabKey=()=>week+':'+(section==='club'?'club':pool);
 let planWideLayout=null;
@@ -238,11 +287,12 @@ if(planLanguage){
  const query=new URLSearchParams(location.search),savedWeek=query.get('week'),savedPool=query.get('pool');
  if(savedWeek&&/^\d{4}-\d{2}-\d{2}$/.test(savedWeek)&&Number.isFinite(Date.parse(savedWeek+'T12:00Z'))&&new Date(savedWeek+'T12:00Z').toISOString().slice(0,10)===savedWeek&&savedWeek>='1900-01-01'&&savedWeek<='2100-12-31')week=weekOf(savedWeek);
  if(savedPool==='kurs')pool='kurs';if(savedPool==='club')section='club';
- // A language change keeps the chosen week and pool, but not a stale dialog.
+ if(matchMedia('(max-width:860px) and (orientation:portrait)').matches)planFocusDay=week===monday?Math.min(initial.day,4):0;
+ const requestedDay=query.get('day');if(requestedDay==='week')planFocusDay=null;else if(/^[0-4]$/.test(requestedDay))planFocusDay=Number(requestedDay);
  planLanguage.value=locale;planLanguage.hidden=false;planLanguage.setAttribute('aria-label',({de:'Sprache',en:'Language',ru:'Язык'})[locale]);
- planLanguage.addEventListener('change',()=>{if(!['de','en','ru'].includes(planLanguage.value))return;const u=new URL(location.href);u.searchParams.set('lang',planLanguage.value);u.searchParams.set('week',week);u.searchParams.set('pool',selectedKey());u.hash='';location.assign(u.href);});installField(planLanguage);
+ planLanguage.addEventListener('change',()=>{if(!['de','en','ru'].includes(planLanguage.value))return;const u=new URL(location.href);u.searchParams.set('lang',planLanguage.value);u.searchParams.set('day',planFocusDay??'week');u.searchParams.set('week',week);u.searchParams.set('pool',selectedKey());u.hash='';location.assign(u.href);});installField(planLanguage);
 }
-switchSection(section);if(planApp&&window.matchMedia)trackPlanLayout();let lastClock=Plan.berlin(),clockTimer;
+switchSection(section);if(window.matchMedia)trackPlanLayout();let lastClock=Plan.berlin(),clockTimer;
 function updateClock(){
  const now=Plan.berlin();
  if(now.date!==lastClock.date){
@@ -252,24 +302,22 @@ function updateClock(){
  }
  if(now.minute===lastClock.minute)return;
  lastClock=now;
- for(const slot of $('calendar').querySelectorAll('.slot[data-date]'))slot.classList.toggle('active',slot.dataset.date===now.date&&now.minute>=Number(slot.dataset.start)&&now.minute<Number(slot.dataset.end));}
+ for(const slot of $('calendar').querySelectorAll('.slot[data-date]'))slot.classList.toggle('active',slot.dataset.date===now.date&&now.minute>=Number(slot.dataset.start)&&now.minute<Number(slot.dataset.end));
+ syncReviewDay();
+}
 function scheduleClock(){
  clearTimeout(clockTimer);
  if(document.hidden)return;
  updateClock();
- // A day change can be deferred while a dialog or gesture is active.
  clockTimer=setTimeout(scheduleClock,60025-Date.now()%60000);
 }
 document.addEventListener('visibilitychange',scheduleClock);
 document.addEventListener('close',scheduleClock,true);
 window.addEventListener('pageshow',scheduleClock);
 scheduleClock();
-// Treat a real outside tap like the corresponding close control; never close on a drag.
 const modalClosers={weekDialog:closeWeek,dayContext:closeDayContext,dayDialog:closeDayPanel,statusDialog:closeStatus,editDialog:closeEditor,cancelDialog:closeCancel,batchDialog:closeBatch};
 function outsideDialog(dialog,event){const r=dialog.getBoundingClientRect();return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;}
 for(const [id,close] of Object.entries(modalClosers)){const dialog=$(id);let startedOutside=false;dialog.addEventListener('pointerdown',e=>{startedOutside=e.target===dialog&&outsideDialog(dialog,e);});dialog.addEventListener('pointercancel',()=>{startedOutside=false;});dialog.addEventListener('click',e=>{if(startedOutside&&e.target===dialog&&outsideDialog(dialog,e)){startedOutside=false;close();}else startedOutside=false;});}
-
-// A portfolio action can open a specific part of the current demo week.
 const view=location.hash.slice(1);
 if(view==='picker')$('today').click();
 if(view==='day')openDay(monday);
@@ -291,3 +339,23 @@ document.addEventListener('DOMContentLoaded',()=>window.drWatchProject?.(x=>{
  managedSlot=x&&typeof x.group==='string'?x:null;
  drawWeek();if($('dayDialog').open)drawDay();
 }),{once:true});
+
+/* Preserve status motion across Planner redraws. */
+(()=>{
+ const root=document.documentElement;if(root.dataset.drFinish!=='plan')return;
+ const calendar=document.querySelector('#calendar');if(!calendar)return;
+ const media=matchMedia('(max-width:860px) and (orientation:portrait) and (forced-colors:none) and (prefers-reduced-motion:no-preference)');
+ const states=['planned','arrived','noshow','cancelled','departed'];let previous=new Map();const active=new Set();
+ media.addEventListener('change',()=>{if(!media.matches){for(const a of active)a.cancel();active.clear()}});
+ function update(){
+  const scope=document.querySelector('.calendar-views button[aria-pressed=true]')?.id||'',next=new Map();
+  for(const slot of calendar.querySelectorAll('.lesson-slot[data-lesson-id]')){
+   const glyph=slot.querySelector('.glyph');if(!glyph)continue;
+   const key=JSON.stringify([scope,slot.dataset.date,slot.dataset.lessonId]),status=states.find(x=>slot.classList.contains(x)),color=getComputedStyle(glyph).backgroundColor,old=previous.get(key);
+   next.set(key,{status,color});
+   if(old&&old.status!==status&&old.color!==color&&root.dataset.planApp==='true'&&media.matches&&glyph.animate){const a=glyph.animate([{backgroundColor:old.color},{backgroundColor:color}],{duration:180,easing:'ease-out'});active.add(a);const release=()=>active.delete(a);a.addEventListener('finish',release,{once:true});a.addEventListener('cancel',release,{once:true});}
+  }
+  previous=next;
+ }
+ update();new MutationObserver(update).observe(calendar,{childList:true});
+})();

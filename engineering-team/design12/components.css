@@ -1,0 +1,18 @@
+.dr-kit {
+  --ink:#14213a; --accent:#3048ab; --radius:18px; --gap:12px;
+  color:var(--ink);font:1rem/1.5 system-ui,sans-serif;
+  background:linear-gradient(140deg,#d9ebff,#fff 55%,#fce5d2);
+  margin:0;padding:clamp(12px,4vw,36px);min-height:100vh;box-sizing:border-box;
+}
+.dr-kit .dr-stack{display:grid;gap:var(--gap);max-width:38rem;margin:auto}
+.dr-kit .dr-brand{font-weight:800;font-size:2rem;color:var(--accent)}
+.dr-kit .dr-card{padding:18px;background:#ffffffdf;border:1px solid white;
+  border-radius:var(--radius);box-shadow:0 10px 24px #172e5c12;backdrop-filter:blur(16px)}
+.dr-kit .dr-control{display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 16px;border-radius:var(--radius);border:1px solid currentColor;
+  font:inherit;font-weight:600;background:white;color:var(--accent);cursor:pointer}
+.dr-kit .dr-control[aria-pressed=true]{color:white;background:var(--accent)}
+.dr-kit .dr-control:focus-visible{outline:3px solid #963500;outline-offset:3px}
+.dr-kit .dr-status{font-weight:650;color:#175235}
+@media(prefers-reduced-motion:no-preference){.dr-kit .dr-control{transition:background-color .16s}}
+@media(forced-colors:active){.dr-kit .dr-control[aria-pressed=true]{outline:3px double Highlight}}
